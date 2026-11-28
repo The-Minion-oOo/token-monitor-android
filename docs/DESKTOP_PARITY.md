@@ -1,7 +1,12 @@
-# Desktop parity for v0.100.0
+# Desktop parity for v0.100.1
 
-I compare Android with desktop tag `v0.100.0`, peeled commit
-`a56909cd7e33a26448cfc5cfdc2ae4112f3584f8`. Android reads the usage collected by desktop.
+I compare Android with desktop tag `v0.100.1`, peeled commit
+`f05f1cfdfa52e891a4967d6bc6843146e33f8591`. Android reads the usage collected by desktop.
+
+**Android v0.100.1 r1** shows estimated spending for the selected tool and
+the longest recorded activity streak. I verified both Hub implementations at
+the new desktop tag. The desktop patch changes its dashboard layout,
+animation, and workspace presentation.
 
 **Android v0.100.0 r1** reads Antigravity context for recent sessions when
 the Hub reports it. Amp collection runs on desktop. Android reads the
