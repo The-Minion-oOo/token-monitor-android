@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## v0.101.0 r1 — 2026-11-29
+
+- Show the selected tool’s token subtotal, estimated cost and share in Sessions.
+- Flag incomplete project details in Projects → Total.
+- Verify Hermes Agent grouping and live model timing against desktop v0.101.0.
+
 ## v0.100.1 r1 — 2026-11-28
 
 - See a tool’s share of known estimated cost and its reported token breakdown when opening it from Tools.
