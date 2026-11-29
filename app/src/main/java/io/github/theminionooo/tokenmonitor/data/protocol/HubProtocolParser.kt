@@ -151,6 +151,7 @@ object HubProtocolParser {
             modelAliasRevision = settingsRevision(objectField("syncSettingsRevisions")?.get("modelAliases")),
             limitAccountPresentationRevision = settingsRevision(objectField("syncSettingsRevisions")?.get("limitAccountPresentation")),
             staleAfterMs = long("staleAfterMs"),
+            projectsIncomplete = boolean("projectsIncomplete") == true,
         )
     }
 
@@ -476,6 +477,7 @@ object HubProtocolParser {
         modelAliasRevision = modelAliasRevision,
         limitAccountPresentationRevision = limitAccountPresentationRevision,
         staleAfterMs = staleAfterMs,
+        projectsIncomplete = projectsIncomplete,
     )
 
     private fun HubPeriodDto.toDomain(): UsagePeriod {

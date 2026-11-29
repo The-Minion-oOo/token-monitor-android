@@ -2,8 +2,8 @@
 
 ## Version rule
 
-Android v0.100.1 r1 targets desktop tag `v0.100.1`, peeled commit
-`f05f1cfdfa52e891a4967d6bc6843146e33f8591`, in Gradle and `upstream.json`.
+Android v0.101.0 r1 targets desktop tag `v0.101.0`, peeled commit
+`78df916fbd02ccf01cda636c400f257d4964649c`, in Gradle and `upstream.json`.
 I checked Antigravity context, Amp usage, and the reported Codex Work model on both released Hubs. The earlier Antigravity activity and compact-upload checks still run.
 I checked the ordinary Node and Worker stats responses when a desktop publishes
 an optional fixed-range revision.

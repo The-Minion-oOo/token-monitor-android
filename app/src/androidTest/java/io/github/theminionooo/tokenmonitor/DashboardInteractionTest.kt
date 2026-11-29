@@ -32,6 +32,49 @@ import java.time.LocalDate
 class DashboardInteractionTest {
     @get:Rule val compose = createComposeRule()
 
+    @Test fun sessionsShowReportedToolSubtotalAfterFiltering() {
+        val codex = metricSession().copy(id = "shown-codex", client = "codex", totalTokens = 200)
+        val hermes = codex.copy(id = "shown-hermes", client = "hermes", totalTokens = 25, costUsd = 0.02)
+        val usage = UsagePeriod(
+            totalTokens = 4000, costUsd = 4.0,
+            clients = mapOf("codex" to 3000L, "hermes" to 1000L),
+            clientCosts = mapOf("codex" to 3.0, "hermes" to 1.0),
+            sessions = listOf(codex, hermes),
+        )
+        val snapshot = HubSnapshot(stats = HubStats(periods = mapOf("today" to usage)))
+        compose.setContent {
+            MaterialTheme {
+                DashboardContent(Modifier.fillMaxSize(), HubRepositoryState(snapshot = snapshot),
+                    DashboardDestination.Sessions, DashboardPeriod.Today, {}, {}, false,
+                    ServiceStatusState(), DisplayOptions(), {})
+            }
+        }
+        val title = "Hermes Agent subtotal"
+        compose.onNodeWithText(title).assertDoesNotExist()
+        compose.onNode(hasText("Hermes Agent") and hasClickAction()).performClick()
+        compose.onNodeWithText(title).assertIsDisplayed()
+        compose.onNodeWithText("1,000 · 25% of period tokens").assertIsDisplayed()
+        compose.onNodeWithText("$1.00", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("All tools").performClick()
+        compose.onNodeWithText(title).assertDoesNotExist()
+    }
+
+    @Test fun projectsLabelPartialAllTimeTotals() {
+        var period by mutableStateOf(DashboardPeriod.Today)
+        val snapshot = HubSnapshot(stats = HubStats(projectsIncomplete = true))
+        compose.setContent {
+            MaterialTheme {
+                DashboardContent(Modifier.fillMaxSize(), HubRepositoryState(snapshot = snapshot),
+                    DashboardDestination.Projects, period, {}, {}, false,
+                    ServiceStatusState(), DisplayOptions(), {})
+            }
+        }
+        val notice = "Some all-time project details are missing from the Hub snapshot."
+        compose.onNodeWithText(notice).assertDoesNotExist()
+        compose.runOnIdle { period = DashboardPeriod.AllTime }
+        compose.onNodeWithText(notice).assertIsDisplayed()
+    }
+
     @Test fun sessionsCanSwitchBetweenNewestAndMostTokens() {
         val newer = metricSession().copy(id = "small", title = "Recently active", client = "codex",
             totalTokens = 200, lastUsedAt = "2026-11-23T14:00:00Z")

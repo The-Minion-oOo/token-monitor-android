@@ -646,4 +646,7 @@
     <string name="ui_spending_cost_share">把握できた推定コストの%1$s</string>
     <string name="ui_spending_cache_reads">キャッシュ読み取り</string>
     <string name="ui_spending_cache_writes">キャッシュ書き込み</string>
+    <string name="ui_session_tool_subtotal">%1$s の小計</string>
+    <string name="ui_session_subtotal_share">期間内トークンの %1$s</string>
+    <string name="ui_projects_all_time_incomplete">Hub のスナップショットには全期間の一部のプロジェクト詳細が含まれていません。</string>
 </resources>

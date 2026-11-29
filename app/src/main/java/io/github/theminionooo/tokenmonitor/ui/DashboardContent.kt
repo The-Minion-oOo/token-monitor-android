@@ -225,6 +225,9 @@ internal fun DashboardContent(
         if (destination == DashboardDestination.Sessions && sessionTools.size > 1) {
             item { SessionToolFilter(sessionTools, selectedSessionTool) { sessionTool = it } }
         }
+        if (selectedSessionTool.isNotEmpty()) {
+            item { SessionToolSubtotal(rawUsage, selectedSessionTool, fromHistory = period.statsKey == null) }
+        }
         when (destination) {
             DashboardDestination.Home -> homeItems(snapshot, usage, period, displayOptions, onChoose, accountPresentation)
             DashboardDestination.Tools -> breakdownItems(
@@ -253,7 +256,17 @@ internal fun DashboardContent(
                 modelRows = true,
                 showMissingCost = spending != null,
             )
-            DashboardDestination.Projects -> projectItems(usage.projects.filter { it.matchesSearch(search) }, period, search.isNotBlank())
+            DashboardDestination.Projects -> {
+                val partial = period == DashboardPeriod.AllTime && snapshot.stats.projectsIncomplete
+                val projects = usage.projects.filter { it.matchesSearch(search) }
+                if (partial) {
+                    item { MutedCopy(appText(R.string.ui_projects_all_time_incomplete,
+                        "Some all-time project details are missing from the Hub snapshot.")) }
+                }
+                if (!partial || projects.isNotEmpty() || search.isNotBlank()) {
+                    projectItems(projects, period, search.isNotBlank())
+                }
+            }
             DashboardDestination.Sessions -> sessionItems(
                 usage.sessions, period, search.isNotBlank() || selectedSessionTool.isNotEmpty(),
                 evidence = snapshot.today.sessions + snapshot.month.sessions,

@@ -645,4 +645,7 @@
     <string name="ui_spending_cost_share">占已知预估费用的 %1$s</string>
     <string name="ui_spending_cache_reads">缓存读取</string>
     <string name="ui_spending_cache_writes">缓存写入</string>
+    <string name="ui_session_tool_subtotal">%1$s 小计</string>
+    <string name="ui_session_subtotal_share">占所选时段 Token 的 %1$s</string>
+    <string name="ui_projects_all_time_incomplete">Hub 快照缺少部分全时段项目明细。</string>
 </resources>

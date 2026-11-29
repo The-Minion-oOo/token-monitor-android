@@ -12,7 +12,7 @@ This Android app treats the desktop Hub as an external, read-only protocol.
 
 ## Verified baseline
 
-The verified baseline is upstream Token Monitor **v0.100.1**, released 2026-11-28 UTC.
+The verified baseline is upstream Token Monitor **v0.101.0**, released 2026-11-29 UTC.
 I check each release against the `Javis603/token-monitor` tag recorded in
 `upstream.json`; that tag, not a local checkout, is the protocol reference.
 
@@ -53,7 +53,7 @@ write, or device deletion endpoints.
 
 ## Cloudflare Worker
 
-I also exercise `worker/src/index.js` from the same pinned v0.100.1 commit locally.
+I also exercise `worker/src/index.js` from the same pinned v0.101.0 commit locally.
 Its snapshot read routes use the same Bearer authentication and unauthenticated Hub
 identity check. Stream-v2 negotiates the same `snapshot`, complete `stats` and
 compact `freshness` envelopes. Ingest changes may produce freshness-only events;
@@ -657,6 +657,16 @@ The v4 Hub stream can queue small frames while a slow client receives a large
 frame. When the backlog exceeds its budget, the Hub sends a complete `stats`
 frame with the current revision. Android takes that revision as the baseline
 for the next delta.
+
+## Desktop v0.101.0
+
+The released Hubs preserve Today's per-model timing counters under upload
+pressure. Hermes Agent uses the existing parent-session links and timing
+fields. Android uses the period's tool totals for the Sessions subtotal.
+
+Projects → Total reads the inline rollup and shows the aggregate
+`projectsIncomplete` flag. The separate `allTimeProjectRevisions` index and
+project pages support desktop recovery of omitted rows.
 
 ## Desktop v0.100.0
 
