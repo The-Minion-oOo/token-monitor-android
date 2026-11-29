@@ -646,4 +646,7 @@
     <string name="ui_spending_cost_share">தெரிந்த மதிப்பிடப்பட்ட செலவில் %1$s</string>
     <string name="ui_spending_cache_reads">தேக்ககத்திலிருந்து படித்தவை</string>
     <string name="ui_spending_cache_writes">தேக்ககத்தில் எழுதியவை</string>
+    <string name="ui_session_tool_subtotal">%1$s இன் கூட்டுத்தொகை</string>
+    <string name="ui_session_subtotal_share">காலகட்ட டோக்கன்களில் %1$s</string>
+    <string name="ui_projects_all_time_incomplete">Hub ஸ்னாப்ஷாட்டில் எல்லாக் காலத்துக்குமான சில திட்ட விவரங்கள் இல்லை.</string>
 </resources>

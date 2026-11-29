@@ -1,0 +1,74 @@
+{
+  "projectsIncomplete": true,
+  "allTimeProjectRevisions": {
+    "synthetic-v101-desktop": "ec57edbf574d86e7f552cb36dcf5f2606a2319e7d827a2ee0173499f160111c7"
+  },
+  "periods": {
+    "today": {
+      "totalTokens": 1000,
+      "timedTokens": 500,
+      "timedOutputTokens": 260,
+      "timedDurationMs": 5000,
+      "modelThroughput": {
+        "synthetic-hermes-model": {
+          "timedTokens": 500,
+          "timedOutputTokens": 260,
+          "timedDurationMs": 5000
+        }
+      },
+      "sessions": {
+        "hermes:v101-hermes-parent": {
+          "client": "hermes",
+          "sessionId": "v101-hermes-parent",
+          "totalTokens": 700,
+          "costUsd": 0.15,
+          "messageCount": 0,
+          "inputTokens": 0,
+          "outputTokens": 300,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "reasoningTokens": 0,
+          "timedOutputTokens": 0,
+          "timedDurationMs": 0,
+          "startedAt": "",
+          "lastUsedAt": "2026-11-29T19:37:52.807Z",
+          "contextTokens": 0,
+          "contextWindow": 0,
+          "projectId": "",
+          "projectLabel": "",
+          "title": "",
+          "sessionKind": "",
+          "models": {},
+          "modelCosts": {},
+          "providers": {}
+        },
+        "hermes:v101-hermes-child": {
+          "client": "hermes",
+          "sessionId": "v101-hermes-child",
+          "totalTokens": 300,
+          "costUsd": 0.05,
+          "messageCount": 0,
+          "inputTokens": 0,
+          "outputTokens": 100,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "reasoningTokens": 0,
+          "timedOutputTokens": 80,
+          "timedDurationMs": 4000,
+          "startedAt": "",
+          "lastUsedAt": "2026-11-29T19:37:52.807Z",
+          "contextTokens": 0,
+          "contextWindow": 0,
+          "projectId": "",
+          "projectLabel": "",
+          "title": "",
+          "sessionKind": "",
+          "models": {},
+          "modelCosts": {},
+          "providers": {},
+          "parentSessionId": "v101-hermes-parent"
+        }
+      }
+    }
+  }
+}

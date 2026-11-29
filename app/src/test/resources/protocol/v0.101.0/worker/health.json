@@ -1,0 +1,17 @@
+{
+  "ok": true,
+  "role": "hub",
+  "runtime": "cloudflare-worker",
+  "version": 1,
+  "hubBuild": {
+    "schemaVersion": 1,
+    "runtime": "cloudflare-worker",
+    "coreRevision": 151,
+    "coreBuildId": "sha256:42a0d5d01aea89b20e0f77d749c131758dad3dbc71bf71d17e8a2cc5c7598bb3",
+    "runtimeRevision": 20,
+    "runtimeBuildId": "sha256:a5ba9ab462d16654afebc2b12430593fc3bb03c36e31ad6b9aec0b263d4c9045"
+  },
+  "deviceCount": 1,
+  "secretRequired": true,
+  "now": "2026-11-29T19:37:55.004Z"
+}

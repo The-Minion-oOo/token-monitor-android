@@ -269,6 +269,7 @@ data class HubStats(
     val modelAliasRevision: Long? = null,
     val staleAfterMs: Long? = null,
     val limitAccountPresentationRevision: Long? = null,
+    val projectsIncomplete: Boolean = false,
 )
 
 data class HubSnapshot(

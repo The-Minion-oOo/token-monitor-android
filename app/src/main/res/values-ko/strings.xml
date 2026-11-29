@@ -645,4 +645,7 @@
     <string name="ui_spending_cost_share">확인된 예상 비용의 %1$s</string>
     <string name="ui_spending_cache_reads">캐시 읽기</string>
     <string name="ui_spending_cache_writes">캐시 쓰기</string>
+    <string name="ui_session_tool_subtotal">%1$s 소계</string>
+    <string name="ui_session_subtotal_share">선택 기간 토큰의 %1$s</string>
+    <string name="ui_projects_all_time_incomplete">Hub 스냅샷에 전체 기간의 일부 프로젝트 세부 정보가 없습니다.</string>
 </resources>

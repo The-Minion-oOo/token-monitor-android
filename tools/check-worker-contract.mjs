@@ -1,3 +1,4 @@
+import { checkV101Reads } from "./check-v101-contract.mjs";
 import { checkV100Reads } from "./check-v100-contract.mjs";
 import { checkV099Reads } from "./check-v099-contract.mjs";
 import { checkV098Reads } from "./check-v098-contract.mjs";
@@ -13,18 +14,21 @@ import { usageProjection } from "./check-v082-usage.mjs";
 import { checkV087DeltaReads } from "./check-v087-contract.mjs";
 import { checkV091Reads } from "./check-v091-contract.mjs";
 
-/** Called only inside the disposable, pinned-source contract process. No sockets or deployment. */
-export async function checkWorkerContract(source, output, upstream, limitCases = {}) {
-    const { HubDO } = await import(pathToFileURL(join(source, "worker/src/index.js")));
+function memoryStorage() {
     const records = new Map();
-    const storage = {
+    return {
         async get(key) { return records.get(key); },
         async put(key, value) { records.set(key, structuredClone(value)); },
         async delete(key) { records.delete(key); },
         async list({ prefix } = {}) { return new Map([...records].filter(([key]) => !prefix || key.startsWith(prefix))); },
     };
+}
+
+/** Called only inside the disposable, pinned-source contract process. No sockets or deployment. */
+export async function checkWorkerContract(source, output, upstream, limitCases = {}) {
+    const { HubDO } = await import(pathToFileURL(join(source, "worker/src/index.js")));
     const secret = "synthetic-worker-contract-secret";
-    const hub = new HubDO({ storage }, { TOKEN_MONITOR_SECRET: secret, STALE_AFTER_MS: "600000" });
+    const hub = new HubDO({ storage: memoryStorage() }, { TOKEN_MONITOR_SECRET: secret, STALE_AFTER_MS: "600000" });
     // HubDO.fetch handles these Request objects in memory. global fetch is never called.
     const request = (path, authenticated = true, init = {}) => hub.fetch(new Request(`https://hub.example.com/api/${path}`, {
         ...init, headers: { ...(authenticated ? { Authorization: `Bearer ${secret}` } : {}), ...init.headers },
@@ -174,6 +178,17 @@ export async function checkWorkerContract(source, output, upstream, limitCases =
         Object.assign(responses, await checkV098Reads(request, at(0)));
         Object.assign(responses, await checkV099Reads(request, at(0), source));
         Object.assign(responses, await checkV100Reads(request, at(0), source));
+        // Use one reporting device to distinguish preserved attribution from the mixed-device fallback.
+        const projectsHub = new HubDO({ storage: memoryStorage() }, { TOKEN_MONITOR_SECRET: secret, STALE_AFTER_MS: "600000" });
+        try {
+            const projectRequest = (path, authenticated = true, init = {}) => projectsHub.fetch(new Request(`https://hub.example.com/api/${path}`, {
+                ...init, headers: { ...(authenticated ? { Authorization: `Bearer ${secret}` } : {}), ...init.headers },
+            }));
+            Object.assign(responses, await checkV101Reads(projectRequest, at(0), source));
+        } finally {
+            if (projectsHub.broadcastTimer) clearTimeout(projectsHub.broadcastTimer);
+            if (projectsHub.heartbeatTimer) clearInterval(projectsHub.heartbeatTimer);
+        }
         await mkdir(output, { recursive: true });
         for (const [name, value] of Object.entries(responses)) {
             assert.ok(!JSON.stringify(value).includes("NEVER_EXPORT"));

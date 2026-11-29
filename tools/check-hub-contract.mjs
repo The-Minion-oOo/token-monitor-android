@@ -1,3 +1,4 @@
+import { checkV101Reads } from "./check-v101-contract.mjs";
 import { checkV100Reads } from "./check-v100-contract.mjs";
 import { checkV099Reads } from "./check-v099-contract.mjs";
 import { checkV098Reads } from "./check-v098-contract.mjs";
@@ -713,6 +714,21 @@ async function isolatedContract(source, output, upstream) {
         Object.assign(responses, await checkV098Reads(uploadRequest, now));
         Object.assign(responses, await checkV099Reads(uploadRequest, now, source));
         Object.assign(responses, await checkV100Reads(uploadRequest, now, source));
+        // Isolate the device so older fixture devices cannot suppress model attribution.
+        const projectsHub = createHub({ host: "127.0.0.1", port: 0, secret, deployment: "app",
+            dataFile: join(source, "v101-project-store.json") });
+        await projectsHub.start();
+        try {
+            const origin = `http://127.0.0.1:${projectsHub.server.address().port}/api`;
+            const request = (route, authenticated = true, init = {}) => fetch(`${origin}/${route}`, {
+                ...init, redirect: "error", signal: AbortSignal.timeout(5000),
+                headers: { ...(authenticated ? { Authorization: `Bearer ${secret}` } : {}), ...init.headers },
+            });
+            Object.assign(responses, await checkV101Reads(request, now, source));
+        } finally {
+            projectsHub.server.closeAllConnections();
+            await projectsHub.stop();
+        }
         await checkV081Streams(require, source, output, upstream);
         await checkV092WorkerRecovery(require, source, output);
         await mkdir(output, { recursive: true });

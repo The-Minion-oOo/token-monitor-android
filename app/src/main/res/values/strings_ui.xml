@@ -559,4 +559,7 @@
     <string name="ui_spending_cost_share">%1$s of known estimated cost</string>
     <string name="ui_spending_cache_reads">Cache reads</string>
     <string name="ui_spending_cache_writes">Cache writes</string>
+    <string name="ui_session_tool_subtotal">%1$s subtotal</string>
+    <string name="ui_session_subtotal_share">%1$s of period tokens</string>
+    <string name="ui_projects_all_time_incomplete">Some all-time project details are missing from the Hub snapshot.</string>
 </resources>

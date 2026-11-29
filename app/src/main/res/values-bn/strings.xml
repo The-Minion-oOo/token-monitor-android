@@ -644,4 +644,7 @@
     <string name="ui_spending_cost_share">জানা আনুমানিক খরচের %1$s</string>
     <string name="ui_spending_cache_reads">ক্যাশ থেকে পড়া</string>
     <string name="ui_spending_cache_writes">ক্যাশে লেখা</string>
+    <string name="ui_session_tool_subtotal">%1$s উপমোট</string>
+    <string name="ui_session_subtotal_share">সময়কালের টোকেনের %1$s</string>
+    <string name="ui_projects_all_time_incomplete">Hub স্ন্যাপশটে সব সময়ের কিছু প্রকল্পের বিবরণ নেই।</string>
 </resources>

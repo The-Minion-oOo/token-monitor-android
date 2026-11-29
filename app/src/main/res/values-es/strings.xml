@@ -644,4 +644,7 @@
     <string name="ui_spending_cost_share">%1$s del coste estimado conocido</string>
     <string name="ui_spending_cache_reads">Lecturas de caché</string>
     <string name="ui_spending_cache_writes">Escrituras en caché</string>
+    <string name="ui_session_tool_subtotal">Subtotal de %1$s</string>
+    <string name="ui_session_subtotal_share">%1$s de los tokens del período</string>
+    <string name="ui_projects_all_time_incomplete">Faltan algunos datos históricos de proyectos en la instantánea del Hub.</string>
 </resources>

@@ -1,7 +1,12 @@
-# Desktop parity for v0.100.1
+# Desktop parity for v0.101.0
 
-I compare Android with desktop tag `v0.100.1`, peeled commit
-`f05f1cfdfa52e891a4967d6bc6843146e33f8591`. Android reads the usage collected by desktop.
+I compare Android with desktop tag `v0.101.0`, peeled commit
+`78df916fbd02ccf01cda636c400f257d4964649c`. Android reads the usage collected by desktop.
+
+**Android v0.101.0 r1** shows the selected tool's tokens, cost and period
+share in Sessions. Projects → Total shows a notice when the Hub marks the
+inline rollup incomplete. I checked Hermes Agent grouping and per-model live
+timing on both released Hubs. Desktop can fetch separate all-time project pages.
 
 **Android v0.100.1 r1** shows estimated spending for the selected tool and
 the longest recorded activity streak. I verified both Hub implementations at

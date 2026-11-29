@@ -644,4 +644,7 @@
     <string name="ui_spending_cost_share">જાણીતાં અંદાજિત ખર્ચનો %1$s</string>
     <string name="ui_spending_cache_reads">કૅશમાંથી વાંચન</string>
     <string name="ui_spending_cache_writes">કૅશમાં લેખન</string>
+    <string name="ui_session_tool_subtotal">%1$s નો પેટાસરવાળો</string>
+    <string name="ui_session_subtotal_share">સમયગાળાના ટોકનના %1$s</string>
+    <string name="ui_projects_all_time_incomplete">Hub સ્નૅપશૉટમાં અત્યાર સુધીના કેટલાક પ્રોજેક્ટની વિગતો ઉપલબ્ધ નથી.</string>
 </resources>
