@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## v0.102.0 r1 — 2026-11-30
+
+- Search Models by displayed name while keeping the selected period’s totals.
+- Verify Claude turn status and Mistral Vibe readings against desktop v0.102.0.
+
 ## v0.101.0 r1 — 2026-11-29
 
 - Show the selected tool’s token subtotal, estimated cost and share in Sessions.
