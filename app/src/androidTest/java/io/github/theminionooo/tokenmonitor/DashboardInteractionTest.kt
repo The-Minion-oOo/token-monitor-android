@@ -32,6 +32,36 @@ import java.time.LocalDate
 class DashboardInteractionTest {
     @get:Rule val compose = createComposeRule()
 
+    @Test fun modelsSearchUsesDisplayedNamesAndKeepsPeriodTotals() {
+        val usage = UsagePeriod(
+            totalTokens = 6000, costUsd = 6.0,
+            models = mapOf("gpt-example" to 4000L, "qwen-example" to 2000L),
+        )
+        val snapshot = HubSnapshot(stats = HubStats(periods = mapOf("today" to usage)))
+        compose.setContent {
+            MaterialTheme {
+                CompositionLocalProvider(LocalInteractionMotion provides false,
+                    LocalModelNames provides ModelNames(manual = mapOf("qwen-example" to "Local model"))) {
+                    DashboardContent(Modifier.fillMaxSize(), HubRepositoryState(snapshot = snapshot),
+                        DashboardDestination.Models, DashboardPeriod.Today, {}, {}, false,
+                        ServiceStatusState(), DisplayOptions(compactTokenTotal = false), {})
+                }
+            }
+        }
+        val search = compose.onNodeWithContentDescription("Search models")
+        compose.onNodeWithText("gpt-example").assertIsDisplayed()
+        search.performTextReplacement("  LOCAL  ")
+        compose.onNodeWithText("Local model").assertIsDisplayed()
+        compose.onNodeWithText("gpt-example").assertDoesNotExist()
+        compose.onNodeWithText("6,000").assertIsDisplayed()
+
+        search.performTextReplacement("unknown")
+        compose.onNodeWithText("No models match your search.").assertIsDisplayed()
+        compose.onNodeWithText("6,000").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Clear search").performClick()
+        compose.onNodeWithText("gpt-example").assertIsDisplayed()
+    }
+
     @Test fun sessionsShowReportedToolSubtotalAfterFiltering() {
         val codex = metricSession().copy(id = "shown-codex", client = "codex", totalTokens = 200)
         val hermes = codex.copy(id = "shown-hermes", client = "hermes", totalTokens = 25, costUsd = 0.02)

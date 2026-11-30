@@ -647,4 +647,6 @@
     <string name="ui_session_tool_subtotal">%1$s ఉపమొత్తం</string>
     <string name="ui_session_subtotal_share">వ్యవధి టోకెన్లలో %1$s</string>
     <string name="ui_projects_all_time_incomplete">Hub స్నాప్‌షాట్‌లో ఇప్పటి వరకు ఉన్న కొన్ని ప్రాజెక్టుల వివరాలు లేవు.</string>
+    <string name="ui_search_models">మోడల్‌లను వెతకండి</string>
+    <string name="ui_no_models_match_search">మీ శోధనకు సరిపోలే మోడల్‌లు లేవు.</string>
 </resources>

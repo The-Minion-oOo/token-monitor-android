@@ -562,4 +562,6 @@
     <string name="ui_session_tool_subtotal">%1$s subtotal</string>
     <string name="ui_session_subtotal_share">%1$s of period tokens</string>
     <string name="ui_projects_all_time_incomplete">Some all-time project details are missing from the Hub snapshot.</string>
+    <string name="ui_search_models">Search models</string>
+    <string name="ui_no_models_match_search">No models match your search.</string>
 </resources>

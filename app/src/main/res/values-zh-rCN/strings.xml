@@ -648,4 +648,6 @@
     <string name="ui_session_tool_subtotal">%1$s 小计</string>
     <string name="ui_session_subtotal_share">占所选时段 Token 的 %1$s</string>
     <string name="ui_projects_all_time_incomplete">Hub 快照缺少部分全时段项目明细。</string>
+    <string name="ui_search_models">搜索模型</string>
+    <string name="ui_no_models_match_search">没有符合搜索条件的模型。</string>
 </resources>
