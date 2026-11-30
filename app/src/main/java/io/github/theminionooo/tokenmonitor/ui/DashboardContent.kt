@@ -205,6 +205,9 @@ internal fun DashboardContent(
                 if (showSessionTitles) appText(R.string.ui_search_title_id_tool_model_or_project_63387, "Search title, ID, tool, model, or project") else appText(R.string.ui_search_id_tool_model_or_project_b45a9, "Search ID, tool, model, or project")
             } else appText(R.string.ui_search_project_id_or_tool_0bdf0, "Search project, ID, or tool")) }
         }
+        if (destination == DashboardDestination.Models) {
+            item { CompactSearchField(search, { search = it }, appText(R.string.ui_search_models, "Search models")) }
+        }
         if (destination == DashboardDestination.Sessions && usage.sessions.isNotEmpty()) {
             item {
                 TactileSegmentedControl(
@@ -255,6 +258,7 @@ internal fun DashboardContent(
                 rankingMetric = displayOptions.rankingMetric,
                 modelRows = true,
                 showMissingCost = spending != null,
+                modelQuery = search,
             )
             DashboardDestination.Projects -> {
                 val partial = period == DashboardPeriod.AllTime && snapshot.stats.projectsIncomplete

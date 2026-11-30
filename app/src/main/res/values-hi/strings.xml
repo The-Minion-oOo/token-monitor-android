@@ -647,4 +647,6 @@
     <string name="ui_session_tool_subtotal">%1$s का उप-योग</string>
     <string name="ui_session_subtotal_share">अवधि के टोकन का %1$s</string>
     <string name="ui_projects_all_time_incomplete">Hub स्नैपशॉट में अब तक की कुछ परियोजनाओं का विवरण उपलब्ध नहीं है।</string>
+    <string name="ui_search_models">मॉडल खोजें</string>
+    <string name="ui_no_models_match_search">आपकी खोज से कोई मॉडल मेल नहीं खाता।</string>
 </resources>

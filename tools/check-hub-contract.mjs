@@ -1,3 +1,4 @@
+import { checkV102Reads } from "./check-v102-contract.mjs";
 import { checkV101Reads } from "./check-v101-contract.mjs";
 import { checkV100Reads } from "./check-v100-contract.mjs";
 import { checkV099Reads } from "./check-v099-contract.mjs";
@@ -729,6 +730,7 @@ async function isolatedContract(source, output, upstream) {
             projectsHub.server.closeAllConnections();
             await projectsHub.stop();
         }
+        Object.assign(responses, await checkV102Reads(uploadRequest, now, source));
         await checkV081Streams(require, source, output, upstream);
         await checkV092WorkerRecovery(require, source, output);
         await mkdir(output, { recursive: true });

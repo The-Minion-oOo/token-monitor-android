@@ -117,12 +117,19 @@ internal fun LazyListScope.breakdownItems(
     onToolSelected: ((String) -> Unit)? = null,
     unpriced: Map<String, Long> = emptyMap(),
     displayOptions: DisplayOptions = DisplayOptions(),
+    modelQuery: String = "",
 ) {
-    if (tokens.isEmpty()) {
-        item { MutedCopy(emptyMessage, modifier = Modifier.padding(vertical = 12.dp)) }
+    val query = modelQuery.trim()
+    val visible = if (query.isEmpty()) tokens else tokens.filterKeys { it.contains(query, ignoreCase = true) }
+    if (visible.isEmpty()) {
+        item {
+            val message = if (tokens.isNotEmpty() && query.isNotEmpty())
+                appText(R.string.ui_no_models_match_search, "No models match your search.") else emptyMessage
+            MutedCopy(message, modifier = Modifier.padding(vertical = 12.dp))
+        }
     } else {
         val maximum = tokens.values.maxOrNull()?.coerceAtLeast(1L) ?: 1L
-        val ordered = if (modelRows) tokens.entries.sortedByDescending { (name, count) -> if (rankingMetric == RankingMetric.Cost) costs[name] ?: 0.0 else count.toDouble() }
+        val ordered = if (modelRows) visible.entries.sortedByDescending { (name, count) -> if (rankingMetric == RankingMetric.Cost) costs[name] ?: 0.0 else count.toDouble() }
             else io.github.theminionooo.tokenmonitor.data.storage.orderedTools(tokens, costs, displayOptions.copy(rankingMetric = rankingMetric))
         items(ordered, key = { it.key }) { (name, count) ->
             DesktopUsageRow(

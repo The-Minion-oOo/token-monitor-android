@@ -1,7 +1,12 @@
-# Desktop parity for v0.101.0
+# Desktop parity for v0.102.0
 
-I compare Android with desktop tag `v0.101.0`, peeled commit
-`78df916fbd02ccf01cda636c400f257d4964649c`. Android reads the usage collected by desktop.
+I compare Android with desktop tag `v0.102.0`, peeled commit
+`15216847b2006c0b42e87f6e0c8a681cca43b0d9`. Android reads the usage collected by desktop.
+
+**Android v0.102.0 r1** searches Models by the displayed name while keeping the
+period totals and tool scope. I checked Claude turn status and the Mistral Vibe
+usage fields on both released Hubs. Desktop manages account switching and
+collects local usage.
 
 **Android v0.101.0 r1** shows the selected tool's tokens, cost and period
 share in Sessions. Projects → Total shows a notice when the Hub marks the

@@ -12,7 +12,7 @@ This Android app treats the desktop Hub as an external, read-only protocol.
 
 ## Verified baseline
 
-The verified baseline is upstream Token Monitor **v0.101.0**, released 2026-11-29 UTC.
+The verified baseline is upstream Token Monitor **v0.102.0**, released 2026-11-30 UTC.
 I check each release against the `Javis603/token-monitor` tag recorded in
 `upstream.json`; that tag, not a local checkout, is the protocol reference.
 
@@ -53,7 +53,7 @@ write, or device deletion endpoints.
 
 ## Cloudflare Worker
 
-I also exercise `worker/src/index.js` from the same pinned v0.101.0 commit locally.
+I also exercise `worker/src/index.js` from the same pinned v0.102.0 commit locally.
 Its snapshot read routes use the same Bearer authentication and unauthenticated Hub
 identity check. Stream-v2 negotiates the same `snapshot`, complete `stats` and
 compact `freshness` envelopes. Ingest changes may produce freshness-only events;
@@ -657,6 +657,13 @@ The v4 Hub stream can queue small frames while a slow client receives a large
 frame. When the backlog exceeds its budget, the Hub sends a complete `stats`
 frame with the current revision. Android takes that revision as the baseline
 for the next delta.
+
+## Desktop v0.102.0
+
+Claude's local-command and interrupt fixes reach Android through the existing
+`turnEnded` field. The released Node and Worker checks read the true and false
+states and verify that Mistral Vibe tokens and cache reads still arrive in the
+ordinary usage period. Model search uses the displayed names.
 
 ## Desktop v0.101.0
 

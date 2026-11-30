@@ -647,4 +647,6 @@
     <string name="ui_session_tool_subtotal">Subtotal de %1$s</string>
     <string name="ui_session_subtotal_share">%1$s de los tokens del período</string>
     <string name="ui_projects_all_time_incomplete">Faltan algunos datos históricos de proyectos en la instantánea del Hub.</string>
+    <string name="ui_search_models">Buscar modelos</string>
+    <string name="ui_no_models_match_search">Ningún modelo coincide con la búsqueda.</string>
 </resources>
