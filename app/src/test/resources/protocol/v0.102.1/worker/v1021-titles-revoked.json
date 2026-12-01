@@ -1,0 +1,33 @@
+{
+  "periods": {
+    "today": {
+      "sessions": {
+        "codex:v1021-shared-session": {
+          "client": "codex",
+          "sessionId": "v1021-shared-session",
+          "totalTokens": 40,
+          "costUsd": 0,
+          "messageCount": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "reasoningTokens": 0,
+          "timedOutputTokens": 0,
+          "timedDurationMs": 0,
+          "startedAt": "",
+          "lastUsedAt": "2026-12-01T16:02:18.221Z",
+          "contextTokens": 0,
+          "contextWindow": 0,
+          "projectId": "",
+          "projectLabel": "",
+          "title": "",
+          "sessionKind": "",
+          "models": {},
+          "modelCosts": {},
+          "providers": {}
+        }
+      }
+    }
+  }
+}
