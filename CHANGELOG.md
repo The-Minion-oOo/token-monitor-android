@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## v0.102.1 r1 — 2026-12-01
+
+- Verify resumed Goose usage by call date and the Hub's scoped title cleanup with desktop v0.102.1.
+
 ## v0.102.0 r1 — 2026-11-30
 
 - Search Models by displayed name while keeping the selected period’s totals.
