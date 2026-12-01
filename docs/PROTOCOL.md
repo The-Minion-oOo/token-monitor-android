@@ -12,7 +12,7 @@ This Android app treats the desktop Hub as an external, read-only protocol.
 
 ## Verified baseline
 
-The verified baseline is upstream Token Monitor **v0.102.0**, released 2026-11-30 UTC.
+The verified baseline is upstream Token Monitor **v0.102.1**, released 2026-12-01 UTC.
 I check each release against the `Javis603/token-monitor` tag recorded in
 `upstream.json`; that tag, not a local checkout, is the protocol reference.
 
@@ -53,7 +53,7 @@ write, or device deletion endpoints.
 
 ## Cloudflare Worker
 
-I also exercise `worker/src/index.js` from the same pinned v0.102.0 commit locally.
+I also exercise `worker/src/index.js` from the same pinned v0.102.1 commit locally.
 Its snapshot read routes use the same Bearer authentication and unauthenticated Hub
 identity check. Stream-v2 negotiates the same `snapshot`, complete `stats` and
 compact `freshness` envelopes. Ingest changes may produce freshness-only events;
@@ -751,3 +751,16 @@ Android reads the current account key and reported quota windows.
 A replaced Worker closes its old stats stream when its heartbeat can no
 longer reach Durable Object storage. Android’s existing reconnect path
 starts with the replacement Worker’s complete snapshot.
+
+## Desktop v0.102.1
+
+I checked daily Goose totals from both Hubs using separate reported dates for
+carried-forward usage and a resumed session's dated call. The desktop collector
+assigns the dates. Android reads the Hub's daily totals and retains Goose
+attribution for Trends. Existing desktop History archives keep their recorded
+totals.
+
+The Hub now scopes title cleanup to a desktop pairing. I checked that cleanup
+from the old pairing preserves titles from the current pairing and that revoking
+the current pairing clears its titles while keeping the session and usage.
+Android sees these changes in the usual authenticated reads.

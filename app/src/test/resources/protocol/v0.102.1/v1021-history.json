@@ -1,0 +1,80 @@
+{
+  "daily": [
+    {
+      "date": "2026-11-30",
+      "tokens": 1790,
+      "cost": 0,
+      "messages": 0,
+      "activeTimeMs": 0,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "outputTokens": 0,
+      "unclassifiedTokens": 1790,
+      "tokenComponentsAvailable": false,
+      "perClient": {
+        "goose": {
+          "tokens": 1790,
+          "cost": 0,
+          "messages": 0,
+          "unclassifiedTokens": 1790
+        }
+      },
+      "perModel": {},
+      "tokenIntensity": 4,
+      "costIntensity": 0,
+      "intensity": 0
+    },
+    {
+      "date": "2026-12-01",
+      "tokens": 2234,
+      "cost": 0.42,
+      "messages": 0,
+      "activeTimeMs": 0,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "outputTokens": 0,
+      "unclassifiedTokens": 2234,
+      "tokenComponentsAvailable": false,
+      "perClient": {
+        "mcode": {
+          "tokens": 1234,
+          "cost": 0.42,
+          "messages": 0,
+          "unpricedTokens": 321,
+          "unclassifiedTokens": 1234
+        },
+        "goose": {
+          "tokens": 1000,
+          "cost": 0,
+          "messages": 0,
+          "unclassifiedTokens": 1000
+        }
+      },
+      "perModel": {
+        "minimax-m2.5": {
+          "tokens": 1234,
+          "cost": 0.42,
+          "unpricedTokens": 321,
+          "unclassifiedTokens": 1234
+        }
+      },
+      "unpricedTokens": 321,
+      "tokenIntensity": 4,
+      "costIntensity": 4,
+      "intensity": 4
+    }
+  ],
+  "monthly": [],
+  "summary": {
+    "totalTokens": 0,
+    "totalCost": 0,
+    "activeDays": 2,
+    "activeDaysComplete": false,
+    "currentStreak": 2,
+    "longestStreak": 2,
+    "peakDayTokens": 2234,
+    "favoriteModel": "minimax-m2.5",
+    "messages": 0,
+    "activeTimeMs": 0
+  }
+}

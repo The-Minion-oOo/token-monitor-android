@@ -1,3 +1,4 @@
+import { checkV1021Reads } from "./check-v1021-contract.mjs";
 import { checkV102Reads } from "./check-v102-contract.mjs";
 import { checkV101Reads } from "./check-v101-contract.mjs";
 import { checkV100Reads } from "./check-v100-contract.mjs";
@@ -148,6 +149,18 @@ async function isolatedContract(source, output, upstream) {
         titleHub.setSyncTitlePolicy(device.deviceId, false);
         responses["titles-revoked.json"] = titleHub.getStats();
         assert.ok(!JSON.stringify(responses["titles-revoked.json"]).includes("Synthetic shared title"), "Revocation must clear stored titles");
+        await titleHub.start();
+        try {
+            const origin = `http://127.0.0.1:${titleHub.server.address().port}/api`;
+            const request = (route, authenticated = true, init = {}) => fetch(`${origin}/${route}`, {
+                ...init, redirect: "error", signal: AbortSignal.timeout(5000),
+                headers: { ...(authenticated ? { Authorization: `Bearer ${secret}` } : {}), ...init.headers },
+            });
+            Object.assign(responses, await checkV1021Reads(request, now, source));
+        } finally {
+            titleHub.server.closeAllConnections();
+            await titleHub.stop();
+        }
         const dotsHub = createHub({ port: 0, host: "127.0.0.1", secret, dataFile: join(source, "synthetic-dots.json") });
         const dotsPeriod = { totalTokens: 400, costUsd: 0, unpricedTokens: 400, clients: { codex: 400 },
             clientUnpricedTokens: { codex: 400 }, models: { "unpriced-model": 400 },

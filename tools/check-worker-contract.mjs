@@ -1,3 +1,4 @@
+import { checkV1021Reads } from "./check-v1021-contract.mjs";
 import { checkV102Reads } from "./check-v102-contract.mjs";
 import { checkV101Reads } from "./check-v101-contract.mjs";
 import { checkV100Reads } from "./check-v100-contract.mjs";
@@ -180,12 +181,15 @@ export async function checkWorkerContract(source, output, upstream, limitCases =
         Object.assign(responses, await checkV099Reads(request, at(0), source));
         Object.assign(responses, await checkV100Reads(request, at(0), source));
         // Use one reporting device to distinguish preserved attribution from the mixed-device fallback.
-        const projectsHub = new HubDO({ storage: memoryStorage() }, { TOKEN_MONITOR_SECRET: secret, STALE_AFTER_MS: "600000" });
+        const projectsHub = new HubDO({ storage: memoryStorage() }, {
+            TOKEN_MONITOR_SECRET: secret, STALE_AFTER_MS: "600000", TOKEN_MONITOR_SYNC_SESSION_TITLES: "true",
+        });
         try {
             const projectRequest = (path, authenticated = true, init = {}) => projectsHub.fetch(new Request(`https://hub.example.com/api/${path}`, {
                 ...init, headers: { ...(authenticated ? { Authorization: `Bearer ${secret}` } : {}), ...init.headers },
             }));
             Object.assign(responses, await checkV101Reads(projectRequest, at(0), source));
+            Object.assign(responses, await checkV1021Reads(projectRequest, at(0), source));
         } finally {
             if (projectsHub.broadcastTimer) clearTimeout(projectsHub.broadcastTimer);
             if (projectsHub.heartbeatTimer) clearInterval(projectsHub.heartbeatTimer);

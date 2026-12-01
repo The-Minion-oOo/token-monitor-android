@@ -1,7 +1,13 @@
-# Desktop parity for v0.102.0
+# Desktop parity for v0.102.1
 
-I compare Android with desktop tag `v0.102.0`, peeled commit
-`15216847b2006c0b42e87f6e0c8a681cca43b0d9`. Android reads the usage collected by desktop.
+I compare Android with desktop tag `v0.102.1`, peeled commit
+`a149efa88ec0d667129a7007456beaa5cb410839`. Android reads the usage collected by desktop.
+
+**Android v0.102.1 r1** shows Goose usage on the dates reported by the updated
+desktop. Trends reads the existing History archive, which can retain past totals
+calculated before this correction. I checked that both Hubs preserve the
+currently shared session title through cleanup from an older pairing and that
+revocation clears it.
 
 **Android v0.102.0 r1** searches Models by the displayed name while keeping the
 period totals and tool scope. I checked Claude turn status and the Mistral Vibe
