@@ -12,7 +12,7 @@ This Android app treats the desktop Hub as an external, read-only protocol.
 
 ## Verified baseline
 
-The verified baseline is upstream Token Monitor **v0.102.1**, released 2026-12-01 UTC.
+The verified baseline is upstream Token Monitor **v0.103.0**, released 2026-12-02 UTC.
 I check each release against the `Javis603/token-monitor` tag recorded in
 `upstream.json`; that tag, not a local checkout, is the protocol reference.
 
@@ -53,7 +53,7 @@ write, or device deletion endpoints.
 
 ## Cloudflare Worker
 
-I also exercise `worker/src/index.js` from the same pinned v0.102.1 commit locally.
+I also exercise `worker/src/index.js` from the same pinned v0.103.0 commit locally.
 Its snapshot read routes use the same Bearer authentication and unauthenticated Hub
 identity check. Stream-v2 negotiates the same `snapshot`, complete `stats` and
 compact `freshness` envelopes. Ingest changes may produce freshness-only events;
@@ -764,3 +764,12 @@ The Hub now scopes title cleanup to a desktop pairing. I checked that cleanup
 from the old pairing preserves titles from the current pairing and that revoking
 the current pairing clears its titles while keeping the session and usage.
 Android sees these changes in the usual authenticated reads.
+
+## Desktop v0.103.0
+
+The desktop now defaults Antigravity quota collection to CLI only. Node and
+Worker Hubs combine empty, anonymous signed-out rows from reporting devices.
+They keep reported CLI quotas separate by reporting device, including a real
+zero remaining, and may keep a last reported window when its status is
+`unavailable`. Android reads the existing `limits.providers` fields.
+Home and Limits label that retained CLI reading **Unavailable**.

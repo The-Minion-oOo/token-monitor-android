@@ -156,7 +156,7 @@ internal fun LimitAccountRow(account: LimitAccount, displayOptions: DisplayOptio
                 val meta = listOf(account.productLabel, account.accountName, account.plan, alibabaRegionLabel(account), email, source, updated).filterNotNull().filter { it.isNotBlank() }.joinToString(" · ")
                 if (meta.isNotBlank()) Text(meta, color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            if (account.windows.isEmpty()) {
+            if (account.windows.isEmpty() || account.hasUnavailableAntigravityCliQuota()) {
                 Spacer(Modifier.width(10.dp))
                 Text(limitStatusLabel(account.status), color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1)
             }

@@ -194,6 +194,10 @@ internal fun HomeLimits(accounts: List<LimitAccount>, displayOptions: DisplayOpt
                     val meta = listOf(account.productLabel, account.accountName, account.plan, alibabaRegionLabel(account), email).filterNotNull().filter { it.isNotBlank() }.joinToString(" · ")
                     if (meta.isNotBlank()) Text(meta, color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
+                if (account.hasUnavailableAntigravityCliQuota()) {
+                    Spacer(Modifier.width(10.dp))
+                    Text(limitStatusLabel(account.status), color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                }
             }
             if (account.windows.isEmpty()) {
                 MutedCopy(appText(R.string.ui_no_quota_windows_reported_e8041, "No quota windows reported"), modifier = Modifier.padding(start = 14.dp))
