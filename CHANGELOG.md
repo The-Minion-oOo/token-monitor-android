@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## v0.103.0 r1 — 2026-12-02
+
+- Label unavailable Antigravity CLI readings in Home and Limits while retaining the last value.
+- Verify per-device quotas and consolidated signed-out status with desktop v0.103.0.
+
 ## v0.102.1 r1 — 2026-12-01
 
 - Verify resumed Goose usage by call date and the Hub's scoped title cleanup with desktop v0.102.1.
