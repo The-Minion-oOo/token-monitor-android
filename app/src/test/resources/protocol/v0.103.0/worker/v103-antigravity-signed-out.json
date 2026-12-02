@@ -1,0 +1,27 @@
+{
+  "limits": {
+    "updatedAt": "2026-12-02T09:27:25.472Z",
+    "providers": [
+      {
+        "provider": "antigravity",
+        "accountKey": "",
+        "accountLabel": "",
+        "planLabel": "",
+        "accountName": "",
+        "accountEmail": "",
+        "workspaceKind": "",
+        "status": "notConfigured",
+        "source": "cli",
+        "sourceDetail": "",
+        "updatedAt": "2026-12-02T09:27:24.784Z",
+        "windows": [],
+        "balanceUsd": null,
+        "balance": null,
+        "resetCredits": null,
+        "region": "",
+        "sourceDeviceId": "synthetic-v103-laptop",
+        "stale": false
+      }
+    ]
+  }
+}

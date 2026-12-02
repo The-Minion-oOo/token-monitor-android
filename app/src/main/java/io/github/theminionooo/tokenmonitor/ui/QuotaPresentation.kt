@@ -85,13 +85,18 @@ internal fun prioritizeAvailableLimits(providers: List<LimitAccount>): List<Limi
         .thenBy { it.index })
     .map { it.value }
 
+internal fun LimitAccount.hasUnavailableAntigravityCliQuota(): Boolean =
+    provider == "antigravity" && source == "cli" && status == "unavailable"
+
 private data class QuotaNote(val text: String, val priority: Int, val remaining: Double = 101.0, val boundary: Long = Long.MAX_VALUE)
 
 internal fun limitAttention(snapshot: HubSnapshot, now: Long): List<String> = snapshot.stats.limits.providers.flatMap { account ->
     val updated = runCatching { Instant.parse(account.updatedAt.ifBlank { snapshot.stats.limits.updatedAt }).toEpochMilli() }.getOrNull()
     val staleAfter = snapshot.stats.staleAfterMs?.takeIf { it > 0 } ?: 600_000L
     val provider = limitDisplayProvider(account).providerLabel()
-    if (updated == null || snapshot.fromCache || snapshot.stale || updated > now + 60_000L || now - updated > staleAfter) {
+    if (updated == null || snapshot.fromCache || snapshot.stale || account.hasUnavailableAntigravityCliQuota() ||
+        updated > now + 60_000L || now - updated > staleAfter
+    ) {
         listOf(QuotaNote("$provider: ${if (updated == null) "freshness unavailable" else "saved quota; refresh to confirm"}", 3))
     } else account.windows.mapNotNull { window ->
         val remaining = quotaRemainingPercent(window)

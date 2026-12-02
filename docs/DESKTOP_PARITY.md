@@ -1,7 +1,12 @@
-# Desktop parity for v0.102.1
+# Desktop parity for v0.103.0
 
-I compare Android with desktop tag `v0.102.1`, peeled commit
-`a149efa88ec0d667129a7007456beaa5cb410839`. Android reads the usage collected by desktop.
+I compare Android with desktop tag `v0.103.0`, peeled commit
+`08dfa1b3a219c7f84ce087f9f25e1d78f2117c02`. Android reads the usage collected by desktop.
+
+**Android v0.103.0 r1** marks retained Antigravity CLI readings **Unavailable**
+in Home and Limits. The updated Hub combines empty signed-out states and keeps
+actual readings separate by device. Choose the source under **Settings → AI Tool
+Limits → Antigravity → Connection** on desktop.
 
 **Android v0.102.1 r1** shows Goose usage on the dates reported by the updated
 desktop. Trends reads the existing History archive, which can retain past totals

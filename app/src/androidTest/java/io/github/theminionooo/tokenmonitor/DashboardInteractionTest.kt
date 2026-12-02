@@ -1,5 +1,6 @@
 package io.github.theminionooo.tokenmonitor
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.MaterialTheme
@@ -31,6 +32,32 @@ import java.time.LocalDate
 
 class DashboardInteractionTest {
     @get:Rule val compose = createComposeRule()
+
+    @Test fun antigravityCliQuotaShowsUnavailableWithTheLastReportedValue() {
+        var account by mutableStateOf(HubProtocolParser.decodeStats(
+            """
+            {"limits":{"providers":[
+              {"provider":"antigravity","source":"cli","accountKey":"fixture","status":"ok",
+               "windows":[{"kind":"weekly","label":"Gemini","remainingPercent":40}]}
+            ]}}
+            """.trimIndent()
+        ).limits.providers.single())
+        val options = DisplayOptions()
+        compose.setContent {
+            MaterialTheme {
+                Column {
+                    HomeLimits(listOf(account), options)
+                    LimitAccountRow(account, options)
+                }
+            }
+        }
+        compose.onAllNodesWithText("40% left").assertCountEquals(2)
+        compose.onNodeWithText("Unavailable").assertDoesNotExist()
+
+        compose.runOnIdle { account = account.copy(status = "unavailable") }
+        compose.onAllNodesWithText("Unavailable").assertCountEquals(2)
+        compose.onAllNodesWithText("40% left").assertCountEquals(2)
+    }
 
     @Test fun modelsSearchUsesDisplayedNamesAndKeepsPeriodTotals() {
         val usage = UsagePeriod(

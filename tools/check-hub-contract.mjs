@@ -1,3 +1,4 @@
+import { checkV103Reads } from "./check-v103-contract.mjs";
 import { checkV1021Reads } from "./check-v1021-contract.mjs";
 import { checkV102Reads } from "./check-v102-contract.mjs";
 import { checkV101Reads } from "./check-v101-contract.mjs";
@@ -418,7 +419,8 @@ async function isolatedContract(source, output, upstream) {
             { label: "Gemini Pro", modelId: "gemini-pro", remainingFraction: null },
             { label: "Gemini Flash", modelId: "gemini-flash", remainingFraction: 0 },
         ]);
-        const antigravity = await fetchAntigravityLimits({}, { now: () => Date.parse(now),
+        const antigravity = await fetchAntigravityLimits({ antigravityQuotaSource: "auto" }, { now: () => Date.parse(now),
+            antigravityCliQuota: async () => null,
             antigravityProbe: async () => ({ accountPlan: "Pro", windows: pools.map(pool => ({
                 kind: "weekly", name: pool.name, remainingFraction: pool.remainingFraction,
                 showMeter: Number.isFinite(pool.remainingFraction),
@@ -744,6 +746,7 @@ async function isolatedContract(source, output, upstream) {
             await projectsHub.stop();
         }
         Object.assign(responses, await checkV102Reads(uploadRequest, now, source));
+        Object.assign(responses, await checkV103Reads(uploadRequest, now, source));
         await checkV081Streams(require, source, output, upstream);
         await checkV092WorkerRecovery(require, source, output);
         await mkdir(output, { recursive: true });

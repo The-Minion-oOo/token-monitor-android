@@ -2,8 +2,10 @@
 
 ## Version rule
 
-Android v0.102.1 r1 targets desktop tag `v0.102.1`, peeled commit
-`a149efa88ec0d667129a7007456beaa5cb410839`, in Gradle and `upstream.json`.
+Android v0.103.0 r1 targets desktop tag `v0.103.0`, peeled commit
+`08dfa1b3a219c7f84ce087f9f25e1d78f2117c02`, in Gradle and `upstream.json`.
+I checked Antigravity CLI readings, retained unavailable quota and consolidation of
+empty sign-in rows on both released Hubs.
 I checked the released Goose scanner's call dates and verified daily attribution
 and shared-title cleanup on the released Node and Worker Hubs.
 I checked Antigravity context, Amp usage, and the reported Codex Work model on both released Hubs. The earlier Antigravity activity and compact-upload checks still run.
