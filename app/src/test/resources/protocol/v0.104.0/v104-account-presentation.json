@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "version": 1,
+  "revision": 2,
+  "updatedAt": "2026-12-03T14:30:56.295Z",
+  "value": {
+    "antigravity": {
+      "labels": {
+        "sha256:5bed21e44a613138d841f4eda0489c4edc1cb7dab60c9c89d2af08ecffce3311": "Synthetic laptop"
+      },
+      "order": [
+        "sha256:5bed21e44a613138d841f4eda0489c4edc1cb7dab60c9c89d2af08ecffce3311"
+      ],
+      "planLabels": {
+        "sha256:5bed21e44a613138d841f4eda0489c4edc1cb7dab60c9c89d2af08ecffce3311": "Google AI Pro"
+      }
+    },
+    "deepseek": {
+      "labels": {
+        "demo-personal": "Personal",
+        "demo-work": "Work"
+      },
+      "order": [
+        "demo-work",
+        "demo-personal"
+      ]
+    },
+    "factory": {
+      "labels": {
+        "factory-team": "Team",
+        "factory-solo": "Solo"
+      },
+      "order": [
+        "factory-solo",
+        "factory-team"
+      ]
+    }
+  }
+}

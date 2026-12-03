@@ -1,0 +1,226 @@
+{
+  "periods": {
+    "today": {
+      "clients": {
+        "codex": 25,
+        "junie": 70,
+        "opencodereview": 60,
+        "grok": 30,
+        "workbuddy": 20,
+        "catpaw": 10,
+        "antigravity": 460,
+        "kiro": 20,
+        "claude": 305,
+        "amp": 31,
+        "mistral": 520,
+        "devin": 100
+      },
+      "clientModels": {
+        "antigravity": {
+          "gemini-4-neon": 140
+        },
+        "devin": {
+          "synthetic-devin-model": 100
+        },
+        "mistral": {
+          "synthetic-v104-vibe-model": 200
+        }
+      },
+      "models": {
+        "synthetic-vibe-model": 320,
+        "gemini-4-neon": 140,
+        "synthetic-devin-model": 100,
+        "synthetic-v104-vibe-model": 200
+      },
+      "sessions": {
+        "antigravity:v104-agy-old": {
+          "client": "antigravity",
+          "sessionId": "v104-agy-old",
+          "totalTokens": 100,
+          "costUsd": 0,
+          "messageCount": 0,
+          "inputTokens": 80,
+          "outputTokens": 20,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "reasoningTokens": 0,
+          "timedOutputTokens": 0,
+          "timedDurationMs": 0,
+          "startedAt": "",
+          "lastUsedAt": "",
+          "contextTokens": 0,
+          "contextWindow": 0,
+          "projectId": "",
+          "projectLabel": "",
+          "title": "",
+          "sessionKind": "",
+          "models": {
+            "gemini-4-neon": 100
+          },
+          "modelCosts": {},
+          "providers": {},
+          "modelTokenComponents": {
+            "gemini-4-neon": {
+              "totalTokens": 100,
+              "inputTokens": 80,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "outputTokens": 20
+            }
+          }
+        },
+        "antigravity:v104-agy-new": {
+          "client": "antigravity",
+          "sessionId": "v104-agy-new",
+          "totalTokens": 40,
+          "costUsd": 0,
+          "messageCount": 0,
+          "inputTokens": 35,
+          "outputTokens": 5,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "reasoningTokens": 0,
+          "timedOutputTokens": 0,
+          "timedDurationMs": 0,
+          "startedAt": "",
+          "lastUsedAt": "",
+          "contextTokens": 0,
+          "contextWindow": 0,
+          "projectId": "",
+          "projectLabel": "",
+          "title": "",
+          "sessionKind": "",
+          "models": {
+            "gemini-4-neon": 40
+          },
+          "modelCosts": {},
+          "providers": {},
+          "modelTokenComponents": {
+            "gemini-4-neon": {
+              "totalTokens": 40,
+              "inputTokens": 35,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "outputTokens": 5
+            }
+          }
+        },
+        "devin:v104-devin-cli": {
+          "client": "devin",
+          "sessionId": "v104-devin-cli",
+          "totalTokens": 75,
+          "costUsd": 0,
+          "messageCount": 0,
+          "inputTokens": 60,
+          "outputTokens": 15,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "reasoningTokens": 0,
+          "timedOutputTokens": 0,
+          "timedDurationMs": 0,
+          "startedAt": "",
+          "lastUsedAt": "",
+          "contextTokens": 0,
+          "contextWindow": 0,
+          "projectId": "",
+          "projectLabel": "",
+          "title": "",
+          "sessionKind": "",
+          "models": {
+            "synthetic-devin-model": 75
+          },
+          "modelCosts": {},
+          "providers": {},
+          "modelTokenComponents": {
+            "synthetic-devin-model": {
+              "totalTokens": 75,
+              "inputTokens": 60,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "outputTokens": 15
+            }
+          }
+        },
+        "devin:v104-devin-desktop": {
+          "client": "devin",
+          "sessionId": "v104-devin-desktop",
+          "totalTokens": 25,
+          "costUsd": 0,
+          "messageCount": 0,
+          "inputTokens": 20,
+          "outputTokens": 5,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "reasoningTokens": 0,
+          "timedOutputTokens": 0,
+          "timedDurationMs": 0,
+          "startedAt": "",
+          "lastUsedAt": "",
+          "contextTokens": 0,
+          "contextWindow": 0,
+          "projectId": "",
+          "projectLabel": "",
+          "title": "",
+          "sessionKind": "",
+          "models": {
+            "synthetic-devin-model": 25
+          },
+          "modelCosts": {},
+          "providers": {},
+          "modelTokenComponents": {
+            "synthetic-devin-model": {
+              "totalTokens": 25,
+              "inputTokens": 20,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "outputTokens": 5
+            }
+          }
+        },
+        "mistral:v104-vibe-dated": {
+          "client": "mistral",
+          "sessionId": "v104-vibe-dated",
+          "totalTokens": 200,
+          "costUsd": 0,
+          "messageCount": 0,
+          "inputTokens": 100,
+          "outputTokens": 100,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "reasoningTokens": 30,
+          "timedOutputTokens": 0,
+          "timedDurationMs": 0,
+          "startedAt": "",
+          "lastUsedAt": "",
+          "contextTokens": 0,
+          "contextWindow": 0,
+          "projectId": "",
+          "projectLabel": "",
+          "title": "",
+          "sessionKind": "",
+          "models": {
+            "synthetic-v104-vibe-model": 200
+          },
+          "modelCosts": {},
+          "providers": {},
+          "modelTokenComponents": {
+            "synthetic-v104-vibe-model": {
+              "totalTokens": 200,
+              "inputTokens": 100,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "outputTokens": 100
+            }
+          }
+        }
+      }
+    },
+    "allTime": {
+      "models": {
+        "gemini-4-neon": 140,
+        "synthetic-devin-model": 100,
+        "synthetic-v104-vibe-model": 250
+      }
+    }
+  }
+}

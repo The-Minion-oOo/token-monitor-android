@@ -15,16 +15,17 @@ import org.junit.Test
 
 class DesktopV088Test {
     @Test fun `saved released fixtures retain separate products currencies and client usage`() {
-        checkRelease { name -> javaClass.getResource("/protocol/v0.88.0/$name.json")!!.readText() }
+        checkRelease(expectedMistralTokens = 30, expectedTotalTokens = 125) { name -> javaClass.getResource("/protocol/v0.88.0/$name.json")!!.readText() }
     }
 
     @Test fun `actual released Node and Worker reads reach Android`() {
         val directory = System.getenv("TOKEN_MONITOR_CONTRACT_DIR")
         assumeTrue("Supply responses from the pinned Hub contract harness", !directory.isNullOrBlank())
-        checkRelease { name -> File(directory!!, "$name.json").readText() }
+        // Released collectors include Vibe reasoning starting in desktop v0.104.0.
+        checkRelease(expectedMistralTokens = 35, expectedTotalTokens = 130) { name -> File(directory!!, "$name.json").readText() }
     }
 
-    private fun checkRelease(read: (String) -> String) {
+    private fun checkRelease(expectedMistralTokens: Long, expectedTotalTokens: Long, read: (String) -> String) {
         val labels = Json.parseToJsonElement(read("new-client-labels")).jsonObject
         for (id in listOf("mistral", "prime-agent", "jcode", "copilot")) {
             assertEquals(labels.getValue(id).jsonPrimitive.content, id.displayName())
@@ -76,7 +77,8 @@ class DesktopV088Test {
             assertNull(code.spend)
             assertTrue(providers("minimax-stale-account").any { it.status == "unavailable" && it.windows.isEmpty() })
             val today = HubProtocolParser.decodeStats(response("new-clients")).periods.getValue("today")
-            assertEquals(125L, today.totalTokens)
+            assertEquals(expectedTotalTokens, today.totalTokens)
+            assertEquals(expectedMistralTokens, today.clients.getValue("mistral"))
             assertEquals(35L, today.clients.getValue("jcode"))
             assertEquals(25L, today.sessions.single { it.client == "jcode" }.outputTokens)
         }

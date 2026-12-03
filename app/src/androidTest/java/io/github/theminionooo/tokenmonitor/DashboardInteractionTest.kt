@@ -33,6 +33,34 @@ import java.time.LocalDate
 class DashboardInteractionTest {
     @get:Rule val compose = createComposeRule()
 
+    @Test fun sharedAntigravityCliPlanLabelAppearsAndClearsInHomeAndLimits() {
+        fun reading(plan: String) = HubProtocolParser.decodeStats(
+            """
+            {"limits":{"providers":[
+              {"provider":"antigravity","source":"cli","accountKey":"fixture","status":"ok","planLabel":"$plan",
+               "windows":[{"kind":"weekly","label":"Gemini","remainingPercent":75}]}
+            ]}}
+            """.trimIndent()
+        ).limits.providers.single()
+
+        var account by mutableStateOf(reading("Google AI Pro"))
+        val options = DisplayOptions()
+        compose.setContent {
+            MaterialTheme {
+                Column {
+                    HomeLimits(listOf(account), options)
+                    LimitAccountRow(account, options)
+                }
+            }
+        }
+        compose.onAllNodesWithText("Google AI Pro", substring = true).assertCountEquals(2)
+        compose.onAllNodesWithText("75% left").assertCountEquals(2)
+
+        compose.runOnIdle { account = reading("") }
+        compose.onNodeWithText("Google AI Pro", substring = true).assertDoesNotExist()
+        compose.onAllNodesWithText("75% left").assertCountEquals(2)
+    }
+
     @Test fun antigravityCliQuotaShowsUnavailableWithTheLastReportedValue() {
         var account by mutableStateOf(HubProtocolParser.decodeStats(
             """

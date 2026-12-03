@@ -1,0 +1,83 @@
+{
+  "limits": {
+    "providers": [
+      {
+        "provider": "antigravity",
+        "accountKey": "sha256:500bccd978ac601bbc8c16e207bcfff9932af9139dbb9703950ca5908bd9e086",
+        "accountLabel": "",
+        "planLabel": "",
+        "accountName": "",
+        "accountEmail": "",
+        "workspaceKind": "",
+        "status": "unavailable",
+        "source": "cli",
+        "sourceDetail": "cli",
+        "updatedAt": "2026-12-03T14:30:57.275Z",
+        "windows": [
+          {
+            "kind": "weekly",
+            "label": "Gemini weekly",
+            "used": null,
+            "limit": null,
+            "remaining": null,
+            "usedPercent": 100,
+            "remainingPercent": 0,
+            "resetsAt": "2026-12-04T14:30:57.275Z",
+            "windowMinutes": 10080,
+            "resetDescription": "",
+            "detail": "",
+            "currency": null,
+            "showMeter": true
+          }
+        ],
+        "balanceUsd": null,
+        "balance": null,
+        "resetCredits": null,
+        "region": "",
+        "sourceDeviceId": "synthetic-v103-desktop",
+        "stale": false
+      },
+      {
+        "provider": "antigravity",
+        "accountKey": "sha256:5bed21e44a613138d841f4eda0489c4edc1cb7dab60c9c89d2af08ecffce3311",
+        "accountLabel": "",
+        "planLabel": "Google AI Pro",
+        "accountName": "",
+        "accountEmail": "",
+        "workspaceKind": "",
+        "status": "ok",
+        "source": "cli",
+        "sourceDetail": "cli",
+        "updatedAt": "2026-12-03T14:30:57.275Z",
+        "windows": [
+          {
+            "kind": "weekly",
+            "label": "Gemini weekly",
+            "used": null,
+            "limit": null,
+            "remaining": null,
+            "usedPercent": 25,
+            "remainingPercent": 75,
+            "resetsAt": "2026-12-04T14:30:57.275Z",
+            "windowMinutes": 10080,
+            "resetDescription": "",
+            "detail": "",
+            "currency": null,
+            "showMeter": true
+          }
+        ],
+        "balanceUsd": null,
+        "balance": null,
+        "resetCredits": null,
+        "region": "",
+        "sourceDeviceId": "synthetic-v103-laptop",
+        "stale": false
+      }
+    ]
+  },
+  "syncSettingsRevisions": {
+    "modelAliases": 1,
+    "customPricing": 0,
+    "limitAccountPresentation": 2
+  }
+}

@@ -1,7 +1,12 @@
-# Desktop parity for v0.103.0
+# Desktop parity for v0.104.0
 
-I compare Android with desktop tag `v0.103.0`, peeled commit
-`08dfa1b3a219c7f84ce087f9f25e1d78f2117c02`. Android reads the usage collected by desktop.
+I compare Android with desktop tag `v0.104.0`, peeled commit
+`e33f3411811400931b71f57d98d992a7da9659ed`. Android reads the usage collected by desktop.
+
+**Android v0.104.0 r1** reads shared Antigravity CLI plan labels in Home and
+Limits and follows the Hub's updated Devin, Gemini 4 and Mistral Vibe usage.
+Edit the plan label under **Settings → AI Tool Limits → Antigravity** on desktop
+after updating the Hub or Worker and the connected desktops.
 
 **Android v0.103.0 r1** marks retained Antigravity CLI readings **Unavailable**
 in Home and Limits. The updated Hub combines empty signed-out states and keeps
