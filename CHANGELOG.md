@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## v0.104.0 r1 — 2026-12-03
+
+- Show shared Antigravity CLI plan labels from desktop v0.104.0.
+- Verify Devin usage, Gemini 4 model names, and Mistral Vibe reasoning and day totals.
+
 ## v0.103.0 r1 — 2026-12-02
 
 - Label unavailable Antigravity CLI readings in Home and Limits while retaining the last value.

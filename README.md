@@ -16,7 +16,7 @@
 <p align="center">
   <a href="https://github.com/The-Minion-oOo/token-monitor-android/actions/workflows/android.yml"><img alt="Android checks" src="https://github.com/The-Minion-oOo/token-monitor-android/actions/workflows/android.yml/badge.svg?branch=main"></a>
   <img alt="Android 8 or newer" src="https://img.shields.io/badge/Android-8%2B-6fa79b?style=flat-square&logo=android&logoColor=10221c">
-  <img alt="Desktop baseline v0.103.0" src="https://img.shields.io/badge/Desktop-v0.103.0-73bdf5?style=flat-square">
+  <img alt="Desktop baseline v0.104.0" src="https://img.shields.io/badge/Desktop-v0.104.0-73bdf5?style=flat-square">
   <img alt="Kotlin and Compose" src="https://img.shields.io/badge/Kotlin-Compose-ff9c72?style=flat-square&logo=kotlin&logoColor=white">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-b39cff?style=flat-square"></a>
   <a href="https://github.com/The-Minion-oOo/token-monitor-android/releases"><img alt="Public release asset downloads (dated snapshot)" src="docs/images/downloads-badge.svg"></a>
@@ -28,9 +28,9 @@
 
 ## The desktop dashboard, made mobile
 
-**New in v0.103.0 r1:** Home and Limits label the last Antigravity CLI quota **Unavailable** when desktop can’t refresh it.
-To keep linked Google quotas updating, select **Auto** or **Linked accounts only** on desktop.
-[Release notes](docs/releases/android-v0.103.0-r1.md).
+**New in v0.104.0 r1:** Home and Limits show the shared Antigravity CLI plan label set on desktop.
+Usage and Trends follow the updated Devin, Gemini 4 and Mistral Vibe readings.
+[Release notes](docs/releases/android-v0.104.0-r1.md).
 
 **Also included:** smaller live updates through the released v4 Hub stream,
 session reasoning effort and personal Volcengine quotas. Muse and Ollama
@@ -239,12 +239,12 @@ phone; it does not erase the local snapshot cache or change desktop consent.
 
 | | |
 | --- | --- |
-| Current release | [Android v0.103.0 r1](https://github.com/The-Minion-oOo/token-monitor-android/releases/tag/android-v0.103.0-r1) (`1030001`) |
-| Desktop baseline | [Token Monitor v0.103.0](https://github.com/Javis603/token-monitor/releases/tag/v0.103.0) |
+| Current release | [Android v0.104.0 r1](https://github.com/The-Minion-oOo/token-monitor-android/releases/tag/android-v0.104.0-r1) (`1040001`) |
+| Desktop baseline | [Token Monitor v0.104.0](https://github.com/Javis603/token-monitor/releases/tag/v0.104.0) |
 | Minimum Android version | Android 8.0 |
 
 I checked the released Node and Worker Hubs and upgraded in place from
-v0.102.1 r1 on an Android 8 emulator. [Validation](docs/VALIDATION.md).
+v0.103.0 r1 on an Android 8 emulator. [Validation](docs/VALIDATION.md).
 
 Android-only updates increment the release revision while keeping the verified
 desktop version. [Upstream pin](upstream.json) · [Release notes](CHANGELOG.md)
