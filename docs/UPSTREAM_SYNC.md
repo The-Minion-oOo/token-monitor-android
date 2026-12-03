@@ -2,8 +2,10 @@
 
 ## Version rule
 
-Android v0.103.0 r1 targets desktop tag `v0.103.0`, peeled commit
-`08dfa1b3a219c7f84ce087f9f25e1d78f2117c02`, in Gradle and `upstream.json`.
+Android v0.104.0 r1 targets desktop tag `v0.104.0`, peeled commit
+`e33f3411811400931b71f57d98d992a7da9659ed`, in Gradle and `upstream.json`.
+I checked shared Antigravity CLI plans, Devin usage, Gemini 4 model names and
+Mistral Vibe totals on both released Hubs.
 I checked Antigravity CLI readings, retained unavailable quota and consolidation of
 empty sign-in rows on both released Hubs.
 I checked the released Goose scanner's call dates and verified daily attribution

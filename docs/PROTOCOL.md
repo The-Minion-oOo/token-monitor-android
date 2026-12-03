@@ -12,7 +12,7 @@ This Android app treats the desktop Hub as an external, read-only protocol.
 
 ## Verified baseline
 
-The verified baseline is upstream Token Monitor **v0.103.0**, released 2026-12-02 UTC.
+The verified baseline is upstream Token Monitor **v0.104.0**, released 2026-12-03 UTC.
 I check each release against the `Javis603/token-monitor` tag recorded in
 `upstream.json`; that tag, not a local checkout, is the protocol reference.
 
@@ -53,7 +53,7 @@ write, or device deletion endpoints.
 
 ## Cloudflare Worker
 
-I also exercise `worker/src/index.js` from the same pinned v0.103.0 commit locally.
+I also exercise `worker/src/index.js` from the same pinned v0.104.0 commit locally.
 Its snapshot read routes use the same Bearer authentication and unauthenticated Hub
 identity check. Stream-v2 negotiates the same `snapshot`, complete `stats` and
 compact `freshness` envelopes. Ingest changes may produce freshness-only events;
@@ -773,3 +773,14 @@ They keep reported CLI quotas separate by reporting device, including a real
 zero remaining, and may keep a last reported window when its status is
 `unavailable`. Android reads the existing `limits.providers` fields.
 Home and Limits label that retained CLI reading **Unavailable**.
+
+## Desktop v0.104.0
+
+The updated Hub and Worker apply the shared Antigravity CLI plan label to the
+existing `planLabel` field. Home and Limits use that field, including a cleared
+label, while account names and order still come from the presentation document.
+
+I checked that Devin CLI and Desktop usage share the `devin` client, older
+Antigravity route names roll into their Gemini 4 models, and Vibe reasoning is
+included in reported output. The desktop keeps undated Vibe usage in its
+unrestricted total until it has a date. Trends reads the dated History reports.

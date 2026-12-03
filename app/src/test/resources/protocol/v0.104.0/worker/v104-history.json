@@ -1,0 +1,62 @@
+{
+  "daily": [
+    {
+      "date": "2026-12-03",
+      "tokens": 440,
+      "cost": 0,
+      "messages": 0,
+      "activeTimeMs": 0,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "outputTokens": 145,
+      "unclassifiedTokens": 0,
+      "tokenComponentsAvailable": true,
+      "perClient": {
+        "antigravity": {
+          "tokens": 140,
+          "cost": 0,
+          "messages": 0,
+          "outputTokens": 25,
+          "unclassifiedTokens": 0
+        },
+        "devin": {
+          "tokens": 100,
+          "cost": 0,
+          "messages": 0,
+          "outputTokens": 20,
+          "unclassifiedTokens": 0
+        },
+        "mistral": {
+          "tokens": 200,
+          "cost": 0,
+          "messages": 0,
+          "outputTokens": 100,
+          "unclassifiedTokens": 0
+        }
+      },
+      "perModel": {
+        "gemini-4-neon": {
+          "tokens": 140,
+          "cost": 0,
+          "outputTokens": 25,
+          "unclassifiedTokens": 0
+        },
+        "synthetic-devin-model": {
+          "tokens": 100,
+          "cost": 0,
+          "outputTokens": 20,
+          "unclassifiedTokens": 0
+        },
+        "synthetic-v104-vibe-model": {
+          "tokens": 200,
+          "cost": 0,
+          "outputTokens": 100,
+          "unclassifiedTokens": 0
+        }
+      },
+      "tokenIntensity": 4,
+      "costIntensity": 0,
+      "intensity": 0
+    }
+  ]
+}
