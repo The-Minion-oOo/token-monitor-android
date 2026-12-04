@@ -9,9 +9,9 @@
 
 ## 近期更新
 
-当前版本为 **v0.104.0 r1**。首页和额度页显示在桌面端设置的 Antigravity CLI 共享套餐标签。
-用量和趋势页使用更新后的 Devin、Gemini 4 和 Mistral Vibe 数据。
-[版本说明](docs/releases/android-v0.104.0-r1.md)。
+当前版本为 **v0.105.0 r1**。状态页恢复显示 MiniMax 国际版的故障和恢复消息。
+MiniMax 中国版仍有独立的状态条目。
+[版本说明](docs/releases/android-v0.105.0-r1.md)。
 
 继续支持 v4 增量实时更新、会话推理强度和火山引擎个人套餐额度。
 以下语言、付款和显示功能继续保留。
