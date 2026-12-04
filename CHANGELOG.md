@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## v0.105.0 r1 — 2026-12-04
+
+- Restore MiniMax International service status using the official Atom feed.
+- Verify Android compatibility with desktop v0.105.0.
+
 ## v0.104.0 r1 — 2026-12-03
 
 - Show shared Antigravity CLI plan labels from desktop v0.104.0.

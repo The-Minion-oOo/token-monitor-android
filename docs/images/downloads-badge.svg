@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="118" height="20" viewBox="0 0 118 20" role="img" aria-labelledby="title">
-  <title id="title">763 public GitHub release asset downloads as of December 3, 2026</title>
+  <title id="title">774 public GitHub release asset downloads as of December 4, 2026</title>
   <path fill="#555" d="M0 0h70v20H0z"/>
   <path fill="#73bdf5" d="M70 0h48v20H70z"/>
   <g font-family="Verdana, DejaVu Sans, sans-serif" font-size="11" text-anchor="middle">
     <text x="35" y="14" fill="#fff">Downloads</text>
-    <text x="94" y="14" fill="#10221c">763</text>
+    <text x="94" y="14" fill="#10221c">774</text>
   </g>
 </svg>
