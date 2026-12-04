@@ -1,3 +1,4 @@
+import { checkV105MiniMaxStatus } from "./check-v105-status.mjs";
 import { checkV104Reads } from "./check-v104-contract.mjs";
 import { checkV103Reads } from "./check-v103-contract.mjs";
 import { checkV1021Reads } from "./check-v1021-contract.mjs";
@@ -692,6 +693,7 @@ async function isolatedContract(source, output, upstream) {
         Object.assign(limitChecks.cases, v087.cases);
         Object.assign(responses, v087.responses);
         responses["service-status.json"] = checkV087Status(require);
+        responses["v105-minimax-status.json"] = checkV105MiniMaxStatus(require);
         const uploadRequest = (name, authenticated = true, init = {}) => fetch(`${base}/api/${name}`, {
             ...init, redirect: "error", signal: AbortSignal.timeout(5000),
             headers: { ...(authenticated ? { Authorization: `Bearer ${secret}` } : {}), ...init.headers },

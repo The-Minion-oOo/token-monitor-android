@@ -1,0 +1,46 @@
+[
+  {
+    "id": "minimax-intl",
+    "summaryUrl": "https://status.minimax.io/feed.atom",
+    "format": "atom-feed",
+    "body": "<feed xmlns=\"http://www.w3.org/2005/Atom\"><entry><title>Earlier issue</title><updated>2026-12-03T10:00:00+08:00</updated><summary type=\"html\">&lt;p&gt;&lt;strong&gt;Status:&lt;/strong&gt; resolved&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Affected components:&lt;/strong&gt; API&lt;/p&gt;</summary></entry><entry><title>International API outage</title><updated>2026-12-04T10:00:00+08:00</updated><summary type=\"html\">&lt;p&gt;&lt;strong&gt;Status:&lt;/strong&gt; monitoring&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Affected components:&lt;/strong&gt; API&lt;/p&gt;</summary></entry></feed>",
+    "health": "outage",
+    "description": "International API outage",
+    "affectedComponents": 1,
+    "incidentCount": 1,
+    "maintenanceCount": 0
+  },
+  {
+    "id": "minimax-intl",
+    "summaryUrl": "https://status.minimax.io/feed.atom",
+    "format": "atom-feed",
+    "body": "<feed xmlns=\"http://www.w3.org/2005/Atom\"><entry><title>Earlier issue</title><updated>2026-12-03T10:00:00+08:00</updated><summary type=\"html\">&lt;p&gt;&lt;strong&gt;Status:&lt;/strong&gt; resolved&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Affected components:&lt;/strong&gt; API&lt;/p&gt;</summary></entry></feed>",
+    "health": "ok",
+    "description": "All Systems Operational",
+    "affectedComponents": 0,
+    "incidentCount": 0,
+    "maintenanceCount": 0
+  },
+  {
+    "id": "minimax-intl",
+    "summaryUrl": "https://status.minimax.io/feed.atom",
+    "format": "atom-feed",
+    "body": "<html>Unavailable</html>",
+    "health": "unknown",
+    "description": "Unable to check status",
+    "affectedComponents": 0,
+    "incidentCount": 0,
+    "maintenanceCount": 0
+  },
+  {
+    "id": "minimax",
+    "summaryUrl": "https://status.minimaxi.com/api/v2/summary.json",
+    "format": "statuspage",
+    "body": "{\"status\":{\"indicator\":\"none\"},\"components\":[],\"incidents\":[]}",
+    "health": "ok",
+    "description": "Unknown",
+    "affectedComponents": 0,
+    "incidentCount": 0,
+    "maintenanceCount": 0
+  }
+]

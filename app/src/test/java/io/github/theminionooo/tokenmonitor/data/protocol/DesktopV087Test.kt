@@ -23,10 +23,10 @@ class DesktopV087Test {
     @Test fun `pinned desktop Node Hub and Worker responses reach Android`() {
         val directory = System.getenv("TOKEN_MONITOR_CONTRACT_DIR")
         assumeTrue("Run the pinned Hub contract harness to supply responses", !directory.isNullOrBlank())
-        checkRelease { name -> File(directory!!, "$name.json").readText() }
+        checkRelease(currentCatalog = true) { name -> File(directory!!, "$name.json").readText() }
     }
 
-    private fun checkRelease(read: (String) -> String) {
+    private fun checkRelease(currentCatalog: Boolean = false, read: (String) -> String) {
         for (prefix in listOf("", "worker/")) {
             fun response(name: String) = read("$prefix$name")
             val snapshot = HubProtocolParser.decodeSnapshot(response("health"), response("stats"),
@@ -61,7 +61,10 @@ class DesktopV087Test {
         val status = Json.parseToJsonElement(read("service-status")).jsonObject
         val providers = status.getValue("providers").jsonArray
         assertEquals(providers.size, serviceStatusProviders.size)
-        for ((entry, provider) in providers.zip(serviceStatusProviders)) {
+        for ((entry, current) in providers.zip(serviceStatusProviders)) {
+            val provider = if (!currentCatalog && current.id == "minimax-intl") {
+                current.copy(summaryUrl = "https://status.minimax.io/api/v2/summary.json", format = ServiceStatusFormat.Statuspage)
+            } else current
             val row = entry.jsonObject
             assertEquals(row.getValue("id").jsonPrimitive.content, provider.id)
             assertEquals(row.getValue("label").jsonPrimitive.content, provider.label)

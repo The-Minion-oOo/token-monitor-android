@@ -1,7 +1,12 @@
-# Desktop parity for v0.104.0
+# Desktop parity for v0.105.0
 
-I compare Android with desktop tag `v0.104.0`, peeled commit
-`e33f3411811400931b71f57d98d992a7da9659ed`. Android reads the usage collected by desktop.
+I compare Android with desktop tag `v0.105.0`, peeled commit
+`9c63e554b7e901b27e4487b86364e349fdf20455`. Android reads the usage collected by desktop.
+
+**Android v0.105.0 r1** uses the official MiniMax International feed in Status.
+MiniMax China keeps its own status and display settings. Edge Dock quota history
+uses observations stored on the desktop, while Android reads current quota windows
+from the Hub.
 
 **Android v0.104.0 r1** reads shared Antigravity CLI plan labels in Home and
 Limits and follows the Hub's updated Devin, Gemini 4 and Mistral Vibe usage.

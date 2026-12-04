@@ -271,7 +271,18 @@ class DashboardInteractionTest {
 
     @Test fun serviceStatusScrollsToBothMiniMaxRegionsAndOpensTheSelectedPage() {
         val providers = serviceStatusProviders.map { provider ->
-            summarizeServiceProvider(provider, """{"status":{"indicator":"none"}}""", 0)
+            val body = if (provider.id == "minimax-intl") {
+                """
+                <feed xmlns="http://www.w3.org/2005/Atom"><entry>
+                    <title>International API outage</title>
+                    <updated>2026-12-04T10:00:00Z</updated>
+                    <summary type="html">&lt;strong&gt;Status:&lt;/strong&gt; monitoring</summary>
+                </entry></feed>
+                """.trimIndent()
+            } else {
+                """{"status":{"indicator":"none"}}"""
+            }
+            summarizeServiceProvider(provider, body, 0)
         }
         val status = ServiceStatusState(snapshot = ServiceStatusSnapshot(providers, 0))
         var openedPage = ""
@@ -292,6 +303,8 @@ class DashboardInteractionTest {
             compose.onNodeWithText(label).assertIsDisplayed().performClick()
             compose.runOnIdle { assertEquals(page, openedPage) }
         }
+        list.performScrollToNode(hasText("International API outage"))
+        compose.onNodeWithText("International API outage").assertIsDisplayed()
     }
 
     private fun metricSession() = SessionUsage("metrics", "Private planning title", "codex", "Example", 100, 1.0,

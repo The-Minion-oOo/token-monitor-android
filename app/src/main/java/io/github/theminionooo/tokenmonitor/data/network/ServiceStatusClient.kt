@@ -98,7 +98,7 @@ internal val deepseekStatusProvider = ServiceStatusProvider(
     "deepseek", "DeepSeek", "https://status.deepseek.com", "https://status.deepseek.com/feed.atom", ServiceStatusFormat.Atom,
 )
 
-// Public provider endpoints from the desktop v0.87.0 Status catalog.
+// Public provider endpoints from the released desktop Status catalog.
 internal val serviceStatusProviders = listOf(
     statuspage("claude", "Claude", "https://status.claude.com"),
     statuspage("openai", "OpenAI", "https://status.openai.com"),
@@ -111,7 +111,10 @@ internal val serviceStatusProviders = listOf(
     deepseekStatusProvider,
     statuspage("devin", "Devin", "https://www.devinstatus.com"),
     statuspage("minimax", "MiniMax (China)", "https://status.minimaxi.com"),
-    statuspage("minimax-intl", "MiniMax (International)", "https://status.minimax.io"),
+    ServiceStatusProvider(
+        "minimax-intl", "MiniMax (International)", "https://status.minimax.io",
+        "https://status.minimax.io/feed.atom", ServiceStatusFormat.Atom,
+    ),
 )
 
 private fun statuspage(id: String, label: String, pageUrl: String, componentIds: Set<String> = emptySet()) =
