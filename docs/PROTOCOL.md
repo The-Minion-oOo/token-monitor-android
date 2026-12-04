@@ -12,7 +12,7 @@ This Android app treats the desktop Hub as an external, read-only protocol.
 
 ## Verified baseline
 
-The verified baseline is upstream Token Monitor **v0.104.0**, released 2026-12-03 UTC.
+The verified baseline is upstream Token Monitor **v0.105.0**, released 2026-12-04 UTC.
 I check each release against the `Javis603/token-monitor` tag recorded in
 `upstream.json`; that tag, not a local checkout, is the protocol reference.
 
@@ -53,7 +53,7 @@ write, or device deletion endpoints.
 
 ## Cloudflare Worker
 
-I also exercise `worker/src/index.js` from the same pinned v0.104.0 commit locally.
+I also exercise `worker/src/index.js` from the same pinned v0.105.0 commit locally.
 Its snapshot read routes use the same Bearer authentication and unauthenticated Hub
 identity check. Stream-v2 negotiates the same `snapshot`, complete `stats` and
 compact `freshness` envelopes. Ingest changes may produce freshness-only events;
@@ -784,3 +784,14 @@ I checked that Devin CLI and Desktop usage share the `devin` client, older
 Antigravity route names roll into their Gemini 4 models, and Vibe reasoning is
 included in reported output. The desktop keeps undated Vibe usage in its
 unrestricted total until it has a date. Trends reads the dated History reports.
+
+## Desktop v0.105.0
+
+I verified the existing snapshot and stream reads against the released Node
+and Worker Hubs. The Edge Dock's quota history uses desktop-local observations.
+Android Limits continues to read the Hub's current quota windows.
+
+The Status screen reads MiniMax International from its public Atom feed.
+MiniMax China reads its Statuspage summary. The two regions keep separate
+status rows and display preferences. These public reads run while the Status
+screen is visible.
