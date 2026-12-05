@@ -649,4 +649,10 @@
     <string name="ui_projects_all_time_incomplete">Hub স্ন্যাপশটে সব সময়ের কিছু প্রকল্পের বিবরণ নেই।</string>
     <string name="ui_search_models">মডেল খুঁজুন</string>
     <string name="ui_no_models_match_search">আপনার অনুসন্ধানের সঙ্গে কোনো মডেল মেলেনি।</string>
+    <string name="pairing_qr_invalid">এই Hub পেয়ারিং QR সমর্থিত নয়। অন্য কোড চেষ্টা করুন অথবা নিচে তথ্য লিখুন।</string>
+    <string name="pairing_qr_review">এই Hub-এ সংযুক্ত করবেন?</string>
+    <string name="pairing_qr_local">সংযোগ করলে ব্যক্তিগত নেটওয়ার্কে এই Hub অ্যাক্সেসের অনুমতি দেওয়া হয়।</string>
+    <string name="pairing_qr_internet">সংযোগ করলে ইন্টারনেটে এই Hub-এ এনক্রিপ্ট করা অ্যাক্সেসের অনুমতি দেওয়া হয়।</string>
+    <string name="pairing_qr_tailscale">এই Hub-এ সংযোগ করতে Tailscale ব্যবহার করা হবে।</string>
+    <string name="pairing_qr_pick_image">QR ছবি বেছে নিন</string>
 </resources>
