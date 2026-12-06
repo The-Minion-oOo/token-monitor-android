@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## v0.106.0 r1 — 2026-12-05
+
+- Verify restored Volcengine Agent Plan and Coding Plan quotas with desktop v0.106.0.
+- Show the confirmed credit-cycle reset for Alibaba Team while keeping the remaining quota visible.
+
 ## v0.105.0 r1 — 2026-12-04
 
 - Restore MiniMax International service status using the official Atom feed.
