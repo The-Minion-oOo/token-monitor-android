@@ -9,9 +9,9 @@
 
 ## 近期更新
 
-当前版本为 **v0.106.0 r1**。更新桌面 Hub 后，火山引擎 Agent Plan 和 Coding Plan 的额度将重新显示。
-阿里云团队版在 Hub 提供已确认的重置时间时显示额度周期倒计时。
-[版本说明](docs/releases/android-v0.106.0-r1.md)。
+当前版本为 **v0.107.0 r1**。Antigravity 可显示 Hub 提供的套餐名称，例如 Starter Quota。
+无界面 Agent 更新后，今日和本月视图仍会显示会话和项目用量。
+[版本说明](docs/releases/android-v0.107.0-r1.md)。
 
 继续支持 v4 增量实时更新、会话推理强度和火山引擎个人套餐额度。
 以下语言、付款和显示功能继续保留。

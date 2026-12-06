@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## v0.107.0 r1 — 2026-12-06
+
+- Show the reported Antigravity plan when there is no shared plan label.
+- Verify that headless daily sync preserves Today and Month session and project usage.
+
 ## v0.106.0 r1 — 2026-12-05
 
 - Verify restored Volcengine Agent Plan and Coding Plan quotas with desktop v0.106.0.
