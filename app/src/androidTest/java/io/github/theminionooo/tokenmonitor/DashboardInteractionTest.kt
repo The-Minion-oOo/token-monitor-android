@@ -33,6 +33,24 @@ import java.time.LocalDate
 class DashboardInteractionTest {
     @get:Rule val compose = createComposeRule()
 
+    @Test fun headlessProjectAndCollectedAntigravityPlanAppearInTheDashboard() {
+        val assets = InstrumentationRegistry.getInstrumentation().context.assets
+        val wire = assets.open("protocol/v0.107.0/v107-headless.json").bufferedReader().use { it.readText() }
+        val stats = HubProtocolParser.decodeStats(wire)
+        compose.setContent {
+            MaterialTheme {
+                Column {
+                    ProjectUsageRow(stats.periods.getValue("today").projects.single(), 1f)
+                    LimitAccountRow(stats.limits.providers.single(), DisplayOptions())
+                }
+            }
+        }
+        compose.onNodeWithText("Headless fixtures").assertIsDisplayed()
+        compose.onNodeWithText("120").assertIsDisplayed()
+        compose.onNodeWithText("Starter Quota", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("50% left").assertIsDisplayed()
+    }
+
     @Test fun alibabaTeamShowsOnlyTheConfirmedCreditCycleReset() {
         val assets = InstrumentationRegistry.getInstrumentation().context.assets
         val wire = assets.open("protocol/v0.106.0/v106-alibaba-team.json").bufferedReader().use { it.readText() }

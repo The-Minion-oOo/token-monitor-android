@@ -304,7 +304,7 @@ object HubProtocolParser {
                 // Older labels can identify an account; only recognized Claude plan names belong here.
                 "claude" -> string("accountLabel").takeIf { it in CLAUDE_PLAN_LABELS }.orEmpty()
                 "minimax" -> string("accountLabel").takeUnless { it == "MiniMax Code" }.orEmpty()
-                "typesafe", "stepfun", "ollama", "codex" -> string("accountLabel")
+                "typesafe", "stepfun", "ollama", "codex", "antigravity" -> string("accountLabel")
                 else -> ""
             }
         },

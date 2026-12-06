@@ -1,3 +1,4 @@
+import { checkV107Reads } from "./check-v107-contract.mjs";
 import { checkV106Reads } from "./check-v106-contract.mjs";
 import { checkV105MiniMaxStatus } from "./check-v105-status.mjs";
 import { checkV104Reads } from "./check-v104-contract.mjs";
@@ -753,6 +754,7 @@ async function isolatedContract(source, output, upstream) {
         Object.assign(responses, await checkV103Reads(uploadRequest, now, source));
         Object.assign(responses, await checkV104Reads(uploadRequest, now, source));
         Object.assign(responses, await checkV106Reads(uploadRequest, now, source));
+        Object.assign(responses, await checkV107Reads(uploadRequest, now, source));
         await checkV081Streams(require, source, output, upstream);
         await checkV092WorkerRecovery(require, source, output);
         await mkdir(output, { recursive: true });
@@ -781,8 +783,8 @@ if (workerSource) {
     assert.equal(execFileSync("git", ["-C", repository, "rev-parse", `${approved}^{commit}`], { encoding: "utf8" }).trim(), approved);
     const directory = await mkdtemp(join(tmpdir(), "token-monitor-hub-contract-"));
     try {
-        // Export committed Hub/shared files only; never use the working tree, collectors, data, or .env.
-        const archive = execFileSync("git", ["-C", repository, "archive", "--format=tar", approved, "package.json", "src/hub", "src/shared", "src/electron/serviceStatus.js", "src/electron/renderer/modelAliases.js", "worker/package.json", "worker/src"], { maxBuffer: 32 * 1024 * 1024 });
+        // Export committed source only and use synthetic scan input. Never read the working tree, local data, or .env.
+        const archive = execFileSync("git", ["-C", repository, "archive", "--format=tar", approved, "package.json", "src/hub", "src/shared", "src/agent/agent.js", "src/electron/serviceStatus.js", "src/electron/renderer/modelAliases.js", "worker/package.json", "worker/src"], { maxBuffer: 32 * 1024 * 1024 });
         execFileSync("tar", ["-xf", "-", "-C", directory], { input: archive });
         await writeFile(join(directory, "contract-upstream.json"), JSON.stringify(upstream));
         const env = Object.fromEntries(["PATH", "Path", "SystemRoot", "SYSTEMROOT", "WINDIR", "TEMP", "TMP"]
