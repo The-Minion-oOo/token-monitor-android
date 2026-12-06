@@ -1,0 +1,81 @@
+{
+  "limits": {
+    "updatedAt": "2026-12-06T03:39:13.606Z",
+    "providers": [
+      {
+        "provider": "alibaba",
+        "accountKey": "sha256:19ecd3d2cca2f25cf0657d8b12b059d88f14d81392bab9c3caddbb4edae5783a",
+        "accountLabel": "Token Plan",
+        "planLabel": "Token Plan",
+        "accountName": "",
+        "accountEmail": "",
+        "workspaceKind": "",
+        "status": "ok",
+        "source": "web",
+        "sourceDetail": "",
+        "updatedAt": "2026-12-06T03:39:13.606Z",
+        "windows": [
+          {
+            "kind": "billing",
+            "productId": "token-plan-team",
+            "label": "",
+            "used": 80000,
+            "limit": 250000,
+            "remaining": 170000,
+            "usedPercent": 32,
+            "remainingPercent": 68,
+            "resetsAt": "2026-12-08T03:39:13.606Z",
+            "windowMinutes": null,
+            "resetDescription": "",
+            "detail": "",
+            "currency": null,
+            "showMeter": true
+          }
+        ],
+        "balanceUsd": null,
+        "balance": null,
+        "resetCredits": null,
+        "region": "cn",
+        "sourceDeviceId": "synthetic-v106-team-desktop",
+        "stale": false
+      },
+      {
+        "provider": "alibaba",
+        "accountKey": "sha256:3ad48a5db79f036633c64bed2ba267eea3b897f7a4a7a47f75d5c35604cb6f97",
+        "accountLabel": "Token Plan",
+        "planLabel": "Token Plan",
+        "accountName": "",
+        "accountEmail": "",
+        "workspaceKind": "",
+        "status": "ok",
+        "source": "web",
+        "sourceDetail": "",
+        "updatedAt": "2026-12-06T03:39:13.606Z",
+        "windows": [
+          {
+            "kind": "billing",
+            "productId": "token-plan-team",
+            "label": "",
+            "used": 80000,
+            "limit": 250000,
+            "remaining": 170000,
+            "usedPercent": 32,
+            "remainingPercent": 68,
+            "resetsAt": null,
+            "windowMinutes": null,
+            "resetDescription": "",
+            "detail": "",
+            "currency": null,
+            "showMeter": true
+          }
+        ],
+        "balanceUsd": null,
+        "balance": null,
+        "resetCredits": null,
+        "region": "intl",
+        "sourceDeviceId": "synthetic-v106-team-desktop",
+        "stale": false
+      }
+    ]
+  }
+}

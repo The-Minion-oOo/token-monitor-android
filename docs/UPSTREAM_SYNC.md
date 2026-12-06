@@ -2,8 +2,10 @@
 
 ## Version rule
 
-Android v0.105.0 r1 targets desktop tag `v0.105.0`, peeled commit
-`9c63e554b7e901b27e4487b86364e349fdf20455`, in Gradle and `upstream.json`.
+Android v0.106.0 r1 targets desktop tag `v0.106.0`, peeled commit
+`21ef1f474176f690d6178853687f6a6dc0cadc0f`, in Gradle and `upstream.json`.
+I checked Volcengine personal plans and Alibaba Team credit-cycle resets on
+both released Hubs.
 I checked the updated MiniMax International feed and the existing Hub reads
 against the released desktop source.
 I checked shared Antigravity CLI plans, Devin usage, Gemini 4 model names and

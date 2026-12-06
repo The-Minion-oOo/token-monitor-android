@@ -12,7 +12,7 @@ This Android app treats the desktop Hub as an external, read-only protocol.
 
 ## Verified baseline
 
-The verified baseline is upstream Token Monitor **v0.105.0**, released 2026-12-04 UTC.
+The verified baseline is upstream Token Monitor **v0.106.0**, released 2026-12-05 UTC.
 I check each release against the `Javis603/token-monitor` tag recorded in
 `upstream.json`; that tag, not a local checkout, is the protocol reference.
 
@@ -53,7 +53,7 @@ write, or device deletion endpoints.
 
 ## Cloudflare Worker
 
-I also exercise `worker/src/index.js` from the same pinned v0.105.0 commit locally.
+I also exercise `worker/src/index.js` from the same pinned v0.106.0 commit locally.
 Its snapshot read routes use the same Bearer authentication and unauthenticated Hub
 identity check. Stream-v2 negotiates the same `snapshot`, complete `stats` and
 compact `freshness` envelopes. Ingest changes may produce freshness-only events;
@@ -795,3 +795,14 @@ The Status screen reads MiniMax International from its public Atom feed.
 MiniMax China reads its Statuspage summary. The two regions keep separate
 status rows and display preferences. These public reads run while the Status
 screen is visible.
+
+## Desktop v0.106.0
+
+I verified the released Volcengine personal-plan collector through the Node and
+Worker Hubs. Agent Plan and Coding Plan arrive as separate quota rows. A failed
+plan stays unavailable and a reported zero remains zero.
+
+Alibaba Team publishes the credit-cycle reset on the existing `resetsAt` field.
+If the account summary has no reset, desktop checks that the seats for the
+product report the same future reset. Android displays a countdown for a
+reported reset and keeps the remaining quota visible when the field is empty.

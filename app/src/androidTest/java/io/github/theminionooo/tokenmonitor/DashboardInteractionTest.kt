@@ -33,6 +33,29 @@ import java.time.LocalDate
 class DashboardInteractionTest {
     @get:Rule val compose = createComposeRule()
 
+    @Test fun alibabaTeamShowsOnlyTheConfirmedCreditCycleReset() {
+        val assets = InstrumentationRegistry.getInstrumentation().context.assets
+        val wire = assets.open("protocol/v0.106.0/v106-alibaba-team.json").bufferedReader().use { it.readText() }
+        val stats = HubProtocolParser.decodeStats(wire)
+        val now = java.time.Instant.parse(stats.limits.updatedAt).toEpochMilli()
+        val options = DisplayOptions()
+        compose.setContent {
+            MaterialTheme {
+                CompositionLocalProvider(LocalNow provides now) {
+                    Column {
+                        for (account in stats.limits.providers) {
+                            LimitAccountRow(account, options)
+                        }
+                    }
+                }
+            }
+        }
+        compose.onNodeWithText("Bailian Team", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Model Studio Team", substring = true).assertIsDisplayed()
+        compose.onAllNodesWithText("68% left").assertCountEquals(2)
+        compose.onAllNodesWithText("Reset ", substring = true).assertCountEquals(1)
+    }
+
     @Test fun sharedAntigravityCliPlanLabelAppearsAndClearsInHomeAndLimits() {
         fun reading(plan: String) = HubProtocolParser.decodeStats(
             """
