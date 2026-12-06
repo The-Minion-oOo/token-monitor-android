@@ -26,17 +26,21 @@ export async function checkV081Limits(require, context) {
     responses["codex-pro-plans.json"] = codexStats;
     for (const variant of ["personal", "missing", "unavailable"]) {
         const rows = await fetchArkcliLimits({ env: {}, runArkcli: async args => {
-            if (args[0] === "auth") return { logged_in: true, auth_method: "sso", active_profile: { name: "synthetic" } };
-            assert.ok(args.includes("synthetic"));
-            if (args[0] === "plans") return { plans: ["agent-plan", "coding-plan"].map(key => ({ key, scope: "personal", status: "Running" })) };
-            const product = args[args.indexOf("--product") + 1];
-            if (product === "coding-plan" && variant === "unavailable") throw new Error("NEVER_EXPORT_FAILURE");
-            const periods = product === "coding-plan"
-                ? [{ label: "session", percent: 0 }, { label: "weekly", percent: 12.5 }, { label: "monthly", percent: 100 }]
-                : [{ label: "5h", total: 100, percent: 0 }, { label: "weekly", total: 100, used: 25 }];
-            if (product === "coding-plan" && variant === "missing") periods.splice(1);
-            return { viewer: { account_id: "NEVER_EXPORT_ACCOUNT", user_id: "NEVER_EXPORT_USER", region: "cn-beijing" },
-                items: [{ product, subscribed: true, tier: "Synthetic personal", periods }] };
+            assert.deepEqual(args, ["usage", "plan", "--format", "json"]);
+            return {
+                viewer: { account_id: "NEVER_EXPORT_ACCOUNT", user_id: "NEVER_EXPORT_USER",
+                    region: "cn-beijing", auth_method: "sso" },
+                items: ["agent-plan", "coding-plan"].map(product => {
+                    if (product === "coding-plan" && variant === "unavailable") {
+                        return { product, error: "NEVER_EXPORT_FAILURE" };
+                    }
+                    const periods = product === "coding-plan"
+                        ? [{ label: "session", percent: 0 }, { label: "weekly", percent: 12.5 }, { label: "monthly", percent: 100 }]
+                        : [{ label: "5h", total: 100, percent: 0 }, { label: "weekly", total: 100, used: 25 }];
+                    if (product === "coding-plan" && variant === "missing") periods.splice(1);
+                    return { product, subscribed: true, tier: "Synthetic personal", periods };
+                }),
+            };
         } }, context.now);
         const record = { ...context.device, deviceId: "v081-synthetic-desktop", limits: { providers: rows, updatedAt: context.now } };
         const hub = context.createHub({ secret: context.secret, dataFile: join(context.source, `synthetic-volc-${variant}.json`) });

@@ -1,7 +1,11 @@
-# Desktop parity for v0.105.0
+# Desktop parity for v0.106.0
 
-I compare Android with desktop tag `v0.105.0`, peeled commit
-`9c63e554b7e901b27e4487b86364e349fdf20455`. Android reads the usage collected by desktop.
+I compare Android with desktop tag `v0.106.0`, peeled commit
+`21ef1f474176f690d6178853687f6a6dc0cadc0f`. Android reads the usage collected by desktop.
+
+**Android v0.106.0 r1** displays the restored Volcengine personal-plan quota
+rows and the corrected Alibaba Team credit-cycle reset from desktop. The
+Alibaba Team quota stays visible when the reset is unknown.
 
 **Android v0.105.0 r1** uses the official MiniMax International feed in Status.
 MiniMax China keeps its own status and display settings. Edge Dock quota history

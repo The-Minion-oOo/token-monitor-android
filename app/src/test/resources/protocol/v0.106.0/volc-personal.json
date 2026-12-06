@@ -1,0 +1,874 @@
+{
+  "updatedAt": "2026-12-06T03:39:14.165Z",
+  "periods": {
+    "today": {
+      "capabilities": {
+        "tokenComponents": false,
+        "throughput": false
+      },
+      "totalTokens": 1234,
+      "costUsd": 0.42,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "outputTokens": 0,
+      "unclassifiedTokens": 1234,
+      "timedTokens": 0,
+      "timedOutputTokens": 0,
+      "timedDurationMs": 0,
+      "clients": {
+        "mcode": 1234
+      },
+      "clientCosts": {
+        "mcode": 0.42
+      },
+      "clientCacheReads": {},
+      "clientCacheWrites": {},
+      "clientOutputs": {},
+      "clientUnclassifiedTokens": {
+        "mcode": 1234
+      },
+      "models": {
+        "minimax-m2.5": 1234
+      },
+      "modelCosts": {
+        "minimax-m2.5": 0.42
+      },
+      "modelCacheReads": {},
+      "modelCacheWrites": {},
+      "modelOutputs": {},
+      "modelUnclassifiedTokens": {
+        "minimax-m2.5": 1234
+      },
+      "clientModels": {
+        "mcode": {
+          "minimax-m2.5": 1234
+        }
+      },
+      "clientModelCosts": {},
+      "projects": {
+        "synthetic project": {
+          "label": "Synthetic project",
+          "tokens": 1234,
+          "costUsd": 0.42,
+          "clients": {},
+          "unpricedTokens": 321
+        }
+      },
+      "sessions": {
+        "mcode:contract-session": {
+          "client": "mcode",
+          "sessionId": "contract-session",
+          "totalTokens": 1234,
+          "costUsd": 0.42,
+          "messageCount": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "reasoningTokens": 0,
+          "timedOutputTokens": 0,
+          "timedDurationMs": 0,
+          "startedAt": "",
+          "lastUsedAt": "",
+          "contextTokens": 0,
+          "contextWindow": 0,
+          "projectId": "",
+          "projectLabel": "",
+          "title": "",
+          "sessionKind": "",
+          "models": {},
+          "modelCosts": {},
+          "providers": {},
+          "unpricedTokens": 321
+        }
+      },
+      "unpricedTokens": 321,
+      "clientUnpricedTokens": {
+        "mcode": 321
+      },
+      "modelUnpricedTokens": {
+        "minimax-m2.5": 321
+      },
+      "clientModelUnpricedTokens": {
+        "mcode": {
+          "minimax-m2.5": 321
+        }
+      }
+    },
+    "month": {
+      "capabilities": {
+        "tokenComponents": false,
+        "throughput": false
+      },
+      "totalTokens": 1234,
+      "costUsd": 0.42,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "outputTokens": 0,
+      "unclassifiedTokens": 1234,
+      "timedTokens": 0,
+      "timedOutputTokens": 0,
+      "timedDurationMs": 0,
+      "clients": {
+        "mcode": 1234
+      },
+      "clientCosts": {
+        "mcode": 0.42
+      },
+      "clientCacheReads": {},
+      "clientCacheWrites": {},
+      "clientOutputs": {},
+      "clientUnclassifiedTokens": {
+        "mcode": 1234
+      },
+      "models": {
+        "minimax-m2.5": 1234
+      },
+      "modelCosts": {
+        "minimax-m2.5": 0.42
+      },
+      "modelCacheReads": {},
+      "modelCacheWrites": {},
+      "modelOutputs": {},
+      "modelUnclassifiedTokens": {
+        "minimax-m2.5": 1234
+      },
+      "clientModels": {
+        "mcode": {
+          "minimax-m2.5": 1234
+        }
+      },
+      "clientModelCosts": {},
+      "projects": {
+        "synthetic project": {
+          "label": "Synthetic project",
+          "tokens": 1234,
+          "costUsd": 0.42,
+          "clients": {},
+          "unpricedTokens": 321
+        }
+      },
+      "sessions": {
+        "mcode:contract-session": {
+          "client": "mcode",
+          "sessionId": "contract-session",
+          "totalTokens": 1234,
+          "costUsd": 0.42,
+          "messageCount": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "reasoningTokens": 0,
+          "timedOutputTokens": 0,
+          "timedDurationMs": 0,
+          "startedAt": "",
+          "lastUsedAt": "",
+          "contextTokens": 0,
+          "contextWindow": 0,
+          "projectId": "",
+          "projectLabel": "",
+          "title": "",
+          "sessionKind": "",
+          "models": {},
+          "modelCosts": {},
+          "providers": {},
+          "unpricedTokens": 321
+        }
+      },
+      "unpricedTokens": 321,
+      "clientUnpricedTokens": {
+        "mcode": 321
+      },
+      "modelUnpricedTokens": {
+        "minimax-m2.5": 321
+      },
+      "clientModelUnpricedTokens": {
+        "mcode": {
+          "minimax-m2.5": 321
+        }
+      }
+    },
+    "allTime": {
+      "capabilities": {
+        "tokenComponents": false,
+        "throughput": false
+      },
+      "totalTokens": 1234,
+      "costUsd": 0.42,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "outputTokens": 0,
+      "unclassifiedTokens": 1234,
+      "timedTokens": 0,
+      "timedOutputTokens": 0,
+      "timedDurationMs": 0,
+      "clients": {
+        "mcode": 1234
+      },
+      "clientCosts": {
+        "mcode": 0.42
+      },
+      "clientCacheReads": {},
+      "clientCacheWrites": {},
+      "clientOutputs": {},
+      "clientUnclassifiedTokens": {
+        "mcode": 1234
+      },
+      "models": {
+        "minimax-m2.5": 1234
+      },
+      "modelCosts": {
+        "minimax-m2.5": 0.42
+      },
+      "modelCacheReads": {},
+      "modelCacheWrites": {},
+      "modelOutputs": {},
+      "modelUnclassifiedTokens": {
+        "minimax-m2.5": 1234
+      },
+      "clientModels": {
+        "mcode": {
+          "minimax-m2.5": 1234
+        }
+      },
+      "clientModelCosts": {},
+      "projects": {
+        "synthetic project": {
+          "label": "Synthetic project",
+          "tokens": 1234,
+          "costUsd": 0.42,
+          "clients": {},
+          "unpricedTokens": 321
+        }
+      },
+      "sessions": {
+        "mcode:contract-session": {
+          "client": "mcode",
+          "sessionId": "contract-session",
+          "totalTokens": 1234,
+          "costUsd": 0.42,
+          "messageCount": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "reasoningTokens": 0,
+          "timedOutputTokens": 0,
+          "timedDurationMs": 0,
+          "startedAt": "",
+          "lastUsedAt": "",
+          "contextTokens": 0,
+          "contextWindow": 0,
+          "projectId": "",
+          "projectLabel": "",
+          "title": "",
+          "sessionKind": "",
+          "models": {},
+          "modelCosts": {},
+          "providers": {},
+          "unpricedTokens": 321
+        }
+      },
+      "unpricedTokens": 321,
+      "clientUnpricedTokens": {
+        "mcode": 321
+      },
+      "modelUnpricedTokens": {
+        "minimax-m2.5": 321
+      },
+      "clientModelUnpricedTokens": {
+        "mcode": {
+          "minimax-m2.5": 321
+        }
+      }
+    }
+  },
+  "devices": [
+    {
+      "deviceId": "v081-synthetic-desktop",
+      "hostname": "Synthetic desktop",
+      "platform": "linux",
+      "agentVersion": "0.106.0",
+      "agentRuntime": "",
+      "updatedAt": "2026-12-06T03:39:13.606Z",
+      "receivedAt": "2026-12-06T03:39:14.164Z",
+      "ageMs": 1,
+      "stale": false,
+      "trackedClients": [
+        "mcode"
+      ],
+      "periods": {
+        "today": {
+          "capabilities": {
+            "tokenComponents": false,
+            "throughput": false
+          },
+          "totalTokens": 1234,
+          "costUsd": 0.42,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "outputTokens": 0,
+          "unclassifiedTokens": 1234,
+          "timedTokens": 0,
+          "timedOutputTokens": 0,
+          "timedDurationMs": 0,
+          "clients": {
+            "mcode": 1234
+          },
+          "clientCosts": {
+            "mcode": 0.42
+          },
+          "clientCacheReads": {},
+          "clientCacheWrites": {},
+          "clientOutputs": {},
+          "clientUnclassifiedTokens": {
+            "mcode": 1234
+          },
+          "models": {
+            "minimax-m2.5": 1234
+          },
+          "modelCosts": {
+            "minimax-m2.5": 0.42
+          },
+          "modelCacheReads": {},
+          "modelCacheWrites": {},
+          "modelOutputs": {},
+          "modelUnclassifiedTokens": {
+            "minimax-m2.5": 1234
+          },
+          "clientModels": {
+            "mcode": {
+              "minimax-m2.5": 1234
+            }
+          },
+          "clientModelCosts": {},
+          "projects": {
+            "synthetic project": {
+              "label": "Synthetic project",
+              "tokens": 1234,
+              "costUsd": 0.42,
+              "clients": {},
+              "unpricedTokens": 321
+            }
+          },
+          "sessions": {
+            "mcode:contract-session": {
+              "client": "mcode",
+              "sessionId": "contract-session",
+              "totalTokens": 1234,
+              "costUsd": 0.42,
+              "messageCount": 0,
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "reasoningTokens": 0,
+              "timedOutputTokens": 0,
+              "timedDurationMs": 0,
+              "startedAt": "",
+              "lastUsedAt": "",
+              "contextTokens": 0,
+              "contextWindow": 0,
+              "projectId": "",
+              "projectLabel": "",
+              "title": "",
+              "sessionKind": "",
+              "models": {},
+              "modelCosts": {},
+              "providers": {},
+              "unpricedTokens": 321
+            }
+          },
+          "unpricedTokens": 321,
+          "clientUnpricedTokens": {
+            "mcode": 321
+          },
+          "modelUnpricedTokens": {
+            "minimax-m2.5": 321
+          },
+          "clientModelUnpricedTokens": {
+            "mcode": {
+              "minimax-m2.5": 321
+            }
+          }
+        },
+        "month": {
+          "capabilities": {
+            "tokenComponents": false,
+            "throughput": false
+          },
+          "totalTokens": 1234,
+          "costUsd": 0.42,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "outputTokens": 0,
+          "unclassifiedTokens": 1234,
+          "timedTokens": 0,
+          "timedOutputTokens": 0,
+          "timedDurationMs": 0,
+          "clients": {
+            "mcode": 1234
+          },
+          "clientCosts": {
+            "mcode": 0.42
+          },
+          "clientCacheReads": {},
+          "clientCacheWrites": {},
+          "clientOutputs": {},
+          "clientUnclassifiedTokens": {
+            "mcode": 1234
+          },
+          "models": {
+            "minimax-m2.5": 1234
+          },
+          "modelCosts": {
+            "minimax-m2.5": 0.42
+          },
+          "modelCacheReads": {},
+          "modelCacheWrites": {},
+          "modelOutputs": {},
+          "modelUnclassifiedTokens": {
+            "minimax-m2.5": 1234
+          },
+          "clientModels": {
+            "mcode": {
+              "minimax-m2.5": 1234
+            }
+          },
+          "clientModelCosts": {},
+          "projects": {
+            "synthetic project": {
+              "label": "Synthetic project",
+              "tokens": 1234,
+              "costUsd": 0.42,
+              "clients": {},
+              "unpricedTokens": 321
+            }
+          },
+          "sessions": {
+            "mcode:contract-session": {
+              "client": "mcode",
+              "sessionId": "contract-session",
+              "totalTokens": 1234,
+              "costUsd": 0.42,
+              "messageCount": 0,
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "reasoningTokens": 0,
+              "timedOutputTokens": 0,
+              "timedDurationMs": 0,
+              "startedAt": "",
+              "lastUsedAt": "",
+              "contextTokens": 0,
+              "contextWindow": 0,
+              "projectId": "",
+              "projectLabel": "",
+              "title": "",
+              "sessionKind": "",
+              "models": {},
+              "modelCosts": {},
+              "providers": {},
+              "unpricedTokens": 321
+            }
+          },
+          "unpricedTokens": 321,
+          "clientUnpricedTokens": {
+            "mcode": 321
+          },
+          "modelUnpricedTokens": {
+            "minimax-m2.5": 321
+          },
+          "clientModelUnpricedTokens": {
+            "mcode": {
+              "minimax-m2.5": 321
+            }
+          }
+        },
+        "allTime": {
+          "capabilities": {
+            "tokenComponents": false,
+            "throughput": false
+          },
+          "totalTokens": 1234,
+          "costUsd": 0.42,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "outputTokens": 0,
+          "unclassifiedTokens": 1234,
+          "timedTokens": 0,
+          "timedOutputTokens": 0,
+          "timedDurationMs": 0,
+          "clients": {
+            "mcode": 1234
+          },
+          "clientCosts": {
+            "mcode": 0.42
+          },
+          "clientCacheReads": {},
+          "clientCacheWrites": {},
+          "clientOutputs": {},
+          "clientUnclassifiedTokens": {
+            "mcode": 1234
+          },
+          "models": {
+            "minimax-m2.5": 1234
+          },
+          "modelCosts": {
+            "minimax-m2.5": 0.42
+          },
+          "modelCacheReads": {},
+          "modelCacheWrites": {},
+          "modelOutputs": {},
+          "modelUnclassifiedTokens": {
+            "minimax-m2.5": 1234
+          },
+          "clientModels": {
+            "mcode": {
+              "minimax-m2.5": 1234
+            }
+          },
+          "clientModelCosts": {},
+          "projects": {
+            "synthetic project": {
+              "label": "Synthetic project",
+              "tokens": 1234,
+              "costUsd": 0.42,
+              "clients": {},
+              "unpricedTokens": 321
+            }
+          },
+          "sessions": {
+            "mcode:contract-session": {
+              "client": "mcode",
+              "sessionId": "contract-session",
+              "totalTokens": 1234,
+              "costUsd": 0.42,
+              "messageCount": 0,
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "reasoningTokens": 0,
+              "timedOutputTokens": 0,
+              "timedDurationMs": 0,
+              "startedAt": "",
+              "lastUsedAt": "",
+              "contextTokens": 0,
+              "contextWindow": 0,
+              "projectId": "",
+              "projectLabel": "",
+              "title": "",
+              "sessionKind": "",
+              "models": {},
+              "modelCosts": {},
+              "providers": {},
+              "unpricedTokens": 321
+            }
+          },
+          "unpricedTokens": 321,
+          "clientUnpricedTokens": {
+            "mcode": 321
+          },
+          "modelUnpricedTokens": {
+            "minimax-m2.5": 321
+          },
+          "clientModelUnpricedTokens": {
+            "mcode": {
+              "minimax-m2.5": 321
+            }
+          }
+        }
+      },
+      "limits": {
+        "updatedAt": "2026-12-06T03:39:13.606Z",
+        "refreshMs": 300000,
+        "providers": [
+          {
+            "provider": "volcengine",
+            "accountKey": "sha256:8ff34f04c34e62fb6b0149dd50bb24fd3a9c257dfb3919feec8866f9d72a1252",
+            "accountLabel": "Agent Plan",
+            "planLabel": "Synthetic personal",
+            "accountName": "",
+            "accountEmail": "",
+            "workspaceKind": "",
+            "status": "ok",
+            "source": "cli",
+            "sourceDetail": "",
+            "updatedAt": "2026-12-06T03:39:13.606Z",
+            "windows": [
+              {
+                "kind": "session",
+                "productId": "agent-plan",
+                "label": "5-hour",
+                "used": 0,
+                "limit": 100,
+                "remaining": 100,
+                "usedPercent": 0,
+                "remainingPercent": 100,
+                "resetsAt": null,
+                "windowMinutes": 300,
+                "resetDescription": "",
+                "detail": "",
+                "currency": null,
+                "showMeter": true
+              },
+              {
+                "kind": "weekly",
+                "productId": "agent-plan",
+                "label": "Weekly",
+                "used": 25,
+                "limit": 100,
+                "remaining": 75,
+                "usedPercent": 25,
+                "remainingPercent": 75,
+                "resetsAt": null,
+                "windowMinutes": 10080,
+                "resetDescription": "",
+                "detail": "",
+                "currency": null,
+                "showMeter": true
+              }
+            ],
+            "balanceUsd": null,
+            "balance": null,
+            "resetCredits": null,
+            "region": "cn-beijing"
+          },
+          {
+            "provider": "volcengine",
+            "accountKey": "sha256:1747fd2595de2418fd8e2f510dfa4e0ac477029eb08b09c4fe127996a52d550b",
+            "accountLabel": "Coding Plan",
+            "planLabel": "Synthetic personal",
+            "accountName": "",
+            "accountEmail": "",
+            "workspaceKind": "",
+            "status": "ok",
+            "source": "cli",
+            "sourceDetail": "",
+            "updatedAt": "2026-12-06T03:39:13.606Z",
+            "windows": [
+              {
+                "kind": "session",
+                "productId": "coding-plan",
+                "label": "5-hour",
+                "used": null,
+                "limit": null,
+                "remaining": null,
+                "usedPercent": 0,
+                "remainingPercent": 100,
+                "resetsAt": null,
+                "windowMinutes": 300,
+                "resetDescription": "",
+                "detail": "",
+                "currency": null,
+                "showMeter": true
+              },
+              {
+                "kind": "weekly",
+                "productId": "coding-plan",
+                "label": "Weekly",
+                "used": null,
+                "limit": null,
+                "remaining": null,
+                "usedPercent": 12.5,
+                "remainingPercent": 87.5,
+                "resetsAt": null,
+                "windowMinutes": 10080,
+                "resetDescription": "",
+                "detail": "",
+                "currency": null,
+                "showMeter": true
+              },
+              {
+                "kind": "billing",
+                "productId": "coding-plan",
+                "label": "Monthly",
+                "used": null,
+                "limit": null,
+                "remaining": null,
+                "usedPercent": 100,
+                "remainingPercent": 0,
+                "resetsAt": null,
+                "windowMinutes": 43200,
+                "resetDescription": "",
+                "detail": "",
+                "currency": null,
+                "showMeter": true
+              }
+            ],
+            "balanceUsd": null,
+            "balance": null,
+            "resetCredits": null,
+            "region": "cn-beijing"
+          }
+        ]
+      }
+    }
+  ],
+  "projectsIncomplete": false,
+  "limits": {
+    "updatedAt": "2026-12-06T03:39:14.165Z",
+    "providers": [
+      {
+        "provider": "volcengine",
+        "accountKey": "sha256:8ff34f04c34e62fb6b0149dd50bb24fd3a9c257dfb3919feec8866f9d72a1252",
+        "accountLabel": "Agent Plan",
+        "planLabel": "Synthetic personal",
+        "accountName": "",
+        "accountEmail": "",
+        "workspaceKind": "",
+        "status": "ok",
+        "source": "cli",
+        "sourceDetail": "",
+        "updatedAt": "2026-12-06T03:39:13.606Z",
+        "windows": [
+          {
+            "kind": "session",
+            "productId": "agent-plan",
+            "label": "5-hour",
+            "used": 0,
+            "limit": 100,
+            "remaining": 100,
+            "usedPercent": 0,
+            "remainingPercent": 100,
+            "resetsAt": null,
+            "windowMinutes": 300,
+            "resetDescription": "",
+            "detail": "",
+            "currency": null,
+            "showMeter": true
+          },
+          {
+            "kind": "weekly",
+            "productId": "agent-plan",
+            "label": "Weekly",
+            "used": 25,
+            "limit": 100,
+            "remaining": 75,
+            "usedPercent": 25,
+            "remainingPercent": 75,
+            "resetsAt": null,
+            "windowMinutes": 10080,
+            "resetDescription": "",
+            "detail": "",
+            "currency": null,
+            "showMeter": true
+          }
+        ],
+        "balanceUsd": null,
+        "balance": null,
+        "resetCredits": null,
+        "region": "cn-beijing",
+        "sourceDeviceId": "v081-synthetic-desktop",
+        "stale": false
+      },
+      {
+        "provider": "volcengine",
+        "accountKey": "sha256:1747fd2595de2418fd8e2f510dfa4e0ac477029eb08b09c4fe127996a52d550b",
+        "accountLabel": "Coding Plan",
+        "planLabel": "Synthetic personal",
+        "accountName": "",
+        "accountEmail": "",
+        "workspaceKind": "",
+        "status": "ok",
+        "source": "cli",
+        "sourceDetail": "",
+        "updatedAt": "2026-12-06T03:39:13.606Z",
+        "windows": [
+          {
+            "kind": "session",
+            "productId": "coding-plan",
+            "label": "5-hour",
+            "used": null,
+            "limit": null,
+            "remaining": null,
+            "usedPercent": 0,
+            "remainingPercent": 100,
+            "resetsAt": null,
+            "windowMinutes": 300,
+            "resetDescription": "",
+            "detail": "",
+            "currency": null,
+            "showMeter": true
+          },
+          {
+            "kind": "weekly",
+            "productId": "coding-plan",
+            "label": "Weekly",
+            "used": null,
+            "limit": null,
+            "remaining": null,
+            "usedPercent": 12.5,
+            "remainingPercent": 87.5,
+            "resetsAt": null,
+            "windowMinutes": 10080,
+            "resetDescription": "",
+            "detail": "",
+            "currency": null,
+            "showMeter": true
+          },
+          {
+            "kind": "billing",
+            "productId": "coding-plan",
+            "label": "Monthly",
+            "used": null,
+            "limit": null,
+            "remaining": null,
+            "usedPercent": 100,
+            "remainingPercent": 0,
+            "resetsAt": null,
+            "windowMinutes": 43200,
+            "resetDescription": "",
+            "detail": "",
+            "currency": null,
+            "showMeter": true
+          }
+        ],
+        "balanceUsd": null,
+        "balance": null,
+        "resetCredits": null,
+        "region": "cn-beijing",
+        "sourceDeviceId": "v081-synthetic-desktop",
+        "stale": false
+      }
+    ]
+  },
+  "staleAfterMs": 600000,
+  "historyPreview": {
+    "daily": [
+      {
+        "date": "2026-12-06",
+        "tokens": 1234,
+        "cost": 0.42,
+        "activeTimeMs": 0,
+        "unpricedTokens": 321
+      }
+    ],
+    "monthly": [],
+    "summary": {
+      "totalTokens": 0,
+      "totalCost": 0,
+      "activeDays": 1,
+      "activeDaysComplete": false,
+      "currentStreak": 1,
+      "longestStreak": 1,
+      "peakDayTokens": 1234,
+      "favoriteModel": "minimax-m2.5",
+      "messages": 0,
+      "activeTimeMs": 0
+    }
+  },
+  "historyRevision": "c935ee3c35e2c258",
+  "deviceHistoryRevision": "e862771be1a72dcf",
+  "allTimeProjectRevisions": {},
+  "fixedRangeRevisions": {},
+  "subscriptionsUpdatedAt": "",
+  "syncSettingsRevisions": {
+    "modelAliases": 0,
+    "customPricing": 0,
+    "limitAccountPresentation": 0
+  }
+}
