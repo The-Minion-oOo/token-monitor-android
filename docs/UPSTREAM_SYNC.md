@@ -2,8 +2,10 @@
 
 ## Version rule
 
-Android v0.106.0 r1 targets desktop tag `v0.106.0`, peeled commit
-`21ef1f474176f690d6178853687f6a6dc0cadc0f`, in Gradle and `upstream.json`.
+Android v0.107.0 r1 targets desktop tag `v0.107.0`, peeled commit
+`ecfadfd077e65ed3590aacd0a86881344730027c`, in Gradle and `upstream.json`.
+I checked headless daily session and project sync against both released Hubs
+and verified that Android keeps the summary rows and Antigravity plan name.
 I checked Volcengine personal plans and Alibaba Team credit-cycle resets on
 both released Hubs.
 I checked the updated MiniMax International feed and the existing Hub reads

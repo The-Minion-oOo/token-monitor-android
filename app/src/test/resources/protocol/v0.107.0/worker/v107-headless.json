@@ -1,0 +1,202 @@
+{
+  "periods": {
+    "today": {
+      "capabilities": {
+        "tokenComponents": false,
+        "throughput": false
+      },
+      "totalTokens": 120,
+      "costUsd": 0,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "outputTokens": 0,
+      "unclassifiedTokens": 120,
+      "timedTokens": 0,
+      "timedOutputTokens": 0,
+      "timedDurationMs": 0,
+      "clients": {
+        "codex": 120
+      },
+      "clientCosts": {},
+      "clientCacheReads": {},
+      "clientCacheWrites": {},
+      "clientOutputs": {},
+      "clientUnclassifiedTokens": {
+        "codex": 120
+      },
+      "models": {
+        "ernie-4.5-turbo": 120
+      },
+      "modelCosts": {},
+      "modelCacheReads": {},
+      "modelCacheWrites": {},
+      "modelOutputs": {},
+      "modelUnclassifiedTokens": {
+        "ernie-4.5-turbo": 120
+      },
+      "clientModels": {},
+      "clientModelCosts": {},
+      "projects": {
+        "headless fixtures": {
+          "label": "Headless fixtures",
+          "tokens": 120,
+          "costUsd": 0,
+          "clients": {
+            "codex": 120
+          },
+          "models": {
+            "ernie-4.5-turbo": 120
+          }
+        }
+      },
+      "sessions": {
+        "codex:v107-codex": {
+          "client": "codex",
+          "sessionId": "v107-codex",
+          "totalTokens": 120,
+          "costUsd": 0,
+          "messageCount": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "reasoningTokens": 0,
+          "timedOutputTokens": 0,
+          "timedDurationMs": 0,
+          "startedAt": "",
+          "lastUsedAt": "2026-12-06T00:00:00.000Z",
+          "contextTokens": 0,
+          "contextWindow": 0,
+          "projectId": "",
+          "projectLabel": "Headless fixtures",
+          "title": "",
+          "sessionKind": "",
+          "models": {
+            "ernie-4.5-turbo": 120
+          },
+          "modelCosts": {},
+          "providers": {}
+        }
+      }
+    },
+    "month": {
+      "capabilities": {
+        "tokenComponents": false,
+        "throughput": false
+      },
+      "totalTokens": 170,
+      "costUsd": 0,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "outputTokens": 0,
+      "unclassifiedTokens": 170,
+      "timedTokens": 0,
+      "timedOutputTokens": 0,
+      "timedDurationMs": 0,
+      "clients": {
+        "codex": 170
+      },
+      "clientCosts": {},
+      "clientCacheReads": {},
+      "clientCacheWrites": {},
+      "clientOutputs": {},
+      "clientUnclassifiedTokens": {
+        "codex": 170
+      },
+      "models": {
+        "ernie-4.5-turbo": 170
+      },
+      "modelCosts": {},
+      "modelCacheReads": {},
+      "modelCacheWrites": {},
+      "modelOutputs": {},
+      "modelUnclassifiedTokens": {
+        "ernie-4.5-turbo": 170
+      },
+      "clientModels": {},
+      "clientModelCosts": {},
+      "projects": {
+        "headless fixtures": {
+          "label": "Headless fixtures",
+          "tokens": 170,
+          "costUsd": 0,
+          "clients": {
+            "codex": 170
+          },
+          "models": {
+            "ernie-4.5-turbo": 170
+          }
+        }
+      },
+      "sessions": {
+        "codex:v107-codex": {
+          "client": "codex",
+          "sessionId": "v107-codex",
+          "totalTokens": 170,
+          "costUsd": 0,
+          "messageCount": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "reasoningTokens": 0,
+          "timedOutputTokens": 0,
+          "timedDurationMs": 0,
+          "startedAt": "",
+          "lastUsedAt": "2026-12-06T00:00:00.000Z",
+          "contextTokens": 0,
+          "contextWindow": 0,
+          "projectId": "",
+          "projectLabel": "Headless fixtures",
+          "title": "",
+          "sessionKind": "",
+          "models": {
+            "ernie-4.5-turbo": 170
+          },
+          "modelCosts": {},
+          "providers": {}
+        }
+      }
+    }
+  },
+  "limits": {
+    "providers": [
+      {
+        "provider": "antigravity",
+        "accountKey": "sha256:187b5c1943c1ef805fd2390f1204008d37c5974d54909ab3fb91f5f4ac47725f",
+        "accountLabel": "Starter Quota",
+        "planLabel": "",
+        "accountName": "",
+        "accountEmail": "",
+        "workspaceKind": "",
+        "status": "ok",
+        "source": "rpc",
+        "sourceDetail": "",
+        "updatedAt": "2026-12-06T18:34:20.593Z",
+        "windows": [
+          {
+            "kind": "weekly",
+            "label": "Gemini Pro",
+            "used": null,
+            "limit": null,
+            "remaining": null,
+            "usedPercent": 50,
+            "remainingPercent": 50,
+            "resetsAt": null,
+            "windowMinutes": 10080,
+            "resetDescription": "",
+            "detail": "",
+            "currency": null,
+            "showMeter": true
+          }
+        ],
+        "balanceUsd": null,
+        "balance": null,
+        "resetCredits": null,
+        "region": "",
+        "sourceDeviceId": "synthetic-v107-antigravity",
+        "stale": false
+      }
+    ]
+  }
+}

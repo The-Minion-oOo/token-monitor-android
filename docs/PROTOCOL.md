@@ -12,7 +12,7 @@ This Android app treats the desktop Hub as an external, read-only protocol.
 
 ## Verified baseline
 
-The verified baseline is upstream Token Monitor **v0.106.0**, released 2026-12-05 UTC.
+The verified baseline is upstream Token Monitor **v0.107.0**, released 2026-12-06 UTC.
 I check each release against the `Javis603/token-monitor` tag recorded in
 `upstream.json`; that tag, not a local checkout, is the protocol reference.
 
@@ -53,7 +53,7 @@ write, or device deletion endpoints.
 
 ## Cloudflare Worker
 
-I also exercise `worker/src/index.js` from the same pinned v0.106.0 commit locally.
+I also exercise `worker/src/index.js` from the same pinned v0.107.0 commit locally.
 Its snapshot read routes use the same Bearer authentication and unauthenticated Hub
 identity check. Stream-v2 negotiates the same `snapshot`, complete `stats` and
 compact `freshness` envelopes. Ingest changes may produce freshness-only events;
@@ -806,3 +806,13 @@ Alibaba Team publishes the credit-cycle reset on the existing `resetsAt` field.
 If the account summary has no reset, desktop checks that the seats for the
 product report the same future reset. Android displays a countdown for a
 reported reset and keeps the remaining quota visible when the field is empty.
+
+## Desktop v0.107.0
+
+I checked the released headless agent's daily session and project publication
+through the Node and Worker Hubs. Both preserved the inline Today and
+Month totals and rows that Android reads from `/api/stats`.
+
+Antigravity can report the collected plan as `accountLabel`. Android uses it
+as a fallback when the Hub has no explicit plan or shared plan label. Quota
+windows keep the numbers reported by the Hub.

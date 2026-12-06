@@ -1,7 +1,12 @@
-# Desktop parity for v0.106.0
+# Desktop parity for v0.107.0
 
-I compare Android with desktop tag `v0.106.0`, peeled commit
-`21ef1f474176f690d6178853687f6a6dc0cadc0f`. Android reads the usage collected by desktop.
+I compare Android with desktop tag `v0.107.0`, peeled commit
+`ecfadfd077e65ed3590aacd0a86881344730027c`. Android reads the usage collected by desktop.
+
+**Android v0.107.0 r1** displays Antigravity's collected plan name when the
+Hub has no explicit plan label. Headless agents can now publish daily session
+and project breakdowns. Android reads their Today and Month totals and rows
+from the Hub's existing summary.
 
 **Android v0.106.0 r1** displays the restored Volcengine personal-plan quota
 rows and the corrected Alibaba Team credit-cycle reset from desktop. The
