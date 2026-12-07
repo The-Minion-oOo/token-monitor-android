@@ -651,4 +651,10 @@
     <string name="ui_projects_all_time_incomplete">Hub ஸ்னாப்ஷாட்டில் எல்லாக் காலத்துக்குமான சில திட்ட விவரங்கள் இல்லை.</string>
     <string name="ui_search_models">மாதிரிகளைத் தேடுங்கள்</string>
     <string name="ui_no_models_match_search">உங்கள் தேடலுடன் எந்த மாதிரியும் பொருந்தவில்லை.</string>
+    <string name="pairing_qr_invalid">இந்த Hub இணைப்பு QR குறியீடு ஆதரிக்கப்படவில்லை. வேறு குறியீட்டை முயலவும் அல்லது கீழே விவரங்களை உள்ளிடவும்.</string>
+    <string name="pairing_qr_review">இந்த Hub உடன் இணைக்கவா?</string>
+    <string name="pairing_qr_local">இணைப்பது தனிப்பட்ட நெட்வொர்க்கில் இந்த Hub ஐ அணுக அனுமதிக்கும்.</string>
+    <string name="pairing_qr_internet">இணைப்பது இணையம் வழியாக இந்த Hub ஐ குறியாக்கத்துடன் அணுக அனுமதிக்கும்.</string>
+    <string name="pairing_qr_tailscale">இந்த Hub உடன் இணைக்க Tailscale பயன்படுத்தப்படும்.</string>
+    <string name="pairing_qr_pick_image">QR படத்தைத் தேர்வு செய்</string>
 </resources>

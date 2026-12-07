@@ -651,4 +651,10 @@
     <string name="ui_projects_all_time_incomplete">Hub のスナップショットには全期間の一部のプロジェクト詳細が含まれていません。</string>
     <string name="ui_search_models">モデルを検索</string>
     <string name="ui_no_models_match_search">検索条件に一致するモデルはありません。</string>
+    <string name="pairing_qr_invalid">この Hub ペアリング QR コードには対応していません。別のコードを試すか、下に接続情報を入力してください。</string>
+    <string name="pairing_qr_review">この Hub に接続しますか？</string>
+    <string name="pairing_qr_local">接続するとプライベートネットワーク経由でこの Hub にアクセスできます。</string>
+    <string name="pairing_qr_internet">接続すると暗号化した通信でインターネット経由でこの Hub にアクセスできます。</string>
+    <string name="pairing_qr_tailscale">接続には Tailscale を使用します。</string>
+    <string name="pairing_qr_pick_image">QR画像を選択</string>
 </resources>
