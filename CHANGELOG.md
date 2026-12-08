@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## v0.108.0 r1 — 2026-12-07
+
+- Show the reported Codex top-up balance in Home and Limits.
+- Show an exhausted Antigravity five-hour quota when the same weekly quota blocks it.
+
 ## v0.107.0 r1 — 2026-12-06
 
 - Show the reported Antigravity plan when there is no shared plan label.
