@@ -651,4 +651,6 @@
     <string name="ui_projects_all_time_incomplete">Hub のスナップショットには全期間の一部のプロジェクト詳細が含まれていません。</string>
     <string name="ui_search_models">モデルを検索</string>
     <string name="ui_no_models_match_search">検索条件に一致するモデルはありません。</string>
+    <string name="ui_codex_top_up_credits">追加クレジット</string>
+    <string name="ui_codex_credits_unlimited">無制限</string>
 </resources>

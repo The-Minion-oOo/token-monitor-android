@@ -176,8 +176,8 @@ internal fun DesktopModule(
 
 @Composable
 internal fun HomeLimits(accounts: List<LimitAccount>, displayOptions: DisplayOptions) {
-    val visible = prioritizeAvailableLimits(io.github.theminionooo.tokenmonitor.data.storage.visibleLimitAccounts(accounts, displayOptions)
-        .filter { account -> account.windows.any { it.remainingPercent != null || it.usedPercent != null || it.remaining != null || limitReportedAmount(account.provider, it) != null } })
+    val visible = prioritizeAvailableLimits(dashboardLimitAccounts(accounts, displayOptions)
+        .filter { account -> account.windows.any { it.remainingPercent != null || it.usedPercent != null || it.remaining != null || limitReportedAmount(account.provider, it) != null || codexTopUpValue(account.provider, it) != null } })
         .take(3)
     if (visible.isEmpty()) {
         MutedCopy(appText(R.string.ui_no_account_limits_available_9054f, "No account limits available"))
@@ -202,28 +202,32 @@ internal fun HomeLimits(accounts: List<LimitAccount>, displayOptions: DisplayOpt
             if (account.windows.isEmpty()) {
                 MutedCopy(appText(R.string.ui_no_quota_windows_reported_e8041, "No quota windows reported"), modifier = Modifier.padding(start = 14.dp))
             } else {
-                Row(modifier = Modifier.padding(start = 14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    account.windows.take(2).forEach { window ->
-                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(limitWindowTitle(account, window), color = Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                val remainingPercent = quotaRemainingPercent(window)
-                                val amount = museAdditionalTokens(account, window)
-                                    ?: limitQuotaCount(account, window, showUsed = false)
-                                    ?: limitReportedAmount(account.provider, window)?.let { formatWindowAmount(it, window.currency) }
-                                    ?: quotaPercentLeft(window)?.let { appText(R.string.ui_1_s_left_e96f9, "%1\$s%% left", it) }
-                                    ?: window.remaining?.let { formatWindowAmount(it, window.currency) }
-                                    ?: "—"
-                                // Like the desktop Home module, a nearly spent window is flagged in place.
-                                val risk = remainingPercent?.let { (1.0 - it / 100.0).toFloat() } ?: 0f
-                                val tone = quotaColor(risk)
-                                if (tone != Success) {
-                                    StatusDot(tone, size = 5.dp)
-                                    Spacer(Modifier.width(4.dp))
+                val (topUps, quotaWindows) = account.windows.partition { it.isCodexTopUp(account.provider) }
+                for (windows in (quotaWindows.take(2) + topUps).chunked(2)) {
+                    Row(modifier = Modifier.padding(start = 14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        windows.forEach { window ->
+                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(limitWindowTitle(account, window), color = Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    val remainingPercent = quotaRemainingPercent(window)
+                                    val amount = codexTopUpValue(account.provider, window)
+                                        ?: museAdditionalTokens(account, window)
+                                        ?: limitQuotaCount(account, window, showUsed = false)
+                                        ?: limitReportedAmount(account.provider, window)?.let { formatWindowAmount(it, window.currency) }
+                                        ?: quotaPercentLeft(window)?.let { appText(R.string.ui_1_s_left_e96f9, "%1\$s%% left", it) }
+                                        ?: window.remaining?.let { formatWindowAmount(it, window.currency) }
+                                        ?: "—"
+                                    // Like the desktop Home module, a nearly spent window is flagged in place.
+                                    val risk = remainingPercent?.let { (1.0 - it / 100.0).toFloat() } ?: 0f
+                                    val tone = quotaColor(risk)
+                                    if (tone != Success) {
+                                        StatusDot(tone, size = 5.dp)
+                                        Spacer(Modifier.width(4.dp))
+                                    }
+                                    Text(amount, color = quotaTextColor(risk), style = MaterialTheme.typography.labelSmall)
                                 }
-                                Text(amount, color = quotaTextColor(risk), style = MaterialTheme.typography.labelSmall)
+                                formatBoundary(window.resetsAt, window.boundaryKind, LocalNow.current).takeIf { it.isNotBlank() }?.let { Text(it, color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1) }
                             }
-                            formatBoundary(window.resetsAt, window.boundaryKind, LocalNow.current).takeIf { it.isNotBlank() }?.let { Text(it, color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1) }
                         }
                     }
                 }

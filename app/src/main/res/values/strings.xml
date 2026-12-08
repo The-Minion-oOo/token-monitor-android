@@ -3,4 +3,6 @@
     <string name="app_name" translatable="false">Token Monitor</string>
     <string name="ui_additional_tokens">Additional tokens</string>
     <string name="ui_all_tools">All tools</string>
+    <string name="ui_codex_top_up_credits">Top-up credits</string>
+    <string name="ui_codex_credits_unlimited">Unlimited</string>
 </resources>

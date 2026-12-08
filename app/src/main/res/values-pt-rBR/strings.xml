@@ -649,4 +649,6 @@
     <string name="ui_projects_all_time_incomplete">Alguns detalhes de projetos de todo o período estão ausentes no instantâneo do Hub.</string>
     <string name="ui_search_models">Buscar modelos</string>
     <string name="ui_no_models_match_search">Nenhum modelo corresponde à busca.</string>
+    <string name="ui_codex_top_up_credits">Créditos de recarga</string>
+    <string name="ui_codex_credits_unlimited">Ilimitados</string>
 </resources>

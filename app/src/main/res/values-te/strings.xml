@@ -649,4 +649,6 @@
     <string name="ui_projects_all_time_incomplete">Hub స్నాప్‌షాట్‌లో ఇప్పటి వరకు ఉన్న కొన్ని ప్రాజెక్టుల వివరాలు లేవు.</string>
     <string name="ui_search_models">మోడల్‌లను వెతకండి</string>
     <string name="ui_no_models_match_search">మీ శోధనకు సరిపోలే మోడల్‌లు లేవు.</string>
+    <string name="ui_codex_top_up_credits">టాప్-అప్ క్రెడిట్‌లు</string>
+    <string name="ui_codex_credits_unlimited">అపరిమితం</string>
 </resources>

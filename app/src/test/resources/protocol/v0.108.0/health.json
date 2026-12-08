@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "role": "hub",
+  "runtime": "node-hub",
+  "deployment": "app",
+  "version": 1,
+  "hubBuild": {
+    "schemaVersion": 1,
+    "runtime": "node-hub",
+    "coreRevision": 156,
+    "coreBuildId": "sha256:b7ed9096423c58baa9f9aa95525349753094ad8459792c968f08d5deaa93960e",
+    "runtimeRevision": 20,
+    "runtimeBuildId": "sha256:c45cae0c3d7b60bdbdc9597714892a11857cce13c934cdb636738b725189af73"
+  },
+  "deviceCount": 1,
+  "secretRequired": true,
+  "now": "2026-12-08T00:30:25.249Z"
+}

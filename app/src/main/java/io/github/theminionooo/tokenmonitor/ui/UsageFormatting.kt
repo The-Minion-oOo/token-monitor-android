@@ -222,6 +222,7 @@ internal fun windowPeriodLabel(kind: String): String = when (kind.trim().lowerca
  * account the period is appended: `GPT-5.3-Codex-Spark · 5-hour` and `GPT-5.3-Codex-Spark · Weekly`.
  */
 internal fun windowTitle(window: io.github.theminionooo.tokenmonitor.domain.LimitWindow, siblings: List<io.github.theminionooo.tokenmonitor.domain.LimitWindow>, provider: String = ""): String {
+    if (window.isCodexTopUp(provider)) return appText(R.string.ui_codex_top_up_credits, "Top-up credits")
     if (provider == "cursor" && window.label.trim() == "Included usage") {
         when (window.kind) {
             "weekly" -> return "Weekly"

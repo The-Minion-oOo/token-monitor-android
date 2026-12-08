@@ -111,7 +111,7 @@ internal fun LazyListScope.limitItems(
     displayOptions: DisplayOptions,
     presentation: LimitAccountPresentation?,
 ) {
-    val visibleAccounts = io.github.theminionooo.tokenmonitor.data.storage.visibleLimitAccounts(snapshot.stats.limits.providers, displayOptions)
+    val visibleAccounts = dashboardLimitAccounts(snapshot.stats.limits.providers, displayOptions)
     item { LimitAttentionPanel(snapshot.copy(stats = snapshot.stats.copy(limits = snapshot.stats.limits.copy(providers = visibleAccounts)))) }
     if (snapshot.stats.limits.providers.isEmpty()) item { MutedCopy(appText(R.string.ui_no_account_limits_are_available_from_this_hub_yet_ed63e, "No account limits are available from this Hub yet."), modifier = Modifier.padding(vertical = 12.dp)) }
     else {
@@ -172,7 +172,8 @@ internal fun LimitAccountRow(account: LimitAccount, displayOptions: DisplayOptio
                                 val additionalTokens = museAdditionalTokens(account, window)
                                 Text(limitWindowTitle(account, window), color = Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(1f), maxLines = 1)
                                 val amount = limitReportedAmount(account.provider, window)
-                                val display = additionalTokens
+                                val display = codexTopUpValue(account.provider, window)
+                                    ?: additionalTokens
                                     ?: limitQuotaCount(account, window, displayOptions.limitBarMetric == LimitBarMetric.Used)
                                     ?: amount?.let { formatWindowAmount(it, window.currency) } ?: (if (displayOptions.limitBarMetric == LimitBarMetric.Remaining) {
                                     quotaPercentLeft(window)?.let { appText(R.string.ui_1_s_left_e96f9, "%1\$s%% left", it) }
@@ -188,7 +189,7 @@ internal fun LimitAccountRow(account: LimitAccount, displayOptions: DisplayOptio
                             val meter = (meterPercent ?: 0.0).coerceIn(0.0, 100.0).toFloat() / 100f
                             val risk = (((usedPercent ?: balance?.let { 100.0 - it }) ?: 0.0).coerceIn(0.0, 100.0) / 100.0).toFloat()
                             if (window.showMeter != false && meterPercent != null) UsageBar(meter, quotaColor(risk))
-                            if (window.detail.isNotBlank()) Text(window.detail, color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            if (window.detail.isNotBlank() && !window.isCodexTopUp(account.provider)) Text(window.detail, color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
                             formatBoundary(window.resetsAt, window.boundaryKind, LocalNow.current).takeIf { it.isNotBlank() }?.let { Text(it, color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1) }
                         }
                     }
