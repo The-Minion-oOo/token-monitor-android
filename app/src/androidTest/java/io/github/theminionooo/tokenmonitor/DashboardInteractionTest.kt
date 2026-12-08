@@ -33,6 +33,58 @@ import java.time.LocalDate
 class DashboardInteractionTest {
     @get:Rule val compose = createComposeRule()
 
+    @Test fun codexTopUpBalancesAppearOnHomeAndLimitsAndFollowVisibility() {
+        val accounts = releasedV108Limits().filter { it.provider == "codex" }.associateBy { it.accountName }
+        var account by mutableStateOf(accounts.getValue("funded"))
+        var options by mutableStateOf(DisplayOptions())
+        compose.setContent {
+            MaterialTheme {
+                Column {
+                    HomeLimits(listOf(account), options)
+                    LimitAccountRow(dashboardLimitAccounts(listOf(account), options).single(), options)
+                }
+            }
+        }
+
+        compose.onAllNodesWithText("Top-up credits").assertCountEquals(2)
+        compose.onAllNodesWithText("42.50").assertCountEquals(2)
+        compose.runOnIdle { account = accounts.getValue("zero") }
+        compose.onAllNodesWithText("0.00").assertCountEquals(2)
+
+        compose.runOnIdle {
+            val unlimited = accounts.getValue("unlimited")
+            account = unlimited.copy(windows = unlimited.windows.filter { it.isCodexTopUp(unlimited.provider) })
+        }
+        compose.onAllNodesWithText("Unlimited").assertCountEquals(2)
+        compose.runOnIdle {
+            val key = io.github.theminionooo.tokenmonitor.data.storage.limitItemKey(account.provider, account.windows.single())
+            options = DisplayOptions(hiddenLimitItems = setOf(key))
+        }
+        compose.onNodeWithText("Top-up credits").assertDoesNotExist()
+        compose.onNodeWithText("Unlimited").assertDoesNotExist()
+    }
+
+    @Test fun antigravityShowsExhaustionOnlyForTheConfirmedBlockedFiveHourQuota() {
+        val account = releasedV108Limits().single { it.provider == "antigravity" }
+        val options = DisplayOptions()
+        compose.setContent {
+            MaterialTheme {
+                LimitAccountRow(dashboardLimitAccounts(listOf(account), options).single(), options)
+            }
+        }
+
+        // Two weekly caps are exhausted and only Claude/GPT has a confirmed five-hour block.
+        compose.onAllNodesWithText("0% left").assertCountEquals(3)
+        compose.onAllNodesWithText("Not reported").assertCountEquals(2)
+        compose.onNodeWithText("25% left").assertIsDisplayed()
+    }
+
+    private fun releasedV108Limits(): List<LimitAccount> {
+        val assets = InstrumentationRegistry.getInstrumentation().context.assets
+        val wire = assets.open("protocol/v0.108.0/v108-limits.json").bufferedReader().use { it.readText() }
+        return HubProtocolParser.decodeStats(wire).limits.providers
+    }
+
     @Test fun headlessProjectAndCollectedAntigravityPlanAppearInTheDashboard() {
         val assets = InstrumentationRegistry.getInstrumentation().context.assets
         val wire = assets.open("protocol/v0.107.0/v107-headless.json").bufferedReader().use { it.readText() }

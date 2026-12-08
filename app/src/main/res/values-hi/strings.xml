@@ -649,4 +649,6 @@
     <string name="ui_projects_all_time_incomplete">Hub स्नैपशॉट में अब तक की कुछ परियोजनाओं का विवरण उपलब्ध नहीं है।</string>
     <string name="ui_search_models">मॉडल खोजें</string>
     <string name="ui_no_models_match_search">आपकी खोज से कोई मॉडल मेल नहीं खाता।</string>
+    <string name="ui_codex_top_up_credits">टॉप-अप क्रेडिट</string>
+    <string name="ui_codex_credits_unlimited">असीमित</string>
 </resources>

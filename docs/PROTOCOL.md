@@ -12,7 +12,7 @@ This Android app treats the desktop Hub as an external, read-only protocol.
 
 ## Verified baseline
 
-The verified baseline is upstream Token Monitor **v0.107.0**, released 2026-12-06 UTC.
+The verified baseline is upstream Token Monitor **v0.108.0**, released 2026-12-07 UTC.
 I check each release against the `Javis603/token-monitor` tag recorded in
 `upstream.json`; that tag, not a local checkout, is the protocol reference.
 
@@ -53,7 +53,7 @@ write, or device deletion endpoints.
 
 ## Cloudflare Worker
 
-I also exercise `worker/src/index.js` from the same pinned v0.107.0 commit locally.
+I also exercise `worker/src/index.js` from the same pinned v0.108.0 commit locally.
 Its snapshot read routes use the same Bearer authentication and unauthenticated Hub
 identity check. Stream-v2 negotiates the same `snapshot`, complete `stats` and
 compact `freshness` envelopes. Ingest changes may produce freshness-only events;
@@ -816,3 +816,14 @@ Month totals and rows that Android reads from `/api/stats`.
 Antigravity can report the collected plan as `accountLabel`. Android uses it
 as a fallback when the Hub has no explicit plan or shared plan label. Quota
 windows keep the numbers reported by the Hub.
+
+## Desktop v0.108.0
+
+Codex sends top-up credits as a billing window with `metric: "credits"`,
+`currency: "CREDITS"` and `showMeter: false`. Android shows the reported
+amount, including zero, or Unlimited. Reset grants still use `resetCredits`.
+
+Antigravity can report a disabled five-hour window with a reason instead of a
+percentage. Home and Limits show it as exhausted when the reason confirms a
+weekly block and the weekly quota in the same group reports 100% used.
+I verified both cases with the released Node and Worker Hubs.

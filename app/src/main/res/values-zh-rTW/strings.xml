@@ -650,4 +650,6 @@
     <string name="ui_projects_all_time_incomplete">Hub 快照缺少部分全時段專案明細。</string>
     <string name="ui_search_models">搜尋模型</string>
     <string name="ui_no_models_match_search">沒有符合搜尋條件的模型。</string>
+    <string name="ui_codex_top_up_credits">加購點數</string>
+    <string name="ui_codex_credits_unlimited">無限</string>
 </resources>

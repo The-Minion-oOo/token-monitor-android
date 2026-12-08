@@ -2,8 +2,10 @@
 
 ## Version rule
 
-Android v0.107.0 r1 targets desktop tag `v0.107.0`, peeled commit
-`ecfadfd077e65ed3590aacd0a86881344730027c`, in Gradle and `upstream.json`.
+Android v0.108.0 r1 targets desktop tag `v0.108.0`, peeled commit
+`ef5387ae6b5f3fb0a00cbf2343cf9f18bdf1d7d4`, in Gradle and `upstream.json`.
+I checked Codex top-up balances and the Antigravity weekly block on both
+released Hubs.
 I checked headless daily session and project sync against both released Hubs
 and verified that Android keeps the summary rows and Antigravity plan name.
 I checked Volcengine personal plans and Alibaba Team credit-cycle resets on

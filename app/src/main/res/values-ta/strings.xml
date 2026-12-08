@@ -651,4 +651,6 @@
     <string name="ui_projects_all_time_incomplete">Hub ஸ்னாப்ஷாட்டில் எல்லாக் காலத்துக்குமான சில திட்ட விவரங்கள் இல்லை.</string>
     <string name="ui_search_models">மாதிரிகளைத் தேடுங்கள்</string>
     <string name="ui_no_models_match_search">உங்கள் தேடலுடன் எந்த மாதிரியும் பொருந்தவில்லை.</string>
+    <string name="ui_codex_top_up_credits">டாப்-அப் கிரெடிட்கள்</string>
+    <string name="ui_codex_credits_unlimited">வரம்பற்றது</string>
 </resources>

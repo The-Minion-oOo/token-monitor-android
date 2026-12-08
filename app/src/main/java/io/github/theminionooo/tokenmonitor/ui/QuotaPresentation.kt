@@ -1,10 +1,48 @@
 package io.github.theminionooo.tokenmonitor.ui
 
 import io.github.theminionooo.tokenmonitor.R
+import io.github.theminionooo.tokenmonitor.data.storage.DisplayOptions
+import io.github.theminionooo.tokenmonitor.data.storage.visibleLimitAccounts
 import io.github.theminionooo.tokenmonitor.domain.HubSnapshot
 import io.github.theminionooo.tokenmonitor.domain.LimitAccount
 import io.github.theminionooo.tokenmonitor.domain.LimitWindow
 import java.time.Instant
+
+internal fun LimitWindow.isCodexTopUp(provider: String): Boolean =
+    provider == "codex" && kind == "billing" && metric == "credits" && currency == "CREDITS" && showMeter == false
+
+internal fun codexTopUpValue(provider: String, window: LimitWindow): String? {
+    if (!window.isCodexTopUp(provider)) return null
+    return window.remaining?.takeIf { it.isFinite() && it >= 0.0 }?.let { formatWindowAmount(it, window.currency) }
+        ?: window.detail.takeIf { it == "Unlimited" }?.let { appText(R.string.ui_codex_credits_unlimited, "Unlimited") }
+}
+
+private const val ANTIGRAVITY_WEEKLY_BLOCK = "You have hit your weekly limit, the 5-hour limit does not currently apply."
+private val antigravityWeeklySuffix = Regex("\\s+weekly$", RegexOption.IGNORE_CASE)
+private val antigravitySessionSuffix = Regex("\\s+5-hour$", RegexOption.IGNORE_CASE)
+
+private fun LimitWindow.quotaGroup(suffix: Regex): String? {
+    val label = label.trim()
+    return suffix.find(label)?.let { label.substring(0, it.range.first).takeIf(String::isNotBlank) }
+}
+
+private fun LimitAccount.withBlockedFiveHourQuota(): LimitAccount {
+    if (provider != "antigravity") return this
+    val exhaustedGroups = windows.filter { it.kind == "weekly" && it.showMeter != false && it.usedPercent == 100.0 }
+        .mapNotNull { it.quotaGroup(antigravityWeeklySuffix) }.toSet()
+    if (exhaustedGroups.isEmpty()) return this
+    return copy(windows = windows.map { window ->
+        if (window.kind == "session" && window.showMeter == false && window.resetsAt.isBlank() &&
+            window.remainingPercent == null && window.usedPercent == null &&
+            window.resetDescription.startsWith(ANTIGRAVITY_WEEKLY_BLOCK) &&
+            window.quotaGroup(antigravitySessionSuffix) in exhaustedGroups
+        ) window.copy(showMeter = true, usedPercent = 100.0, remainingPercent = 0.0, resetDescription = "")
+        else window
+    })
+}
+
+internal fun dashboardLimitAccounts(accounts: List<LimitAccount>, options: DisplayOptions): List<LimitAccount> =
+    visibleLimitAccounts(accounts.map { it.withBlockedFiveHourQuota() }, options)
 
 internal fun quotaRemainingPercent(window: LimitWindow): Double? =
     (window.remainingPercent?.takeIf { it.isFinite() }

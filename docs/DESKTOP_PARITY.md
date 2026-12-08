@@ -1,7 +1,11 @@
-# Desktop parity for v0.107.0
+# Desktop parity for v0.108.0
 
-I compare Android with desktop tag `v0.107.0`, peeled commit
-`ecfadfd077e65ed3590aacd0a86881344730027c`. Android reads the usage collected by desktop.
+I compare Android with desktop tag `v0.108.0`, peeled commit
+`ef5387ae6b5f3fb0a00cbf2343cf9f18bdf1d7d4`. Android reads the usage collected by desktop.
+
+**Android v0.108.0 r1** shows the Codex top-up balance in Home and Limits.
+The existing Tools and quotas settings can hide that row. A confirmed
+Antigravity weekly block shows the matching five-hour allowance as exhausted.
 
 **Android v0.107.0 r1** displays Antigravity's collected plan name when the
 Hub has no explicit plan label. Headless agents can now publish daily session
