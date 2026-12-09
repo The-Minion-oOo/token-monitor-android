@@ -1,1 +1,1 @@
-{"private":true,"description":"Documentation and compatibility tools","engines":{"node":">=22.19.0"},"devDependencies":{"sharp":"0.35.6","subset-font":"^2.10.0","undici":"8.14.0"}}
+{"private":true,"description":"Documentation and compatibility tools","engines":{"node":">=22.19.0"},"devDependencies":{"sharp":"0.35.6","subset-font":"^2.10.0","undici":"8.14.1"}}
