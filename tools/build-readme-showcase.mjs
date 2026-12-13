@@ -4,14 +4,11 @@
 // Run `npm install --prefix tools` once, then `node tools/build-readme-showcase.mjs`.
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import fs from 'node:fs';
 import path from 'node:path';
 const require = createRequire(import.meta.url);
 const sharp = require('sharp');
 const root = fileURLToPath(new URL('../docs/images/', import.meta.url));
 const at = (file) => path.join(root, file + '.png');
-const release = JSON.parse(fs.readFileSync(fileURLToPath(new URL('../release.json', import.meta.url)), 'utf8'));
-const version = release.published.tag.replace(/^android-/, '').replace(/-r(\d+)$/, ' r$1');
 const sans = 'Segoe UI, Helvetica, Arial, sans-serif';
 const mono = 'Consolas, Menlo, monospace';
 
@@ -146,7 +143,8 @@ for (const [mode, m] of Object.entries(modes)) {
       text(96, 454, 'Totals, limits, models and trends from the', { size: 28, color: m.muted }) +
       text(96, 494, 'Token Monitor Hub on your own desktop.', { size: 28, color: m.muted }) +
       text(96, 534, 'The phone reads. The desktop stays in control.', { size: 28, color: m.muted }) + pills +
-      text(96, 734, `${version}  ·  Android 8+  ·  made-up demonstration data`, { size: 19, color: m.faint, family: mono }));
+      // No version here, so the banner stays accurate across releases.
+      text(96, 734, 'Android 8+  ·  made-up demonstration data', { size: 19, color: m.faint, family: mono }));
   }
   // Screens strip: five dashboard captures with short captions. 1600×760.
   {
@@ -205,4 +203,4 @@ for (const [mode, m] of Object.entries(modes)) {
 await sharp(at('readme-banner-dark')).flatten({ background: modes.dark.bg[2] }).resize(1280, 640)
   .png({ compressionLevel: 9, palette: true, quality: 95, effort: 10, dither: 0.6 }).toFile(at('social-preview'));
 
-console.log(`Rendered README banner, screens, widget and theme boards in light and dark, and the social preview, for ${version}.`);
+console.log('Rendered README banner, screens, widget and theme boards in light and dark, and the social preview.');
