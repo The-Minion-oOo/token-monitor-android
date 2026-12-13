@@ -78,8 +78,9 @@ object HubProtocolParser {
         fromCache: Boolean = false,
         decodedHistory: HubHistory? = null,
         decodedSubscriptions: HubSubscriptions? = null,
+        decodedStats: HubStats? = null,
     ): HubSnapshot {
-        val parsedStats = decodeStats(statsRaw)
+        val parsedStats = decodedStats ?: decodeStats(statsRaw)
         val devices = devicesRaw?.let(::decodeDevices).orEmpty()
         // The stats record advances with SSE. /devices is retained only for its
         // detailed history, never to overwrite newer device counters or removals.
