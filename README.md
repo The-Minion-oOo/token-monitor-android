@@ -42,61 +42,48 @@
   <img src="docs/images/readme-screens-light.png" alt="Five app screens with made-up data: Home with totals and limits, a tool's spending and models, Trends with streaks and the activity heatmap, Limits, and Projects." width="100%">
 </picture>
 
-**Also included:** smaller live updates through the released v4 Hub stream,
-session reasoning effort and personal Volcengine quotas. Muse and Ollama
-accounts, the twelve languages, payments, currencies, display controls and
-diagnostics remain available. [Feature coverage](docs/DESKTOP_PARITY.md).
+<table>
+  <tr>
+    <td align="center" valign="top" width="33%"><img src="docs/images/icons/receipt.png" width="28" height="28" alt=""><br><b>Know what you paid</b><br>Subscriptions, top-ups, dated payments and the next renewal.</td>
+    <td align="center" valign="top" width="33%"><img src="docs/images/icons/gauge.png" width="28" height="28" alt=""><br><b>Understand your quota</b><br>Reset credits, expiry and detailed provider token counts.</td>
+    <td align="center" valign="top" width="33%"><img src="docs/images/icons/pin.png" width="28" height="28" alt=""><br><b>Your rows, your order</b><br>Pin, reorder or hide tools, quota windows and provider details.</td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="33%"><img src="docs/images/icons/pie.png" width="28" height="28" alt=""><br><b>Tool spending</b><br>Tap a tool for its share of cost, its token mix and its models.</td>
+    <td align="center" valign="top" width="33%"><img src="docs/images/icons/report.png" width="28" height="28" alt=""><br><b>Weekly report</b><br>Preview a picture of the last seven days and share it.</td>
+    <td align="center" valign="top" width="33%"><img src="docs/images/icons/flame.png" width="28" height="28" alt=""><br><b>Streaks</b><br>Compare your current and longest activity streaks in Trends.</td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="33%"><img src="docs/images/icons/coins.png" width="28" height="28" alt=""><br><b>Your currency</b><br>Automatic or manual exchange rates. Balances keep their own currency.</td>
+    <td align="center" valign="top" width="33%"><img src="docs/images/icons/zap.png" width="28" height="28" alt=""><br><b>Recent speed</b><br>Optional token burn per model. Session averages stay separate.</td>
+    <td align="center" valign="top" width="33%"><img src="docs/images/icons/shield.png" width="28" height="28" alt=""><br><b>Safer diagnostics</b><br>Preview the report before sharing. No addresses, secrets or chat text.</td>
+  </tr>
+</table>
 
-**Read it your way:** English · 简体中文 · 繁體中文 · 한국어 · 日本語 · Português
-(Brasil) · Español · हिन्दी · ગુજરાતી · বাংলা · தமிழ் · తెలుగు.
-[Language settings and introductions](docs/LANGUAGES.md).
+<p align="center">
+  <img src="docs/images/icons/globe.png" width="28" height="28" alt=""><br>
+  <b>Twelve languages</b><br>
+  English ·
+  <a href="README.gu.md">ગુજરાતી</a> ·
+  <a href="README.hi.md">हिन्दी</a> ·
+  <a href="README.zh-CN.md">简体中文</a> ·
+  <a href="README.zh-TW.md">繁體中文</a> ·
+  <a href="README.ko.md">한국어</a> ·
+  <a href="README.ja.md">日本語</a> ·
+  <a href="README.pt-BR.md">Português (Brasil)</a> ·
+  <a href="README.es.md">Español</a> ·
+  <a href="README.bn.md">বাংলা</a> ·
+  <a href="README.ta.md">தமிழ்</a> ·
+  <a href="README.te.md">తెలుగు</a><br>
+  <a href="docs/LANGUAGES.md">Language settings</a>
+</p>
 
-<details>
-<summary>See the app in Chinese and Telugu</summary>
+<p align="center">It covers the desktop's accounts and providers, including Muse, Ollama and
+Volcengine quotas. <a href="docs/DESKTOP_PARITY.md">Desktop feature coverage</a></p>
 
-<table><tr>
-  <td width="50%"><img src="docs/images/widget-language-zh-CN.png" alt="The Pages widget with Simplified Chinese labels and synthetic showcase data" width="100%"></td>
-  <td width="50%"><img src="docs/images/widget-language-te.png" alt="The Pages widget with Telugu labels and synthetic showcase data" width="100%"></td>
-</tr></table>
-
-These are captures of the production Pages renderer using made-up data. The
-language changes the labels within the same card; reported tool names stay as
-supplied by the Hub.
-
-</details>
-
-### More useful details, with the desktop still doing the work
-
-- **Know what you paid:** distinguish subscriptions from top-ups, inspect dated
-  payments and see the next renewal or coverage end.
-- **Understand the quota:** see reported reset credits, expiry and grant
-  eligibility, plus detailed provider token summaries.
-- **Keep the useful rows:** pin favourite tools, reorder or hide them, and choose
-  which quota windows and provider details appear.
-- **Read costs in your currency:** use a saved automatic or manual exchange rate;
-  provider balances and recorded payments keep their original currency.
-- **See recent output:** optional aggregate and per-model speed or token burn,
-  using existing updates and clearing idle samples. Session-average speed stays
-  separate.
-- **Share less when troubleshooting:** preview an allowlisted diagnostic report
-  before copying or sharing it. Addresses, secrets and conversation text stay out.
-
-Tap a tool in **Tools** to see its share of known estimated
-cost, its reported token breakdown, and the costs attributed to its models for
-Day, Month, and Total. Rolling ranges show reported tool spending and explain
-when model detail is missing.
-
-Open **Weekly usage report** in Trends to preview a PNG
-of the last seven days and share it through Android. The report shows aggregate
-usage, estimated cost and history coverage. It labels sample and saved readings
-and groups unrecognized tool labels under unattributed usage.
-
-In **Trends → Overview**, compare your current and longest recorded activity
-streaks. A day with no recorded activity breaks the streak.
-
-> Every image is a capture of the Android app using made-up accounts, devices,
-> projects, and usage. Dark mode shows the Default theme and light mode shows
-> Porcelain. Capture instructions are in the [development guide](docs/DEVELOPMENT.md#showcase-captures).
+<p align="center"><sub>Every picture is a capture of the app with made-up accounts, devices, projects
+and usage. Dark mode shows the Default theme and light mode shows Porcelain.
+<a href="docs/DEVELOPMENT.md#showcase-captures">How the pictures are made</a></sub></p>
 
 ## Widgets that keep up
 
@@ -105,13 +92,14 @@ streaks. A day with no recorded activity breaks the streak.
   <img src="docs/images/readme-widgets-light.png" alt="The Pages widget's four pages with made-up data: Overview with totals and tool share, Limits with account windows and resets, Breakdown with tools and models, and Activity with a seven-day chart and heatmap." width="100%">
 </picture>
 
-**Token Monitor · Pages** has four manually selected pages in one fixed
-composition. Tap the left or right edge to switch pages; page changes stay local.
-It requests a wide 4×2 placement and fits the same layout into the space provided
-by your launcher.
+<table>
+  <tr>
+    <td align="center" valign="top" width="50%"><img src="docs/images/icons/pages.png" width="28" height="28" alt=""><br><b>Token Monitor · Pages</b><br>Four pages in one fixed card. Tap the left or right edge to switch. It asks for a 4×2 space.</td>
+    <td align="center" valign="top" width="50%"><img src="docs/images/icons/resize.png" width="28" height="28" alt=""><br><b>Token Monitor · Usage</b><br>A summary that rearranges itself as you resize it, from a small tile to a full card.</td>
+  </tr>
+</table>
 
-The picker also includes **Token Monitor · Usage**, a responsive summary widget
-that reflows as you resize it. Both widgets follow the app's theme.
+<p align="center">Both widgets follow the app's theme.</p>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-themes-dark.png">
@@ -120,89 +108,43 @@ that reflows as you resize it. Both widgets follow the app's theme.
 
 ### Keep widgets current without opening the app
 
-- **Refresh** fetches one update.
-- **Live** checks stats every 30 seconds for up to one hour, with a Stop control
-  on the widget and its notification. Supported unlocked Samsung phones on
-  Android 17 or newer can show a status-bar chip. The lock screen uses the
-  ordinary notification.
-- **Background refresh** optionally checks every 30 or 60 minutes. It starts
-  **Off**, with **Wi-Fi only** on. The job has no progress notification. Android may delay
-  runs while the phone sleeps.
-
-Choose background refresh under **Settings → Home-screen widget**. Failed reads
-keep the last snapshot and mark it stale; changing pages never starts a fetch.
-
-[Widget guide](docs/WIDGETS.md) · [Background refresh and data use](docs/WIDGETS.md#background-refresh)
-
-## Get started
-
-Your desktop usage, wherever you check it. Choose how your phone reaches the
-[Token Monitor](https://github.com/Javis603/token-monitor) Hub:
-
 <table>
   <tr>
-    <td align="center" valign="top" width="33%"><b>Tailscale</b><br>At home and away, over your private network.<br><b>Recommended</b><br><a href="#tailscale-setup"><kbd>Set up Tailscale</kbd></a></td>
-    <td align="center" valign="top" width="33%"><b>Home Wi-Fi</b><br>A direct connection on your home network.<br>Optional · home only<br><a href="#home-wi-fi-setup"><kbd>Set up home Wi-Fi</kbd></a></td>
-    <td align="center" valign="top" width="33%"><b>Internet (HTTPS)</b><br>Reach an existing HTTPS Hub without Tailscale.<br>Optional · off by default<br><a href="#internet-https-setup"><kbd>Set up HTTPS</kbd></a></td>
+    <td align="center" valign="top" width="33%"><img src="docs/images/icons/refresh.png" width="28" height="28" alt=""><br><b>Refresh</b><br>One update, when you tap it.</td>
+    <td align="center" valign="top" width="33%"><img src="docs/images/icons/live.png" width="28" height="28" alt=""><br><b>Live</b><br>Every 30 seconds for up to an hour. Stop it from the widget or its notification.</td>
+    <td align="center" valign="top" width="33%"><img src="docs/images/icons/clock.png" width="28" height="28" alt=""><br><b>Background refresh</b><br>Every 30 or 60 minutes. Off by default, and Wi-Fi only.</td>
   </tr>
 </table>
 
-**Install first:** on Android 8 or newer, download the signed APK from
+Turn on background refresh in **Settings → Home-screen widget**. If a read fails,
+the widget keeps the last numbers and marks them as old. On supported unlocked
+Samsung phones with Android 17 or newer, Live can also show a status-bar chip.
+
+<p align="center"><a href="docs/WIDGETS.md">Widget guide</a> · <a href="docs/WIDGETS.md#background-refresh">Background refresh and data use</a></p>
+
+## Get started
+
+<img src="docs/images/icons/download.png" width="20" height="20" alt=""> **Install:** on Android 8 or newer, download the signed APK from
 [Releases](https://github.com/The-Minion-oOo/token-monitor-android/releases/latest).
 Already installed? Use **Settings → App updates**. Not ready to pair? Choose
-**Try sample data** on the welcome screen to explore a week of example usage.
+**Try sample data** on the welcome screen.
 
-<a id="tailscale-setup"></a>
-<details>
-<summary><b>Tailscale setup</b></summary>
+<img src="docs/images/icons/desktop.png" width="20" height="20" alt=""> **Turn on the Hub:** in desktop [Token Monitor](https://github.com/Javis603/token-monitor),
+open **Settings → Multi-device Sync** and choose **Host Hub**. Then pick how your
+phone reaches it:
 
-1. Install [Tailscale](https://tailscale.com/) on the desktop and phone, and sign
-   both into the same tailnet.
-2. In desktop Token Monitor, open **Settings → Multi-device Sync** and choose
-   **Host hub on this device**. Keep Token Monitor running.
-3. Copy the desktop's Tailscale address (`100.x`) and Hub secret into Android,
-   then tap **Connect**.
+<a id="home-wi-fi-setup"></a><a id="tailscale-setup"></a><a id="internet-https-setup"></a>
+<table>
+  <tr>
+    <td align="center" valign="top" width="33%"><img src="docs/images/icons/wifi.png" width="28" height="28" alt=""><br><b>Home Wi-Fi</b><br>The simplest. Phone and desktop on the same home network.<br><a href="docs/PAIRING.md#home-wi-fi"><kbd>Set up home Wi-Fi</kbd></a></td>
+    <td align="center" valign="top" width="33%"><img src="docs/images/icons/tailnet.png" width="28" height="28" alt=""><br><b>Tailscale</b><br>At home and away, through your own private network.<br><a href="docs/PAIRING.md#tailscale"><kbd>Set up Tailscale</kbd></a></td>
+    <td align="center" valign="top" width="33%"><img src="docs/images/icons/internet.png" width="28" height="28" alt=""><br><b>Internet (HTTPS)</b><br>For a Hub you already run online. Off by default.<br><a href="docs/PAIRING.md#internet-https"><kbd>Set up HTTPS</kbd></a></td>
+  </tr>
+</table>
 
-</details>
+<p align="center">Use Home Wi-Fi and Tailscale together, and the phone picks whichever answers.</p>
 
-<a id="home-wi-fi-setup"></a>
-<details>
-<summary><b>Home Wi-Fi setup</b></summary>
-
-1. Connect the desktop and phone to the same home network. In desktop Token
-   Monitor, enable **Host hub on this device** under **Settings → Multi-device Sync**.
-2. For a home-only connection, enable **Use Wi-Fi as the main Hub address** in
-   Android, enter the desktop's private address and Hub secret, then tap **Connect**.
-3. Already paired through Tailscale? Add a **Home Wi-Fi URL** instead. Tap **Find**,
-   then **Test and save home address** to keep it as an optional fallback.
-
-Allow Android's local-network permission if prompted. The home route is for your
-private network; use Tailscale or an HTTPS Hub when away.
-
-</details>
-
-<a id="internet-https-setup"></a>
-<details>
-<summary><b>Internet HTTPS setup</b></summary>
-
-For a setup without Tailscale, follow [Cloudflare Hub: desktop to Android](docs/CLOUDFLARE_HUB.md)
-to deploy the free-plan Hub, connect each Windows or Mac desktop, then pair Android.
-
-1. Set up a Hub separately: the desktop project's Cloudflare Worker Hub, or a Node
-   Hub behind an HTTPS reverse proxy with a valid certificate.
-2. In Android connection settings, enable **Allow an internet Hub over HTTPS**.
-   This separate permission starts **off**.
-3. Enter the public DNS name, such as `https://hub.example.com`, and Hub secret,
-   then tap **Connect**. A bare name gains HTTPS and defaults to port 443.
-
-The switch does not expose your computer, open a port or deploy a Hub. A Worker
-uses outbound desktop connections; a public reverse proxy deliberately exposes
-its Hub. Use a long random secret: it can also change Hub data. If the phone is
-lost, change that secret on the Hub and every connected desktop.
-
-</details>
-
-[Installation and updates](docs/INSTALL.md) · [Pairing and connection options](docs/PAIRING.md)
+<p align="center"><a href="docs/PAIRING.md">Pair guide</a> · <a href="docs/INSTALL.md">Installation and updates</a></p>
 
 ## What it shows
 
@@ -223,26 +165,20 @@ or read prompt and response bodies itself.
 
 ## Connection and privacy
 
-```mermaid
-flowchart LR
-    H[Token Monitor Hub] -->|Tailscale recommended| A[Android dashboard and widgets]
-    H -->|Optional home Wi-Fi or internet HTTPS| A
-```
+<table>
+  <tr>
+    <td align="center" valign="top" width="33%"><img src="docs/images/icons/eye.png" width="28" height="28" alt=""><br><b>Read-only</b><br>The app reads Hub data. It can't change desktop settings, usage or files.</td>
+    <td align="center" valign="top" width="33%"><img src="docs/images/icons/key.png" width="28" height="28" alt=""><br><b>Secrets kept safe</b><br>Hub secrets use an Android Keystore-backed store and stay out of backups.</td>
+    <td align="center" valign="top" width="33%"><img src="docs/images/icons/toggle.png" width="28" height="28" alt=""><br><b>You choose the routes</b><br>Home Wi-Fi and internet access are separate opt-ins. Internet Hubs need HTTPS and a public name.</td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="33%"><img src="docs/images/icons/noads.png" width="28" height="28" alt=""><br><b>No ads or analytics</b><br>Background refresh starts Off. The live stream stops when the app isn't on screen, unless Widget Live is on.</td>
+    <td align="center" valign="top" width="33%"><img src="docs/images/icons/verified.png" width="28" height="28" alt=""><br><b>Checked updates</b><br>You check for updates yourself. Downloads are verified before Android asks to install them.</td>
+    <td align="center" valign="top" width="33%"><img src="docs/images/icons/chat.png" width="28" height="28" alt=""><br><b>Session titles</b><br>Shown only with desktop and device consent, and never on widgets. You can hide them on the phone.</td>
+  </tr>
+</table>
 
-- The app reads Hub data; it cannot change desktop settings, usage or files.
-- Hub secrets use an Android Keystore-backed store and are excluded from backups.
-- Home Wi-Fi and internet HTTPS access are separate opt-ins. Internet Hubs require
-  a public DNS name and HTTPS.
-- No ads or analytics. Background widget refresh starts Off; dashboard streaming
-  ends when it is no longer visible unless an explicit widget Live session is active.
-- App update checks are manual. Downloaded APKs are verified before Android asks
-  to install them; there is no silent installation.
-
-Session titles are shared only with desktop and device consent and never appear
-on widgets. Turning off **Show session titles** hides received titles on the
-phone; it does not erase the local snapshot cache or change desktop consent.
-
-[Privacy and security](docs/SECURITY.md) · [Report a concern](SECURITY.md)
+<p align="center"><a href="docs/SECURITY.md">Privacy and security</a> · <a href="SECURITY.md">Report a concern</a></p>
 
 ## Compatibility and validation
 

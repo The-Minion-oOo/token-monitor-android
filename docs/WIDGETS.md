@@ -174,7 +174,7 @@ existing Cloudflare Worker or HTTPS Node Hub can serve that route once enabled;
 Tailscale remains recommended. The home fallback stays private-only. This feature
 does not schedule background refresh or change widget visuals: saved, Refresh
 and the explicit one-hour Live session keep their existing behavior.
-See [HTTPS pairing](PAIRING.md#optional-internet-hub-over-https).
+See [HTTPS pairing](PAIRING.md#internet-https).
 
 ## Background refresh
 

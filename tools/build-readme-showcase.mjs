@@ -4,6 +4,7 @@
 // Run `npm install --prefix tools` once, then `node tools/build-readme-showcase.mjs`.
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import fs from 'node:fs';
 import path from 'node:path';
 const require = createRequire(import.meta.url);
 const sharp = require('sharp');
@@ -36,7 +37,7 @@ const backdrop = (m, width, height) => `
     <radialGradient id="bg" cx="0.78" cy="0.15" r="1.1"><stop stop-color="${m.bg[0]}"/><stop offset="0.45" stop-color="${m.bg[1]}"/><stop offset="1" stop-color="${m.bg[2]}"/></radialGradient>
     <filter id="blur" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="90"/></filter>
   </defs>
-  <rect width="${width}" height="${height}" rx="36" fill="url(#bg)"/>
+  <rect width="${width}" height="${height}" fill="url(#bg)"/>
   <circle cx="${width * 0.8}" cy="${height * 0.2}" r="${height * 0.32}" fill="${m.glowA}" opacity="${m.glow}" filter="url(#blur)"/>
   <circle cx="${width * 0.18}" cy="${height * 0.95}" r="${height * 0.28}" fill="${m.glowB}" opacity="${m.glow * 0.7}" filter="url(#blur)"/>`;
 
@@ -113,6 +114,7 @@ async function render(name, m, W, H, layers, overlay) {
     composites.push({ input, left: Math.max(0, x), top: Math.max(0, y) });
   }
   if (overlay) composites.push({ input: svg(W, H, overlay), left: 0, top: 0 });
+  // Square corners on a solid backdrop, so pictures line up with GitHub's square tables.
   await sharp(svg(W, H, backdrop(m, W, H))).composite(composites).png({ compressionLevel: 9, palette: true, quality: 95, effort: 10, dither: 0.6 }).toFile(at(name));
 }
 
@@ -171,6 +173,20 @@ for (const [mode, m] of Object.entries(modes)) {
       pages.map((p, i) => text(pos[i][0] + 4, pos[i][1] - 28, p.toUpperCase(), { size: 20, color: m.accent, weight: 700, family: mono, spacing: 4 })).join('') +
       text(72, 1002, 'Production renders with made-up data. Tap the left or right edge of the widget to switch pages.', { size: 21, color: m.faint }));
   }
+  // Pair guide: the first-run screen and Settings → Connection with made-up addresses. 1200×860.
+  {
+    const shots = [['pair-welcome', 'First run', 'Hub address and secret'], ['pair-connection', 'Settings → Connection', 'Home Wi-Fi address and Find']];
+    const layers = [];
+    let captions = '';
+    for (const [i, [file, title, line]] of shots.entries()) {
+      const p = await phone(file + s, m, 300);
+      const cx = 300 + i * 600;
+      layers.push({ item: await lifted(p, m.shadow), left: cx - p.width / 2, top: 40 });
+      captions += text(cx, 40 + p.height + 56, title, { size: 26, color: m.ink, weight: 700, anchor: 'middle' }) +
+        text(cx, 40 + p.height + 92, line, { size: 21, color: m.muted, anchor: 'middle' });
+    }
+    await render(`pair-steps-${mode}`, m, 1200, 860, layers, captions);
+  }
   // Theme board: the Pages widget Overview in each preset theme, on this mode's backdrop. 1600×500.
   {
     const themes = [['default', ''], ['obsidian', '-obsidian'], ['porcelain', '-porcelain']];
@@ -202,5 +218,49 @@ for (const [mode, m] of Object.entries(modes)) {
 // Upload it under the repository's Settings → General → Social preview.
 await sharp(at('readme-banner-dark')).flatten({ background: modes.dark.bg[2] }).resize(1280, 640)
   .png({ compressionLevel: 9, palette: true, quality: 95, effort: 10, dither: 0.6 }).toFile(at('social-preview'));
+
+// Line icons for the README and Pair guide. One teal that reads on GitHub's light and dark
+// backgrounds, drawn on a 24-unit grid and saved at 64 px for display at 20–32 px.
+{
+  const teal = '#2f9e83';
+  const icons = {
+    receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+    gauge: '<path d="M4 15a8 8 0 1 1 16 0"/><path d="M12 15l4-5"/><circle cx="12" cy="15" r="1.2"/>',
+    pin: '<path d="M9 3h6l-1 6 3 3H7l3-3z"/><path d="M12 12v9"/>',
+    coins: '<ellipse cx="9" cy="7" rx="5" ry="2.5"/><path d="M4 7v4c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5V7"/><path d="M10 15.5c.6 1.2 2.6 2 5 2 2.8 0 5-1.1 5-2.5v-4c0-1.4-2.2-2.5-5-2.5"/>',
+    zap: '<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
+    shield: '<path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z"/><path d="M8.7 12.2l2.3 2.3 4.4-4.6"/>',
+    pie: '<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>',
+    report: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 16v-3M12 16V9M16 16v-5"/>',
+    flame: '<path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.4 2.6-5.3 3.6-8.8 1.8 1.3 2.6 3 2.6 4.6 1-.6 1.6-1.7 1.8-3 2.4 2 4 4.4 4 7.2 0 3.6-2.6 6.2-5.5 6.2z"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 2.8 2.8 15.2 0 18M12 3c-2.8 2.8-2.8 15.2 0 18"/>',
+    pages: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M9 16h6"/><circle cx="10" cy="16" r=".5"/><path d="M6 10l-1.5 2L6 14M18 10l1.5 2L18 14"/>',
+    resize: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M14 10l4-4M18 6h-4M18 6v4M10 14l-4 4M6 18h4M6 18v-4"/>',
+    refresh: '<path d="M20 11a8 8 0 0 0-14.5-4.5L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.5 4.5L20 16"/><path d="M20 21v-5h-5"/>',
+    live: '<circle cx="12" cy="12" r="2"/><path d="M8 8a5.7 5.7 0 0 0 0 8M16 8a5.7 5.7 0 0 1 0 8M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    wifi: '<path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.2" r="1"/>',
+    tailnet: '<circle cx="12" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M11 6.8L6 17.2M13 6.8l5 10.4M7 19h10"/>',
+    internet: '<mask id="m"><rect width="24" height="24" fill="#fff"/><rect x="13" y="12.5" width="11" height="11.5" rx="2" fill="#000"/></mask><g mask="url(#m)"><circle cx="11" cy="11" r="8"/><path d="M3 11h16M11 3c2.4 2.4 2.4 13.6 0 16M11 3c-2.4 2.4-2.4 13.6 0 16"/></g><rect x="15" y="16" width="7" height="5.5" rx="1.2"/><path d="M16.5 16v-1.3a2 2 0 0 1 4 0V16"/>',
+    eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+    key: '<circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3M15.5 12v2.2"/>',
+    toggle: '<rect x="2.5" y="7" width="19" height="10" rx="5"/><circle cx="16.5" cy="12" r="3"/>',
+    noads: '<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
+    verified: '<path d="M12 3l2.3 1.7 2.8-.2.9 2.7 2.4 1.5-.9 2.7.9 2.7-2.4 1.5-.9 2.7-2.8-.2L12 21l-2.3-1.7-2.8.2-.9-2.7-2.4-1.5.9-2.7-.9-2.7 2.4-1.5.9-2.7 2.8.2z"/><path d="M8.8 12.2l2.2 2.2 4.2-4.4"/>',
+    chat: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
+    desktop: '<rect x="2.5" y="4" width="19" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+    phone: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+    check: '<circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.7 2.7L16.2 9.5"/>',
+    alert: '<path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.3" r=".6"/>',
+    stack: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+    download: '<path d="M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5M4.5 19.5h15"/>',
+  };
+  fs.mkdirSync(path.join(root, 'icons'), { recursive: true });
+  for (const [name, body] of Object.entries(icons)) {
+    const art = `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="${teal}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+    await sharp(Buffer.from(art)).png({ compressionLevel: 9 }).toFile(path.join(root, 'icons', `${name}.png`));
+  }
+}
 
 console.log('Rendered README banner, screens, widget and theme boards in light and dark, and the social preview.');

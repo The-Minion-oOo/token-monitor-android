@@ -9,20 +9,25 @@ on Android 13 and newer. **Follow phone language** is the default. The in-app
 picker also works on Android 8–12. Switching language keeps pairing and saved
 view/module keys intact and redraws placed widgets from their saved snapshot.
 
-| Language | Name in the picker |
-| --- | --- |
-| English | English |
-| Simplified Chinese | 简体中文 |
-| Traditional Chinese | 繁體中文 |
-| Korean | 한국어 |
-| Japanese | 日本語 |
-| Brazilian Portuguese | Português (Brasil) |
-| Spanish | Español |
-| Hindi | हिन्दी |
-| Gujarati | ગુજરાતી |
-| Bengali | বাংলা |
-| Tamil | தமிழ் |
-| Telugu | తెలుగు |
+| Language | Name in the picker | README |
+| --- | --- | --- |
+| English | English | [English](../README.md) |
+| Gujarati | ગુજરાતી | [ગુજરાતી](../README.gu.md) |
+| Hindi | हिन्दी | [हिन्दी](../README.hi.md) |
+| Simplified Chinese | 简体中文 | [简体中文](../README.zh-CN.md) |
+| Traditional Chinese | 繁體中文 | [繁體中文](../README.zh-TW.md) |
+| Korean | 한국어 | [한국어](../README.ko.md) |
+| Japanese | 日本語 | [日本語](../README.ja.md) |
+| Brazilian Portuguese | Português (Brasil) | [Português (Brasil)](../README.pt-BR.md) |
+| Spanish | Español | [Español](../README.es.md) |
+| Bengali | বাংলা | [বাংলা](../README.bn.md) |
+| Tamil | தமிழ் | [தமிழ்](../README.ta.md) |
+| Telugu | తెలుగు | [తెలుగు](../README.te.md) |
+
+Each README is a short translation of the main page with the Pages widget in
+that language. The English README has every detail. GitHub always opens the
+English README first; the language bar at the top of each README links to the
+others.
 
 App controls, explanations and widget labels use these resources. Tool/provider
 names, Hub-supplied window titles, projects, session titles, notes and remote

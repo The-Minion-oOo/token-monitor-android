@@ -7,8 +7,26 @@
 
 # Token Monitor Android
 
-[English](README.md) · [下载 APK](https://github.com/The-Minion-oOo/token-monitor-android/releases/latest) ·
-[连接指南](docs/PAIRING.md) · [语言说明](docs/LANGUAGES.md)
+<p align="center">
+  <a href="README.md">English</a> ·
+  <a href="README.gu.md">ગુજરાતી</a> ·
+  <a href="README.hi.md">हिन्दी</a> ·
+  <b>简体中文</b> ·
+  <a href="README.zh-TW.md">繁體中文</a> ·
+  <a href="README.ko.md">한국어</a> ·
+  <a href="README.ja.md">日本語</a> ·
+  <a href="README.pt-BR.md">Português (Brasil)</a> ·
+  <a href="README.es.md">Español</a> ·
+  <a href="README.bn.md">বাংলা</a> ·
+  <a href="README.ta.md">தமிழ்</a> ·
+  <a href="README.te.md">తెలుగు</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/The-Minion-oOo/token-monitor-android/releases/latest"><b>下载 APK</b></a> ·
+  <a href="docs/PAIRING.md">连接指南（英文）</a> ·
+  <a href="docs/LANGUAGES.md">语言说明</a>
+</p>
 
 把桌面 Token Monitor 的用量看板带到手机上：Token 总量、费用估算、账户额度、
 工具与模型、设备、项目、会话和历史趋势。桌面负责采集，Android 只读展示，
@@ -18,6 +36,13 @@
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-screens-dark.png">
   <img src="docs/images/readme-screens-light.png" alt="使用虚构数据的五个应用页面：首页、工具费用与模型、趋势、额度和项目。" width="100%">
 </picture>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/widget-language-zh-CN.png">
+    <img src="docs/images/widget-language-zh-CN-porcelain.png" alt="使用虚构数据的简体中文 Pages 小组件" width="560">
+  </picture>
+</p>
 
 ## 近期更新
 

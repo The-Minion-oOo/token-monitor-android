@@ -187,6 +187,19 @@ class LaunchShowcaseTest {
                 compose.onNodeWithText("K-LINE").performClick()
                 capture("trends-kline")
             }
+            if (initial == DashboardDestination.Settings) {
+                // Pair guide pictures: made-up Tailscale and home addresses, then the first-run screen.
+                state = state.copy(connectionUrl = "http://100.88.12.34:17321", fallbackUrl = "http://192.168.1.20:17321",
+                    activeUrl = "http://192.168.1.20:17321", allowLocalNetwork = true)
+                // Settings is a lazy list, so scroll the list itself until each row is composed.
+                val list = compose.onAllNodes(hasScrollAction()).onFirst()
+                list.performScrollToNode(hasText("Connection", ignoreCase = true))
+                compose.onAllNodesWithText("Connection", ignoreCase = true).onFirst().performClick()
+                list.performScrollToNode(hasText("Home Wi-Fi address (optional)"))
+                capture("pair-connection")
+                state = HubRepositoryState()
+                capture("pair-welcome")
+            }
         }
     }
 
@@ -212,6 +225,19 @@ class LaunchShowcaseTest {
                 drawWidget(view, bitmap)
                 save("widget-${layout.name.lowercase()}", bitmap)
             }
+            // The Pages widget Overview in every app language, live at the capture time.
+            val deckSession = WidgetSession(enabled = true, connected = true, expiresAt = captured + 3_600_000L)
+            try {
+                for (language in AppLanguage.choices.keys.filter(String::isNotBlank)) {
+                    val localized = context.createConfigurationContext(android.content.res.Configuration(context.resources.configuration)
+                        .apply { setLocales(android.os.LocaleList.forLanguageTags(language)) })
+                    AppLanguage.bind(localized)
+                    val deck = prepareWidgetDeck(data, deckSession, now = captured, locale = java.util.Locale.forLanguageTag(language))
+                    val bitmap = WidgetDeckRenderer.renderBitmap(localized, WidgetDeckPage.Overview, deck, Palette.from(theme), android.util.SizeF(364f, 200f))
+                    save("widget-language-$language", bitmap)
+                    bitmap.recycle()
+                }
+            } finally { AppLanguage.bind(context) }
         }
     }
 }
