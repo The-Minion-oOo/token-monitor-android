@@ -73,7 +73,13 @@ import java.util.Locale
  * it again clears it. Horizontal scrolling of the grid is untouched.
  */
 @Composable
-internal fun ActivityHeatmapGrid(activity: ActivityHeatmap, history: List<HistoryPoint>) {
+internal fun ActivityHeatmapGrid(
+    activity: ActivityHeatmap,
+    history: List<HistoryPoint>,
+    selection: HeatmapDaySelection = rememberHeatmapDaySelection(),
+    /** Off on Home, where the Trend's date row shows the selected day instead of a row of its own. */
+    showDayBar: Boolean = true,
+) {
     val scroll = rememberScrollState()
     val density = LocalDensity.current
     val palette = LocalPalette.current
@@ -81,11 +87,9 @@ internal fun ActivityHeatmapGrid(activity: ActivityHeatmap, history: List<Histor
     val byDate = remember(history) { history.associateBy { it.label.take(10) } }
     val today = currentPresentationDate()
     val selectable = activity.cells.filter { !it.date.isAfter(today) }
-    var selectedDate by rememberSaveable { mutableStateOf<String?>(null) }
-    val selected = selectable.firstOrNull { it.date.toString() == selectedDate } ?: selectable.lastOrNull()
-    val previousDay = selectable.lastOrNull { selected != null && it.date < selected.date }
-    val nextDay = selectable.firstOrNull { selected != null && it.date > selected.date }
-    var detailDate by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectedDate by selection::selectedDate
+    var detailDate by selection::detailDate
+    val (selected, previousDay, nextDay) = resolveHeatmapDay(activity, selectedDate, today)
     val monthPaint = remember(density, palette) {
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = palette.muted.copy(alpha = 0.5f).toArgb()
@@ -151,7 +155,7 @@ internal fun ActivityHeatmapGrid(activity: ActivityHeatmap, history: List<Histor
         }
         // One day bar replaces the date lines and the PREVIOUS / DETAILS / NEXT DAY row: chevrons step through days,
         // the middle opens the day's details.
-        HeatmapDayBar(
+        if (showDayBar) HeatmapDayBar(
             date = selected?.date,
             point = selected?.let { byDate[it.date.toString()] },
             isToday = selected?.date == today,
@@ -162,6 +166,34 @@ internal fun ActivityHeatmapGrid(activity: ActivityHeatmap, history: List<Histor
         detailDate?.let { DayUsageDialog(it, history) { detailDate = null } }
 
     }
+}
+
+/** The heatmap's selected day, shared so Home can show it in the Trend's date row. */
+@androidx.compose.runtime.Stable
+internal class HeatmapDaySelection(selected: String? = null, detail: String? = null) {
+    var selectedDate by mutableStateOf(selected)
+    var detailDate by mutableStateOf(detail)
+}
+
+@Composable
+internal fun rememberHeatmapDaySelection(): HeatmapDaySelection = rememberSaveable(
+    saver = androidx.compose.runtime.saveable.listSaver(
+        save = { listOf(it.selectedDate, it.detailDate) },
+        restore = { HeatmapDaySelection(it[0], it[1]) },
+    ),
+) { HeatmapDaySelection() }
+
+internal data class HeatmapDay(val selected: ActivityHeatmapCell?, val previous: ActivityHeatmapCell?, val next: ActivityHeatmapCell?)
+
+/** The chosen day (latest recorded day by default) and its neighbours, never past today. */
+internal fun resolveHeatmapDay(activity: ActivityHeatmap, selectedDate: String?, today: LocalDate): HeatmapDay {
+    val selectable = activity.cells.filter { !it.date.isAfter(today) }
+    val selected = selectable.firstOrNull { it.date.toString() == selectedDate } ?: selectable.lastOrNull()
+    return HeatmapDay(
+        selected,
+        selectable.lastOrNull { selected != null && it.date < selected.date },
+        selectable.firstOrNull { selected != null && it.date > selected.date },
+    )
 }
 
 @Composable

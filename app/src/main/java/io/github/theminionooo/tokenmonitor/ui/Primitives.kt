@@ -87,7 +87,7 @@ internal fun UsageBar(ratio: Float, color: Color, track: Color? = null) {
 }
 
 @Composable
-internal fun TrendChart(values: List<Long>, height: androidx.compose.ui.unit.Dp) {
+internal fun TrendChart(values: List<Long>, height: androidx.compose.ui.unit.Dp, markerIndex: Int? = null) {
     val reveal = rememberChartReveal(values.size)
     val palette = LocalPalette.current
     // A deeper blue holds up on light themes; a custom chart colour always wins.
@@ -111,6 +111,14 @@ internal fun TrendChart(values: List<Long>, height: androidx.compose.ui.unit.Dp)
         drawPath(fill, Brush.verticalGradient(listOf(lineColor.copy(alpha = 0.22f), lineColor.copy(alpha = 0f)), startY = points.minOf { it.y }, endY = baseline))
         drawLine(palette.line, Offset(0f, baseline), Offset(size.width, baseline), strokeWidth = 1.dp.toPx())
         drawPath(path, lineColor, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+        // The day picked in the heatmap above: a dotted guide and a dot on the curve.
+        markerIndex?.takeIf { reveal >= 0.999f && it in points.indices }?.let { index ->
+            val point = points[index]
+            drawLine(palette.muted.copy(alpha = 0.7f), Offset(point.x, 0f), Offset(point.x, baseline), strokeWidth = 1.dp.toPx(),
+                pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 3.dp.toPx())))
+            drawCircle(palette.shell, radius = 4.5.dp.toPx(), center = point)
+            drawCircle(palette.accent, radius = 3.dp.toPx(), center = point)
+        }
         if (reveal >= 0.999f && values.size > 1) {
             val peak = points[values.indices.maxBy { values[it] }]
             drawCircle(palette.shell, radius = 4.5.dp.toPx(), center = peak)
