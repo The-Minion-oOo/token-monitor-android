@@ -15,7 +15,7 @@
 <p align="center">
   <a href="https://github.com/The-Minion-oOo/token-monitor-android/actions/workflows/android.yml"><img alt="Android checks" src="https://github.com/The-Minion-oOo/token-monitor-android/actions/workflows/android.yml/badge.svg?branch=main"></a>
   <img alt="Android 8 or newer" src="https://img.shields.io/badge/Android-8%2B-2d7a66?style=flat-square&logo=android&logoColor=white&labelColor=1b2733">
-  <img alt="Desktop baseline v0.108.0" src="https://img.shields.io/badge/Desktop-v0.108.0-2d7a66?style=flat-square&labelColor=1b2733">
+  <img alt="Desktop baseline v0.109.0" src="https://img.shields.io/badge/Desktop-v0.109.0-2d7a66?style=flat-square&labelColor=1b2733">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-2d7a66?style=flat-square&labelColor=1b2733"></a>
   <a href="https://github.com/The-Minion-oOo/token-monitor-android/releases"><img alt="Public release asset downloads (dated snapshot)" src="docs/images/downloads-badge.svg"></a>
 </p>
@@ -31,9 +31,9 @@
 </p>
 
 > [!TIP]
-> **New in v0.108.0 r1:** Home and Limits show the Codex top-up balance when the Hub reports it.
-> Antigravity shows an exhausted five-hour allowance when the weekly cap blocks it.
-> [Release notes](docs/releases/android-v0.108.0-r1.md).
+> **New in v0.109.0 r1:** Subscriptions show plan history, custom names, and credited top-ups.
+> Live updates use less processing while keeping the last snapshot available offline.
+> [Release notes](docs/releases/android-v0.109.0-r1.md).
 
 ## The desktop dashboard, made mobile
 
@@ -248,12 +248,12 @@ phone; it does not erase the local snapshot cache or change desktop consent.
 
 | | |
 | --- | --- |
-| Current release | [Android v0.108.0 r1](https://github.com/The-Minion-oOo/token-monitor-android/releases/tag/android-v0.108.0-r1) (`1080001`) |
-| Desktop baseline | [Token Monitor v0.108.0](https://github.com/Javis603/token-monitor/releases/tag/v0.108.0) |
+| Current release | [Android v0.109.0 r1](https://github.com/The-Minion-oOo/token-monitor-android/releases/tag/android-v0.109.0-r1) (`1090001`) |
+| Desktop baseline | [Token Monitor v0.109.0](https://github.com/Javis603/token-monitor/releases/tag/v0.109.0) |
 | Minimum Android version | Android 8.0 |
 
 I checked the released Node and Worker Hubs and upgraded in place from
-v0.107.0 r1 on an Android 8 emulator. [Validation](docs/VALIDATION.md).
+v0.108.0 r1 on an Android 8 emulator. [Validation](docs/VALIDATION.md).
 
 Android-only updates increment the release revision while keeping the verified
 desktop version. [Upstream pin](upstream.json) · [Release notes](CHANGELOG.md)
