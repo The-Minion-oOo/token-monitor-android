@@ -43,7 +43,11 @@ internal fun QuotaAlertSettings() {
             requestPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
-    SettingsGroup(appText(R.string.quota_alert_title, "Quota alerts")) {
+    val summary = listOfNotNull(
+        appText(R.string.quota_alert_low, "Low quota").takeIf { QuotaAlert.Low in enabled },
+        appText(R.string.quota_alert_reset, "Quota resets").takeIf { QuotaAlert.Reset in enabled },
+    ).joinToString(" · ").ifBlank { displayLabel("Off") }
+    SettingsGroup(appText(R.string.quota_alert_title, "Quota alerts"), icon = R.drawable.settings_alerts, summary = summary) {
         Text(appText(R.string.quota_alert_description, "Alerts use fresh readings from the active Hub while the app or widget is updating."),
             style = MaterialTheme.typography.bodySmall, color = Muted)
         SettingsToggle(

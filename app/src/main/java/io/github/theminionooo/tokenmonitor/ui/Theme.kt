@@ -256,15 +256,26 @@ internal fun tokenMonitorColors(palette: Palette): ColorScheme {
 }
 
 /** Desktop type sizes at [step] 0; each step adds one point to every style and two to the headline total. */
-internal fun tokenMonitorTypography(step: Int): Typography = Typography(
+/** The widgets' bundled JetBrains Mono (Latin subset); other scripts fall back per character to the system font. */
+private val JetBrainsMono = FontFamily(
+    androidx.compose.ui.text.font.Font(io.github.theminionooo.tokenmonitor.R.font.jetbrains_mono_regular, androidx.compose.ui.text.font.FontWeight.Normal),
+    androidx.compose.ui.text.font.Font(io.github.theminionooo.tokenmonitor.R.font.jetbrains_mono_bold, androidx.compose.ui.text.font.FontWeight.Bold),
+)
+
+internal fun tokenMonitorTypography(step: Int, font: io.github.theminionooo.tokenmonitor.data.storage.AppFont = io.github.theminionooo.tokenmonitor.data.storage.AppFont.System): Typography {
+    val mono = if (font == io.github.theminionooo.tokenmonitor.data.storage.AppFont.JetBrainsMono) JetBrainsMono else FontFamily.Monospace
+    return tokenMonitorTypography(step, mono)
+}
+
+private fun tokenMonitorTypography(step: Int, mono: FontFamily): Typography = Typography(
     displayMedium = TextStyle(fontFamily = FontFamily.SansSerif, fontSize = (42 + 2 * step).sp, lineHeight = (46 + 2 * step).sp, fontFeatureSettings = "tnum"),
-    titleLarge = TextStyle(fontFamily = FontFamily.Monospace, fontSize = (20 + step).sp, lineHeight = (26 + step).sp),
-    titleMedium = TextStyle(fontFamily = FontFamily.Monospace, fontSize = (16 + step).sp, lineHeight = (20 + step).sp),
-    titleSmall = TextStyle(fontFamily = FontFamily.Monospace, fontSize = (13 + step).sp, lineHeight = (18 + step).sp),
-    bodyLarge = TextStyle(fontFamily = FontFamily.Monospace, fontSize = (12 + step).sp, lineHeight = (17 + step).sp),
-    labelLarge = TextStyle(fontFamily = FontFamily.Monospace, fontSize = (11 + step).sp, lineHeight = (16 + step).sp),
-    bodyMedium = TextStyle(fontFamily = FontFamily.Monospace, fontSize = (12 + step).sp, lineHeight = (16 + step).sp),
-    bodySmall = TextStyle(fontFamily = FontFamily.Monospace, fontSize = (11 + step).sp, lineHeight = (15 + step).sp),
-    labelMedium = TextStyle(fontFamily = FontFamily.Monospace, fontSize = (11 + step).sp, lineHeight = (14 + step).sp, letterSpacing = 0.2.sp),
-    labelSmall = TextStyle(fontFamily = FontFamily.Monospace, fontSize = (9 + step).sp, lineHeight = (12 + step).sp),
+    titleLarge = TextStyle(fontFamily = mono, fontSize = (20 + step).sp, lineHeight = (26 + step).sp),
+    titleMedium = TextStyle(fontFamily = mono, fontSize = (16 + step).sp, lineHeight = (20 + step).sp),
+    titleSmall = TextStyle(fontFamily = mono, fontSize = (13 + step).sp, lineHeight = (18 + step).sp),
+    bodyLarge = TextStyle(fontFamily = mono, fontSize = (12 + step).sp, lineHeight = (17 + step).sp),
+    labelLarge = TextStyle(fontFamily = mono, fontSize = (11 + step).sp, lineHeight = (16 + step).sp),
+    bodyMedium = TextStyle(fontFamily = mono, fontSize = (12 + step).sp, lineHeight = (16 + step).sp),
+    bodySmall = TextStyle(fontFamily = mono, fontSize = (11 + step).sp, lineHeight = (15 + step).sp),
+    labelMedium = TextStyle(fontFamily = mono, fontSize = (11 + step).sp, lineHeight = (14 + step).sp, letterSpacing = 0.2.sp),
+    labelSmall = TextStyle(fontFamily = mono, fontSize = (9 + step).sp, lineHeight = (12 + step).sp),
 )

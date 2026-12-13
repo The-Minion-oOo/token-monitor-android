@@ -89,7 +89,8 @@ internal fun DesktopHeader(
             IconButton(onClick = onGoHome, modifier = Modifier.size(30.dp)) {
                 Icon(painterResource(R.drawable.action_arrow_left), contentDescription = appText(R.string.ui_back_to_home_ce747, "Back to Home"), tint = Muted, modifier = Modifier.size(18.dp))
             }
-        } else {
+        } else if (state.snapshot != null) {
+            // Nothing to filter until the first snapshot arrives.
             DesktopPeriodTabs(period = period, onPeriodChange = onPeriodChange)
         }
     }

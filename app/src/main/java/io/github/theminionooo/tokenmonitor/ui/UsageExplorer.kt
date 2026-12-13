@@ -34,7 +34,7 @@ import java.time.LocalDate
 @Composable
 internal fun UsageComparisonPanel(history: List<HistoryPoint>) {
     var days by rememberSaveable { mutableIntStateOf(7) }
-    val today = LocalDate.now()
+    val today = currentPresentationDate()
     val comparison = remember(history, days, today) { compareUsage(history, today, days) }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 12.dp)) {
         Text(appText(R.string.ui_period_comparison_66c3d, "PERIOD COMPARISON"), color = Ink, style = MaterialTheme.typography.labelMedium)

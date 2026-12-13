@@ -21,6 +21,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -39,17 +41,58 @@ internal fun LazyListScope.statusItems(
     @Suppress("UNUSED_PARAMETER") state: HubRepositoryState,
     serviceStatus: ServiceStatusState,
     onOpenServicePage: (String) -> Unit,
+    onCheckNow: () -> Unit = {},
 ) {
-    if (serviceStatus.loading && serviceStatus.snapshot == null) {
+    val providers = serviceStatus.snapshot?.providers
+    if (serviceStatus.loading && providers == null) {
         item { MutedCopy(appText(R.string.ui_checking_service_status, "Checking service status…"), modifier = Modifier.padding(vertical = 8.dp)) }
-    } else if (serviceStatus.failed) {
-        item { MutedCopy(appText(R.string.ui_service_status_is_unavailable_right_now_06e2d, "Service status is unavailable right now."), modifier = Modifier.padding(vertical = 8.dp)) }
+    } else if (serviceStatus.failed || providers == null) {
+        // Never a blank screen: say what happened and offer the check.
+        item {
+            Column(Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                MutedCopy(if (serviceStatus.failed) appText(R.string.ui_service_status_is_unavailable_right_now_06e2d, "Service status is unavailable right now.")
+                    else appText(R.string.ui_polish_status_not_checked, "Service status hasn't been checked yet."))
+                OutlinedButton(onClick = onCheckNow) { Text(appText(R.string.ui_polish_check_now, "Check now")) }
+            }
+        }
     }
-    serviceStatus.snapshot?.providers?.let { providers ->
-        items(providers, key = { it.id }) { provider ->
+    providers?.let { list ->
+        // Problems first, so an outage never hides at the bottom of the list.
+        val ordered = list.sortedBy { when (it.health) { ServiceHealth.Outage -> 0; ServiceHealth.Degraded -> 1; else -> 2 } }
+        item(key = "status-summary") { ServiceStatusSummary(list, serviceStatus.snapshot.checkedAt) }
+        items(ordered, key = { it.id }) { provider ->
             ServiceStatusRow(provider, onOpenServicePage)
         }
     }
+}
+
+@Composable
+internal fun ServiceStatusSummary(providers: List<ServiceProviderStatus>, checkedAt: Long) {
+    val counts = listOf(
+        ServiceHealth.Outage to Danger, ServiceHealth.Degraded to Yellow, ServiceHealth.Ok to Success, ServiceHealth.Unknown to Muted,
+    ).mapNotNull { (health, tone) -> providers.count { it.health == health }.takeIf { it > 0 }?.let { Triple(health, tone, it) } }
+    Surface(color = Overlay, shape = RoundedCornerShape(10.dp), border = BorderStroke(1.dp, Line), modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (checkedAt > 0) Text(appText(R.string.ui_updated_1_s_62d23, "Updated %1\$s", formatRelativeAge(checkedAt, LocalNow.current)), color = Muted, style = MaterialTheme.typography.labelSmall)
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                counts.forEach { (health, tone, count) ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        StatusDot(tone, size = 6.dp)
+                        Spacer(Modifier.width(5.dp))
+                        Text("${healthLabel(health)} $count", color = Ink, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun healthLabel(health: ServiceHealth): String = when (health) {
+    ServiceHealth.Ok -> appText(R.string.ui_operational_8459f, "Operational")
+    ServiceHealth.Degraded -> appText(R.string.ui_degraded_13c27, "Degraded")
+    ServiceHealth.Outage -> appText(R.string.ui_outage_c708d, "Outage")
+    ServiceHealth.Unknown -> appText(R.string.ui_unknown_bc781, "Unknown")
 }
 
 @Composable
@@ -65,12 +108,7 @@ internal fun ServiceStatusRow(provider: ServiceProviderStatus, onOpenServicePage
         ServiceHealth.Outage -> DangerText
         else -> tone
     }
-    val label = when (provider.health) {
-        ServiceHealth.Ok -> appText(R.string.ui_operational_8459f, "Operational")
-        ServiceHealth.Degraded -> appText(R.string.ui_degraded_13c27, "Degraded")
-        ServiceHealth.Outage -> appText(R.string.ui_outage_c708d, "Outage")
-        ServiceHealth.Unknown -> appText(R.string.ui_unknown_bc781, "Unknown")
-    }
+    val label = healthLabel(provider.health)
     val details = buildList {
         if (provider.affectedComponents > 0) add(appText(R.string.ui_1_s_affected_6f6d4, "%1\$s affected", provider.affectedComponents))
         if (provider.incidentCount > 0) add(appText(R.string.ui_1_s_incident_2_s_074aa, "Incidents: %1\$s", provider.incidentCount, if (provider.incidentCount == 1) "" else "s"))

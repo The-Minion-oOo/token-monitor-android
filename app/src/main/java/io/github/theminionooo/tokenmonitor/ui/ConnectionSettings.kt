@@ -57,6 +57,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -111,6 +113,7 @@ internal class DisplaySettingsActions(
     val onMoveHomeModule: (String, Int) -> Unit,
     val onTokenNumberAnimationChange: (TokenNumberAnimation) -> Unit,
     val onHomeListCountChange: (String, Int) -> Unit,
+    val onAppFontChange: (io.github.theminionooo.tokenmonitor.data.storage.AppFont) -> Unit = {},
 )
 
 @Composable
@@ -258,176 +261,220 @@ internal fun ConnectionScreen(
                 io.github.theminionooo.tokenmonitor.data.network.HubAddressValidator.routeLabel(state.connectionUrl) == "Internet (HTTPS)" -> "Internet (HTTPS)"
                 else -> state.connectionUrl.orEmpty().removePrefix("http://").removePrefix("https://").substringBefore(':')
             }
-            SettingsGroup(appText(R.string.ui_connection_6512e, "Connection"), icon = R.drawable.view_device, summary = listOfNotNull(route, appText(R.string.ui_home_fallback_ba90d, "home fallback").takeIf { state.fallbackUrl != null && route != "Home Wi-Fi" }).joinToString(" · ")) {
-                Text(appText(R.string.ui_this_phone_only_reads_your_hub_it_cannot_control_the_654a0, "This phone only reads your Hub. It cannot control the desktop or access its files."), color = Muted, style = MaterialTheme.typography.bodySmall, lineHeight = 18.sp)
-                Text(appText(R.string.ui_repair_the_home_address_with_the_saved_pairing_or_en_07412, "Repair the home address with the saved pairing, or enter the secret again to replace the connection."), color = Accent, style = MaterialTheme.typography.bodySmall, lineHeight = 18.sp)
-                fields(appText(R.string.ui_check_and_save_connection_e118a, "CHECK AND SAVE CONNECTION"))
-                if (profileActions == null || state.profiles.isEmpty()) {
-                    OutlinedButton(onClick = onDisconnect, modifier = Modifier.fillMaxWidth()) {
-                        Text(appText(R.string.ui_disconnect_this_phone_f8a16, "DISCONNECT THIS PHONE"))
+            SettingsSection(appText(R.string.ui_polish_section_hub, "Hub")) {
+                row {
+                    SettingsGroup(appText(R.string.ui_connection_6512e, "Connection"), icon = R.drawable.settings_connection, summary = listOfNotNull(route, appText(R.string.ui_home_fallback_ba90d, "home fallback").takeIf { state.fallbackUrl != null && route != "Home Wi-Fi" }).joinToString(" · ")) {
+                        Text(appText(R.string.ui_this_phone_only_reads_your_hub_it_cannot_control_the_654a0, "This phone only reads your Hub. It cannot control the desktop or access its files."), color = Muted, style = MaterialTheme.typography.bodySmall, lineHeight = 18.sp)
+                        Text(appText(R.string.ui_repair_the_home_address_with_the_saved_pairing_or_en_07412, "Repair the home address with the saved pairing, or enter the secret again to replace the connection."), color = Accent, style = MaterialTheme.typography.bodySmall, lineHeight = 18.sp)
+                        fields(appText(R.string.ui_check_and_save_connection_e118a, "CHECK AND SAVE CONNECTION"))
+                        if (profileActions == null || state.profiles.isEmpty()) {
+                            OutlinedButton(onClick = onDisconnect, modifier = Modifier.fillMaxWidth()) {
+                                Text(appText(R.string.ui_disconnect_this_phone_f8a16, "DISCONNECT THIS PHONE"))
+                            }
+                        }
+                    }
+                }
+                row {
+                    SettingsGroup(appText(R.string.ui_pair_with_desktop_6759b, "Pair with desktop"), icon = R.drawable.settings_pair, summary = appText(R.string.ui_3_steps_e5516, "3 steps")) {
+                        Text(appText(R.string.ui_1_install_tailscale_on_the_desktop_and_phone_then_us_9aa66, "1. Install Tailscale on the desktop and phone, then use the same tailnet."), color = Ink, style = MaterialTheme.typography.bodySmall, lineHeight = 18.sp)
+                        Text(appText(R.string.ui_2_in_the_desktop_app_open_settings_multi_device_sync_69c49, "2. In the desktop app, open Settings → Multi-device Sync and choose Host Hub."), color = Ink, style = MaterialTheme.typography.bodySmall, lineHeight = 18.sp)
+                        Text(appText(R.string.ui_3_type_the_address_that_starts_with_100_and_the_shar_009a9, "3. Type the address that starts with 100. and the shared secret from the desktop app into the fields above. Just the numbers are enough."), color = Ink, style = MaterialTheme.typography.bodySmall, lineHeight = 18.sp)
+                    }
+                }
+                state.snapshot?.let { snapshot ->
+                    row {
+                        val delivery = when {
+                            state.streamActive -> appText(R.string.ui_stream_live_cc4e6, "Stream live")
+                            state.widgetLiveActive -> appText(R.string.ui_widget_live_bbe50, "Widget live")
+                            else -> appText(R.string.ui_snapshot_b08ae, "Snapshot")
+                        }
+                        SettingsGroup(appText(R.string.ui_hub_status_5117a, "Hub status"), icon = R.drawable.settings_hub_status, summary = delivery) {
+                            StatusLine(appText(R.string.ui_connection_6512e, "Connection"), delivery, if (state.streamActive || state.widgetLiveActive) Success else Muted)
+                            StatusLine(appText(R.string.ui_route_49995, "Route"), io.github.theminionooo.tokenmonitor.data.network.HubAddressValidator.routeLabel(state.activeUrl ?: state.connectionUrl, state.fallbackUrl))
+                            StatusLine(appText(R.string.ui_hub_build_3bb17, "Hub build"), formatHubBuild(snapshot.health.hubBuild))
+                            StatusLine(appText(R.string.ui_runtime_c4740, "Runtime"), hubRuntimeLabel(snapshot.health))
+                            StatusLine(appText(R.string.ui_collector_role_dbeda, "Collector role"), snapshot.health.role.ifBlank { appText(R.string.ui_not_reported_98e85, "Not reported") })
+                            StatusLine("Devices", snapshot.health.deviceCount.toString())
+                            StatusLine(appText(R.string.ui_last_read_c9ec8, "Last read"), formatRelativeAge(snapshot.capturedAt, LocalNow.current).ifBlank { appText(R.string.ui_unknown_bc781, "Unknown") })
+                            StatusLine(appText(R.string.ui_phone_data_b89f2, "Phone data"), if (snapshot.fromCache || snapshot.stale) appText(R.string.ui_saved_snapshot_c3933, "Saved snapshot") else appText(R.string.ui_current_4fc0e, "Current"))
+                        }
                     }
                 }
             }
-            SettingsGroup(appText(R.string.ui_pair_with_desktop_6759b, "Pair with desktop"), icon = R.drawable.view_device, summary = appText(R.string.ui_3_steps_e5516, "3 steps")) {
-                Text(appText(R.string.ui_1_install_tailscale_on_the_desktop_and_phone_then_us_9aa66, "1. Install Tailscale on the desktop and phone, then use the same tailnet."), color = Ink, style = MaterialTheme.typography.bodySmall, lineHeight = 18.sp)
-                Text(appText(R.string.ui_2_in_the_desktop_app_open_settings_multi_device_sync_69c49, "2. In the desktop app, open Settings → Multi-device Sync and choose Host Hub."), color = Ink, style = MaterialTheme.typography.bodySmall, lineHeight = 18.sp)
-                Text(appText(R.string.ui_3_type_the_address_that_starts_with_100_and_the_shar_009a9, "3. Type the address that starts with 100. and the shared secret from the desktop app into the fields above. Just the numbers are enough."), color = Ink, style = MaterialTheme.typography.bodySmall, lineHeight = 18.sp)
-            }
-            val currentTheme = displayOptions.themeCode?.let(InterfaceTheme::fromCode) ?: InterfaceTheme.Default
-            val themeId = InterfaceTheme.idOf(currentTheme)
-            var themeCodeInput by rememberSaveable(currentTheme.code) { mutableStateOf(currentTheme.code) }
-            var themeCodeInvalid by remember { mutableStateOf(false) }
-            SettingsGroup(appText(R.string.ui_appearance_41def, "Appearance"), icon = R.drawable.action_settings, summary = "${if (displayOptions.followSystemTheme) "Follows phone" else themeId.replaceFirstChar { it.titlecase(Locale.US) }} · ${displayLabel(displayOptions.textScale.name)}") {
-                Text(appText(R.string.ui_interface_theme_f47f8, "Interface theme"), color = Ink, style = MaterialTheme.typography.bodyMedium)
-                ChoiceGroup(
-                    options = InterfaceTheme.presets.keys.map { it.uppercase(Locale.US) to it },
-                    selected = themeId,
-                    onSelect = { id -> displayActions.onThemeCodeChange(if (id == "default") null else InterfaceTheme.presets[id]?.code) },
-                )
-                OutlinedTextField(
-                    value = themeCodeInput,
-                    onValueChange = {
-                        themeCodeInput = it
-                        themeCodeInvalid = false
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text(appText(R.string.ui_theme_code_72bce, "Theme code")) },
-                    supportingText = { Text(if (themeCodeInvalid) appText(R.string.ui_that_is_not_a_valid_tm1_or_tm2_theme_code_9e0f1, "That is not a valid TM1 or TM2 theme code.") else appText(R.string.ui_paste_a_code_from_the_desktop_s_appearance_settings_48759, "Paste a code from the desktop's Appearance settings. TM2 also carries its chart color.")) },
-                    isError = themeCodeInvalid,
-                    trailingIcon = {
-                        TextButton(
-                            onClick = {
-                                val parsed = InterfaceTheme.fromCode(themeCodeInput)
-                                themeCodeInvalid = parsed == null
-                                if (parsed != null) displayActions.onThemeCodeChange(if (parsed == InterfaceTheme.Default) null else parsed.code)
+            SettingsSection(appText(R.string.ui_polish_section_look, "Look and feel")) {
+                row {
+                    val currentTheme = displayOptions.themeCode?.let(InterfaceTheme::fromCode) ?: InterfaceTheme.Default
+                    val themeId = InterfaceTheme.idOf(currentTheme)
+                    var themeCodeInput by rememberSaveable(currentTheme.code) { mutableStateOf(currentTheme.code) }
+                    var themeCodeInvalid by remember { mutableStateOf(false) }
+                    SettingsGroup(appText(R.string.ui_appearance_41def, "Appearance"), icon = R.drawable.settings_appearance, summary = "${if (displayOptions.followSystemTheme) "Follows phone" else themeId.replaceFirstChar { it.titlecase(Locale.US) }} · ${displayLabel(displayOptions.textScale.name)}") {
+                        Text(appText(R.string.ui_interface_theme_f47f8, "Interface theme"), color = Ink, style = MaterialTheme.typography.bodyMedium)
+                        ChoiceGroup(
+                            options = InterfaceTheme.presets.keys.map { it.uppercase(Locale.US) to it },
+                            selected = themeId,
+                            onSelect = { id -> displayActions.onThemeCodeChange(if (id == "default") null else InterfaceTheme.presets[id]?.code) },
+                        )
+                        OutlinedTextField(
+                            value = themeCodeInput,
+                            onValueChange = {
+                                themeCodeInput = it
+                                themeCodeInvalid = false
                             },
-                            modifier = Modifier.padding(end = 4.dp),
-                        ) { Text(appText(R.string.ui_apply_4433c, "APPLY"), color = Accent, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold) }
-                    },
-                    singleLine = true,
-                )
-                SettingsToggle(appText(R.string.ui_follow_phone_light_and_dark_9547b, "Follow phone light and dark"), appText(R.string.ui_porcelain_while_the_phone_is_in_light_mode_1_s_at_ni_4330f, "Porcelain while the phone is in light mode, %1\$s at night. Widgets follow at their next update.", if (currentTheme.isLight) "Default" else themeId.replaceFirstChar { it.titlecase(Locale.US) }), displayOptions.followSystemTheme, displayActions.onFollowSystemThemeChange)
-                SettingsToggle(appText(R.string.ui_live_indicator_0ff7b, "Live indicator"), appText(R.string.ui_show_the_small_dot_beside_the_while_the_stream_is_li_64bff, "Show the small dot beside the Σ while the stream is live."), displayOptions.showLiveIndicator, displayActions.onShowLiveIndicatorChange)
-                SettingsToggle(appText(R.string.ui_tool_icons_eeb37, "Tool icons"), appText(R.string.ui_show_provider_marks_beside_tools_and_models_instead_ffa03, "Show provider marks beside tools and models instead of plain dots."), displayOptions.showToolIcons, displayActions.onShowToolIconsChange)
-                SettingsToggle(appText(R.string.ui_colorful_tool_marks_9e679, "Colorful tool marks"), appText(R.string.ui_use_original_provider_colors_instead_of_monochrome_m_ec3aa, "Use original provider colors instead of monochrome marks."), displayOptions.colorfulToolMarks, displayActions.onColorfulToolMarksChange)
-                SettingsToggle(appText(R.string.ui_compact_token_total_11da1, "Compact token total"), appText(R.string.ui_use_abbreviated_totals_such_as_214_9m_in_the_main_he_e4b29, "Use abbreviated totals such as 214.9M in the main header."), displayOptions.compactTokenTotal, displayActions.onCompactTokenTotalChange)
-                Text(appText(R.string.ui_text_size_3cc6e, "Text size"), color = Ink, style = MaterialTheme.typography.bodyMedium)
-                ChoiceGroup(
-                    options = TextScale.entries.map { displayLabel(it.name).uppercase(AppLanguage.locale()) to it.name },
-                    selected = displayOptions.textScale.name,
-                    onSelect = { selected -> TextScale.entries.firstOrNull { it.name == selected }?.let(displayActions.onTextScaleChange) },
-                )
-                Text(appText(R.string.ui_compact_matches_the_desktop_widget_exactly_comfortab_7f1b9, "Compact matches the desktop widget exactly. Comfortable and Large enlarge every label for reading at arm's length."), color = Muted, style = MaterialTheme.typography.labelSmall)
-                Text(appText(R.string.ui_reduce_motion_25a5a, "Reduce motion"), color = Ink, style = MaterialTheme.typography.bodyMedium)
-                ChoiceGroup(
-                    options = ReduceMotionMode.entries.map { displayLabel(it.name).uppercase(AppLanguage.locale()) to it.name },
-                    selected = displayOptions.reduceMotion.name,
-                    onSelect = { selected -> ReduceMotionMode.entries.firstOrNull { it.name == selected }?.let(displayActions.onReduceMotionChange) },
-                )
-                Text(appText(R.string.ui_system_follows_android_on_minimizes_motion_off_keeps_bf08e, "System follows Android. On minimizes motion; Off keeps the app's interaction animations."), color = Muted, style = MaterialTheme.typography.labelSmall)
-                Text(appText(R.string.ui_token_number_animation_fb9a8, "Token number animation"), color = Ink, style = MaterialTheme.typography.bodyMedium)
-                ChoiceGroup(
-                    options = listOf(appText(R.string.ui_digit_roll_dde95, "DIGIT ROLL") to TokenNumberAnimation.Roll.name, appText(R.string.ui_count_up_b580c, "COUNT UP") to TokenNumberAnimation.Count.name),
-                    selected = displayOptions.tokenNumberAnimation.name,
-                    onSelect = { selected -> TokenNumberAnimation.entries.firstOrNull { it.name == selected }?.let(displayActions.onTokenNumberAnimationChange) },
-                )
-                Text(appText(R.string.ui_digit_roll_keeps_the_unchanged_leading_digits_and_ro_1d13c, "Digit roll keeps the unchanged leading digits and rolls the rest, like the desktop. Count up counts to the new total."), color = Muted, style = MaterialTheme.typography.labelSmall)
+                            modifier = Modifier.fillMaxWidth(),
+                            label = { Text(appText(R.string.ui_theme_code_72bce, "Theme code")) },
+                            supportingText = { Text(if (themeCodeInvalid) appText(R.string.ui_that_is_not_a_valid_tm1_or_tm2_theme_code_9e0f1, "That is not a valid TM1 or TM2 theme code.") else appText(R.string.ui_paste_a_code_from_the_desktop_s_appearance_settings_48759, "Paste a code from the desktop's Appearance settings. TM2 also carries its chart color.")) },
+                            isError = themeCodeInvalid,
+                            trailingIcon = {
+                                TextButton(
+                                    onClick = {
+                                        val parsed = InterfaceTheme.fromCode(themeCodeInput)
+                                        themeCodeInvalid = parsed == null
+                                        if (parsed != null) displayActions.onThemeCodeChange(if (parsed == InterfaceTheme.Default) null else parsed.code)
+                                    },
+                                    modifier = Modifier.padding(end = 4.dp),
+                                ) { Text(appText(R.string.ui_apply_4433c, "APPLY"), color = Accent, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold) }
+                            },
+                            singleLine = true,
+                        )
+                        SettingsToggle(appText(R.string.ui_follow_phone_light_and_dark_9547b, "Follow phone light and dark"), appText(R.string.ui_porcelain_while_the_phone_is_in_light_mode_1_s_at_ni_4330f, "Porcelain while the phone is in light mode, %1\$s at night. Widgets follow at their next update.", if (currentTheme.isLight) "Default" else themeId.replaceFirstChar { it.titlecase(Locale.US) }), displayOptions.followSystemTheme, displayActions.onFollowSystemThemeChange)
+                        SettingsToggle(appText(R.string.ui_live_indicator_0ff7b, "Live indicator"), appText(R.string.ui_show_the_small_dot_beside_the_while_the_stream_is_li_64bff, "Show the small dot beside the Σ while the stream is live."), displayOptions.showLiveIndicator, displayActions.onShowLiveIndicatorChange)
+                        SettingsToggle(appText(R.string.ui_tool_icons_eeb37, "Tool icons"), appText(R.string.ui_show_provider_marks_beside_tools_and_models_instead_ffa03, "Show provider marks beside tools and models instead of plain dots."), displayOptions.showToolIcons, displayActions.onShowToolIconsChange)
+                        SettingsToggle(appText(R.string.ui_colorful_tool_marks_9e679, "Colorful tool marks"), appText(R.string.ui_use_original_provider_colors_instead_of_monochrome_m_ec3aa, "Use original provider colors instead of monochrome marks."), displayOptions.colorfulToolMarks, displayActions.onColorfulToolMarksChange)
+                        SettingsToggle(appText(R.string.ui_compact_token_total_11da1, "Compact token total"), appText(R.string.ui_use_abbreviated_totals_such_as_214_9m_in_the_main_he_e4b29, "Use abbreviated totals such as 214.9M in the main header."), displayOptions.compactTokenTotal, displayActions.onCompactTokenTotalChange)
+                        Text(appText(R.string.ui_text_size_3cc6e, "Text size"), color = Ink, style = MaterialTheme.typography.bodyMedium)
+                        ChoiceGroup(
+                            options = TextScale.entries.map { displayLabel(it.name).uppercase(AppLanguage.locale()) to it.name },
+                            selected = displayOptions.textScale.name,
+                            onSelect = { selected -> TextScale.entries.firstOrNull { it.name == selected }?.let(displayActions.onTextScaleChange) },
+                        )
+                        Text(appText(R.string.ui_compact_matches_the_desktop_widget_exactly_comfortab_7f1b9, "Compact matches the desktop widget exactly. Comfortable and Large enlarge every label for reading at arm's length."), color = Muted, style = MaterialTheme.typography.labelSmall)
+                        Text(appText(R.string.ui_polish_font, "Font"), color = Ink, style = MaterialTheme.typography.bodyMedium)
+                        ChoiceGroup(
+                            options = listOf(appText(R.string.ui_polish_font_system, "SYSTEM") to io.github.theminionooo.tokenmonitor.data.storage.AppFont.System.name,
+                                appText(R.string.ui_polish_font_jetbrains, "JETBRAINS MONO") to io.github.theminionooo.tokenmonitor.data.storage.AppFont.JetBrainsMono.name),
+                            selected = displayOptions.appFont.name,
+                            onSelect = { selected -> io.github.theminionooo.tokenmonitor.data.storage.AppFont.entries.firstOrNull { it.name == selected }?.let(displayActions.onAppFontChange) },
+                        )
+                        Text(appText(R.string.ui_polish_font_description, "System uses your phone's own monospace. JetBrains Mono is the font the widgets use, so the app and widgets match on every phone."), color = Muted, style = MaterialTheme.typography.labelSmall)
+                        Text(appText(R.string.ui_reduce_motion_25a5a, "Reduce motion"), color = Ink, style = MaterialTheme.typography.bodyMedium)
+                        ChoiceGroup(
+                            options = ReduceMotionMode.entries.map { displayLabel(it.name).uppercase(AppLanguage.locale()) to it.name },
+                            selected = displayOptions.reduceMotion.name,
+                            onSelect = { selected -> ReduceMotionMode.entries.firstOrNull { it.name == selected }?.let(displayActions.onReduceMotionChange) },
+                        )
+                        Text(appText(R.string.ui_system_follows_android_on_minimizes_motion_off_keeps_bf08e, "System follows Android. On minimizes motion; Off keeps the app's interaction animations."), color = Muted, style = MaterialTheme.typography.labelSmall)
+                        Text(appText(R.string.ui_token_number_animation_fb9a8, "Token number animation"), color = Ink, style = MaterialTheme.typography.bodyMedium)
+                        ChoiceGroup(
+                            options = listOf(appText(R.string.ui_digit_roll_dde95, "DIGIT ROLL") to TokenNumberAnimation.Roll.name, appText(R.string.ui_count_up_b580c, "COUNT UP") to TokenNumberAnimation.Count.name),
+                            selected = displayOptions.tokenNumberAnimation.name,
+                            onSelect = { selected -> TokenNumberAnimation.entries.firstOrNull { it.name == selected }?.let(displayActions.onTokenNumberAnimationChange) },
+                        )
+                        Text(appText(R.string.ui_digit_roll_keeps_the_unchanged_leading_digits_and_ro_1d13c, "Digit roll keeps the unchanged leading digits and rolls the rest, like the desktop. Count up counts to the new total."), color = Muted, style = MaterialTheme.typography.labelSmall)
+                    }
+                }
+                row {
+                    SettingsGroup(appText(R.string.ui_main_dashboard_5eaea, "Main dashboard"), icon = R.drawable.settings_main, summary = appText(R.string.ui_1_s_2_s_views_3_s_8ed52, "%1\$s/%2\$s views · %3\$s", displayOptions.visibleViews.size, DisplayOptions.defaultViews.size, DashboardPeriod.entries.firstOrNull { it.name == displayOptions.defaultPeriod }?.let(::periodRangeLabel) ?: "Day")) {
+                        Text(appText(R.string.ui_default_usage_range_0d7b0, "Default usage range"), color = Ink, style = MaterialTheme.typography.bodyMedium)
+                        DashboardPeriod.entries.chunked(3).forEach { row ->
+                            ChoiceGroup(
+                                options = row.map { periodRangeLabel(it).uppercase(Locale.US) to it.name },
+                                selected = displayOptions.defaultPeriod,
+                                onSelect = displayActions.onDefaultPeriodChange,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                        Text(appText(R.string.ui_views_24be6, "Views"), color = Ink, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp))
+                        val orderedViews = displayOptions.visibleViews + DisplayOptions.defaultViews.filterNot { it in displayOptions.visibleViews }
+                        orderedViews.forEach { view ->
+                            SettingsOrderRow(
+                                label = displayLabel(view),
+                                checked = view in displayOptions.visibleViews,
+                                allowDisable = view != "Home",
+                                onCheckedChange = { displayActions.onViewVisibleChange(view, it) },
+                                onMove = { displayActions.onMoveView(view, it) },
+                            )
+                        }
+                        Text(appText(R.string.ui_home_modules_d881e, "Home modules"), color = Ink, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp))
+                        val orderedModules = displayOptions.visibleHomeModules + DisplayOptions.defaultHomeModules.filterNot { it in displayOptions.visibleHomeModules }
+                        orderedModules.forEach { module ->
+                            SettingsOrderRow(
+                                label = displayLabel(module),
+                                checked = module in displayOptions.visibleHomeModules,
+                                onCheckedChange = { displayActions.onHomeModuleVisibleChange(module, it) },
+                                onMove = { displayActions.onMoveHomeModule(module, it) },
+                            )
+                            if (module in DisplayOptions.defaultHomeListCounts && module in displayOptions.visibleHomeModules) {
+                                HomeListCountControl(module, displayOptions.homeListCount(module)) { displayActions.onHomeListCountChange(module, it) }
+                            }
+                        }
+                    }
+                }
+                row {
+                    SettingsGroup(appText(R.string.ui_usage_presentation_bd842, "Usage presentation"), icon = R.drawable.settings_presentation, summary = "${displayLabel(displayOptions.rankingMetric.name)} · ${displayLabel(displayOptions.limitBarMetric.name)}") {
+                        Text(appText(R.string.ui_model_and_tool_ranking_33668, "Model and tool ranking"), color = Ink, style = MaterialTheme.typography.bodyMedium)
+                        ChoiceGroup(
+                            options = listOf(appText(R.string.ui_tokens_00341, "TOKENS") to RankingMetric.Tokens.name, appText(R.string.ui_cost_75fde, "COST") to RankingMetric.Cost.name),
+                            selected = displayOptions.rankingMetric.name,
+                            onSelect = { selected -> RankingMetric.entries.firstOrNull { it.name == selected }?.let(displayActions.onRankingMetricChange) },
+                        )
+                        SettingsToggle(appText(R.string.ui_show_limit_source_38d98, "Show limit source"), appText(R.string.ui_display_which_hub_device_supplied_each_provider_limi_c9d43, "Display which Hub device supplied each provider limit."), displayOptions.showLimitSource, displayActions.onShowLimitSourceChange)
+                        SettingsToggle(appText(R.string.ui_show_account_emails_5b235, "Show account emails"), appText(R.string.ui_useful_only_when_provider_names_are_not_enough_to_di_28cae, "Useful only when provider names are not enough to distinguish accounts."), displayOptions.showAccountEmails, displayActions.onShowAccountEmailsChange)
+                        SettingsToggle(appText(R.string.ui_show_session_titles_440ff, "Show session titles"), appText(R.string.ui_hide_reported_titles_in_home_and_sessions_this_displ_5db83, "Hide reported titles in Home and Sessions. This display choice does not remove titles from the local snapshot cache."), displayOptions.showSessionTitles, displayActions.onShowSessionTitlesChange)
+                        Text(appText(R.string.ui_limit_bars_show_25fda, "Limit bars show"), color = Ink, style = MaterialTheme.typography.bodyMedium)
+                        ChoiceGroup(
+                            options = listOf(appText(R.string.ui_remaining_03e91, "REMAINING") to LimitBarMetric.Remaining.name, appText(R.string.ui_used_1f40c, "USED") to LimitBarMetric.Used.name),
+                            selected = displayOptions.limitBarMetric.name,
+                            onSelect = { selected -> LimitBarMetric.entries.firstOrNull { it.name == selected }?.let(displayActions.onLimitBarMetricChange) },
+                        )
+                    }
+                }
+                row {
+                    DisplayItemSettings(state.snapshot, displayOptions, LocalDisplayChange.current)
+                }
+                row {
+                    CurrencySettings(displayOptions, LocalDisplayChange.current)
+                }
+                row {
+                    LiveRateSettings(displayOptions, LocalDisplayChange.current)
+                }
             }
-            SettingsGroup(appText(R.string.ui_main_dashboard_5eaea, "Main dashboard"), icon = R.drawable.view_home, summary = appText(R.string.ui_1_s_2_s_views_3_s_8ed52, "%1\$s/%2\$s views · %3\$s", displayOptions.visibleViews.size, DisplayOptions.defaultViews.size, DashboardPeriod.entries.firstOrNull { it.name == displayOptions.defaultPeriod }?.let(::periodRangeLabel) ?: "Day")) {
-                Text(appText(R.string.ui_default_usage_range_0d7b0, "Default usage range"), color = Ink, style = MaterialTheme.typography.bodyMedium)
-                DashboardPeriod.entries.chunked(3).forEach { row ->
-                    ChoiceGroup(
-                        options = row.map { periodRangeLabel(it).uppercase(Locale.US) to it.name },
-                        selected = displayOptions.defaultPeriod,
-                        onSelect = displayActions.onDefaultPeriodChange,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+            SettingsSection(appText(R.string.ui_polish_section_alerts, "Alerts and widgets")) {
+                row {
+                    QuotaAlertSettings()
                 }
-                Text(appText(R.string.ui_views_24be6, "Views"), color = Ink, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp))
-                val orderedViews = displayOptions.visibleViews + DisplayOptions.defaultViews.filterNot { it in displayOptions.visibleViews }
-                orderedViews.forEach { view ->
-                    SettingsOrderRow(
-                        label = displayLabel(view),
-                        checked = view in displayOptions.visibleViews,
-                        allowDisable = view != "Home",
-                        onCheckedChange = { displayActions.onViewVisibleChange(view, it) },
-                        onMove = { displayActions.onMoveView(view, it) },
-                    )
-                }
-                Text(appText(R.string.ui_home_modules_d881e, "Home modules"), color = Ink, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp))
-                val orderedModules = displayOptions.visibleHomeModules + DisplayOptions.defaultHomeModules.filterNot { it in displayOptions.visibleHomeModules }
-                orderedModules.forEach { module ->
-                    SettingsOrderRow(
-                        label = displayLabel(module),
-                        checked = module in displayOptions.visibleHomeModules,
-                        onCheckedChange = { displayActions.onHomeModuleVisibleChange(module, it) },
-                        onMove = { displayActions.onMoveHomeModule(module, it) },
-                    )
-                    if (module in DisplayOptions.defaultHomeListCounts && module in displayOptions.visibleHomeModules) {
-                        HomeListCountControl(module, displayOptions.homeListCount(module)) { displayActions.onHomeListCountChange(module, it) }
+                row {
+                    SettingsGroup(appText(R.string.ui_home_screen_widget_c1c9a, "Home-screen widget"), icon = R.drawable.settings_widget, summary = appText(R.string.ui_live_controls_resizable_0fae1, "Live controls · resizable")) {
+                        WidgetBackgroundSettings(state.activeProfileId)
+                        val widgetContext = androidx.compose.ui.platform.LocalContext.current
+                        val widgets = android.appwidget.AppWidgetManager.getInstance(widgetContext)
+                        Text(appText(R.string.ui_a_widget_in_your_app_theme_with_the_full_token_count_b19ca, "A widget in your app theme with the full token count, tool marks, quota windows, and a seven-day chart as you make it taller. Reduce Motion also applies to the widget."), color = Muted, style = MaterialTheme.typography.bodySmall)
+                        Text(appText(R.string.ui_tap_refresh_for_one_update_or_live_for_30_second_hub_ed285, "Tap Refresh for one update, or Live for 30-second Hub updates for up to an hour while the app is closed. Tap Live again or Stop in the notification to finish. Android may delay updates while the phone sleeps. Figures and the last update time are visible on your home screen."), color = Muted, style = MaterialTheme.typography.bodySmall)
+                        if (widgets.isRequestPinAppWidgetSupported) {
+                            Button(onClick = {
+                                widgets.requestPinAppWidget(android.content.ComponentName(widgetContext, io.github.theminionooo.tokenmonitor.widget.UsageWidgetProvider::class.java), null, null)
+                            }) { Text(appText(R.string.ui_add_widget_7d2be, "ADD WIDGET")) }
+                        } else {
+                            Text(appText(R.string.ui_long_press_your_home_screen_choose_widgets_then_toke_763ce, "Long-press your home screen, choose Widgets, then Token Monitor."), color = Ink, style = MaterialTheme.typography.bodySmall)
+                        }
                     }
                 }
             }
-            SettingsGroup(appText(R.string.ui_usage_presentation_bd842, "Usage presentation"), icon = R.drawable.view_trends, summary = "${displayLabel(displayOptions.rankingMetric.name)} · ${displayLabel(displayOptions.limitBarMetric.name)}") {
-                Text(appText(R.string.ui_model_and_tool_ranking_33668, "Model and tool ranking"), color = Ink, style = MaterialTheme.typography.bodyMedium)
-                ChoiceGroup(
-                    options = listOf(appText(R.string.ui_tokens_00341, "TOKENS") to RankingMetric.Tokens.name, appText(R.string.ui_cost_75fde, "COST") to RankingMetric.Cost.name),
-                    selected = displayOptions.rankingMetric.name,
-                    onSelect = { selected -> RankingMetric.entries.firstOrNull { it.name == selected }?.let(displayActions.onRankingMetricChange) },
-                )
-                SettingsToggle(appText(R.string.ui_show_limit_source_38d98, "Show limit source"), appText(R.string.ui_display_which_hub_device_supplied_each_provider_limi_c9d43, "Display which Hub device supplied each provider limit."), displayOptions.showLimitSource, displayActions.onShowLimitSourceChange)
-                SettingsToggle(appText(R.string.ui_show_account_emails_5b235, "Show account emails"), appText(R.string.ui_useful_only_when_provider_names_are_not_enough_to_di_28cae, "Useful only when provider names are not enough to distinguish accounts."), displayOptions.showAccountEmails, displayActions.onShowAccountEmailsChange)
-                SettingsToggle(appText(R.string.ui_show_session_titles_440ff, "Show session titles"), appText(R.string.ui_hide_reported_titles_in_home_and_sessions_this_displ_5db83, "Hide reported titles in Home and Sessions. This display choice does not remove titles from the local snapshot cache."), displayOptions.showSessionTitles, displayActions.onShowSessionTitlesChange)
-                Text(appText(R.string.ui_limit_bars_show_25fda, "Limit bars show"), color = Ink, style = MaterialTheme.typography.bodyMedium)
-                ChoiceGroup(
-                    options = listOf(appText(R.string.ui_remaining_03e91, "REMAINING") to LimitBarMetric.Remaining.name, appText(R.string.ui_used_1f40c, "USED") to LimitBarMetric.Used.name),
-                    selected = displayOptions.limitBarMetric.name,
-                    onSelect = { selected -> LimitBarMetric.entries.firstOrNull { it.name == selected }?.let(displayActions.onLimitBarMetricChange) },
-                )
-            }
-            state.snapshot?.let { snapshot ->
-                val delivery = when {
-                    state.streamActive -> appText(R.string.ui_stream_live_cc4e6, "Stream live")
-                    state.widgetLiveActive -> appText(R.string.ui_widget_live_bbe50, "Widget live")
-                    else -> appText(R.string.ui_snapshot_b08ae, "Snapshot")
+            SettingsSection(appText(R.string.ui_polish_section_general, "General")) {
+                row {
+                    LanguageSettings()
                 }
-                SettingsGroup(appText(R.string.ui_hub_status_5117a, "Hub status"), icon = R.drawable.view_status, summary = delivery) {
-                    StatusLine(appText(R.string.ui_connection_6512e, "Connection"), delivery, if (state.streamActive || state.widgetLiveActive) Success else Muted)
-                    StatusLine(appText(R.string.ui_route_49995, "Route"), io.github.theminionooo.tokenmonitor.data.network.HubAddressValidator.routeLabel(state.activeUrl ?: state.connectionUrl, state.fallbackUrl))
-                    StatusLine(appText(R.string.ui_hub_build_3bb17, "Hub build"), formatHubBuild(snapshot.health.hubBuild))
-                    StatusLine(appText(R.string.ui_runtime_c4740, "Runtime"), hubRuntimeLabel(snapshot.health))
-                    StatusLine(appText(R.string.ui_collector_role_dbeda, "Collector role"), snapshot.health.role.ifBlank { appText(R.string.ui_not_reported_98e85, "Not reported") })
-                    StatusLine("Devices", snapshot.health.deviceCount.toString())
-                    StatusLine(appText(R.string.ui_last_read_c9ec8, "Last read"), formatRelativeAge(snapshot.capturedAt, LocalNow.current).ifBlank { appText(R.string.ui_unknown_bc781, "Unknown") })
-                    StatusLine(appText(R.string.ui_phone_data_b89f2, "Phone data"), if (snapshot.fromCache || snapshot.stale) appText(R.string.ui_saved_snapshot_c3933, "Saved snapshot") else appText(R.string.ui_current_4fc0e, "Current"))
+                row {
+                    SettingsGroup("Compatibility", icon = R.drawable.settings_compatibility, summary = "Desktop v${BuildConfig.UPSTREAM_VERSION}") {
+                        StatusLine("Android app", BuildConfig.VERSION_NAME)
+                        StatusLine("Desktop baseline", "Token Monitor v${BuildConfig.UPSTREAM_VERSION}")
+                        Text(appText(R.string.ui_protocol_changes_are_reviewed_against_versioned_fixt_b6c04, "Protocol changes are reviewed against versioned fixtures before this baseline moves forward."), color = Muted, style = MaterialTheme.typography.bodySmall, lineHeight = 18.sp)
+                    }
                 }
-            }
-            QuotaAlertSettings()
-            SettingsGroup(appText(R.string.ui_home_screen_widget_c1c9a, "Home-screen widget"), icon = R.drawable.view_home, summary = appText(R.string.ui_live_controls_resizable_0fae1, "Live controls · resizable")) {
-                WidgetBackgroundSettings(state.activeProfileId)
-                val widgetContext = androidx.compose.ui.platform.LocalContext.current
-                val widgets = android.appwidget.AppWidgetManager.getInstance(widgetContext)
-                Text(appText(R.string.ui_a_widget_in_your_app_theme_with_the_full_token_count_b19ca, "A widget in your app theme with the full token count, tool marks, quota windows, and a seven-day chart as you make it taller. Reduce Motion also applies to the widget."), color = Muted, style = MaterialTheme.typography.bodySmall)
-                Text(appText(R.string.ui_tap_refresh_for_one_update_or_live_for_30_second_hub_ed285, "Tap Refresh for one update, or Live for 30-second Hub updates for up to an hour while the app is closed. Tap Live again or Stop in the notification to finish. Android may delay updates while the phone sleeps. Figures and the last update time are visible on your home screen."), color = Muted, style = MaterialTheme.typography.bodySmall)
-                if (widgets.isRequestPinAppWidgetSupported) {
-                    Button(onClick = {
-                        widgets.requestPinAppWidget(android.content.ComponentName(widgetContext, io.github.theminionooo.tokenmonitor.widget.UsageWidgetProvider::class.java), null, null)
-                    }) { Text(appText(R.string.ui_add_widget_7d2be, "ADD WIDGET")) }
-                } else {
-                    Text(appText(R.string.ui_long_press_your_home_screen_choose_widgets_then_toke_763ce, "Long-press your home screen, choose Widgets, then Token Monitor."), color = Ink, style = MaterialTheme.typography.bodySmall)
+                row {
+                    SettingsGroup("App updates", icon = R.drawable.settings_updates, summary = "${BuildConfig.VERSION_NAME} r${BuildConfig.VERSION_CODE % 1000}") {
+                        AppUpdatesPanel(onOpenReleasePage)
+                    }
                 }
-            }
-            LanguageSettings()
-            DisplayItemSettings(state.snapshot, displayOptions, LocalDisplayChange.current)
-            CurrencySettings(displayOptions, LocalDisplayChange.current)
-            LiveRateSettings(displayOptions, LocalDisplayChange.current)
-            SettingsGroup("Compatibility", icon = R.drawable.view_status, summary = "Desktop v${BuildConfig.UPSTREAM_VERSION}") {
-                StatusLine("Android app", BuildConfig.VERSION_NAME)
-                StatusLine("Desktop baseline", "Token Monitor v${BuildConfig.UPSTREAM_VERSION}")
-                Text(appText(R.string.ui_protocol_changes_are_reviewed_against_versioned_fixt_b6c04, "Protocol changes are reviewed against versioned fixtures before this baseline moves forward."), color = Muted, style = MaterialTheme.typography.bodySmall, lineHeight = 18.sp)
-            }
-            SettingsGroup("App updates", icon = R.drawable.action_settings, summary = "${BuildConfig.VERSION_NAME} r${BuildConfig.VERSION_CODE % 1000}") {
-                AppUpdatesPanel(onOpenReleasePage)
             }
             Text(appText(R.string.ui_the_dashboard_streams_immediately_while_visible_widg_cb815, "The dashboard streams immediately while visible. Widget Live uses a lighter 30-second refresh and stops after one hour."), color = Muted, style = MaterialTheme.typography.bodySmall, lineHeight = 18.sp)
         }
@@ -570,7 +617,7 @@ private fun WelcomeSetup(
             Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { fields(appText(R.string.ui_connect_6e288, "CONNECT")) }
         }
         Text(appText(R.string.ui_connect_privately_with_tailscale_recommended_or_enab_6df72, "Connect privately with Tailscale (recommended), or enable an existing internet Hub over HTTPS. App update checks contact GitHub."), color = Muted, style = MaterialTheme.typography.labelSmall, lineHeight = 15.sp)
-        SettingsGroup("App updates", icon = R.drawable.action_settings, summary = "${BuildConfig.VERSION_NAME} r${BuildConfig.VERSION_CODE % 1000}") {
+        SettingsGroup("App updates", icon = R.drawable.settings_updates, summary = "${BuildConfig.VERSION_NAME} r${BuildConfig.VERSION_CODE % 1000}") {
             AppUpdatesPanel(onOpenReleasePage)
         }
     }
@@ -585,6 +632,38 @@ private fun WelcomeStep(number: Int, title: String, detail: String) {
         Column(verticalArrangement = Arrangement.spacedBy(3.dp), modifier = Modifier.weight(1f)) {
             Text(title, color = Ink, style = MaterialTheme.typography.bodyMedium, lineHeight = 17.sp)
             Text(detail, color = Muted, style = MaterialTheme.typography.bodySmall, lineHeight = 16.sp)
+        }
+    }
+}
+
+internal val LocalInSettingsSection = androidx.compose.runtime.staticCompositionLocalOf { false }
+
+/** Collects the rows of one [SettingsSection]; a row that doesn't apply is simply not added. */
+internal class SettingsSectionRows {
+    val rows = mutableListOf<@Composable () -> Unit>()
+    fun row(content: @Composable () -> Unit) { rows += content }
+}
+
+/**
+ * Like the desktop's Settings: related rows share one rounded container with hairline dividers,
+ * under a small section title.
+ */
+@Composable
+internal fun SettingsSection(title: String, build: SettingsSectionRows.() -> Unit) {
+    val rows = SettingsSectionRows().apply(build).rows
+    if (rows.isEmpty()) return
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(title.uppercase(AppLanguage.locale()), color = Muted, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold,
+            letterSpacing = 1.sp, modifier = Modifier.padding(start = 4.dp, top = 4.dp).semantics { heading() })
+        Surface(color = Recessed.copy(alpha = 0.76f), border = BorderStroke(1.dp, Line), shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth()) {
+            Column {
+                CompositionLocalProvider(LocalInSettingsSection provides true) {
+                    rows.forEachIndexed { index, row ->
+                        if (index > 0) HorizontalDivider(color = Line)
+                        row()
+                    }
+                }
+            }
         }
     }
 }
@@ -604,10 +683,12 @@ internal fun SettingsGroup(
         if (collapsible && openSection != null) openSection.value = if (expanded) null else title else standaloneExpanded = !standaloneExpanded
     }
     val motionEnabled = LocalInteractionMotion.current
+    // Inside a section the container draws the edge and dividers; the row only tints itself while open.
+    val inSection = LocalInSettingsSection.current
     Surface(
-        color = Recessed.copy(alpha = 0.76f),
-        border = BorderStroke(1.dp, if (expanded && collapsible) Accent.copy(alpha = 0.44f) else Line),
-        shape = MaterialTheme.shapes.medium,
+        color = if (inSection) (if (expanded && collapsible) Accent.copy(alpha = 0.05f) else Color.Transparent) else Recessed.copy(alpha = 0.76f),
+        border = if (inSection) null else BorderStroke(1.dp, if (expanded && collapsible) Accent.copy(alpha = 0.44f) else Line),
+        shape = if (inSection) androidx.compose.ui.graphics.RectangleShape else MaterialTheme.shapes.medium,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column {

@@ -17,6 +17,9 @@ internal enum class TokenNumberAnimation { Roll, Count }
 /** Mirrors the desktop Zoom control in three steps; [step] is added to every type size in sp. */
 internal enum class TextScale(val step: Int) { Compact(0), Comfortable(1), Large(2) }
 
+/** System keeps the phone's monospace; JetBrainsMono uses the face the widgets bundle, the same on every brand. */
+internal enum class AppFont { System, JetBrainsMono }
+
 /** Mobile-owned presentation choices. Hub credentials remain in [SecureConnectionStore]. */
 internal data class DisplayOptions(
     val colorfulToolMarks: Boolean = false,
@@ -24,6 +27,7 @@ internal data class DisplayOptions(
     val reduceMotion: ReduceMotionMode = ReduceMotionMode.System,
     val tokenNumberAnimation: TokenNumberAnimation = TokenNumberAnimation.Roll,
     val textScale: TextScale = TextScale.Comfortable,
+    val appFont: AppFont = AppFont.System,
     /** A desktop TM1 or TM2 theme code; null means the default preset. */
     val themeCode: String? = null,
     /** Porcelain while the phone is in light mode and the chosen dark preset at night. */
@@ -78,6 +82,7 @@ internal class DisplayPreferences(context: Context) {
     fun setReduceMotion(mode: ReduceMotionMode) = update { copy(reduceMotion = mode) }
     fun setTokenNumberAnimation(animation: TokenNumberAnimation) = update { copy(tokenNumberAnimation = animation) }
     fun setTextScale(scale: TextScale) = update { copy(textScale = scale) }
+    fun setAppFont(font: AppFont) = update { copy(appFont = font) }
     fun setThemeCode(code: String?) = update { copy(themeCode = code) }
     fun setFollowSystemTheme(enabled: Boolean) = update { copy(followSystemTheme = enabled) }
     fun setShowLiveIndicator(enabled: Boolean) = update { copy(showLiveIndicator = enabled) }
@@ -112,6 +117,7 @@ internal class DisplayPreferences(context: Context) {
             putString(reduceMotionKey, next.reduceMotion.name)
             putString(tokenNumberAnimationKey, next.tokenNumberAnimation.name)
             putString(textScaleKey, next.textScale.name)
+            putString(appFontKey, next.appFont.name)
             putString(themeCodeKey, next.themeCode)
             putBoolean(followSystemThemeKey, next.followSystemTheme)
             putBoolean(showLiveIndicatorKey, next.showLiveIndicator)
@@ -149,6 +155,7 @@ internal class DisplayPreferences(context: Context) {
         reduceMotion = preferences.getString(reduceMotionKey, null).enumOrDefault(ReduceMotionMode.System),
         tokenNumberAnimation = preferences.getString(tokenNumberAnimationKey, null).enumOrDefault(TokenNumberAnimation.Roll),
         textScale = preferences.getString(textScaleKey, null).enumOrDefault(TextScale.Comfortable),
+        appFont = preferences.getString(appFontKey, null).enumOrDefault(AppFont.System),
         themeCode = preferences.getString(themeCodeKey, null)?.takeIf { it.isNotBlank() },
         followSystemTheme = preferences.getBoolean(followSystemThemeKey, false),
         showLiveIndicator = preferences.getBoolean(showLiveIndicatorKey, true),
@@ -185,6 +192,7 @@ internal class DisplayPreferences(context: Context) {
         const val reduceMotionKey = "reduce_motion"
         const val tokenNumberAnimationKey = "token_number_animation"
         const val textScaleKey = "text_scale"
+        const val appFontKey = "app_font"
         const val themeCodeKey = "theme_code"
         const val followSystemThemeKey = "follow_system_theme"
         const val showLiveIndicatorKey = "show_live_indicator"

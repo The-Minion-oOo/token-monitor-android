@@ -3,6 +3,7 @@ package io.github.theminionooo.tokenmonitor.ui
 import io.github.theminionooo.tokenmonitor.R
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,6 +23,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Warning
+import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -136,13 +148,103 @@ internal fun smoothPath(points: List<Offset>): Path {
 }
 
 @Composable
-internal fun EmptyDashboard(modifier: Modifier, message: String?, onOpenSettings: () -> Unit, hasConnection: Boolean = false) {
-    Column(modifier = modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.Start) {
-        Text("Token Monitor", color = Ink, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-        Text(if (hasConnection) appText(R.string.ui_waiting_for_activity_from_your_saved_hub_e67ff, "Waiting for activity from your saved Hub.") else appText(R.string.ui_connect_a_hub_to_see_desktop_activity_here_tailscale_9635e, "Connect a Hub to see desktop activity here. Tailscale is recommended."), color = Muted, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 7.dp))
-        Spacer(Modifier.height(16.dp))
-        Button(onClick = onOpenSettings) { Text(appText(R.string.ui_open_connection_settings_9249f, "OPEN CONNECTION SETTINGS")) }
-        message?.let { StatusMessage(it, stale = true) }
+internal fun EmptyDashboard(
+    modifier: Modifier,
+    message: String?,
+    onOpenSettings: () -> Unit,
+    hasConnection: Boolean = false,
+    secretRejected: Boolean = false,
+    onRetry: () -> Unit = {},
+) {
+    when {
+        !hasConnection -> Column(modifier = modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.Start) {
+            Text("Token Monitor", color = Ink, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text(appText(R.string.ui_connect_a_hub_to_see_desktop_activity_here_tailscale_9635e, "Connect a Hub to see desktop activity here. Tailscale is recommended."), color = Muted, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 7.dp))
+            Spacer(Modifier.height(16.dp))
+            Button(onClick = onOpenSettings) { Text(appText(R.string.ui_open_connection_settings_9249f, "OPEN CONNECTION SETTINGS")) }
+            message?.let { StatusMessage(it, stale = true) }
+        }
+        secretRejected -> HubProblemCard(
+            modifier = modifier,
+            icon = Icons.Outlined.Lock,
+            tone = DangerText,
+            title = appText(R.string.ui_polish_pairing_rejected, "Pairing was rejected"),
+            body = appText(R.string.ui_polish_pairing_rejected_body, "The Hub no longer accepts this phone's secret. Pair again from the desktop: Settings → Multi-device Sync."),
+            primary = appText(R.string.ui_polish_pair_again, "Pair again") to onOpenSettings,
+            secondary = null,
+        )
+        message != null -> HubProblemCard(
+            modifier = modifier,
+            icon = Icons.Outlined.Warning,
+            tone = OrangeText,
+            title = appText(R.string.ui_polish_cant_reach_hub, "Can't reach your Hub"),
+            body = message,
+            primary = appText(R.string.ui_polish_try_again, "Try again") to onRetry,
+            secondary = appText(R.string.ui_polish_connection_settings, "Connection settings") to onOpenSettings,
+        )
+        else -> LoadingSkeleton(modifier)
+    }
+}
+
+/** A plain card for a saved Hub that can't deliver data: what happened, one sentence, and the button that fixes it. */
+@Composable
+private fun HubProblemCard(
+    modifier: Modifier,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    tone: Color,
+    title: String,
+    body: String,
+    primary: Pair<String, () -> Unit>,
+    secondary: Pair<String, () -> Unit>?,
+) {
+    Box(modifier.fillMaxSize().padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
+        Surface(color = Overlay, shape = RoundedCornerShape(10.dp), border = BorderStroke(1.dp, StrongLine), modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(icon, contentDescription = null, tint = tone, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(title, color = Ink, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                }
+                Text(body, color = Muted, style = MaterialTheme.typography.bodySmall)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 2.dp)) {
+                    Button(onClick = primary.second) { Text(primary.first) }
+                    secondary?.let { (label, action) -> OutlinedButton(onClick = action) { Text(label) } }
+                }
+            }
+        }
+    }
+}
+
+/** While the first snapshot loads, show the shape of Home so the screen doesn't look broken or empty. */
+@Composable
+private fun LoadingSkeleton(modifier: Modifier) {
+    val motionEnabled = LocalInteractionMotion.current
+    val pulse = if (motionEnabled) {
+        val transition = androidx.compose.animation.core.rememberInfiniteTransition(label = "skeleton")
+        transition.animateFloat(0.05f, 0.10f, androidx.compose.animation.core.infiniteRepeatable(tween(900), androidx.compose.animation.core.RepeatMode.Reverse), label = "skeleton pulse").value
+    } else 0.07f
+    val block = Ink.copy(alpha = pulse)
+    @Composable fun Bar(width: androidx.compose.ui.unit.Dp, height: androidx.compose.ui.unit.Dp = 10.dp) =
+        Box(Modifier.width(width).height(height).background(block, RoundedCornerShape(4.dp)))
+    @Composable fun Rows(count: Int) = repeat(count) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Box(Modifier.size(8.dp).background(block, CircleShape))
+            Spacer(Modifier.width(8.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(TitleSubtitleGap + 2.dp)) { Bar(110.dp); Bar(48.dp, 8.dp) }
+            Bar(44.dp)
+            Spacer(Modifier.width(12.dp))
+            Bar(28.dp)
+        }
+    }
+    Column(modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        MutedCopy(appText(R.string.ui_connecting_to_your_hub_588c6, "Connecting to your Hub…"))
+        Text(appText(R.string.ui_total_tokens_7ea54, "TOTAL TOKENS"), color = Muted, style = MaterialTheme.typography.labelMedium)
+        Bar(210.dp, 40.dp)
+        Bar(48.dp)
+        listOf(appText(R.string.ui_limits_83fa9, "LIMITS") to 2, appText(R.string.ui_tools_9d0e5, "TOOLS") to 3, appText(R.string.ui_models_441ba, "MODELS") to 3).forEach { (title, rows) ->
+            Text(title, color = Muted, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp))
+            Rows(rows)
+        }
     }
 }
 

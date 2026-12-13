@@ -147,6 +147,7 @@ internal class DashboardViewModel(application: Application) : AndroidViewModel(a
     fun setReduceMotion(mode: ReduceMotionMode) = displayPreferences.setReduceMotion(mode)
     fun setTokenNumberAnimation(animation: TokenNumberAnimation) = displayPreferences.setTokenNumberAnimation(animation)
     fun setTextScale(scale: TextScale) = displayPreferences.setTextScale(scale)
+    fun setAppFont(font: io.github.theminionooo.tokenmonitor.data.storage.AppFont) = displayPreferences.setAppFont(font)
     fun setFollowSystemTheme(enabled: Boolean) {
         displayPreferences.setFollowSystemTheme(enabled)
         viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {

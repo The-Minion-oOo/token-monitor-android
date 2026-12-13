@@ -70,7 +70,7 @@ internal fun DashboardContent(
     val snapshot = state.snapshot
     val showSessionTitles = LocalSessionTitles.current
     if (snapshot == null) {
-        EmptyDashboard(modifier, state.message, { onChoose(DashboardDestination.Settings) }, hasConnection = state.hasConnection)
+        EmptyDashboard(modifier, state.message, { onChoose(DashboardDestination.Settings) }, hasConnection = state.hasConnection, secretRejected = state.secretRejected, onRetry = onRefresh)
         return
     }
     val accountPresentation = state.limitAccountPresentation
@@ -192,7 +192,7 @@ internal fun DashboardContent(
                 emptyMessage = appText(R.string.ui_no_tool_activity_is_available_for_this_period_6ac2a, "No tool activity is available for this period."),
                 rankingMetric = displayOptions.rankingMetric,
             )
-            DashboardDestination.Status -> statusItems(snapshot, state, serviceStatus, onOpenServicePage)
+            DashboardDestination.Status -> statusItems(snapshot, state, serviceStatus, onOpenServicePage, onCheckNow = onRefresh)
             DashboardDestination.Devices -> deviceItems(snapshot.stats.devices, period)
             DashboardDestination.Models -> breakdownItems(
                 tokens = modelUsage.models,

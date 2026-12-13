@@ -72,7 +72,7 @@ internal fun TokenMonitorApp(viewModel: DashboardViewModel) {
         viewModel.navigateBack()
     }
 
-    val typography = remember(displayOptions.textScale) { tokenMonitorTypography(displayOptions.textScale.step) }
+    val typography = remember(displayOptions.textScale, displayOptions.appFont) { tokenMonitorTypography(displayOptions.textScale.step, displayOptions.appFont) }
     val systemDark = androidx.compose.foundation.isSystemInDarkTheme()
     val palette = remember(displayOptions.themeCode, displayOptions.followSystemTheme, systemDark) {
         Palette.from(resolveInterfaceTheme(displayOptions.themeCode, displayOptions.followSystemTheme, systemDark))
@@ -136,6 +136,7 @@ internal fun TokenMonitorApp(viewModel: DashboardViewModel) {
                             onCompactTokenTotalChange = viewModel::setCompactTokenTotal,
                             onReduceMotionChange = viewModel::setReduceMotion,
                             onTextScaleChange = viewModel::setTextScale,
+                            onAppFontChange = viewModel::setAppFont,
                             onThemeCodeChange = viewModel::setThemeCode,
                             onFollowSystemThemeChange = viewModel::setFollowSystemTheme,
                             onShowLiveIndicatorChange = viewModel::setShowLiveIndicator,
