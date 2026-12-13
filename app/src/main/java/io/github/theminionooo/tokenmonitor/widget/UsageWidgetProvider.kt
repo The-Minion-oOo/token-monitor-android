@@ -220,6 +220,8 @@ class UsageWidgetProvider : AppWidgetProvider() {
             size: SizeF = SizeF(layout.width.toFloat(), layout.height.toFloat()),
             chartMeasurements: WidgetChartMeasurements? = null,
             displayOptions: io.github.theminionooo.tokenmonitor.data.storage.DisplayOptions = DisplayPreferences(context).options.value,
+            /** Clock for reset countdowns; showcase captures pass their fixture time. */
+            now: Long = System.currentTimeMillis(),
         ): RemoteViews {
             val currency = io.github.theminionooo.tokenmonitor.data.storage.usageCurrency(displayOptions)
             val palette = Palette.from(theme)
@@ -232,7 +234,6 @@ class UsageWidgetProvider : AppWidgetProvider() {
             val accent = palette.accent.toArgb()
             val narrow = layout == WidgetLayout.Compact || layout == WidgetLayout.Portrait
             val heightDp = size.height
-            val now = System.currentTimeMillis()
             val views = RemoteViews(context.packageName, layout.resource)
             val clock = DateTimeFormatter.ofPattern("HH:mm", AppLanguage.locale()).withZone(ZoneId.systemDefault())
             val stamp = DateTimeFormatter.ofPattern("MMM d, HH:mm", AppLanguage.locale()).withZone(ZoneId.systemDefault())

@@ -202,7 +202,7 @@ class LaunchShowcaseTest {
             save("widget-picker-preview", pickerBitmap)
             val sizes = listOf(Triple(WidgetLayout.Compact, 160, 140), Triple(WidgetLayout.Portrait, 160, 260), Triple(WidgetLayout.Wide, 360, 144), Triple(WidgetLayout.Overview, 360, 280), Triple(WidgetLayout.Large, 360, 400))
             for ((layout, widthDp, heightDp) in sizes) {
-                val view = UsageWidgetProvider.render(context, data, theme, layout, session = WidgetSession(enabled = true, connected = true, expiresAt = System.currentTimeMillis() + 3_600_000), size = android.util.SizeF(widthDp.toFloat(), heightDp.toFloat())).apply(context, FrameLayout(context))
+                val view = UsageWidgetProvider.render(context, data, theme, layout, session = WidgetSession(enabled = true, connected = true, expiresAt = System.currentTimeMillis() + 3_600_000), size = android.util.SizeF(widthDp.toFloat(), heightDp.toFloat()), now = captured).apply(context, FrameLayout(context))
                 val density = context.resources.displayMetrics.density
                 val width = (widthDp * density).toInt()
                 val height = (heightDp * density).toInt()
