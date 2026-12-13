@@ -645,4 +645,20 @@
     <string name="ui_codex_credits_unlimited">అపరిమితం</string>
     <string name="ui_subscription_plan_history">ప్లాన్ చరిత్ర</string>
     <string name="ui_subscription_credited">జమ: %1$s</string>
+    <string name="ui_polish_cant_reach_hub">మీ Hub కు చేరుకోలేకపోతున్నాం</string>
+    <string name="ui_polish_pairing_rejected">జత చేయడం తిరస్కరించబడింది</string>
+    <string name="ui_polish_pairing_rejected_body">Hub ఇకపై ఈ ఫోన్ రహస్యాన్ని అంగీకరించదు. డెస్క్‌టాప్ నుండి మళ్లీ జత చేయండి: సెట్టింగ్‌లు → బహుళ-పరికర సమకాలీకరణ.</string>
+    <string name="ui_polish_try_again">మళ్లీ ప్రయత్నించండి</string>
+    <string name="ui_polish_pair_again">మళ్లీ జత చేయండి</string>
+    <string name="ui_polish_connection_settings">కనెక్షన్ సెట్టింగ్‌లు</string>
+    <string name="ui_polish_status_not_checked">సేవా స్థితిని ఇంకా తనిఖీ చేయలేదు.</string>
+    <string name="ui_polish_check_now">ఇప్పుడే తనిఖీ చేయండి</string>
+    <string name="ui_polish_section_hub">Hub</string>
+    <string name="ui_polish_section_look">రూపం మరియు అనుభూతి</string>
+    <string name="ui_polish_section_alerts">హెచ్చరికలు మరియు విడ్జెట్‌లు</string>
+    <string name="ui_polish_section_general">సాధారణం</string>
+    <string name="ui_polish_font">ఫాంట్</string>
+    <string name="ui_polish_font_system">సిస్టమ్</string>
+    <string name="ui_polish_font_jetbrains">JETBRAINS MONO</string>
+    <string name="ui_polish_font_description">సిస్టమ్ మీ ఫోన్ సొంత మోనోస్పేస్‌ను ఉపయోగిస్తుంది. విడ్జెట్‌లు ఉపయోగించే ఫాంట్ JetBrains Mono, కాబట్టి ప్రతి ఫోన్‌లో యాప్, విడ్జెట్‌లు ఒకేలా కనిపిస్తాయి.</string>
 </resources>

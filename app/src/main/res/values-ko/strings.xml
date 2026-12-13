@@ -646,4 +646,20 @@
     <string name="ui_codex_credits_unlimited">무제한</string>
     <string name="ui_subscription_plan_history">요금제 내역</string>
     <string name="ui_subscription_credited">적립액: %1$s</string>
+    <string name="ui_polish_cant_reach_hub">Hub에 연결할 수 없습니다</string>
+    <string name="ui_polish_pairing_rejected">페어링이 거부되었습니다</string>
+    <string name="ui_polish_pairing_rejected_body">Hub가 더 이상 이 휴대전화의 비밀번호를 받아들이지 않습니다. 데스크톱에서 다시 페어링하세요: 설정 → 다중 장치 동기화.</string>
+    <string name="ui_polish_try_again">다시 시도</string>
+    <string name="ui_polish_pair_again">다시 페어링</string>
+    <string name="ui_polish_connection_settings">연결 설정</string>
+    <string name="ui_polish_status_not_checked">서비스 상태를 아직 확인하지 않았습니다.</string>
+    <string name="ui_polish_check_now">지금 확인</string>
+    <string name="ui_polish_section_hub">Hub</string>
+    <string name="ui_polish_section_look">모양과 느낌</string>
+    <string name="ui_polish_section_alerts">알림 및 위젯</string>
+    <string name="ui_polish_section_general">일반</string>
+    <string name="ui_polish_font">글꼴</string>
+    <string name="ui_polish_font_system">시스템</string>
+    <string name="ui_polish_font_jetbrains">JETBRAINS MONO</string>
+    <string name="ui_polish_font_description">시스템은 휴대전화 자체의 고정폭 글꼴을 사용합니다. JetBrains Mono는 위젯이 쓰는 글꼴이라 모든 휴대전화에서 앱과 위젯이 똑같이 보입니다.</string>
 </resources>

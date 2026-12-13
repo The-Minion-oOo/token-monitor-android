@@ -192,7 +192,7 @@ internal fun DashboardContent(
                 emptyMessage = appText(R.string.ui_no_tool_activity_is_available_for_this_period_6ac2a, "No tool activity is available for this period."),
                 rankingMetric = displayOptions.rankingMetric,
             )
-            DashboardDestination.Status -> statusItems(snapshot, state, serviceStatus, onOpenServicePage, onCheckNow = onRefresh)
+            DashboardDestination.Status -> statusItems(snapshot, state, serviceStatus, onCheckNow = onRefresh, onOpenServicePage = onOpenServicePage)
             DashboardDestination.Devices -> deviceItems(snapshot.stats.devices, period)
             DashboardDestination.Models -> breakdownItems(
                 tokens = modelUsage.models,

@@ -40,8 +40,8 @@ internal fun LazyListScope.statusItems(
     @Suppress("UNUSED_PARAMETER") snapshot: HubSnapshot,
     @Suppress("UNUSED_PARAMETER") state: HubRepositoryState,
     serviceStatus: ServiceStatusState,
-    onOpenServicePage: (String) -> Unit,
     onCheckNow: () -> Unit = {},
+    onOpenServicePage: (String) -> Unit,
 ) {
     val providers = serviceStatus.snapshot?.providers
     if (serviceStatus.loading && providers == null) {

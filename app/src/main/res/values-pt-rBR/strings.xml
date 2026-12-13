@@ -645,4 +645,20 @@
     <string name="ui_codex_credits_unlimited">Ilimitados</string>
     <string name="ui_subscription_plan_history">Histórico do plano</string>
     <string name="ui_subscription_credited">Creditado: %1$s</string>
+    <string name="ui_polish_cant_reach_hub">Não foi possível acessar seu Hub</string>
+    <string name="ui_polish_pairing_rejected">O emparelhamento foi rejeitado</string>
+    <string name="ui_polish_pairing_rejected_body">O Hub não aceita mais o segredo deste telefone. Emparelhe novamente pelo desktop: Configurações → Sincronização de vários dispositivos.</string>
+    <string name="ui_polish_try_again">Tentar novamente</string>
+    <string name="ui_polish_pair_again">Emparelhar novamente</string>
+    <string name="ui_polish_connection_settings">Configurações de conexão</string>
+    <string name="ui_polish_status_not_checked">O status do serviço ainda não foi verificado.</string>
+    <string name="ui_polish_check_now">Verificar agora</string>
+    <string name="ui_polish_section_hub">Hub</string>
+    <string name="ui_polish_section_look">Aparência</string>
+    <string name="ui_polish_section_alerts">Alertas e widgets</string>
+    <string name="ui_polish_section_general">Geral</string>
+    <string name="ui_polish_font">Fonte</string>
+    <string name="ui_polish_font_system">SISTEMA</string>
+    <string name="ui_polish_font_jetbrains">JETBRAINS MONO</string>
+    <string name="ui_polish_font_description">Sistema usa a fonte monoespaçada do próprio telefone. JetBrains Mono é a fonte usada pelos widgets, então o app e os widgets ficam iguais em qualquer telefone.</string>
 </resources>
