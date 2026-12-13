@@ -3,30 +3,30 @@
 I keep one record for each release. Emulator results and phone checks describe
 the builds and scenarios they name; neither establishes battery savings.
 
-## Current release: v0.108.0 r1
+## Current release: v0.109.0 r1
 
-I published source `9a2ff95a33d593612f8f0643bc2794db9cc31783` from [PR #261](https://github.com/The-Minion-oOo/token-monitor-android/pull/261),
-with desktop v0.108.0 pinned at `ef5387ae6b5f3fb0a00cbf2343cf9f18bdf1d7d4`.
+I published source `2649c82be0dfe16df2de3481db555d43f3bd14b4` from [PR #280](https://github.com/The-Minion-oOo/token-monitor-android/pull/280),
+with desktop v0.109.0 pinned at `2d2062ffa11dd8c5b7609eac2f61283a55380fa2`.
 All five required jobs passed on the tagged commit.
-[Build](https://github.com/The-Minion-oOo/token-monitor-android/actions/runs/47956489528) ·
-[API 36, 37 and 26](https://github.com/The-Minion-oOo/token-monitor-android/actions/runs/47956489490) ·
-[Hub and Worker contract](https://github.com/The-Minion-oOo/token-monitor-android/actions/runs/47956489642).
+[Build](https://github.com/The-Minion-oOo/token-monitor-android/actions/runs/49074587009) ·
+[API 36, 37 and 26](https://github.com/The-Minion-oOo/token-monitor-android/actions/runs/49074586962) ·
+[Hub and Worker contract](https://github.com/The-Minion-oOo/token-monitor-android/actions/runs/49074587043).
 
-The checks cover 543 JVM tests with released contract responses, 171 native
+The checks cover 546 JVM tests with released contract responses, 174 native
 cases on each API 36 and 37 emulator, lint, and the debug and release builds.
-I installed the signed APK over v0.107.0 r1 on API 26 and checked launch and resume.
+I installed the signed APK over v0.108.0 r1 on API 26 and checked launch and resume.
 Device coverage for this build is emulator-only.
 
 | Release asset | Value |
 | --- | --- |
-| APK | `token-monitor-android-v0.108.0-r1.apk` |
-| Package and version code | `io.github.theminionooo.tokenmonitor` · `1080001` |
-| Size | 3,544,562 bytes |
-| APK SHA-256 | `3b89ca69ca3cd6436fb296f0ea8d2c2a8f3a7ce2fb1d534624b2f19e45effe91` |
+| APK | `token-monitor-android-v0.109.0-r1.apk` |
+| Package and version code | `io.github.theminionooo.tokenmonitor` · `1090001` |
+| Size | 3,543,548 bytes |
+| APK SHA-256 | `0dae93be6533e3e17cf496921379b5be28943aefa1fc692a2e185c88f4b99991` |
 | Signing certificate SHA-256 | `eed5a820371ac158c038e5a55243b2e4e7f10ffdf764963b2808d152d3821c2c` |
 
 The draft and public APK, checksum and update manifest matched the signed
-bundle. Latest and the update endpoint return [Android v0.108.0 r1](https://github.com/The-Minion-oOo/token-monitor-android/releases/tag/android-v0.108.0-r1).
+bundle. Latest and the update endpoint return [Android v0.109.0 r1](https://github.com/The-Minion-oOo/token-monitor-android/releases/tag/android-v0.109.0-r1).
 
 ## Release checks and limits
 
@@ -50,6 +50,7 @@ build on my phone. Builds before v0.60.0 r7 are recorded in the
 
 | Release | Date | Desktop baseline | Main checks | Phone check |
 | --- | --- | --- | --- | --- |
+| v0.109.0 r1 | 2026-12-13 | v0.109.0 | Version 2 subscriptions, retained stale quotas and streamlined live updates. 546 JVM, 174 per API 36 and 37, signed API 26 upgrade | No |
 | v0.108.0 r1 | 2026-12-07 | v0.108.0 | Codex top-up credits and Antigravity weekly blocks. 543 JVM, 171 per API 36 and 37, signed API 26 upgrade | No |
 | v0.107.0 r1 | 2026-12-06 | v0.107.0 | Headless usage sync and Antigravity plan labels. 541 JVM, 169 per API 36 and 37, signed API 26 upgrade | No |
 | v0.106.0 r1 | 2026-12-05 | v0.106.0 | Volcengine personal quotas and Alibaba Team credit-cycle resets. 539 JVM, 168 per API 36 and 37, signed API 26 upgrade | No |
