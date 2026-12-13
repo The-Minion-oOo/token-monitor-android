@@ -43,6 +43,30 @@ class DesktopParityInteractionTest {
         } }
     }
 
+    @Test fun versionTwoSubscriptionsShowPlanHistoryAndCreditedTopUps() {
+        val wire = instrumentation.context.assets.open("protocol/v0.109.0/v109-subscriptions.json")
+            .bufferedReader().use { it.readText() }
+        val entries = HubProtocolParser.decodeSubscriptions(wire).entries
+        content {
+            LazyColumn {
+                item { SubscriptionRow(entries.single { it.id == "v109-service" }) }
+                item { SubscriptionRow(entries.single { it.id == "v109-topup" }) }
+            }
+        }
+        compose.onNodeWithText("Example Service").assertIsDisplayed()
+        compose.onNodeWithText("Studio").assertIsDisplayed()
+        compose.onAllNodesWithText("Show payment details")[0].performClick()
+        compose.onNodeWithText("Plan history").assertIsDisplayed()
+        compose.onNodeWithText("Basic · 2026-01-01 – 2026-03-01 · TRY 95.00").assertIsDisplayed()
+
+        val list = compose.onNode(hasScrollToIndexAction())
+        list.performScrollToNode(hasText("Show payment details"))
+        compose.onNodeWithText("Show payment details").performClick()
+        list.performScrollToNode(hasText("Credited: $10.00", substring = true))
+        compose.onNodeWithText("TRY 420.00", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Credited: $10.00", substring = true).assertIsDisplayed()
+    }
+
     @Test fun topUpPaymentsExpandWithoutBecomingMonthlySubscriptionsOrRevealingEmail() {
         val record = Subscription("payment", "openai", "API credits", 0, "USD", "2026-01-31", "month", false,
             kind = "topup", binding = SubscriptionBinding("Synthetic profile", accountEmail = "private@example.com"),

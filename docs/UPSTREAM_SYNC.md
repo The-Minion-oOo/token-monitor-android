@@ -2,8 +2,10 @@
 
 ## Version rule
 
-Android v0.108.0 r1 targets desktop tag `v0.108.0`, peeled commit
-`ef5387ae6b5f3fb0a00cbf2343cf9f18bdf1d7d4`, in Gradle and `upstream.json`.
+Android v0.109.0 r1 targets desktop tag `v0.109.0`, peeled commit
+`2d2062ffa11dd8c5b7609eac2f61283a55380fa2`, in Gradle and `upstream.json`.
+I checked version 2 subscription reads, incremental usage and retained stale
+quotas against both released Hubs.
 I checked Codex top-up balances and the Antigravity weekly block on both
 released Hubs.
 I checked headless daily session and project sync against both released Hubs

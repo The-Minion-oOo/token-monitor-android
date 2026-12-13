@@ -12,7 +12,7 @@ This Android app treats the desktop Hub as an external, read-only protocol.
 
 ## Verified baseline
 
-The verified baseline is upstream Token Monitor **v0.108.0**, released 2026-12-07 UTC.
+The verified baseline is upstream Token Monitor **v0.109.0**, released 2026-12-13 UTC.
 I check each release against the `Javis603/token-monitor` tag recorded in
 `upstream.json`; that tag, not a local checkout, is the protocol reference.
 
@@ -53,7 +53,7 @@ write, or device deletion endpoints.
 
 ## Cloudflare Worker
 
-I also exercise `worker/src/index.js` from the same pinned v0.108.0 commit locally.
+I also exercise `worker/src/index.js` from the same pinned v0.109.0 commit locally.
 Its snapshot read routes use the same Bearer authentication and unauthenticated Hub
 identity check. Stream-v2 negotiates the same `snapshot`, complete `stats` and
 compact `freshness` envelopes. Ingest changes may produce freshness-only events;
@@ -827,3 +827,16 @@ Antigravity can report a disabled five-hour window with a reason instead of a
 percentage. Home and Limits show it as exhausted when the reason confirms a
 weekly block and the weekly quota in the same group reports 100% used.
 I verified both cases with the released Node and Worker Hubs.
+
+## Desktop v0.109.0
+
+The authenticated `GET /api/subscriptions` response can carry version 2 records.
+Android reads the current plan from the top-level fields and shows earlier
+plans from `periods` in the payment details. It shows a custom service name
+when present and uses the custom account name for an explicitly unbound
+record. Credited top-ups show the paid amount and the credited amount in their
+reported currencies. The same reader accepts older responses.
+
+I verified version 2 subscription reads and incremental usage through the
+released Node and Worker Hubs. Both Hubs preserved a stale offline quota
+when the same provider was disabled on another device.

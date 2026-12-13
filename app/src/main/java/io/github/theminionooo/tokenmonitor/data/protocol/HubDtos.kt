@@ -238,9 +238,26 @@ internal data class HubSubscriptionDto(
     val endDate: String = "",
     val note: String = "",
     val amountReported: Boolean = true,
+    val customName: String = "",
+    val customAccountName: String = "",
+    val periods: List<HubSubscriptionPeriod> = emptyList(),
 )
 
-internal data class HubTopUpDto(val id: String, val date: String, val amountMinor: Long)
+internal data class HubTopUpDto(
+    val id: String,
+    val date: String,
+    val amountMinor: Long,
+    val creditAmountMinor: Long? = null,
+    val creditCurrency: String = "",
+)
+
+internal data class HubSubscriptionPeriod(
+    val planName: String,
+    val startDate: String,
+    val endDate: String,
+    val amountMinor: Long?,
+    val currency: String,
+)
 
 internal data class HubSubscriptionsDto(
     val updatedAt: String = "",

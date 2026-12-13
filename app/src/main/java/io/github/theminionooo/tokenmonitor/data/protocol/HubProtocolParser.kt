@@ -438,21 +438,39 @@ object HubProtocolParser {
         autoRenew = boolean("autoRenew") ?: true,
         kind = string("kind").ifBlank { "subscription" },
         intervalCount = (long("intervalCount") ?: 1).coerceIn(1, 120).toInt(),
-        profileName = objectField("binding")?.string("profileName").orEmpty(),
-        accountKey = objectField("binding")?.string("accountKey").orEmpty(),
-        accountEmail = objectField("binding")?.string("accountEmail").orEmpty(),
+        profileName = subscriptionBinding()?.string("profileName").orEmpty(),
+        accountKey = subscriptionBinding()?.string("accountKey").orEmpty(),
+        accountEmail = subscriptionBinding()?.string("accountEmail").orEmpty(),
         topUps = array("topUps").mapNotNull { value ->
             val entry = value.objectOrNull() ?: return@mapNotNull null
             val date = entry.string("date")
             val amount = entry.long("amountMinor")?.takeIf { it >= 0 } ?: return@mapNotNull null
             if (runCatching { java.time.LocalDate.parse(date) }.isFailure) null
-            else HubTopUpDto(entry.string("id"), date, amount)
+            else HubTopUpDto(
+                entry.string("id"), date, amount,
+                entry.long("creditAmountMinor")?.takeIf { it > 0 }, entry.string("creditCurrency"),
+            )
         }.sortedByDescending { it.date },
         nextRenewalOverride = string("nextRenewalOverride"),
         endDate = string("endDate"),
         note = string("note"),
         amountReported = long("amountMinor")?.let { it >= 0 } == true,
+        customName = string("customName").trim().takeIf { string("provider") == "custom" }.orEmpty(),
+        customAccountName = string("customAccountName").trim().takeIf { string("bindingMode") == "none" }.orEmpty(),
+        periods = array("periods").mapNotNull { value ->
+            val period = value.objectOrNull() ?: return@mapNotNull null
+            val start = period.string("startDate")
+            if (runCatching { java.time.LocalDate.parse(start) }.isFailure) return@mapNotNull null
+            val end = period.string("endDate").takeIf { it >= start && runCatching { java.time.LocalDate.parse(it) }.isSuccess }.orEmpty()
+            HubSubscriptionPeriod(
+                period.string("planName"), start, end,
+                period.long("amountMinor")?.takeIf { it >= 0 }, period.string("currency"),
+            )
+        }.sortedByDescending { it.startDate },
     )
+
+    private fun JsonObject.subscriptionBinding(): JsonObject? =
+        objectField("binding").takeUnless { string("bindingMode") == "none" }
 
     private fun HubHealthDto.toDomain() = HubHealth(
         ok = ok,
@@ -677,7 +695,14 @@ object HubProtocolParser {
         kind = kind,
         intervalCount = intervalCount,
         binding = io.github.theminionooo.tokenmonitor.domain.SubscriptionBinding(profileName, accountKey, accountEmail),
-        topUps = topUps.map { io.github.theminionooo.tokenmonitor.domain.SubscriptionTopUp(it.id, it.date, it.amountMinor) },
+        topUps = topUps.map {
+            io.github.theminionooo.tokenmonitor.domain.SubscriptionTopUp(it.id, it.date, it.amountMinor, it.creditAmountMinor, it.creditCurrency)
+        },
+        customName = customName,
+        customAccountName = customAccountName,
+        periods = periods.map {
+            io.github.theminionooo.tokenmonitor.domain.SubscriptionPeriod(it.planName, it.startDate, it.endDate, it.amountMinor, it.currency)
+        },
         nextRenewalOverride = nextRenewalOverride,
         endDate = endDate,
         note = note,
