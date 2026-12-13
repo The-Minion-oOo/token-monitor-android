@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## v0.109.0 r2 — 2026-12-13
+
+- In Porcelain, make the active tab and filter easier to spot. Quota meters use provider colours, with orange and red warnings as a window runs low.
+- Give the floating view switcher and Settings buttons larger targets. Show the Home layout while it loads, offer Try again or Pair again after Hub errors, and lead Status with a summary.
+- Group Settings like the desktop with section icons and an optional JetBrains Mono font. The system font is the default.
+- Show the selected activity day in Home's Trend date row and smooth the trend curve. Space out names and details, add search icons, and show the full outline around today's heatmap cell.
+- Use consistent tool colours across the app and both widgets. Add a tool share bar in Tools, each project's tool mix in Projects, and device marks and late-sync highlighting in Devices.
+- Add a seven-day chart to the Usage widget's Overview size.
+
 ## v0.109.0 r1 — 2026-12-13
 
 - Show subscription plan history, custom service and account names, and credited top-ups.
