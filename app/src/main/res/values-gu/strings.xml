@@ -109,7 +109,6 @@
     <string name="ui_turn_off_8807c">બંધ કરો</string>
     <string name="ui_hub_address_a46d6">Hub સરનામું</string>
     <string name="ui_tailscale_address_97355">Tailscale સરનામું</string>
-    <string name="ui_hub_example_com_0600c">hub.example.com</string>
     <string name="ui_use_a_public_dns_name_such_as_hub_example_com_https_9d2ef">જાહેર DNS નામનો ઉપયોગ કરો જેમ કે hub.example.com. HTTPS જરૂરી છે. Tailscale ભલામણ રહે છે.</string>
     <string name="ui_tailscale_is_recommended_use_its_100_x_address_or_ts_b1946">Tailscale ની ભલામણ કરવામાં આવે છે. તેના 100.x સરનામા અથવા .ts.net નામનો ઉપયોગ કરો. ઈન્ટરનેટ Hubs ને નીચે અલગ HTTPS સ્વિચની જરૂર છે.</string>
     <string name="ui_home_wi_fi_address_optional_4305a">ઘરનું Wi-Fi સરનામું (વૈકલ્પિક)</string>
@@ -566,7 +565,6 @@
     <string name="language_system">ફોનની ભાષાને અનુસરો</string>
     <string name="language_help">એપ્લિકેશન અને વિજેટ લેબલ્સ માટે ભાષા પસંદ કરો. Hub દ્વારા પૂરા પાડવામાં આવેલ ટૂલના નામ, રિપોર્ટ કરેલ શીર્ષકો અને ડેસ્કટોપ નોંધો રહે છે.</string>
     <string name="widget_today">આજે</string>
-    <string name="widget_refresh_description">હવે વિજેટ રિફ્રેશ કરો</string>
     <string name="widget_live_short">લાઈવ</string>
     <string name="widget_live_description">એક કલાક માટે વિજેટ લાઈવ ચાલુ કરો</string>
     <string name="widget_limits">મર્યાદા</string>
@@ -576,7 +574,6 @@
     <string name="widget_open_app">એપ ખોલો</string>
     <string name="widget_deck_label">Token Monitor · પાનાં</string>
     <string name="widget_deck_description">વિહંગાવલોકન, મર્યાદાઓ, બ્રેકડાઉન અને પ્રવૃત્તિ વચ્ચે જવા માટે કાર્ડની કિનારીઓને ટેપ કરો. દરેક પૃષ્ઠ સમાન પૂર્ણ વિજેટ કદ અને સાચવેલ સ્નેપશોટનો ઉપયોગ કરે છે.</string>
-    <string name="widget_deck_empty">તમારા Hub ને કનેક્ટ કરવા અથવા રિફ્રેશ કરવા Token Monitor ખોલો.</string>
     <string name="widget_deck_overview">ઝાંખી · 1/4</string>
     <string name="widget_deck_limits">ક્વોટા · 2/4</string>
     <string name="widget_deck_breakdown">વિગત · 3/4</string>
@@ -594,11 +591,6 @@
     <string name="format_duration_ago">%1$s પહેલા</string>
     <string name="format_unknown_time">અજાણ્યો સમય</string>
     <string name="format_recently">તાજેતરમાં</string>
-    <string name="format_days_hours">%1$s d %2$s h</string>
-    <string name="format_hours_minutes">%1$s h %2$s m</string>
-    <string name="format_minutes">%1$s m</string>
-    <string name="format_under_minute">&lt;1 મિ</string>
-    <string name="language_no_pairing_qr">v%1$s ડેસ્કટોપ એપ જોડી બનાવવાનો QR કોડ જનરેટ કરતી નથી.</string>
     <string name="label_left">બાકી</string>
     <string name="label_next_renewal">આગળનું નવીનીકરણ</string>
     <string name="label_coverage_ends">અવધિ પૂર્ણ</string>

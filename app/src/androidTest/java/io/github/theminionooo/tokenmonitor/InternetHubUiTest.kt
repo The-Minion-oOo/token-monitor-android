@@ -53,10 +53,7 @@ class InternetHubUiTest {
                         DashboardScaffold(state = savedPairing, destination = DashboardDestination.Settings,
                             form = ConnectionFormState(), displayOptions = DisplayOptions(), serviceStatus = ServiceStatusState(),
                             onChoose = {}, onRefresh = {}, onSaveConnection = { _, _, _, _, internet -> savedConsent = internet },
-                            onColorfulToolMarksChange = {}, onCompactTokenTotalChange = {}, onReduceMotionChange = {}, onTextScaleChange = {},
-                            onThemeCodeChange = {}, onFollowSystemThemeChange = {}, onShowLiveIndicatorChange = {}, onShowToolIconsChange = {}, onRankingMetricChange = {},
-                            onShowLimitSourceChange = {}, onShowAccountEmailsChange = {}, onLimitBarMetricChange = {}, onDefaultPeriodChange = {},
-                            onViewVisibleChange = { _, _ -> }, onHomeModuleVisibleChange = { _, _ -> }, onMoveView = { _, _ -> }, onMoveHomeModule = { _, _ -> },
+                            displayActions = noDisplaySettingsActions,
                             onDisablePublicHttps = {
                                 disabledCalls++
                                 savedPairing = savedPairing.copy(allowPublicHttps = false)

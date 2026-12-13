@@ -62,11 +62,6 @@ internal class StatsStreamReceiver {
     private companion object { const val MAX_REVISION = 9_007_199_254_740_991L }
 }
 
-/** RFC 6902 add/remove/replace, applied atomically to immutable JSON containers. */
-internal fun applyStatsPatch(stats: JsonObject, patch: JsonArray): JsonObject {
-    return patchStats(stats, patch, encodeStreamStats(stats).length).first
-}
-
 private const val MAX_BASELINE_CHARS = MAX_STREAM_EVENT_CHARS
 
 /** Freshness reuses untouched nodes; count only changed leaves without serializing the baseline. */
@@ -87,6 +82,7 @@ private fun jsonSizeChange(before: JsonElement, after: JsonElement): Int {
     return after.toString().length - before.toString().length
 }
 
+/** RFC 6902 add/remove/replace, applied atomically to immutable JSON containers. */
 private fun patchStats(stats: JsonObject, patch: JsonArray, initialChars: Int): Pair<JsonObject, Int> {
     if (patch.size > 4096) invalid()
     var result: JsonElement = stats

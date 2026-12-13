@@ -109,7 +109,6 @@
     <string name="ui_turn_off_8807c">বন্ধ করুন</string>
     <string name="ui_hub_address_a46d6">Hub ঠিকানা</string>
     <string name="ui_tailscale_address_97355">Tailscale ঠিকানা</string>
-    <string name="ui_hub_example_com_0600c">hub.example.com</string>
     <string name="ui_use_a_public_dns_name_such_as_hub_example_com_https_9d2ef">একটি সর্বজনীন DNS নাম ব্যবহার করুন যেমন hub.example.com। HTTPS প্রয়োজন। Tailscale প্রস্তাবিত থাকে।</string>
     <string name="ui_tailscale_is_recommended_use_its_100_x_address_or_ts_b1946">Tailscale সুপারিশ করা হয়। এর 100.x ঠিকানা বা .ts.net নাম ব্যবহার করুন। ইন্টারনেট Hubs-এর জন্য নীচে আলাদা HTTPS সুইচ প্রয়োজন।</string>
     <string name="ui_home_wi_fi_address_optional_4305a">বাড়ির ওয়াই-ফাই ঠিকানা (ঐচ্ছিক)</string>
@@ -566,7 +565,6 @@
     <string name="language_system">ফোনের ভাষা অনুসরণ করুন</string>
     <string name="language_help">অ্যাপ এবং উইজেট লেবেলের জন্য একটি ভাষা বেছে নিন। টুলের নাম, রিপোর্ট করা শিরোনাম এবং ডেস্কটপ নোট Hub দ্বারা সরবরাহ করা হয়।</string>
     <string name="widget_today">আজ</string>
-    <string name="widget_refresh_description">এখন উইজেট রিফ্রেশ করুন</string>
     <string name="widget_live_short">লাইভ</string>
     <string name="widget_live_description">এক ঘন্টার জন্য উইজেট লাইভ চালু করুন</string>
     <string name="widget_limits">সীমা</string>
@@ -576,7 +574,6 @@
     <string name="widget_open_app">অ্যাপ খুলুন</string>
     <string name="widget_deck_label">Token Monitor · পৃষ্ঠা</string>
     <string name="widget_deck_description">ওভারভিউ, সীমা, ব্রেকডাউন এবং কার্যকলাপের মধ্যে সরাতে কার্ডের প্রান্তে ট্যাপ করুন। প্রতিটি পৃষ্ঠা একই পূর্ণ উইজেট আকার এবং সংরক্ষিত স্ন্যাপশট ব্যবহার করে।</string>
-    <string name="widget_deck_empty">আপনার Hub সংযোগ বা রিফ্রেশ করতে Token Monitor খুলুন।</string>
     <string name="widget_deck_overview">সারসংক্ষেপ · 1/4</string>
     <string name="widget_deck_limits">কোটা · 2/4</string>
     <string name="widget_deck_breakdown">বিবরণ · 3/4</string>
@@ -594,11 +591,6 @@
     <string name="format_duration_ago">%1$s আগে</string>
     <string name="format_unknown_time">একটি অজানা সময়</string>
     <string name="format_recently">সম্প্রতি</string>
-    <string name="format_days_hours">%1$s d %2$s h</string>
-    <string name="format_hours_minutes">%1$s h %2$s মি</string>
-    <string name="format_minutes">%1$s মি</string>
-    <string name="format_under_minute">&lt;1মি</string>
-    <string name="language_no_pairing_qr">v%1$s ডেস্কটপ অ্যাপ পেয়ারিং QR কোড তৈরি করে না।</string>
     <string name="label_left">বাকি</string>
     <string name="label_next_renewal">পরবর্তী নবায়ন</string>
     <string name="label_coverage_ends">মেয়াদ শেষ</string>

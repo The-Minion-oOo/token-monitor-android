@@ -109,7 +109,6 @@
     <string name="ui_turn_off_8807c">ఆఫ్ చేయండి</string>
     <string name="ui_hub_address_a46d6">Hub చిరునామా</string>
     <string name="ui_tailscale_address_97355">Tailscale చిరునామా</string>
-    <string name="ui_hub_example_com_0600c">hub.example.com</string>
     <string name="ui_use_a_public_dns_name_such_as_hub_example_com_https_9d2ef">hub.example.com వంటి పబ్లిక్ DNS పేరును ఉపయోగించండి. HTTPS అవసరం. Tailscale ఇంకా సిఫార్సు చేయబడింది.</string>
     <string name="ui_tailscale_is_recommended_use_its_100_x_address_or_ts_b1946">Tailscale సిఫార్సు చేయబడింది. దాని 100.x చిరునామా లేదా .ts.net పేరును ఉపయోగించండి. ఇంటర్నెట్ Hubsకి దిగువన ఉన్న ప్రత్యేక HTTPS స్విచ్ అవసరం.</string>
     <string name="ui_home_wi_fi_address_optional_4305a">హోమ్ Wi-Fi చిరునామా (ఐచ్ఛికం)</string>
@@ -566,7 +565,6 @@
     <string name="language_system">ఫోన్ భాషను అనుసరించండి</string>
     <string name="language_help">యాప్ మరియు విడ్జెట్ లేబుల్‌ల కోసం భాషను ఎంచుకోండి. టూల్ పేర్లు, నివేదించబడిన శీర్షికలు మరియు డెస్క్‌టాప్ నోట్‌లు Hub ద్వారా సరఫరా చేయబడినట్లుగానే ఉంటాయి.</string>
     <string name="widget_today">ఈరోజు</string>
-    <string name="widget_refresh_description">విడ్జెట్‌ని ఇప్పుడే రిఫ్రెష్ చేయండి</string>
     <string name="widget_live_short">ప్రత్యక్ష ప్రసారం</string>
     <string name="widget_live_description">ఒక గంట పాటు విడ్జెట్ లైవ్ ఆన్ చేయండి</string>
     <string name="widget_limits">పరిమితులు</string>
@@ -576,7 +574,6 @@
     <string name="widget_open_app">యాప్‌ని తెరవండి</string>
     <string name="widget_deck_label">Token Monitor · పేజీలు</string>
     <string name="widget_deck_description">ఓవర్‌వ్యూ, పరిమితులు, బ్రేక్‌డౌన్ మరియు యాక్టివిటీ మధ్య కదలడానికి కార్డ్ అంచులను నొక్కండి. ప్రతి పేజీ ఒకే పూర్తి విడ్జెట్ పరిమాణాన్ని మరియు సేవ్ చేయబడిన స్నాప్‌షాట్‌ను ఉపయోగిస్తుంది.</string>
-    <string name="widget_deck_empty">మీ Hubని కనెక్ట్ చేయడానికి లేదా రిఫ్రెష్ చేయడానికి Token Monitorని తెరవండి.</string>
     <string name="widget_deck_overview">అవలోకనం · 1/4</string>
     <string name="widget_deck_limits">కోటా · 2/4</string>
     <string name="widget_deck_breakdown">వివరాలు · 3/4</string>
@@ -594,11 +591,6 @@
     <string name="format_duration_ago">%1$s క్రితం</string>
     <string name="format_unknown_time">తెలియని సమయం</string>
     <string name="format_recently">ఇటీవల</string>
-    <string name="format_days_hours">%1$s d %2$s h</string>
-    <string name="format_hours_minutes">%1$s h %2$s మీ</string>
-    <string name="format_minutes">%1$s m</string>
-    <string name="format_under_minute">&lt;1మి</string>
-    <string name="language_no_pairing_qr">v%1$s డెస్క్‌టాప్ యాప్ జత చేసే QR కోడ్‌ను రూపొందించదు.</string>
     <string name="label_left">మిగులు</string>
     <string name="label_next_renewal">తదుపరి పునరుద్ధరణ</string>
     <string name="label_coverage_ends">వ్యవధి ముగింపు</string>

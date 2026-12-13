@@ -12,9 +12,4 @@
     <string name="format_duration_ago">%1$s ago</string>
     <string name="format_unknown_time">an unknown time</string>
     <string name="format_recently">recently</string>
-    <string name="format_days_hours">%1$s d %2$s h</string>
-    <string name="format_hours_minutes">%1$s h %2$s m</string>
-    <string name="format_minutes">%1$s m</string>
-    <string name="format_under_minute">&lt;1m</string>
-    <string name="language_no_pairing_qr">The v%1$s desktop app does not generate a pairing QR code.</string>
 </resources>

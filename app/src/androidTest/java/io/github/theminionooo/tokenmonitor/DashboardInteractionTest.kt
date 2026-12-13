@@ -21,6 +21,7 @@ import io.github.theminionooo.tokenmonitor.data.protocol.HubProtocolParser
 import io.github.theminionooo.tokenmonitor.data.storage.DisplayOptions
 import io.github.theminionooo.tokenmonitor.data.storage.SnapshotCache
 import io.github.theminionooo.tokenmonitor.domain.*
+import io.github.theminionooo.tokenmonitor.ui.DisplaySettingsActions
 import io.github.theminionooo.tokenmonitor.ui.*
 import io.github.theminionooo.tokenmonitor.widget.*
 import org.junit.Assert.*
@@ -533,10 +534,7 @@ class DashboardInteractionTest {
                     state = HubRepositoryState(snapshot = HubSnapshot(stats = HubStats(periods = mapOf("today" to usage, "allTime" to usage)))),
                     destination = destination, form = ConnectionFormState(), displayOptions = DisplayOptions(), serviceStatus = ServiceStatusState(),
                     onChoose = { destination = it }, onRefresh = {}, onSaveConnection = { _, _, _, _, _ -> },
-                    onColorfulToolMarksChange = {}, onCompactTokenTotalChange = {}, onReduceMotionChange = {}, onTextScaleChange = {},
-                    onThemeCodeChange = {}, onFollowSystemThemeChange = {}, onShowLiveIndicatorChange = {}, onShowToolIconsChange = {}, onRankingMetricChange = {},
-                    onShowLimitSourceChange = {}, onShowAccountEmailsChange = {}, onLimitBarMetricChange = {}, onDefaultPeriodChange = {},
-                    onViewVisibleChange = { _, _ -> }, onHomeModuleVisibleChange = { _, _ -> }, onMoveView = { _, _ -> }, onMoveHomeModule = { _, _ -> },
+                    displayActions = noDisplaySettingsActions,
                     onDisconnect = {}, onOpenServicePage = {}, onOpenReleasePage = {}, discovery = HubDiscoveryState(), onFindHomeHub = {},
                 )
             } }
@@ -625,3 +623,26 @@ class DashboardInteractionTest {
         cache.clear()
     }
 }
+
+internal val noDisplaySettingsActions = DisplaySettingsActions(
+    onColorfulToolMarksChange = {},
+    onCompactTokenTotalChange = {},
+    onReduceMotionChange = {},
+    onTextScaleChange = {},
+    onThemeCodeChange = {},
+    onFollowSystemThemeChange = {},
+    onShowLiveIndicatorChange = {},
+    onShowToolIconsChange = {},
+    onRankingMetricChange = {},
+    onShowLimitSourceChange = {},
+    onShowAccountEmailsChange = {},
+    onShowSessionTitlesChange = {},
+    onLimitBarMetricChange = {},
+    onDefaultPeriodChange = {},
+    onViewVisibleChange = { _, _ -> },
+    onHomeModuleVisibleChange = { _, _ -> },
+    onMoveView = { _, _ -> },
+    onMoveHomeModule = { _, _ -> },
+    onTokenNumberAnimationChange = {},
+    onHomeListCountChange = { _, _ -> },
+)

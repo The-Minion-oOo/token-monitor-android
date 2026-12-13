@@ -43,7 +43,7 @@ class WidgetDeckDataTest {
         assertEquals(2, data.tools.size)
         assertEquals("codex", data.tools.first().name)
         assertEquals(2, data.models.size)
-        assertEquals(1, data.limits.size)
+        assertEquals(1, data.limitGroups.single().windows.size)
         assertEquals(3, data.week.size)
         assertEquals(3, data.activeDays)
         assertFalse(data.liveEnabled)
