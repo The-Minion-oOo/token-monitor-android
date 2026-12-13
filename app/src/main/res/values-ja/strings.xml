@@ -109,7 +109,6 @@
     <string name="ui_turn_off_8807c">オフにする</string>
     <string name="ui_hub_address_a46d6">Hub アドレス</string>
     <string name="ui_tailscale_address_97355">Tailscale アドレス</string>
-    <string name="ui_hub_example_com_0600c">hub.example.com</string>
     <string name="ui_use_a_public_dns_name_such_as_hub_example_com_https_9d2ef">hub.example.com などのパブリック DNS 名を使用します。 HTTPS が必要です。 Tailscale は引き続き推奨されます。</string>
     <string name="ui_tailscale_is_recommended_use_its_100_x_address_or_ts_b1946">Tailscaleをお勧めします。 100.x アドレスまたは .ts.net 名を使用します。インターネット Hubs には、以下の別の HTTPS スイッチが必要です。</string>
     <string name="ui_home_wi_fi_address_optional_4305a">ホーム Wi-Fi アドレス (オプション)</string>
@@ -566,7 +565,6 @@
     <string name="language_system">電話の言語に従ってください</string>
     <string name="language_help">アプリとウィジェットのラベルの言語を選択します。ツール名、報告されたタイトル、およびデスクトップ ノートは、Hub によって提供されたままになります。</string>
     <string name="widget_today">今日</string>
-    <string name="widget_refresh_description">今すぐウィジェットを更新してください</string>
     <string name="widget_live_short">リアルタイム</string>
     <string name="widget_live_description">ウィジェットのライブを 1 時間オンにします</string>
     <string name="widget_limits">上限</string>
@@ -576,7 +574,6 @@
     <string name="widget_open_app">アプリを開く</string>
     <string name="widget_deck_label">Token Monitor · ページ</string>
     <string name="widget_deck_description">カードの端をタップして、概要、制限、内訳、アクティビティの間を移動します。すべてのページで同じ完全なウィジェット サイズと保存されたスナップショットが使用されます。</string>
-    <string name="widget_deck_empty">Token Monitor を開いて、Hub を接続または更新します。</string>
     <string name="widget_deck_overview">概要 · 1/4</string>
     <string name="widget_deck_limits">利用枠 · 2/4</string>
     <string name="widget_deck_breakdown">内訳 · 3/4</string>
@@ -596,11 +593,6 @@
     <string name="format_unknown_time">未知の時間
 最近</string>
     <string name="format_recently">最近</string>
-    <string name="format_days_hours">%1$s d %2$s h</string>
-    <string name="format_hours_minutes">%1$s h %2$s m</string>
-    <string name="format_minutes">%1$s m</string>
-    <string name="format_under_minute">&lt;1m</string>
-    <string name="language_no_pairing_qr">v%1$s デスクトップ アプリはペアリング QR コードを生成しません。</string>
     <string name="label_left">残り</string>
     <string name="label_next_renewal">次回更新</string>
     <string name="label_coverage_ends">利用期間終了</string>

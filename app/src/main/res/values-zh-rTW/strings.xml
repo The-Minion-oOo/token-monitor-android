@@ -109,7 +109,6 @@
     <string name="ui_turn_off_8807c">關閉</string>
     <string name="ui_hub_address_a46d6">Hub 位址</string>
     <string name="ui_tailscale_address_97355">Tailscale 位址</string>
-    <string name="ui_hub_example_com_0600c">hub.example.com</string>
     <string name="ui_use_a_public_dns_name_such_as_hub_example_com_https_9d2ef">使用公用 DNS 名稱，例如 hub.example.com。需要 HTTPS。 Tailscale 仍然推薦。</string>
     <string name="ui_tailscale_is_recommended_use_its_100_x_address_or_ts_b1946">推薦Tailscale。使用其 100.x 位址或 .ts.net 名稱。網路Hubs需要下面單獨的HTTPS開關。</string>
     <string name="ui_home_wi_fi_address_optional_4305a">家庭 Wi-Fi 位址（可選）</string>
@@ -567,7 +566,6 @@
     <string name="language_system">依照手機語言</string>
     <string name="language_help">選擇應用程式和小工具標籤的語言。工具名稱、報告的標題和桌面註釋保留由 Hub 提供的內容。</string>
     <string name="widget_today">今日</string>
-    <string name="widget_refresh_description">立即刷新小工具</string>
     <string name="widget_live_short">即時</string>
     <string name="widget_live_description">開啟小工具即時一小時</string>
     <string name="widget_limits">額度</string>
@@ -577,7 +575,6 @@
     <string name="widget_open_app">開啟應用程式</string>
     <string name="widget_deck_label">Token Monitor · 分頁</string>
     <string name="widget_deck_description">點選卡片邊緣可在概覽、限制、細分和活動之間移動。每個頁面都使用相同的完整小部件尺寸和保存的快照。</string>
-    <string name="widget_deck_empty">開啟 Token Monitor 連線或刷新您的 Hub。</string>
     <string name="widget_deck_overview">總覽 · 1/4</string>
     <string name="widget_deck_limits">額度 · 2/4</string>
     <string name="widget_deck_breakdown">明細 · 3/4</string>
@@ -595,11 +592,6 @@
     <string name="format_duration_ago">%1$s 前</string>
     <string name="format_unknown_time">未知的時間</string>
     <string name="format_recently">最近</string>
-    <string name="format_days_hours">%1$s d %2$s h</string>
-    <string name="format_hours_minutes">%1$s h %2$s m</string>
-    <string name="format_minutes">%1$s米</string>
-    <string name="format_under_minute">&lt;1m</string>
-    <string name="language_no_pairing_qr">v%1$s 桌面應用程式不會產生配對二維碼。</string>
     <string name="label_left">可用</string>
     <string name="label_next_renewal">下次續訂</string>
     <string name="label_coverage_ends">有效期結束</string>

@@ -109,7 +109,6 @@
     <string name="ui_turn_off_8807c">Apagar</string>
     <string name="ui_hub_address_a46d6">Dirección Hub</string>
     <string name="ui_tailscale_address_97355">Dirección Tailscale</string>
-    <string name="ui_hub_example_com_0600c">hub.ejemplo.com</string>
     <string name="ui_use_a_public_dns_name_such_as_hub_example_com_https_9d2ef">Utilice un nombre DNS público como hub.example.com. Se requiere HTTPS. Tailscale sigue siendo recomendado.</string>
     <string name="ui_tailscale_is_recommended_use_its_100_x_address_or_ts_b1946">Se recomienda Tailscale. Utilice su dirección 100.x o nombre .ts.net. Internet Hubs necesita el conmutador HTTPS independiente que aparece a continuación.</string>
     <string name="ui_home_wi_fi_address_optional_4305a">Dirección Wi-Fi residencial (opcional)</string>
@@ -566,7 +565,6 @@
     <string name="language_system">Seguir el idioma del teléfono</string>
     <string name="language_help">Elija un idioma para las etiquetas de la aplicación y los widgets. Los nombres de las herramientas, los títulos reportados y las notas del escritorio permanecen tal como los proporciona el Hub.</string>
     <string name="widget_today">HOY</string>
-    <string name="widget_refresh_description">Actualizar widget ahora</string>
     <string name="widget_live_short">EN VIVO</string>
     <string name="widget_live_description">Activar el widget en vivo durante una hora</string>
     <string name="widget_limits">LÍMITES</string>
@@ -576,7 +574,6 @@
     <string name="widget_open_app">ABRIR APLICACIÓN</string>
     <string name="widget_deck_label">Token Monitor · Páginas</string>
     <string name="widget_deck_description">Toque los bordes de la tarjeta para moverse entre descripción general, límites, desglose y actividad. Cada página utiliza el mismo tamaño de widget completo y la misma instantánea guardada.</string>
-    <string name="widget_deck_empty">Abra Token Monitor para conectar o actualizar su Hub.</string>
     <string name="widget_deck_overview">RESUMEN · 1/4</string>
     <string name="widget_deck_limits">CUOTAS · 2/4</string>
     <string name="widget_deck_breakdown">DESGLOSE · 3/4</string>
@@ -594,11 +591,6 @@
     <string name="format_duration_ago">Hace %1$s</string>
     <string name="format_unknown_time">un tiempo desconocido</string>
     <string name="format_recently">recientemente</string>
-    <string name="format_days_hours">%1$s d %2$s h</string>
-    <string name="format_hours_minutes">%1$s h %2$s m</string>
-    <string name="format_minutes">%1$sm</string>
-    <string name="format_under_minute">&lt;1m</string>
-    <string name="language_no_pairing_qr">La aplicación de escritorio v%1$s no genera un código QR de emparejamiento.</string>
     <string name="label_left">libre</string>
     <string name="label_next_renewal">Próxima renovación</string>
     <string name="label_coverage_ends">Fin de cobertura</string>

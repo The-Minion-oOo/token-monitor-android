@@ -109,7 +109,6 @@
     <string name="ui_turn_off_8807c">बंद करें</string>
     <string name="ui_hub_address_a46d6">Hub पता</string>
     <string name="ui_tailscale_address_97355">Tailscale पता</string>
-    <string name="ui_hub_example_com_0600c">hub.example.com</string>
     <string name="ui_use_a_public_dns_name_such_as_hub_example_com_https_9d2ef">सार्वजनिक DNS नाम जैसे hub.example.com का उपयोग करें। HTTPS आवश्यक है. Tailscale अनुशंसित रहता है।</string>
     <string name="ui_tailscale_is_recommended_use_its_100_x_address_or_ts_b1946">Tailscale अनुशंसित है। इसके 100.x पते या .ts.net नाम का उपयोग करें। इंटरनेट Hubs को नीचे दिए गए अलग HTTPS स्विच की आवश्यकता है।</string>
     <string name="ui_home_wi_fi_address_optional_4305a">होम वाई-फ़ाई पता (वैकल्पिक)</string>
@@ -566,7 +565,6 @@
     <string name="language_system">फ़ोन भाषा का पालन करें</string>
     <string name="language_help">ऐप और विजेट लेबल के लिए एक भाषा चुनें। टूल नाम, रिपोर्ट किए गए शीर्षक और डेस्कटॉप नोट्स Hub द्वारा आपूर्ति किए गए अनुसार ही रहेंगे।</string>
     <string name="widget_today">आज</string>
-    <string name="widget_refresh_description">विजेट अभी रिफ्रेश करें</string>
     <string name="widget_live_short">लाइव</string>
     <string name="widget_live_description">एक घंटे के लिए विजेट लाइव चालू करें</string>
     <string name="widget_limits">सीमाएँ</string>
@@ -576,7 +574,6 @@
     <string name="widget_open_app">ऐप खोलें</string>
     <string name="widget_deck_label">Token Monitor · पृष्ठ</string>
     <string name="widget_deck_description">अवलोकन, सीमा, विश्लेषण और गतिविधि के बीच जाने के लिए कार्ड के किनारों को टैप करें। प्रत्येक पृष्ठ समान पूर्ण विजेट आकार और सहेजे गए स्नैपशॉट का उपयोग करता है।</string>
-    <string name="widget_deck_empty">अपने Hub को कनेक्ट करने या रीफ्रेश करने के लिए Token Monitor खोलें।</string>
     <string name="widget_deck_overview">अवलोकन · 1/4</string>
     <string name="widget_deck_limits">कोटा · 2/4</string>
     <string name="widget_deck_breakdown">विवरण · 3/4</string>
@@ -594,11 +591,6 @@
     <string name="format_duration_ago">%1$s पहले</string>
     <string name="format_unknown_time">एक अज्ञात समय</string>
     <string name="format_recently">हाल ही में</string>
-    <string name="format_days_hours">%1$s d %2$s ज</string>
-    <string name="format_hours_minutes">%1$s h %2$s मी</string>
-    <string name="format_minutes">%1$s मी</string>
-    <string name="format_under_minute">&lt;1मी</string>
-    <string name="language_no_pairing_qr">v%1$s डेस्कटॉप ऐप पेयरिंग क्यूआर कोड उत्पन्न नहीं करता है।</string>
     <string name="label_left">शेष</string>
     <string name="label_next_renewal">अगला नवीनीकरण</string>
     <string name="label_coverage_ends">अवधि समाप्त</string>

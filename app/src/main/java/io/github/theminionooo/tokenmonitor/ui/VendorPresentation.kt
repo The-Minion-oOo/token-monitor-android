@@ -155,16 +155,6 @@ internal fun ModelMark(name: String, color: Color, size: Dp) {
     }
 }
 
-@Composable
-internal fun DevicePlatformMark(platform: String, color: Color, size: Dp) {
-    val icon = when (platform.lowercase(Locale.US).substringBefore('-')) {
-        "win32", "windows" -> R.drawable.upstream_os_windows
-        "darwin", "macos", "mac" -> R.drawable.upstream_os_apple
-        else -> R.drawable.view_device
-    }
-    Icon(painterResource(icon), contentDescription = null, tint = color, modifier = Modifier.size(size))
-}
-
 internal fun deviceHardwareIcon(kind: String): Int = when (kind) {
     "laptop" -> R.drawable.upstream_device_laptop
     "mini" -> R.drawable.upstream_device_mini

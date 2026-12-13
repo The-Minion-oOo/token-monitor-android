@@ -109,7 +109,6 @@
     <string name="ui_turn_off_8807c">Desligue</string>
     <string name="ui_hub_address_a46d6">Endereço Hub</string>
     <string name="ui_tailscale_address_97355">Endereço Tailscale</string>
-    <string name="ui_hub_example_com_0600c">hub.example.com</string>
     <string name="ui_use_a_public_dns_name_such_as_hub_example_com_https_9d2ef">Use um nome DNS público como hub.example.com. HTTPS é obrigatório. Tailscale permanece recomendado.</string>
     <string name="ui_tailscale_is_recommended_use_its_100_x_address_or_ts_b1946">Tailscale é recomendado. Use seu endereço 100.x ou nome .ts.net. Internet Hubs precisa do switch HTTPS separado abaixo.</string>
     <string name="ui_home_wi_fi_address_optional_4305a">Endereço Wi-Fi doméstico (opcional)</string>
@@ -566,7 +565,6 @@
     <string name="language_system">Siga o idioma do telefone</string>
     <string name="language_help">Escolha um idioma para os rótulos do aplicativo e do widget. Os nomes das ferramentas, os títulos relatados e as notas da área de trabalho permanecem conforme fornecidos pelo Hub.</string>
     <string name="widget_today">Hoje</string>
-    <string name="widget_refresh_description">Atualizar widget agora</string>
     <string name="widget_live_short">Ao vivo</string>
     <string name="widget_live_description">Ative o widget ao vivo por uma hora</string>
     <string name="widget_limits">Limites</string>
@@ -576,7 +574,6 @@
     <string name="widget_open_app">ABRIR APLICATIVO</string>
     <string name="widget_deck_label">Token Monitor · Páginas</string>
     <string name="widget_deck_description">Toque nas bordas do cartão para alternar entre visão geral, limites, detalhamento e atividade. Cada página usa o mesmo tamanho completo de widget e instantâneo salvo.</string>
-    <string name="widget_deck_empty">Abra Token Monitor para conectar ou atualizar seu Hub.</string>
     <string name="widget_deck_overview">VISÃO GERAL · 1/4</string>
     <string name="widget_deck_limits">COTAS · 2/4</string>
     <string name="widget_deck_breakdown">DETALHES · 3/4</string>
@@ -594,11 +591,6 @@
     <string name="format_duration_ago">%1$s atrás</string>
     <string name="format_unknown_time">um horário desconhecido</string>
     <string name="format_recently">recentemente</string>
-    <string name="format_days_hours">%1$s d %2$s h</string>
-    <string name="format_hours_minutes">%1$s h %2$s m</string>
-    <string name="format_minutes">%1$s m</string>
-    <string name="format_under_minute">&lt;1m</string>
-    <string name="language_no_pairing_qr">O aplicativo de desktop v%1$s não gera um código QR de emparelhamento.</string>
     <string name="label_left">livre</string>
     <string name="label_next_renewal">Próxima renovação</string>
     <string name="label_coverage_ends">Fim da cobertura</string>

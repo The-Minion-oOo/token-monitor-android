@@ -173,7 +173,6 @@ internal val LocalPalette = staticCompositionLocalOf { Palette.from(InterfaceThe
 /* The desktop renderer's glass, recessed-panel, line, and semantic color tokens. */
 internal val Shell: Color @Composable get() = LocalPalette.current.shell
 internal val Recessed: Color @Composable get() = LocalPalette.current.recessed
-internal val Sunken: Color @Composable get() = LocalPalette.current.sunken
 internal val Overlay: Color @Composable get() = LocalPalette.current.overlay
 internal val Line: Color @Composable get() = LocalPalette.current.line
 internal val StrongLine: Color @Composable get() = LocalPalette.current.strongLine

@@ -2,7 +2,6 @@ package io.github.theminionooo.tokenmonitor.data.protocol
 
 // Source origin: tm-android-1fe514ceeabd3cccd77ffd1f
 
-import io.github.theminionooo.tokenmonitor.BuildConfig
 import io.github.theminionooo.tokenmonitor.domain.DeviceUsage
 import io.github.theminionooo.tokenmonitor.domain.HubHealth
 import io.github.theminionooo.tokenmonitor.domain.HubHistory
@@ -29,7 +28,6 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.doubleOrNull
-import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
 
 /**
@@ -39,7 +37,6 @@ import kotlinx.serialization.json.longOrNull
 object HubProtocolParser {
     private val limitProductId = Regex("[a-z][a-z0-9-]{0,63}")
     private val deviceKinds = setOf("computer", "desktop", "laptop", "mini", "workstation", "server", "cloud", "linux")
-    const val SUPPORTED_UPSTREAM_VERSION = BuildConfig.UPSTREAM_TAG
     private val CLAUDE_PLAN_LABELS = setOf("Free", "Pro", "Max", "Ultra", "Team", "Enterprise", "Max 5x", "Max 20x")
 
     private val LIVE_ACTIVITY_STATES = setOf("running", "waiting", "idle", "unknown")
@@ -81,8 +78,9 @@ object HubProtocolParser {
         fromCache: Boolean = false,
         decodedHistory: HubHistory? = null,
         decodedSubscriptions: HubSubscriptions? = null,
+        decodedStats: HubStats? = null,
     ): HubSnapshot {
-        val parsedStats = decodeStats(statsRaw)
+        val parsedStats = decodedStats ?: decodeStats(statsRaw)
         val devices = devicesRaw?.let(::decodeDevices).orEmpty()
         // The stats record advances with SSE. /devices is retained only for its
         // detailed history, never to overwrite newer device counters or removals.

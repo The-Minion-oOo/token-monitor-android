@@ -148,10 +148,12 @@ internal fun decodeStatsUpdate(
     previousDevices: List<DeviceUsage>,
     bodies: DecodedBodies = DecodedBodies(),
     previousSnapshot: HubSnapshot? = null,
+    decodedStats: HubStats? = null,
 ): HubSnapshot {
     val decoded = HubProtocolParser.decodeSnapshot(
         wire.health, wire.resolvedStats, null, wire.history, wire.subscriptions, wire.capturedAt,
         decodedHistory = bodies.history(wire.history), decodedSubscriptions = bodies.subscriptions(wire.subscriptions),
+        decodedStats = decodedStats,
     )
     if (!decoded.health.ok || decoded.health.role != "hub") throw HubApiException(200, "The address is not a Token Monitor Hub.")
     val updated = decoded.copy(stats = retainDeviceHistory(decoded.stats, previousDevices))
@@ -785,10 +787,7 @@ internal class HubRepository(
     private suspend fun applyStreamEvents(events: List<HubStreamEvent>, token: Long): Boolean = streamApplyLock.withLock {
         var applied = false
         events.forEach { event ->
-            val raw = withContext(Dispatchers.IO) {
-                event.completeStats?.let(::encodeStreamStats) ?: event.data
-            }
-            if (applyStatsUpdate(raw, token, streamEventType = event.type)) applied = true
+            if (applyStatsUpdate(event.data, token, event.type, event.completeStats)) applied = true
         }
         applied
     }
@@ -815,28 +814,36 @@ internal class HubRepository(
         streamUpdates.clear()
     }
 
-    private suspend fun applyStatsUpdate(raw: String, token: Long, streamEventType: String? = null): Boolean {
+    private suspend fun applyStatsUpdate(
+        raw: String,
+        token: Long,
+        streamEventType: String? = null,
+        completeStats: JsonObject? = null,
+    ): Boolean {
         val previous = _state.value.snapshot ?: return false
         val wire = lastWireSnapshot ?: return false
         val parsed = withContext(Dispatchers.IO) {
+            // Keep the wire text for the cache and let stream encoding failures reach reconnect.
+            val statsText = completeStats?.let(::encodeStreamStats) ?: raw
             if (streamEventType != null && streamEventType !in setOf("message", "snapshot", "stats", "freshness")) {
                 return@withContext null
             }
             runCatching {
                 val capturedAt = System.currentTimeMillis()
                 if (streamEventType == "freshness") {
-                    val patch = HubStreamProtocol.decodeFreshness(raw)
+                    val patch = HubStreamProtocol.decodeFreshness(statsText)
                     val reduced = HubStreamProtocol.applyFreshness(previous, patch, capturedAt)
                     if (reduced != null) {
                         val accumulated = HubStreamProtocol.mergeFreshness(wire.freshness ?: JsonObject(emptyMap()), patch)
                         return@runCatching wire.copy(capturedAt = capturedAt, freshness = accumulated) to reduced
                     }
                 }
-                // The decoder accepts complete bodies and SSE envelopes. Keep the original text
-                // until persistence instead of parsing, stringifying and parsing it again here.
-                val stats = if (streamEventType == "freshness") HubStreamProtocol.mergeFreshness(wire.resolvedStats, raw) else raw
+                val stats = if (streamEventType == "freshness") HubStreamProtocol.mergeFreshness(wire.resolvedStats, statsText) else statsText
                 val updatedWire = wire.copy(stats = stats, capturedAt = capturedAt, freshness = null)
-                updatedWire to decodeStatsUpdate(updatedWire, previous.stats.devices, decodedBodies, previous)
+                updatedWire to decodeStatsUpdate(
+                    updatedWire, previous.stats.devices, decodedBodies, previous,
+                    decodedStats = completeStats?.let(HubProtocolParser::decodeStats),
+                )
             }.getOrNull()
         } ?: return false
         if (generation != token) return false

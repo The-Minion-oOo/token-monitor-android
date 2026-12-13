@@ -33,7 +33,6 @@ import io.github.theminionooo.tokenmonitor.ui.providerLabel
 import io.github.theminionooo.tokenmonitor.ui.upstreamToolAsset
 import io.github.theminionooo.tokenmonitor.ui.vendorOf
 import io.github.theminionooo.tokenmonitor.widget.WidgetDeckGrid.Type
-import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale

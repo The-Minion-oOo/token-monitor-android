@@ -90,6 +90,29 @@ import java.util.Locale
 
 private val LocalOpenSettingsSection = compositionLocalOf<MutableState<String?>?> { null }
 
+internal class DisplaySettingsActions(
+    val onColorfulToolMarksChange: (Boolean) -> Unit,
+    val onCompactTokenTotalChange: (Boolean) -> Unit,
+    val onReduceMotionChange: (ReduceMotionMode) -> Unit,
+    val onTextScaleChange: (TextScale) -> Unit,
+    val onThemeCodeChange: (String?) -> Unit,
+    val onFollowSystemThemeChange: (Boolean) -> Unit,
+    val onShowLiveIndicatorChange: (Boolean) -> Unit,
+    val onShowToolIconsChange: (Boolean) -> Unit,
+    val onRankingMetricChange: (RankingMetric) -> Unit,
+    val onShowLimitSourceChange: (Boolean) -> Unit,
+    val onShowAccountEmailsChange: (Boolean) -> Unit,
+    val onShowSessionTitlesChange: (Boolean) -> Unit,
+    val onLimitBarMetricChange: (LimitBarMetric) -> Unit,
+    val onDefaultPeriodChange: (String) -> Unit,
+    val onViewVisibleChange: (String, Boolean) -> Unit,
+    val onHomeModuleVisibleChange: (String, Boolean) -> Unit,
+    val onMoveView: (String, Int) -> Unit,
+    val onMoveHomeModule: (String, Int) -> Unit,
+    val onTokenNumberAnimationChange: (TokenNumberAnimation) -> Unit,
+    val onHomeListCountChange: (String, Int) -> Unit,
+)
+
 @Composable
 internal fun ConnectionScreen(
     modifier: Modifier,
@@ -97,32 +120,13 @@ internal fun ConnectionScreen(
     form: ConnectionFormState,
     displayOptions: DisplayOptions,
     onSaveConnection: (String, String, String, Boolean, Boolean) -> Unit,
-    onColorfulToolMarksChange: (Boolean) -> Unit,
-    onCompactTokenTotalChange: (Boolean) -> Unit,
-    onReduceMotionChange: (ReduceMotionMode) -> Unit,
-    onTextScaleChange: (TextScale) -> Unit,
-    onThemeCodeChange: (String?) -> Unit,
-    onFollowSystemThemeChange: (Boolean) -> Unit,
-    onShowLiveIndicatorChange: (Boolean) -> Unit,
-    onShowToolIconsChange: (Boolean) -> Unit,
-    onRankingMetricChange: (RankingMetric) -> Unit,
-    onShowLimitSourceChange: (Boolean) -> Unit,
-    onShowAccountEmailsChange: (Boolean) -> Unit,
-    onLimitBarMetricChange: (LimitBarMetric) -> Unit,
-    onDefaultPeriodChange: (String) -> Unit,
-    onViewVisibleChange: (String, Boolean) -> Unit,
-    onHomeModuleVisibleChange: (String, Boolean) -> Unit,
-    onMoveView: (String, Int) -> Unit,
-    onMoveHomeModule: (String, Int) -> Unit,
+    displayActions: DisplaySettingsActions,
     onDisconnect: () -> Unit,
     onOpenReleasePage: () -> Unit,
     discovery: HubDiscoveryState,
     onFindHomeHub: () -> Unit,
-    onShowSessionTitlesChange: (Boolean) -> Unit = {},
     onRepairHomeAddress: (String) -> Unit = {},
     onAllowLocalNetwork: () -> Unit = {},
-    onTokenNumberAnimationChange: (TokenNumberAnimation) -> Unit = {},
-    onHomeListCountChange: (String, Int) -> Unit = { _, _ -> },
     onDisablePublicHttps: () -> Unit = {},
     profileActions: HubProfileActions? = null,
 ) {
@@ -278,7 +282,7 @@ internal fun ConnectionScreen(
                 ChoiceGroup(
                     options = InterfaceTheme.presets.keys.map { it.uppercase(Locale.US) to it },
                     selected = themeId,
-                    onSelect = { id -> onThemeCodeChange(if (id == "default") null else InterfaceTheme.presets[id]?.code) },
+                    onSelect = { id -> displayActions.onThemeCodeChange(if (id == "default") null else InterfaceTheme.presets[id]?.code) },
                 )
                 OutlinedTextField(
                     value = themeCodeInput,
@@ -295,37 +299,37 @@ internal fun ConnectionScreen(
                             onClick = {
                                 val parsed = InterfaceTheme.fromCode(themeCodeInput)
                                 themeCodeInvalid = parsed == null
-                                if (parsed != null) onThemeCodeChange(if (parsed == InterfaceTheme.Default) null else parsed.code)
+                                if (parsed != null) displayActions.onThemeCodeChange(if (parsed == InterfaceTheme.Default) null else parsed.code)
                             },
                             modifier = Modifier.padding(end = 4.dp),
                         ) { Text(appText(R.string.ui_apply_4433c, "APPLY"), color = Accent, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold) }
                     },
                     singleLine = true,
                 )
-                SettingsToggle(appText(R.string.ui_follow_phone_light_and_dark_9547b, "Follow phone light and dark"), appText(R.string.ui_porcelain_while_the_phone_is_in_light_mode_1_s_at_ni_4330f, "Porcelain while the phone is in light mode, %1\$s at night. Widgets follow at their next update.", if (currentTheme.isLight) "Default" else themeId.replaceFirstChar { it.titlecase(Locale.US) }), displayOptions.followSystemTheme, onFollowSystemThemeChange)
-                SettingsToggle(appText(R.string.ui_live_indicator_0ff7b, "Live indicator"), appText(R.string.ui_show_the_small_dot_beside_the_while_the_stream_is_li_64bff, "Show the small dot beside the Σ while the stream is live."), displayOptions.showLiveIndicator, onShowLiveIndicatorChange)
-                SettingsToggle(appText(R.string.ui_tool_icons_eeb37, "Tool icons"), appText(R.string.ui_show_provider_marks_beside_tools_and_models_instead_ffa03, "Show provider marks beside tools and models instead of plain dots."), displayOptions.showToolIcons, onShowToolIconsChange)
-                SettingsToggle(appText(R.string.ui_colorful_tool_marks_9e679, "Colorful tool marks"), appText(R.string.ui_use_original_provider_colors_instead_of_monochrome_m_ec3aa, "Use original provider colors instead of monochrome marks."), displayOptions.colorfulToolMarks, onColorfulToolMarksChange)
-                SettingsToggle(appText(R.string.ui_compact_token_total_11da1, "Compact token total"), appText(R.string.ui_use_abbreviated_totals_such_as_214_9m_in_the_main_he_e4b29, "Use abbreviated totals such as 214.9M in the main header."), displayOptions.compactTokenTotal, onCompactTokenTotalChange)
+                SettingsToggle(appText(R.string.ui_follow_phone_light_and_dark_9547b, "Follow phone light and dark"), appText(R.string.ui_porcelain_while_the_phone_is_in_light_mode_1_s_at_ni_4330f, "Porcelain while the phone is in light mode, %1\$s at night. Widgets follow at their next update.", if (currentTheme.isLight) "Default" else themeId.replaceFirstChar { it.titlecase(Locale.US) }), displayOptions.followSystemTheme, displayActions.onFollowSystemThemeChange)
+                SettingsToggle(appText(R.string.ui_live_indicator_0ff7b, "Live indicator"), appText(R.string.ui_show_the_small_dot_beside_the_while_the_stream_is_li_64bff, "Show the small dot beside the Σ while the stream is live."), displayOptions.showLiveIndicator, displayActions.onShowLiveIndicatorChange)
+                SettingsToggle(appText(R.string.ui_tool_icons_eeb37, "Tool icons"), appText(R.string.ui_show_provider_marks_beside_tools_and_models_instead_ffa03, "Show provider marks beside tools and models instead of plain dots."), displayOptions.showToolIcons, displayActions.onShowToolIconsChange)
+                SettingsToggle(appText(R.string.ui_colorful_tool_marks_9e679, "Colorful tool marks"), appText(R.string.ui_use_original_provider_colors_instead_of_monochrome_m_ec3aa, "Use original provider colors instead of monochrome marks."), displayOptions.colorfulToolMarks, displayActions.onColorfulToolMarksChange)
+                SettingsToggle(appText(R.string.ui_compact_token_total_11da1, "Compact token total"), appText(R.string.ui_use_abbreviated_totals_such_as_214_9m_in_the_main_he_e4b29, "Use abbreviated totals such as 214.9M in the main header."), displayOptions.compactTokenTotal, displayActions.onCompactTokenTotalChange)
                 Text(appText(R.string.ui_text_size_3cc6e, "Text size"), color = Ink, style = MaterialTheme.typography.bodyMedium)
                 ChoiceGroup(
                     options = TextScale.entries.map { displayLabel(it.name).uppercase(AppLanguage.locale()) to it.name },
                     selected = displayOptions.textScale.name,
-                    onSelect = { selected -> TextScale.entries.firstOrNull { it.name == selected }?.let(onTextScaleChange) },
+                    onSelect = { selected -> TextScale.entries.firstOrNull { it.name == selected }?.let(displayActions.onTextScaleChange) },
                 )
                 Text(appText(R.string.ui_compact_matches_the_desktop_widget_exactly_comfortab_7f1b9, "Compact matches the desktop widget exactly. Comfortable and Large enlarge every label for reading at arm's length."), color = Muted, style = MaterialTheme.typography.labelSmall)
                 Text(appText(R.string.ui_reduce_motion_25a5a, "Reduce motion"), color = Ink, style = MaterialTheme.typography.bodyMedium)
                 ChoiceGroup(
                     options = ReduceMotionMode.entries.map { displayLabel(it.name).uppercase(AppLanguage.locale()) to it.name },
                     selected = displayOptions.reduceMotion.name,
-                    onSelect = { selected -> ReduceMotionMode.entries.firstOrNull { it.name == selected }?.let(onReduceMotionChange) },
+                    onSelect = { selected -> ReduceMotionMode.entries.firstOrNull { it.name == selected }?.let(displayActions.onReduceMotionChange) },
                 )
                 Text(appText(R.string.ui_system_follows_android_on_minimizes_motion_off_keeps_bf08e, "System follows Android. On minimizes motion; Off keeps the app's interaction animations."), color = Muted, style = MaterialTheme.typography.labelSmall)
                 Text(appText(R.string.ui_token_number_animation_fb9a8, "Token number animation"), color = Ink, style = MaterialTheme.typography.bodyMedium)
                 ChoiceGroup(
                     options = listOf(appText(R.string.ui_digit_roll_dde95, "DIGIT ROLL") to TokenNumberAnimation.Roll.name, appText(R.string.ui_count_up_b580c, "COUNT UP") to TokenNumberAnimation.Count.name),
                     selected = displayOptions.tokenNumberAnimation.name,
-                    onSelect = { selected -> TokenNumberAnimation.entries.firstOrNull { it.name == selected }?.let(onTokenNumberAnimationChange) },
+                    onSelect = { selected -> TokenNumberAnimation.entries.firstOrNull { it.name == selected }?.let(displayActions.onTokenNumberAnimationChange) },
                 )
                 Text(appText(R.string.ui_digit_roll_keeps_the_unchanged_leading_digits_and_ro_1d13c, "Digit roll keeps the unchanged leading digits and rolls the rest, like the desktop. Count up counts to the new total."), color = Muted, style = MaterialTheme.typography.labelSmall)
             }
@@ -335,7 +339,7 @@ internal fun ConnectionScreen(
                     ChoiceGroup(
                         options = row.map { periodRangeLabel(it).uppercase(Locale.US) to it.name },
                         selected = displayOptions.defaultPeriod,
-                        onSelect = onDefaultPeriodChange,
+                        onSelect = displayActions.onDefaultPeriodChange,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
@@ -346,8 +350,8 @@ internal fun ConnectionScreen(
                         label = displayLabel(view),
                         checked = view in displayOptions.visibleViews,
                         allowDisable = view != "Home",
-                        onCheckedChange = { onViewVisibleChange(view, it) },
-                        onMove = { onMoveView(view, it) },
+                        onCheckedChange = { displayActions.onViewVisibleChange(view, it) },
+                        onMove = { displayActions.onMoveView(view, it) },
                     )
                 }
                 Text(appText(R.string.ui_home_modules_d881e, "Home modules"), color = Ink, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp))
@@ -356,11 +360,11 @@ internal fun ConnectionScreen(
                     SettingsOrderRow(
                         label = displayLabel(module),
                         checked = module in displayOptions.visibleHomeModules,
-                        onCheckedChange = { onHomeModuleVisibleChange(module, it) },
-                        onMove = { onMoveHomeModule(module, it) },
+                        onCheckedChange = { displayActions.onHomeModuleVisibleChange(module, it) },
+                        onMove = { displayActions.onMoveHomeModule(module, it) },
                     )
                     if (module in DisplayOptions.defaultHomeListCounts && module in displayOptions.visibleHomeModules) {
-                        HomeListCountControl(module, displayOptions.homeListCount(module)) { onHomeListCountChange(module, it) }
+                        HomeListCountControl(module, displayOptions.homeListCount(module)) { displayActions.onHomeListCountChange(module, it) }
                     }
                 }
             }
@@ -369,16 +373,16 @@ internal fun ConnectionScreen(
                 ChoiceGroup(
                     options = listOf(appText(R.string.ui_tokens_00341, "TOKENS") to RankingMetric.Tokens.name, appText(R.string.ui_cost_75fde, "COST") to RankingMetric.Cost.name),
                     selected = displayOptions.rankingMetric.name,
-                    onSelect = { selected -> RankingMetric.entries.firstOrNull { it.name == selected }?.let(onRankingMetricChange) },
+                    onSelect = { selected -> RankingMetric.entries.firstOrNull { it.name == selected }?.let(displayActions.onRankingMetricChange) },
                 )
-                SettingsToggle(appText(R.string.ui_show_limit_source_38d98, "Show limit source"), appText(R.string.ui_display_which_hub_device_supplied_each_provider_limi_c9d43, "Display which Hub device supplied each provider limit."), displayOptions.showLimitSource, onShowLimitSourceChange)
-                SettingsToggle(appText(R.string.ui_show_account_emails_5b235, "Show account emails"), appText(R.string.ui_useful_only_when_provider_names_are_not_enough_to_di_28cae, "Useful only when provider names are not enough to distinguish accounts."), displayOptions.showAccountEmails, onShowAccountEmailsChange)
-                SettingsToggle(appText(R.string.ui_show_session_titles_440ff, "Show session titles"), appText(R.string.ui_hide_reported_titles_in_home_and_sessions_this_displ_5db83, "Hide reported titles in Home and Sessions. This display choice does not remove titles from the local snapshot cache."), displayOptions.showSessionTitles, onShowSessionTitlesChange)
+                SettingsToggle(appText(R.string.ui_show_limit_source_38d98, "Show limit source"), appText(R.string.ui_display_which_hub_device_supplied_each_provider_limi_c9d43, "Display which Hub device supplied each provider limit."), displayOptions.showLimitSource, displayActions.onShowLimitSourceChange)
+                SettingsToggle(appText(R.string.ui_show_account_emails_5b235, "Show account emails"), appText(R.string.ui_useful_only_when_provider_names_are_not_enough_to_di_28cae, "Useful only when provider names are not enough to distinguish accounts."), displayOptions.showAccountEmails, displayActions.onShowAccountEmailsChange)
+                SettingsToggle(appText(R.string.ui_show_session_titles_440ff, "Show session titles"), appText(R.string.ui_hide_reported_titles_in_home_and_sessions_this_displ_5db83, "Hide reported titles in Home and Sessions. This display choice does not remove titles from the local snapshot cache."), displayOptions.showSessionTitles, displayActions.onShowSessionTitlesChange)
                 Text(appText(R.string.ui_limit_bars_show_25fda, "Limit bars show"), color = Ink, style = MaterialTheme.typography.bodyMedium)
                 ChoiceGroup(
                     options = listOf(appText(R.string.ui_remaining_03e91, "REMAINING") to LimitBarMetric.Remaining.name, appText(R.string.ui_used_1f40c, "USED") to LimitBarMetric.Used.name),
                     selected = displayOptions.limitBarMetric.name,
-                    onSelect = { selected -> LimitBarMetric.entries.firstOrNull { it.name == selected }?.let(onLimitBarMetricChange) },
+                    onSelect = { selected -> LimitBarMetric.entries.firstOrNull { it.name == selected }?.let(displayActions.onLimitBarMetricChange) },
                 )
             }
             state.snapshot?.let { snapshot ->

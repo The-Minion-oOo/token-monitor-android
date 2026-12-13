@@ -109,7 +109,6 @@
     <string name="ui_turn_off_8807c">关闭</string>
     <string name="ui_hub_address_a46d6">Hub 地址</string>
     <string name="ui_tailscale_address_97355">Tailscale 地址</string>
-    <string name="ui_hub_example_com_0600c">hub.example.com</string>
     <string name="ui_use_a_public_dns_name_such_as_hub_example_com_https_9d2ef">使用公共 DNS 名称，例如 hub.example.com。需要 HTTPS。 Tailscale 仍然推荐。</string>
     <string name="ui_tailscale_is_recommended_use_its_100_x_address_or_ts_b1946">推荐Tailscale。使用其 100.x 地址或 .ts.net 名称。互联网Hubs需要下面单独的HTTPS开关。</string>
     <string name="ui_home_wi_fi_address_optional_4305a">家庭 Wi-Fi 地址（可选）</string>
@@ -567,7 +566,6 @@
     <string name="language_system">按照手机语言</string>
     <string name="language_help">选择应用程序和小部件标签的语言。工具名称、报告的标题和桌面注释保留由 Hub 提供的内容。</string>
     <string name="widget_today">今日</string>
-    <string name="widget_refresh_description">立即刷新小部件</string>
     <string name="widget_live_short">实时</string>
     <string name="widget_live_description">打开小部件实时一小时</string>
     <string name="widget_limits">额度</string>
@@ -577,7 +575,6 @@
     <string name="widget_open_app">打开应用程序</string>
     <string name="widget_deck_label">Token Monitor · 分页</string>
     <string name="widget_deck_description">点击卡片边缘可在概览、限制、细分和活动之间移动。每个页面都使用相同的完整小部件尺寸和保存的快照。</string>
-    <string name="widget_deck_empty">打开 Token Monitor 连接或刷新您的 Hub。</string>
     <string name="widget_deck_overview">总览 · 1/4</string>
     <string name="widget_deck_limits">额度 · 2/4</string>
     <string name="widget_deck_breakdown">明细 · 3/4</string>
@@ -595,11 +592,6 @@
     <string name="format_duration_ago">%1$s 前</string>
     <string name="format_unknown_time">未知的时间</string>
     <string name="format_recently">最近</string>
-    <string name="format_days_hours">%1$s d %2$s h</string>
-    <string name="format_hours_minutes">%1$s h %2$s m</string>
-    <string name="format_minutes">%1$s米</string>
-    <string name="format_under_minute">&lt;1m</string>
-    <string name="language_no_pairing_qr">v%1$s 桌面应用程序不会生成配对二维码。</string>
     <string name="label_left">可用</string>
     <string name="label_next_renewal">下次续订</string>
     <string name="label_coverage_ends">保障期结束</string>

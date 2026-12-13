@@ -109,7 +109,6 @@
     <string name="ui_turn_off_8807c">Turn off</string>
     <string name="ui_hub_address_a46d6">Hub address</string>
     <string name="ui_tailscale_address_97355">Tailscale address</string>
-    <string name="ui_hub_example_com_0600c">hub.example.com</string>
     <string name="ui_use_a_public_dns_name_such_as_hub_example_com_https_9d2ef">Use a public DNS name such as hub.example.com. HTTPS is required. Tailscale remains recommended.</string>
     <string name="ui_tailscale_is_recommended_use_its_100_x_address_or_ts_b1946">Tailscale is recommended. Use its 100.x address or .ts.net name. Internet Hubs need the separate HTTPS switch below.</string>
     <string name="ui_home_wi_fi_address_optional_4305a">Home Wi-Fi address (optional)</string>
