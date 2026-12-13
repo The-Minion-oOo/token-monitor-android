@@ -79,7 +79,7 @@ internal fun HomeSessionsModule(
         } else if (rows.isEmpty()) {
             MutedCopy(appText(R.string.ui_no_recent_sessions_reported_by_the_hub_dc276, "No recent sessions reported by the Hub"))
         } else {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp - TitleSubtitleGap)) {
                 rows.forEachIndexed { index, row ->
                     val session = row.display
                     val state = states[index]

@@ -48,7 +48,7 @@ import io.github.theminionooo.tokenmonitor.ui.formatCompactTokens
 import io.github.theminionooo.tokenmonitor.ui.formatUsageCost
 import io.github.theminionooo.tokenmonitor.ui.formatBoundary
 import io.github.theminionooo.tokenmonitor.ui.formatTokens
-import io.github.theminionooo.tokenmonitor.ui.originalToolColor
+import io.github.theminionooo.tokenmonitor.ui.toolColor
 import io.github.theminionooo.tokenmonitor.ui.providerLabel
 import io.github.theminionooo.tokenmonitor.ui.resolveInterfaceTheme
 import io.github.theminionooo.tokenmonitor.ui.upstreamToolAsset
@@ -328,8 +328,7 @@ class UsageWidgetProvider : AppWidgetProvider() {
                 val showTools = shares.isNotEmpty() && (layout != WidgetLayout.Compact || heightDp >= 170)
                 views.setViewVisibility(R.id.widget_tools, if (showTools) View.VISIBLE else View.GONE)
                 if (showTools) {
-                    val fallbacks = listOf(palette.blue, palette.purple, palette.yellow)
-                    val colored = shares.mapIndexed { index, (name, share) -> Triple(name, share, originalToolColor(name, fallbacks[index % fallbacks.size]).toArgb()) }
+                    val colored = shares.map { (name, share) -> Triple(name, share, palette.toolColor(name).toArgb()) }
                     views.setImageViewBitmap(R.id.widget_tools_bar, toolsBar(palette, colored, contentWidth, (6 * density).roundToInt().coerceAtLeast(2)))
                     val legend = SpannableStringBuilder()
                     colored.take(if (narrow) 2 else 3).forEachIndexed { index, (name, share, color) ->
@@ -477,7 +476,7 @@ class UsageWidgetProvider : AppWidgetProvider() {
             views.setViewVisibility(id, if (asset == null) View.GONE else View.VISIBLE)
             if (asset != null) {
                 views.setImageViewResource(id, asset)
-                views.setInt(id, "setColorFilter", originalToolColor(provider, palette.blue).toArgb())
+                views.setInt(id, "setColorFilter", palette.toolColor(provider).toArgb())
             }
         }
 

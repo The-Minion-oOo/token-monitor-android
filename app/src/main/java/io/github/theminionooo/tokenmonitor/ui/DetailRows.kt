@@ -52,12 +52,12 @@ internal fun DesktopDetailRow(
             if (upstreamName == null) StatusDot(color, size = 10.dp)
             else UpstreamToolMark(upstreamName, color, size = 12.dp)
             Spacer(Modifier.width(8.dp))
-            Column(modifier = Modifier.weight(1f)) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(TitleSubtitleGap)) {
                 Text(label, color = Ink, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (subtitle.isNotBlank()) Text(subtitle, color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Spacer(Modifier.width(10.dp))
-            Column(horizontalAlignment = Alignment.End) {
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(TitleSubtitleGap)) {
                 Text(value, color = Ink, style = MaterialTheme.typography.bodySmall)
                 if (detail.isNotBlank()) Text(detail, color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1)
             }

@@ -23,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.ui.res.painterResource
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -74,9 +75,9 @@ internal fun ProjectUsageRow(project: ProjectUsage, ratio: Float) {
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            StatusDot(Purple, size = 10.dp)
+            Icon(painterResource(R.drawable.view_project), contentDescription = null, tint = Muted, modifier = Modifier.size(12.dp))
             Spacer(Modifier.width(8.dp))
-            Column(modifier = Modifier.weight(1f)) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(TitleSubtitleGap)) {
                 Text(project.label.ifBlank { project.id }, color = Ink, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val meta = when {
                     project.clients.isNotEmpty() -> project.clients.keys.joinToString { it.displayName() }
@@ -86,12 +87,14 @@ internal fun ProjectUsageRow(project: ProjectUsage, ratio: Float) {
                 Text(meta, color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Spacer(Modifier.width(10.dp))
-            Column(horizontalAlignment = Alignment.End) {
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(TitleSubtitleGap)) {
                 RowTokenValue(project.totalTokens)
                 Text(displayUsageCost(project.costUsd, project.unpricedTokens), color = Muted, style = MaterialTheme.typography.labelSmall)
             }
         }
-        UsageBar(ratio, Purple)
+        // The bar keeps its length (share of all projects) and is split by each tool's share of this project.
+        if (project.clients.size >= 2) StackedUsageBar(ratio, project.clients.entries.sortedByDescending { it.value }.map { (client, tokens) -> accentFor(client) to tokens.toFloat() })
+        else UsageBar(ratio, project.clients.keys.firstOrNull()?.let { accentFor(it) } ?: Purple)
         AnimatedVisibility(
             visible = expanded,
             enter = fadeIn(tween(if (motionEnabled) 160 else 0)) + expandVertically(tween(if (motionEnabled) 240 else 0, easing = DesktopEaseOut)),
@@ -169,12 +172,12 @@ internal fun SessionGroupUsageRow(row: SessionRow, ratio: Float) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             UpstreamToolMark(client, accentFor(client), size = 12.dp)
             Spacer(Modifier.width(8.dp))
-            Column(modifier = Modifier.weight(1f)) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(TitleSubtitleGap)) {
                 Text(labels.title, color = Ink, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 SessionActivityLine(activity, labels.meta)
             }
             Spacer(Modifier.width(10.dp))
-            Column(horizontalAlignment = Alignment.End) {
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(TitleSubtitleGap)) {
                 RowTokenValue(row.totalTokens)
                 Text(displayUsageCost(row.costUsd, row.unpricedTokens), color = Muted, style = MaterialTheme.typography.labelSmall)
             }
@@ -211,12 +214,12 @@ private fun SessionMemberLine(member: SessionMember, kind: SessionGroupKind?, no
     Row(verticalAlignment = Alignment.CenterVertically) {
         UpstreamToolMark(session.client, accentFor(session.client), size = 8.dp)
         Spacer(Modifier.width(7.dp))
-        Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(TitleSubtitleGap)) {
             Text(labels.title, color = Ink, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
             SessionActivityLine(sessionActivityState(session, now), listOf(role, labels.meta).filter { it.isNotBlank() }.joinToString(" · "))
         }
         Spacer(Modifier.width(8.dp))
-        Column(horizontalAlignment = Alignment.End) {
+        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(TitleSubtitleGap)) {
             Text(formatTokens(session.totalTokens), color = Ink, style = MaterialTheme.typography.bodySmall)
             Text(displayUsageCost(session.costUsd, session.unpricedTokens), color = Muted, style = MaterialTheme.typography.labelSmall)
         }
@@ -270,12 +273,12 @@ internal fun SessionUsageRow(session: SessionUsage, title: String, meta: String,
         Row(verticalAlignment = Alignment.CenterVertically) {
             UpstreamToolMark(session.client, accentFor(session.client), size = 12.dp)
             Spacer(Modifier.width(8.dp))
-            Column(modifier = Modifier.weight(1f)) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(TitleSubtitleGap)) {
                 Text(title, color = Ink, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 SessionActivityLine(activity, meta)
             }
             Spacer(Modifier.width(10.dp))
-            Column(horizontalAlignment = Alignment.End) {
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(TitleSubtitleGap)) {
                 RowTokenValue(session.totalTokens)
                 Text(displayUsageCost(session.costUsd, session.unpricedTokens), color = Muted, style = MaterialTheme.typography.labelSmall)
             }

@@ -78,20 +78,26 @@ internal fun DeviceUsageRow(
         verticalArrangement = Arrangement.spacedBy(5.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            DeviceHardwareMark(device.deviceKind, if (device.stale) Muted else Ink, size = 12.dp)
+            DeviceHardwareMark(deviceMarkKind(device.deviceKind, device.platform), if (device.stale) Muted else Ink, size = 13.dp)
             Spacer(Modifier.width(8.dp))
-            Column(modifier = Modifier.weight(1f)) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(TitleSubtitleGap)) {
                 Text(device.hostname.ifBlank { device.id }, color = Ink, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(
-                    listOf(operatingSystem, if (device.stale) appText(R.string.ui_stale_189cc, "Stale") else appText(R.string.ui_synced_1_s_66884, "Synced %1\$s", device.updatedAt.relativeAge(LocalNow.current)).trimEnd()).filter { it.isNotBlank() }.joinToString(" · "),
-                    color = Muted,
-                    style = MaterialTheme.typography.labelSmall,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                // A device that hasn't uploaded for over an hour gets an orange dot and orange sync time.
+                val now = LocalNow.current
+                val behind = !device.stale && runCatching { now - java.time.Instant.parse(device.updatedAt).toEpochMilli() > 3_600_000L }.getOrDefault(false)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    val sync = if (device.stale) appText(R.string.ui_stale_189cc, "Stale") else appText(R.string.ui_synced_1_s_66884, "Synced %1\$s", device.updatedAt.relativeAge(now)).trimEnd()
+                    if (operatingSystem.isNotBlank()) Text(operatingSystem + if (behind) "" else " · ", color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                    if (behind) {
+                        Spacer(Modifier.width(6.dp))
+                        StatusDot(Orange, size = 5.dp)
+                        Spacer(Modifier.width(4.dp))
+                    }
+                    Text(sync, color = if (behind) OrangeText else Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             }
             Spacer(Modifier.width(10.dp))
-            Column(horizontalAlignment = Alignment.End) {
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(TitleSubtitleGap)) {
                 RowTokenValue(usage.totalTokens)
                 Text(displayUsageCost(usage.costUsd, usage.unpricedTokens), color = Muted, style = MaterialTheme.typography.labelSmall)
             }

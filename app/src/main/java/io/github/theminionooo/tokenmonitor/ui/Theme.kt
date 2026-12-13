@@ -213,9 +213,16 @@ internal fun quotaTextColor(used: Float): Color = when {
 
 /** Uses the vendor color when known; otherwise chooses a stable fallback accent. */
 @Composable
-internal fun accentFor(name: String): Color {
-    val hashed = listOf(Success, Blue, Orange, Purple, Yellow)[name.hashCode().absoluteValue % 5]
-    return originalToolColor(name, hashed)
+internal fun accentFor(name: String): Color = LocalPalette.current.toolColor(name)
+
+/**
+ * One colour per tool everywhere: the vendor colour when known, otherwise a stable pick from the
+ * palette keyed by the normalized name, so the app, the Usage widget and the Pages widget agree.
+ */
+internal fun Palette.toolColor(name: String): Color {
+    val key = name.trim().lowercase(Locale.US)
+    val fallback = listOf(success, blue, orange, purple, yellow)[key.hashCode().absoluteValue % 5]
+    return originalToolColor(name, fallback)
 }
 
 internal fun tokenMonitorColors(palette: Palette): ColorScheme {

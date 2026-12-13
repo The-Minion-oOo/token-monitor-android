@@ -64,6 +64,8 @@ internal fun LazyListScope.breakdownItems(
         val maximum = tokens.values.maxOrNull()?.coerceAtLeast(1L) ?: 1L
         val ordered = if (modelRows) visible.entries.sortedByDescending { (name, count) -> if (rankingMetric == RankingMetric.Cost) costs[name] ?: 0.0 else count.toDouble() }
             else io.github.theminionooo.tokenmonitor.data.storage.orderedTools(tokens, costs, displayOptions.copy(rankingMetric = rankingMetric))
+        // The widget's stacked tool split, shown above the tool rows so the mix reads at a glance.
+        if (!modelRows && query.isEmpty() && ordered.size >= 2) item(key = "tool-share") { ToolShareSummary(ordered.map { it.key to it.value }) }
         items(ordered, key = { it.key }) { (name, count) ->
             DesktopUsageRow(
                 name = name,
@@ -114,7 +116,7 @@ internal fun DesktopUsageRow(
             Spacer(Modifier.width(8.dp))
             Text(if (modelRow) name else name.displayName(), color = Ink, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.width(10.dp))
-            Column(horizontalAlignment = Alignment.End) {
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(TitleSubtitleGap)) {
                 RowTokenValue(totalTokens)
                 if (detail.isNotBlank()) Text(detail, color = Muted, style = MaterialTheme.typography.labelSmall)
             }
@@ -163,6 +165,24 @@ internal fun TokenComponentBreakdown(
                 Text(label, color = Muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
                 percent?.let { Text(formatPercent(it), color = Muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(end = 12.dp)) }
                 Text(formatTokens(value), color = Ink, style = MaterialTheme.typography.bodySmall)
+            }
+        }
+    }
+}
+
+@Composable
+internal fun ToolShareSummary(tools: List<Pair<String, Long>>) {
+    val total = tools.sumOf { it.second }.coerceAtLeast(1L)
+    val shown = tools.take(4)
+    Column(modifier = Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        StackedUsageBar(1f, tools.map { (name, count) -> accentFor(name) to count.toFloat() }, height = 8.dp)
+        Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            shown.forEach { (name, count) ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    StatusDot(accentFor(name), size = 6.dp)
+                    Spacer(Modifier.width(5.dp))
+                    Text("${name.displayName()} ${formatPercent(count * 100.0 / total)}", color = Ink, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                }
             }
         }
     }

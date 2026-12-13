@@ -155,7 +155,19 @@ internal fun ModelMark(name: String, color: Color, size: Dp) {
     }
 }
 
+/**
+ * The desktop's chosen device type wins. When it is unset ("computer"), the reported platform picks a mark
+ * so a Windows tower and a Mac laptop don't share one generic glyph.
+ */
+internal fun deviceMarkKind(kind: String, platform: String): String = if (kind != "computer") kind else when (platform.lowercase(java.util.Locale.US)) {
+    "win32", "windows" -> "windows"
+    "darwin", "macos" -> "laptop"
+    "linux" -> "linux"
+    else -> kind
+}
+
 internal fun deviceHardwareIcon(kind: String): Int = when (kind) {
+    "windows" -> R.drawable.device_windows
     "laptop" -> R.drawable.upstream_device_laptop
     "mini" -> R.drawable.upstream_device_mini
     "workstation" -> R.drawable.upstream_device_workstation

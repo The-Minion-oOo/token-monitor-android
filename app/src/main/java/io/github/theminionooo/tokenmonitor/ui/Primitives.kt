@@ -57,7 +57,7 @@ internal fun MutedCopy(text: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-internal fun UsageBar(ratio: Float, color: Color) {
+internal fun UsageBar(ratio: Float, color: Color, track: Color? = null) {
     val motionEnabled = LocalInteractionMotion.current
     val animatedRatio by animateFloatAsState(
         targetValue = ratio.coerceIn(0f, 1f),
@@ -67,7 +67,7 @@ internal fun UsageBar(ratio: Float, color: Color) {
     val palette = LocalPalette.current
     Canvas(modifier = Modifier.fillMaxWidth().height(6.dp)) {
         val radius = CornerRadius(size.height / 2f, size.height / 2f)
-        drawRoundRect(palette.sunken.copy(alpha = 0.55f), cornerRadius = radius)
+        drawRoundRect(track ?: palette.sunken.copy(alpha = 0.55f), cornerRadius = radius)
         drawRoundRect(color, size = Size(size.width * animatedRatio.coerceIn(0.02f, 1f), size.height), cornerRadius = radius)
     }
 }
@@ -99,5 +99,37 @@ internal fun EmptyDashboard(modifier: Modifier, message: String?, onOpenSettings
         Spacer(Modifier.height(16.dp))
         Button(onClick = onOpenSettings) { Text(appText(R.string.ui_open_connection_settings_9249f, "OPEN CONNECTION SETTINGS")) }
         message?.let { StatusMessage(it, stale = true) }
+    }
+}
+
+/** Space between a row's title and the line under it, so descenders never touch the subtitle. */
+internal val TitleSubtitleGap = 3.dp
+
+/**
+ * A meter split into coloured parts. The parts share the filled length [ratio] in proportion to
+ * their weights, with a 1 dp gap between them, over the same track as [UsageBar].
+ */
+@Composable
+internal fun StackedUsageBar(ratio: Float, parts: List<Pair<Color, Float>>, height: androidx.compose.ui.unit.Dp = 6.dp) {
+    val motionEnabled = LocalInteractionMotion.current
+    val animatedRatio by animateFloatAsState(
+        targetValue = ratio.coerceIn(0f, 1f),
+        animationSpec = tween(if (motionEnabled) 360 else 0, easing = DesktopEaseOut),
+        label = "stacked usage bar",
+    )
+    val palette = LocalPalette.current
+    val visible = parts.filter { it.second > 0f }
+    Canvas(modifier = Modifier.fillMaxWidth().height(height)) {
+        val radius = CornerRadius(size.height / 2f, size.height / 2f)
+        drawRoundRect(palette.sunken.copy(alpha = 0.55f), cornerRadius = radius)
+        val total = visible.sumOf { it.second.toDouble() }.toFloat().takeIf { it > 0f } ?: return@Canvas
+        val gap = 1.dp.toPx()
+        val filled = size.width * animatedRatio.coerceIn(0.02f, 1f) - gap * (visible.size - 1).coerceAtLeast(0)
+        var x = 0f
+        visible.forEach { (color, weight) ->
+            val w = (filled * weight / total).coerceAtLeast(1f)
+            drawRoundRect(color, topLeft = Offset(x, 0f), size = Size(w, size.height), cornerRadius = radius)
+            x += w + gap
+        }
     }
 }

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -124,7 +125,7 @@ internal fun HomeLimits(accounts: List<LimitAccount>, displayOptions: DisplayOpt
             Row(verticalAlignment = Alignment.CenterVertically) {
                 UpstreamToolMark(account.provider, Blue, size = 6.dp)
                 Spacer(Modifier.width(8.dp))
-                Column(modifier = Modifier.weight(1f)) {
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(TitleSubtitleGap)) {
                     Text(limitDisplayProvider(account).ifBlank { appText(R.string.ui_provider_7ceee, "Provider") }.providerLabel(), color = Ink, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     val email = account.accountEmail.takeIf { displayOptions.showAccountEmails }.orEmpty()
                     val meta = listOf(account.productLabel, account.accountName, account.plan, alibabaRegionLabel(account), email).filterNotNull().filter { it.isNotBlank() }.joinToString(" · ")
@@ -140,11 +141,12 @@ internal fun HomeLimits(accounts: List<LimitAccount>, displayOptions: DisplayOpt
             } else {
                 val (topUps, quotaWindows) = account.windows.partition { it.isCodexTopUp(account.provider) }
                 for (windows in (quotaWindows.take(2) + topUps).chunked(2)) {
-                    Row(modifier = Modifier.padding(start = 14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        windows.forEach { window ->
-                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Row(modifier = Modifier.padding(start = 14.dp).height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(LimitColumnGap)) {
+                        windows.forEachIndexed { index, window ->
+                            if (index > 0) LimitColumnDivider()
+                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(TitleSubtitleGap)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text(limitWindowTitle(account, window), color = Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(limitWindowTitle(account, window), color = Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(1f).padding(end = LimitLabelGap), maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     val remainingPercent = quotaRemainingPercent(window)
                                     val amount = codexTopUpValue(account.provider, window)
                                         ?: museAdditionalTokens(account, window)
@@ -185,7 +187,8 @@ internal fun HomeBreakdown(
         MutedCopy(appText(R.string.ui_no_activity_for_this_period_eeb25, "No activity for this period"))
         return
     }
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    // Rows keep their old pitch: the title/subtitle gap comes out of the space between rows.
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp - TitleSubtitleGap)) {
         val total = tokens.values.sum().coerceAtLeast(1L)
         val display = LocalDisplayOptions.current
         val entries = if (modelRows) tokens.entries.sortedByDescending { (name, value) -> if (rankingMetric == RankingMetric.Cost) costs[name] ?: 0.0 else value.toDouble() }
@@ -208,7 +211,7 @@ internal fun HomeDevices(devices: List<DeviceUsage>, period: DashboardPeriod, ag
         MutedCopy(appText(R.string.ui_no_devices_have_checked_in_759b6, "No devices have checked in"))
         return
     }
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp - TitleSubtitleGap)) {
         devices.take(count.coerceIn(1, 50)).forEach { device ->
             val deviceUsage = period.usage(device)
             val deviceTokens = deviceUsage.totalTokens.takeIf { it > 0 }
@@ -218,7 +221,7 @@ internal fun HomeDevices(devices: List<DeviceUsage>, period: DashboardPeriod, ag
                 primary = if (device.stale) appText(R.string.ui_stale_189cc, "Stale") else formatCompactTokens(deviceTokens),
                 secondary = listOf(device.osName, if (device.stale) appText(R.string.ui_stale_189cc, "Stale") else appText(R.string.ui_synced_b2ef6, "Synced")).filter { it.isNotBlank() }.joinToString(" · "),
                 color = if (device.stale) Muted else Blue,
-                deviceKind = device.deviceKind,
+                deviceKind = deviceMarkKind(device.deviceKind, device.platform),
                 literalName = true,
             )
         }
@@ -244,7 +247,7 @@ internal fun HomeListRow(
             else -> UpstreamToolMark(upstreamName, color, size = 8.dp)
         }
         Spacer(Modifier.width(8.dp))
-        Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(TitleSubtitleGap)) {
             Text(if (literalName || modelRow) name else name.displayName(), color = Ink, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (secondary.isNotBlank()) Text(secondary, color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
