@@ -1,4 +1,4 @@
-// Builds the README banner, screen strip and widget boards as light and dark pairs from the
+// Builds the README banner, screen strip, widget boards and social preview from the
 // emulator captures in docs/images (see tools/capture-showcase.ps1). Light images use the
 // Porcelain captures; dark images use the Default theme.
 // Run `npm install --prefix tools` once, then `node tools/build-readme-showcase.mjs`.
@@ -200,4 +200,9 @@ for (const [mode, m] of Object.entries(modes)) {
     await sharp(button(fill, stroke, ink, sub, link(ink), 'Pair with your desktop', 'Tailscale  ·  Wi-Fi  ·  HTTPS')).png().toFile(at(`readme-pair-${mode}`));
   }
 }
-console.log(`Rendered README banner, screens, widget and theme boards in light and dark for ${version}.`);
+// Social preview: the dark banner with square corners at the 1280×640 card GitHub shows for links.
+// Upload it under the repository's Settings → General → Social preview.
+await sharp(at('readme-banner-dark')).flatten({ background: modes.dark.bg[2] }).resize(1280, 640)
+  .png({ compressionLevel: 9, palette: true, quality: 95, effort: 10, dither: 0.6 }).toFile(at('social-preview'));
+
+console.log(`Rendered README banner, screens, widget and theme boards in light and dark, and the social preview, for ${version}.`);
