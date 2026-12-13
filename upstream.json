@@ -1,8 +1,8 @@
 {
   "repository": "Javis603/token-monitor",
-  "version": "0.108.0",
-  "tag": "v0.108.0",
-  "commit": "ef5387ae6b5f3fb0a00cbf2343cf9f18bdf1d7d4",
-  "releasedAt": "2026-12-07T18:24:38Z",
-  "protocolFixture": "app/src/test/resources/protocol/v0.108.0"
+  "version": "0.109.0",
+  "tag": "v0.109.0",
+  "commit": "2d2062ffa11dd8c5b7609eac2f61283a55380fa2",
+  "releasedAt": "2026-12-13T04:47:05Z",
+  "protocolFixture": "app/src/test/resources/protocol/v0.109.0"
 }

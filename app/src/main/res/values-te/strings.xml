@@ -643,4 +643,6 @@
     <string name="ui_no_models_match_search">మీ శోధనకు సరిపోలే మోడల్‌లు లేవు.</string>
     <string name="ui_codex_top_up_credits">టాప్-అప్ క్రెడిట్‌లు</string>
     <string name="ui_codex_credits_unlimited">అపరిమితం</string>
+    <string name="ui_subscription_plan_history">ప్లాన్ చరిత్ర</string>
+    <string name="ui_subscription_credited">జమ: %1$s</string>
 </resources>

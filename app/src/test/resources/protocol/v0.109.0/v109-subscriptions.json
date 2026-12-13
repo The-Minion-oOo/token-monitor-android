@@ -1,0 +1,101 @@
+{
+  "ok": true,
+  "version": 2,
+  "updatedAt": "2026-12-13T05:48:07.673Z",
+  "subscriptions": [
+    {
+      "id": "v109-service",
+      "provider": "custom",
+      "customName": "Example Service",
+      "customColor": "",
+      "customAccountName": "Studio",
+      "kind": "subscription",
+      "bindingMode": "none",
+      "binding": {
+        "profileName": "",
+        "accountKey": "",
+        "accountEmail": ""
+      },
+      "periods": [
+        {
+          "id": "old",
+          "planName": "Basic",
+          "amountMinor": 9500,
+          "currency": "TRY",
+          "interval": "month",
+          "intervalCount": 1,
+          "startDate": "2026-01-01",
+          "endDate": "2026-03-01",
+          "autoRenew": false,
+          "nextRenewalOverride": null
+        },
+        {
+          "id": "current",
+          "planName": "Plus",
+          "amountMinor": 14500,
+          "currency": "TRY",
+          "interval": "month",
+          "intervalCount": 1,
+          "startDate": "2026-03-01",
+          "endDate": null,
+          "autoRenew": true,
+          "nextRenewalOverride": null
+        }
+      ],
+      "planName": "Plus",
+      "amountMinor": 14500,
+      "currency": "TRY",
+      "interval": "month",
+      "intervalCount": 1,
+      "startDate": "2026-03-01",
+      "topUps": [],
+      "autoRenew": true,
+      "nextRenewalOverride": null,
+      "endDate": null,
+      "note": "",
+      "updatedAt": "2026-12-13T05:48:07.674Z"
+    },
+    {
+      "id": "v109-topup",
+      "provider": "openrouter",
+      "customName": "",
+      "customColor": "",
+      "customAccountName": "Workspace",
+      "kind": "topup",
+      "bindingMode": "none",
+      "binding": {
+        "profileName": "",
+        "accountKey": "",
+        "accountEmail": ""
+      },
+      "periods": [],
+      "planName": "",
+      "amountMinor": 0,
+      "currency": "TRY",
+      "interval": "month",
+      "intervalCount": 1,
+      "startDate": null,
+      "topUps": [
+        {
+          "id": "credited",
+          "date": "2026-04-08",
+          "amountMinor": 42000,
+          "creditAmountMinor": 1000,
+          "creditCurrency": "USD"
+        },
+        {
+          "id": "legacy",
+          "date": "2026-03-01",
+          "amountMinor": 10000,
+          "creditAmountMinor": null,
+          "creditCurrency": ""
+        }
+      ],
+      "autoRenew": true,
+      "nextRenewalOverride": null,
+      "endDate": null,
+      "note": "",
+      "updatedAt": "2026-12-13T05:48:07.674Z"
+    }
+  ]
+}

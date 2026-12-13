@@ -1,7 +1,11 @@
-# Desktop parity for v0.108.0
+# Desktop parity for v0.109.0
 
-I compare Android with desktop tag `v0.108.0`, peeled commit
-`ef5387ae6b5f3fb0a00cbf2343cf9f18bdf1d7d4`. Android reads the usage collected by desktop.
+I compare Android with desktop tag `v0.109.0`, peeled commit
+`2d2062ffa11dd8c5b7609eac2f61283a55380fa2`. Android reads the usage collected by desktop.
+
+**Android v0.109.0 r1** shows version 2 subscription plan history, custom
+service and account names, and credited top-ups. Use the desktop app to
+edit plans and customize service artwork.
 
 **Android v0.108.0 r1** shows the Codex top-up balance in Home and Limits.
 The existing Tools and quotas settings can hide that row. A confirmed
