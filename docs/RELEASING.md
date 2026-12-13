@@ -44,8 +44,14 @@ Before publishing:
 
 - Update `release.json` and Gradle version metadata, then add concise notes under
   `docs/releases/`. Keep the verified upstream pin unchanged for Android-only work.
-- Update README compatibility and widget marketing from production captures;
-  do not replace the established hero for a widget-only release.
+- Update the README's version text: the **New in** tip, the desktop baseline
+  badge and the compatibility table. The README pictures and social preview
+  carry no version number, so a version bump alone doesn't change them.
+- When screens or widgets change visibly, run `tools/capture-showcase.ps1` on a
+  480 dpi emulator, then `node tools/build-readme-showcase.mjs`. Check both the
+  light and dark images, then upload the new `docs/images/social-preview.png`
+  under **Settings → General → Social preview**. GitHub doesn't read the
+  preview from the repository.
 - Run JVM tests, lint, debug assembly, and release assembly.
 - Wait for every required job in `release.json` on the exact `main` commit being
   released: `build`, `interaction-api36`, `interaction-api37`, `optimized-api26`,

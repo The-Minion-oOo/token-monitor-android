@@ -101,25 +101,6 @@ if (!preserveHero) {
     ]);
 }
 
-// Social preview: the Pages widget redesign at the 1280×640 card GitHub shows for links.
-{
-  const pages = await Promise.all(['overview', 'limits', 'breakdown', 'activity']
-    .map((page) => rounded(`widget-pages-${page}`, 270, 16)));
-  await board('social-preview', 1280, 640,
-    text(64, 84, 'PAGES WIDGET  ·  ANDROID', { size: 16, color: mint, weight: 700, family: mono, spacing: 4 }) +
-    text(64, 168, 'Four views.', { size: 54, color: ink, weight: 700 }) +
-    text(64, 230, 'One fixed footprint.', { size: 54, color: ink, weight: 700 }) +
-    text(64, 300, 'Overview, limits, breakdown and activity', { size: 22 }) +
-    text(64, 332, 'from one saved desktop snapshot.', { size: 22 }) +
-    text(64, 574, 'v0.61.0 r1  ·  Android 8+  ·  synthetic demonstration data', { size: 15, family: mono, color: '#7d8794' }),
-    [
-      { item: pages[0], left: 650, top: 92, shadow: true, radius: 16 },
-      { item: pages[1], left: 946, top: 92, shadow: true, radius: 16 },
-      { item: pages[2], left: 650, top: 340, shadow: true, radius: 16 },
-      { item: pages[3], left: 946, top: 340, shadow: true, radius: 16 },
-    ]);
-}
-
 // Framed dashboard captures for the README gallery.
 for (const name of ['home', 'filtered-models', 'trends', 'devices', 'projects', 'settings']) {
   const framed = await phone(name, 560);
@@ -175,5 +156,5 @@ for (const name of ['home', 'filtered-models', 'trends', 'devices', 'projects', 
 }
 
 console.log(preserveHero
-  ? 'Preserved hero; rendered social preview, framed captures, widget galleries and widget themes.'
-  : 'Rendered hero, social preview, framed captures, widget galleries and widget themes.');
+  ? 'Preserved hero; rendered framed captures, widget galleries and widget themes.'
+  : 'Rendered hero, framed captures, widget galleries and widget themes.');
