@@ -2,8 +2,10 @@
 
 ## Version rule
 
-Android v0.108.0 r1 targets desktop tag `v0.108.0`, peeled commit
-`ef5387ae6b5f3fb0a00cbf2343cf9f18bdf1d7d4`, in Gradle and `upstream.json`.
+Android v0.109.0 r1 targets desktop tag `v0.109.0`, peeled commit
+`2d2062ffa11dd8c5b7609eac2f61283a55380fa2`, in Gradle and `upstream.json`.
+I checked version 2 subscription reads, incremental usage and retained stale
+quotas against both released Hubs.
 I checked Codex top-up balances and the Antigravity weekly block on both
 released Hubs.
 I checked headless daily session and project sync against both released Hubs
@@ -62,7 +64,7 @@ The v0.81.0 r2 release introduced Android-only route, stream and
 background-refresh hardening from #106. Those protections are retained.
 
 The latest published release is
-[`android-v0.108.0-r1`](https://github.com/The-Minion-oOo/token-monitor-android/releases/tag/android-v0.108.0-r1),
+[`android-v0.109.0-r1`](https://github.com/The-Minion-oOo/token-monitor-android/releases/tag/android-v0.109.0-r1),
 recorded with its source commit in `release.json`.
 It retains opt-in HTTPS, optional background widget refresh and the
 r5 physical-network check underneath Tailscale. Earlier phone evidence applies

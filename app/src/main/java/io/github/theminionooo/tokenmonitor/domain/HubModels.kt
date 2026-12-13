@@ -249,10 +249,27 @@ data class Subscription(
     val endDate: String = "",
     val note: String = "",
     val amountReported: Boolean = true,
+    val customName: String = "",
+    val customAccountName: String = "",
+    val periods: List<SubscriptionPeriod> = emptyList(),
 )
 
 data class SubscriptionBinding(val profileName: String = "", val accountKey: String = "", val accountEmail: String = "")
-data class SubscriptionTopUp(val id: String, val date: String, val amountMinor: Long)
+data class SubscriptionTopUp(
+    val id: String,
+    val date: String,
+    val amountMinor: Long,
+    val creditAmountMinor: Long? = null,
+    val creditCurrency: String = "",
+)
+
+data class SubscriptionPeriod(
+    val planName: String,
+    val startDate: String,
+    val endDate: String,
+    val amountMinor: Long?,
+    val currency: String,
+)
 
 data class HubSubscriptions(
     val updatedAt: String = "",

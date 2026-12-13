@@ -11,7 +11,7 @@ export async function checkV091Reads(request, version) {
     const write = (path, method, body, headers = {}) => request(path, true, {
         method, headers: { "content-type": "application/json", ...headers }, body,
     });
-    const written = await write("subscriptions", "PUT", JSON.stringify({ subscriptions, baseUpdatedAt: "" }));
+    const written = await write("v2/subscriptions", "PUT", JSON.stringify({ subscriptions, baseUpdatedAt: "" }));
     assert.equal(written.status, 200);
     await written.text();
     const response = await request("subscriptions");

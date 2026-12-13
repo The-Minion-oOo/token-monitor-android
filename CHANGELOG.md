@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## v0.109.0 r1 — 2026-12-13
+
+- Show subscription plan history, custom service and account names, and credited top-ups.
+- Decode live usage directly from completed updates and keep the saved snapshot for offline viewing.
+
 ## v0.108.0 r1 — 2026-12-07
 
 - Show the reported Codex top-up balance in Home and Limits.

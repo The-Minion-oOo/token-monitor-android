@@ -30,7 +30,7 @@ internal fun SubscriptionRow(subscription: Subscription, showEmail: Boolean = fa
     Column(Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Column(Modifier.clickable(onClickLabel = appText(R.string.ui_show_payment_details_740d1, "Show payment details")) { expanded = !expanded }) {
             DesktopDetailRow(
-                label = subscription.provider.providerLabel(),
+                label = subscription.customName.ifBlank { subscription.provider.providerLabel() },
                 subtitle = subscription.planName.ifBlank { if (topUp) appText(R.string.ui_top_ups_3d9e3, "Top-ups") else appText(R.string.ui_subscription_8fde4, "Subscription") },
                 value = amount?.let { formatSubscriptionAmount(it, subscription.currency) } ?: appText(R.string.ui_not_reported_98e85, "Not reported"),
                 detail = if (topUp) appText(R.string.ui_total_paid_3c6c3, "Total paid") else subscriptionCadence(subscription),
@@ -42,17 +42,31 @@ internal fun SubscriptionRow(subscription: Subscription, showEmail: Boolean = fa
             Text("$label: $boundary", color = Muted, style = MaterialTheme.typography.labelSmall)
         }
         if (!subscription.autoRenew && !topUp) Text(appText(R.string.ui_auto_renew_off_836e5, "Auto-renew off"), color = Muted, style = MaterialTheme.typography.labelSmall)
-        val identity = listOf(subscription.binding.profileName, subscription.binding.accountEmail.takeIf { showEmail }.orEmpty()).filter(String::isNotBlank).joinToString(" · ")
+        val identity = listOf(subscription.customAccountName, subscription.binding.profileName, subscription.binding.accountEmail.takeIf { showEmail }.orEmpty()).filter(String::isNotBlank).joinToString(" · ")
         if (identity.isNotBlank()) Text(identity, color = Muted, style = MaterialTheme.typography.labelSmall)
         TextButton(onClick = { expanded = !expanded }) { Text(if (expanded) appText(R.string.ui_hide_payment_details_ed3a2, "Hide payment details") else appText(R.string.ui_show_payment_details_740d1, "Show payment details")) }
         if (expanded) {
             if (subscription.startDate.isNotBlank() && !topUp) Text(appText(R.string.ui_started_1_s_3245b, "Started: %1\$s", subscription.startDate), color = Muted, style = MaterialTheme.typography.labelSmall)
             if (subscription.note.isNotBlank()) Text(subscription.note, color = Muted, style = MaterialTheme.typography.bodySmall)
             if (topUp && subscription.topUps.isEmpty()) Text(appText(R.string.ui_no_recorded_top_ups_32c60, "No recorded top-ups"), color = Muted, style = MaterialTheme.typography.labelSmall)
-            subscription.topUps.take(shownPayments).forEach { payment ->
-                Text("${payment.date} · ${formatSubscriptionAmount(payment.amountMinor, subscription.currency)}", color = Ink, style = MaterialTheme.typography.bodySmall)
+            if (!topUp && subscription.periods.size > 1) {
+                Text(appText(R.string.ui_subscription_plan_history, "Plan history"), color = Muted, style = MaterialTheme.typography.labelSmall)
+                subscription.periods.take(shownPayments).forEach { period ->
+                    val dates = listOf(period.startDate, period.endDate).filter(String::isNotBlank).joinToString(" – ")
+                    val amountLabel = period.amountMinor?.let { formatSubscriptionAmount(it, period.currency.ifBlank { subscription.currency }) }
+                    val summary = listOfNotNull(period.planName.takeIf(String::isNotBlank), dates, amountLabel).joinToString(" · ")
+                    Text(summary, color = Ink, style = MaterialTheme.typography.bodySmall)
+                }
             }
-            if (subscription.topUps.size > shownPayments) TextButton(onClick = { shownPayments += 10 }) { Text(appText(R.string.ui_show_more_payments_1d9ec, "Show more payments")) }
+            subscription.topUps.take(shownPayments).forEach { payment ->
+                val paid = formatSubscriptionAmount(payment.amountMinor, subscription.currency)
+                val credited = payment.creditAmountMinor?.let {
+                    val value = formatSubscriptionAmount(it, payment.creditCurrency.ifBlank { subscription.currency })
+                    appText(R.string.ui_subscription_credited, "Credited: %1\$s", value)
+                }
+                Text(listOfNotNull(payment.date, paid, credited).joinToString(" · "), color = Ink, style = MaterialTheme.typography.bodySmall)
+            }
+            if (maxOf(subscription.topUps.size, subscription.periods.size) > shownPayments) TextButton(onClick = { shownPayments += 10 }) { Text(appText(R.string.ui_show_more_payments_1d9ec, "Show more payments")) }
         }
     }
 }

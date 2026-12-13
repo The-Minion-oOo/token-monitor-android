@@ -1,3 +1,4 @@
+import { checkV109Reads } from "./check-v109-contract.mjs";
 import { checkV108Reads } from "./check-v108-contract.mjs";
 import { checkV107Reads } from "./check-v107-contract.mjs";
 import { checkV106Reads } from "./check-v106-contract.mjs";
@@ -205,6 +206,7 @@ export async function checkWorkerContract(source, output, upstream, limitCases =
         Object.assign(responses, await checkV106Reads(request, at(0), source));
         Object.assign(responses, await checkV107Reads(request, at(0), source));
         Object.assign(responses, await checkV108Reads(request, at(0), source));
+        Object.assign(responses, await checkV109Reads(request, at(0), source));
         await mkdir(output, { recursive: true });
         for (const [name, value] of Object.entries(responses)) {
             assert.ok(!JSON.stringify(value).includes("NEVER_EXPORT"));
