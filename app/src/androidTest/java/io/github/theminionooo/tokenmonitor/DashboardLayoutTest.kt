@@ -54,7 +54,7 @@ class DashboardLayoutTest {
         compose.onNodeWithText("TOP MODELS ON THIS DEVICE").assertIsDisplayed()
         save("device")
         compose.runOnIdle { destination = DashboardDestination.Trends }
-        compose.onNodeWithText("NEXT DAY").performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithContentDescription("NEXT DAY").performScrollTo().assertIsNotEnabled()
         save("trends")
     }
 

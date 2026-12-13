@@ -3,6 +3,5 @@
     <!-- Launchers before Android 12 have no shared widget radius; 24dp sits between Pixel and One UI. -->
     <dimen name="widget_corner_radius">24dp</dimen>
     <dimen name="widget_control_radius">18dp</dimen>
-    <dimen name="widget_mini_chart_width">112dp</dimen>
     <dimen name="widget_mini_chart_height">32dp</dimen>
 </resources>

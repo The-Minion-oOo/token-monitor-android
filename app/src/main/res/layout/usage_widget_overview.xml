@@ -10,8 +10,8 @@
             </LinearLayout>
             <LinearLayout android:layout_width="wrap_content" android:layout_height="match_parent" android:orientation="vertical" android:gravity="end" android:layout_marginStart="10dp">
                 <include layout="@layout/widget_stats" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="0dp" />
-                <!-- Seven-day bars that fill the spare height beside the figure while the full chart is hidden. -->
-                <ImageView android:id="@+id/widget_mini_chart" android:layout_width="@dimen/widget_mini_chart_width" android:layout_height="@dimen/widget_mini_chart_height" android:layout_marginTop="8dp" android:visibility="gone" android:importantForAccessibility="no" />
+                <!-- Seven-day bars as wide as the stats above them, filling the spare height beside the figure while the full chart is hidden. -->
+                <ImageView android:id="@+id/widget_mini_chart" android:layout_width="match_parent" android:layout_height="@dimen/widget_mini_chart_height" android:layout_marginTop="8dp" android:visibility="gone" android:importantForAccessibility="no" />
             </LinearLayout>
         </LinearLayout>
         <include layout="@layout/widget_tools" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" />

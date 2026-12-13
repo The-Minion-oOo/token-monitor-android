@@ -427,9 +427,12 @@ class UsageWidgetProvider : AppWidgetProvider() {
                     if (showMini) {
                         val end = date ?: LocalDate.now()
                         val week = (6 downTo 0).map { end.minusDays(it.toLong()) }
-                        val res = context.resources
-                        views.setImageViewBitmap(R.id.widget_mini_chart, miniTrend(context, week, history.associateBy { it.label.take(10) }, palette,
-                            res.getDimensionPixelSize(R.dimen.widget_mini_chart_width), res.getDimensionPixelSize(R.dimen.widget_mini_chart_height), density))
+                        // Drawn at the exact size the launcher will give the view, like the full chart.
+                        val miniSize = chartMeasurements?.measure(views, layout, size, R.id.widget_mini_chart)
+                            ?: WidgetChartMeasurements(context).use { it.measure(views, layout, size, R.id.widget_mini_chart) }
+                        if (miniSize.width > 0 && miniSize.height > 0) {
+                            views.setImageViewBitmap(R.id.widget_mini_chart, miniTrend(context, week, history.associateBy { it.label.take(10) }, palette, miniSize.width, miniSize.height, density))
+                        } else views.setViewVisibility(R.id.widget_mini_chart, View.GONE)
                         views.setContentDescription(R.id.widget_mini_chart, appText(R.string.ui_seven_calendar_days_of_tokens_a_dash_means_no_record_6b877, "Seven calendar days of tokens; a dash means no recorded data"))
                     }
                 }

@@ -42,7 +42,7 @@ drawn bitmap matches the view it lands in.
 | Compact | Date and the toggle, the figure, cost and messages; the tool bar and tightest window appear as height allows, then a Refresh icon with the saved time. |
 | Wide | Brand header with Refresh, status and the toggle; figure, cost and date beside two stats. |
 | Portrait | Compact content plus a second provider window. |
-| Overview | Brand header, figure with two stats, tool split, one window from 190 dp and a second from 221 dp. From 240 dp a small 112×32 dp seven-day chart with one-letter day labels sits under the stats, beside the figure; at 301 dp it gives way to the full fixed-height seven-day chart. |
+| Overview | Brand header, figure with two stats, tool split, one window from 190 dp and a second from 221 dp. From 240 dp a small 32 dp tall seven-day chart with one-letter day labels sits under the stats, as wide as they are, beside the figure; at 301 dp it gives way to the full fixed-height seven-day chart. |
 | Detailed | Overview content plus a third stat, every window with its reset in two columns per provider, and the week total on the chart. |
 
 There is no button row. Live is a toggle and Refresh a vector icon, both in the
