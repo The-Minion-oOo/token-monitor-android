@@ -13,7 +13,7 @@ I polished the dashboard, Settings and the Usage widget. This revision works wit
 
 ## Updating
 
-Use **Settings → App updates** or install the signed APK over your current installation. I checked the UI preview on my phone and verified the signed upgrade from v0.109.0 r1 on an Android 8 emulator.
+Use **Settings → App updates** or install the signed APK over your current installation. I checked the UI and Usage widget on my phone with the preview build. I verified the signed upgrade from v0.109.0 r1 on an Android 8 emulator.
 
 [Install and update](https://github.com/The-Minion-oOo/token-monitor-android/blob/main/docs/INSTALL.md) ·
 [Validation](https://github.com/The-Minion-oOo/token-monitor-android/blob/main/docs/VALIDATION.md)

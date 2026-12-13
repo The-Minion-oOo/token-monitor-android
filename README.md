@@ -31,9 +31,9 @@
 </p>
 
 > [!TIP]
-> **New in v0.109.0 r1:** Subscriptions show plan history, custom names, and credited top-ups.
-> Live updates use less processing while keeping the last snapshot available offline.
-> [Release notes](docs/releases/android-v0.109.0-r1.md).
+> **New in v0.109.0 r2:** Clearer selections and quota meters, larger floating controls, and better guidance when Home is loading or the Hub needs attention.
+> Settings has a desktop-style layout and an optional JetBrains Mono font. Home has a smoother trend, lists have more room, and the Usage widget Overview adds a seven-day chart.
+> [Release notes](docs/releases/android-v0.109.0-r2.md).
 
 ## The desktop dashboard, made mobile
 
@@ -184,7 +184,7 @@ or read prompt and response bodies itself.
 
 | | |
 | --- | --- |
-| Current release | [Android v0.109.0 r1](https://github.com/The-Minion-oOo/token-monitor-android/releases/tag/android-v0.109.0-r1) (`1090001`) |
+| Current release | [Android v0.109.0 r2](https://github.com/The-Minion-oOo/token-monitor-android/releases/tag/android-v0.109.0-r2) (`1090002`) |
 | Desktop baseline | [Token Monitor v0.109.0](https://github.com/Javis603/token-monitor/releases/tag/v0.109.0) |
 | Minimum Android version | Android 8.0 |
 
