@@ -8,6 +8,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.HorizontalDivider
@@ -73,7 +78,7 @@ internal fun LimitAccountRow(account: LimitAccount, displayOptions: DisplayOptio
         Row(verticalAlignment = Alignment.CenterVertically) {
             UpstreamToolMark(account.provider, Blue, size = 10.dp)
             Spacer(Modifier.width(8.dp))
-            Column(modifier = Modifier.weight(1f)) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(TitleSubtitleGap)) {
                 Text(limitDisplayProvider(account).ifBlank { appText(R.string.ui_provider_7ceee, "Provider") }.providerLabel(), color = Ink, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val email = account.accountEmail.takeIf { displayOptions.showAccountEmails }.orEmpty()
                 val source = account.sourceDeviceId.takeIf { displayOptions.showLimitSource && it.isNotBlank() }?.let { appText(R.string.ui_source_1_s_ab512, "Source %1\$s", it.displayName()) }
@@ -88,14 +93,15 @@ internal fun LimitAccountRow(account: LimitAccount, displayOptions: DisplayOptio
         }
         if (account.windows.isNotEmpty()) {
             account.windows.chunked(2).forEach { windows ->
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    windows.forEach { window ->
+                Row(modifier = Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(LimitColumnGap)) {
+                    windows.forEachIndexed { index, window ->
+                        if (index > 0) LimitColumnDivider()
                         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                             val remaining = window.remainingPercent ?: window.usedPercent?.let { 100.0 - it }
                             val usedPercent = window.usedPercent ?: window.remainingPercent?.let { 100.0 - it }
-                            Row {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
                                 val additionalTokens = museAdditionalTokens(account, window)
-                                Text(limitWindowTitle(account, window), color = Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(1f), maxLines = 1)
+                                Text(limitWindowTitle(account, window), color = Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(1f).padding(end = LimitLabelGap), maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 val amount = limitReportedAmount(account.provider, window)
                                 val display = codexTopUpValue(account.provider, window)
                                     ?: additionalTokens
@@ -107,13 +113,22 @@ internal fun LimitAccountRow(account: LimitAccount, displayOptions: DisplayOptio
                                 })
                                     ?: window.remaining?.let { formatWindowAmount(it, window.currency) }
                                     ?: appText(R.string.ui_not_reported_98e85, "Not reported")
-                                Text(display, color = Ink, style = MaterialTheme.typography.labelSmall)
+                                val textRisk = (((usedPercent ?: balanceMeterPercent(account.provider, window)?.let { 100.0 - it }) ?: 0.0).coerceIn(0.0, 100.0) / 100.0).toFloat()
+                                if (quotaColor(textRisk) != Success) {
+                                    StatusDot(quotaColor(textRisk), size = 5.dp)
+                                    Spacer(Modifier.width(4.dp))
+                                }
+                                Text(display, color = quotaTextColor(textRisk), style = MaterialTheme.typography.labelSmall)
                             }
                             val balance = balanceMeterPercent(account.provider, window)
                             val meterPercent = if (displayOptions.limitBarMetric == LimitBarMetric.Remaining) remaining ?: balance else usedPercent ?: balance?.let { 100.0 - it }
                             val meter = (meterPercent ?: 0.0).coerceIn(0.0, 100.0).toFloat() / 100f
                             val risk = (((usedPercent ?: balance?.let { 100.0 - it }) ?: 0.0).coerceIn(0.0, 100.0) / 100.0).toFloat()
-                            if (window.showMeter != false && meterPercent != null) UsageBar(meter, quotaColor(risk))
+                            // Like the desktop, a meter takes its provider's colour on a 16% track; risk tones take over once the window runs low.
+                            if (window.showMeter != false && meterPercent != null) {
+                                val vendor = accentFor(account.provider)
+                                UsageBar(meter, if (quotaColor(risk) == Success) vendor else quotaColor(risk), track = vendor.copy(alpha = 0.16f))
+                            }
                             if (window.detail.isNotBlank() && !window.isCodexTopUp(account.provider)) Text(window.detail, color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
                             formatBoundary(window.resetsAt, window.boundaryKind, LocalNow.current).takeIf { it.isNotBlank() }?.let { Text(it, color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1) }
                         }
@@ -133,4 +148,14 @@ internal fun LimitAccountRow(account: LimitAccount, displayOptions: DisplayOptio
         }
         HorizontalDivider(color = Line)
     }
+}
+
+/** Space between two limit windows on one line, with a hairline in the middle so each percentage sits with its own window. */
+internal val LimitColumnGap = 5.dp
+/** Minimum space between a window's label and its value. */
+internal val LimitLabelGap = 2.dp
+
+@Composable
+internal fun LimitColumnDivider() {
+    Box(Modifier.fillMaxHeight().width(1.dp).background(Line))
 }

@@ -3,6 +3,7 @@ package io.github.theminionooo.tokenmonitor.ui
 import io.github.theminionooo.tokenmonitor.R
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,10 +23,23 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Warning
+import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -57,7 +71,7 @@ internal fun MutedCopy(text: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-internal fun UsageBar(ratio: Float, color: Color) {
+internal fun UsageBar(ratio: Float, color: Color, track: Color? = null) {
     val motionEnabled = LocalInteractionMotion.current
     val animatedRatio by animateFloatAsState(
         targetValue = ratio.coerceIn(0f, 1f),
@@ -67,37 +81,209 @@ internal fun UsageBar(ratio: Float, color: Color) {
     val palette = LocalPalette.current
     Canvas(modifier = Modifier.fillMaxWidth().height(6.dp)) {
         val radius = CornerRadius(size.height / 2f, size.height / 2f)
-        drawRoundRect(palette.sunken.copy(alpha = 0.55f), cornerRadius = radius)
+        drawRoundRect(track ?: palette.sunken.copy(alpha = 0.55f), cornerRadius = radius)
         drawRoundRect(color, size = Size(size.width * animatedRatio.coerceIn(0.02f, 1f), size.height), cornerRadius = radius)
     }
 }
 
 @Composable
-internal fun TrendChart(values: List<Long>, height: androidx.compose.ui.unit.Dp) {
+internal fun TrendChart(values: List<Long>, height: androidx.compose.ui.unit.Dp, markerIndex: Int? = null) {
     val reveal = rememberChartReveal(values.size)
     val palette = LocalPalette.current
+    // A deeper blue holds up on light themes; a custom chart colour always wins.
+    val lineColor = if (palette.chart != palette.blue) palette.chart else if (palette.isLight) Color(0xFF2E7BD6) else palette.blue
     Canvas(modifier = Modifier.fillMaxWidth().height(height)) {
         if (values.isEmpty()) return@Canvas
         val maximum = max(values.maxOrNull()?.toFloat() ?: 1f, 1f) / reveal.coerceAtLeast(0.001f)
         val step = if (values.size == 1) 0f else size.width / (values.size - 1)
-        val path = Path()
-        values.forEachIndexed { index, value ->
-            val x = index * step
-            val y = size.height - ((value.toFloat() / maximum) * (size.height - 12.dp.toPx())) - 6.dp.toPx()
-            if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
+        val baseline = size.height - 1.dp.toPx()
+        val points = values.mapIndexed { index, value ->
+            Offset(index * step, size.height - ((value.toFloat() / maximum) * (size.height - 12.dp.toPx())) - 6.dp.toPx())
         }
-        drawLine(palette.line, Offset(0f, size.height - 1.dp.toPx()), Offset(size.width, size.height - 1.dp.toPx()), strokeWidth = 1.dp.toPx())
-        drawPath(path, palette.blue, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round))
+        val path = smoothPath(points)
+        // Soft fill under the curve, like the desktop's trend: strongest at the line, gone at the baseline.
+        val fill = Path().apply {
+            addPath(path)
+            lineTo(points.last().x, baseline)
+            lineTo(points.first().x, baseline)
+            close()
+        }
+        drawPath(fill, Brush.verticalGradient(listOf(lineColor.copy(alpha = 0.22f), lineColor.copy(alpha = 0f)), startY = points.minOf { it.y }, endY = baseline))
+        drawLine(palette.line, Offset(0f, baseline), Offset(size.width, baseline), strokeWidth = 1.dp.toPx())
+        drawPath(path, lineColor, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+        // The day picked in the heatmap above: a dotted guide and a dot on the curve.
+        markerIndex?.takeIf { reveal >= 0.999f && it in points.indices }?.let { index ->
+            val point = points[index]
+            drawLine(palette.muted.copy(alpha = 0.7f), Offset(point.x, 0f), Offset(point.x, baseline), strokeWidth = 1.dp.toPx(),
+                pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 3.dp.toPx())))
+            drawCircle(palette.shell, radius = 4.5.dp.toPx(), center = point)
+            drawCircle(palette.accent, radius = 3.dp.toPx(), center = point)
+        }
+        if (reveal >= 0.999f && values.size > 1) {
+            val peak = points[values.indices.maxBy { values[it] }]
+            drawCircle(palette.shell, radius = 4.5.dp.toPx(), center = peak)
+            drawCircle(lineColor, radius = 3.dp.toPx(), center = peak)
+        }
     }
 }
 
+/** Monotone cubic through [points]: smooth, and never overshoots above a peak or below a dip. */
+internal fun smoothPath(points: List<Offset>): Path {
+    val path = Path()
+    if (points.isEmpty()) return path
+    path.moveTo(points[0].x, points[0].y)
+    if (points.size == 1) return path
+    val n = points.size
+    val slopes = (0 until n - 1).map { i -> (points[i + 1].y - points[i].y) / (points[i + 1].x - points[i].x).coerceAtLeast(0.0001f) }
+    val tangents = FloatArray(n) { i ->
+        when (i) {
+            0 -> slopes[0]
+            n - 1 -> slopes[n - 2]
+            else -> if (slopes[i - 1] * slopes[i] <= 0f) 0f else {
+                // Fritsch–Carlson limit: a tangent steeper than three times either neighbouring slope would overshoot.
+                val limit = 3f * minOf(kotlin.math.abs(slopes[i - 1]), kotlin.math.abs(slopes[i]))
+                ((slopes[i - 1] + slopes[i]) / 2f).coerceIn(-limit, limit)
+            }
+        }
+    }
+    for (i in 0 until n - 1) {
+        val a = points[i]
+        val b = points[i + 1]
+        val dx = (b.x - a.x) / 3f
+        path.cubicTo(a.x + dx, a.y + tangents[i] * dx, b.x - dx, b.y - tangents[i + 1] * dx, b.x, b.y)
+    }
+    return path
+}
+
 @Composable
-internal fun EmptyDashboard(modifier: Modifier, message: String?, onOpenSettings: () -> Unit, hasConnection: Boolean = false) {
-    Column(modifier = modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.Start) {
-        Text("Token Monitor", color = Ink, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-        Text(if (hasConnection) appText(R.string.ui_waiting_for_activity_from_your_saved_hub_e67ff, "Waiting for activity from your saved Hub.") else appText(R.string.ui_connect_a_hub_to_see_desktop_activity_here_tailscale_9635e, "Connect a Hub to see desktop activity here. Tailscale is recommended."), color = Muted, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 7.dp))
-        Spacer(Modifier.height(16.dp))
-        Button(onClick = onOpenSettings) { Text(appText(R.string.ui_open_connection_settings_9249f, "OPEN CONNECTION SETTINGS")) }
-        message?.let { StatusMessage(it, stale = true) }
+internal fun EmptyDashboard(
+    modifier: Modifier,
+    message: String?,
+    onOpenSettings: () -> Unit,
+    hasConnection: Boolean = false,
+    secretRejected: Boolean = false,
+    onRetry: () -> Unit = {},
+) {
+    when {
+        !hasConnection -> Column(modifier = modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.Start) {
+            Text("Token Monitor", color = Ink, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text(appText(R.string.ui_connect_a_hub_to_see_desktop_activity_here_tailscale_9635e, "Connect a Hub to see desktop activity here. Tailscale is recommended."), color = Muted, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 7.dp))
+            Spacer(Modifier.height(16.dp))
+            Button(onClick = onOpenSettings) { Text(appText(R.string.ui_open_connection_settings_9249f, "OPEN CONNECTION SETTINGS")) }
+            message?.let { StatusMessage(it, stale = true) }
+        }
+        secretRejected -> HubProblemCard(
+            modifier = modifier,
+            icon = Icons.Outlined.Lock,
+            tone = DangerText,
+            title = appText(R.string.ui_polish_pairing_rejected, "Pairing was rejected"),
+            body = appText(R.string.ui_polish_pairing_rejected_body, "The Hub no longer accepts this phone's secret. Pair again from the desktop: Settings → Multi-device Sync."),
+            primary = appText(R.string.ui_polish_pair_again, "Pair again") to onOpenSettings,
+            secondary = null,
+        )
+        message != null -> HubProblemCard(
+            modifier = modifier,
+            icon = Icons.Outlined.Warning,
+            tone = OrangeText,
+            title = appText(R.string.ui_polish_cant_reach_hub, "Can't reach your Hub"),
+            body = message,
+            primary = appText(R.string.ui_polish_try_again, "Try again") to onRetry,
+            secondary = appText(R.string.ui_polish_connection_settings, "Connection settings") to onOpenSettings,
+        )
+        else -> LoadingSkeleton(modifier)
+    }
+}
+
+/** A plain card for a saved Hub that can't deliver data: what happened, one sentence, and the button that fixes it. */
+@Composable
+private fun HubProblemCard(
+    modifier: Modifier,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    tone: Color,
+    title: String,
+    body: String,
+    primary: Pair<String, () -> Unit>,
+    secondary: Pair<String, () -> Unit>?,
+) {
+    Box(modifier.fillMaxSize().padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
+        Surface(color = Overlay, shape = RoundedCornerShape(10.dp), border = BorderStroke(1.dp, StrongLine), modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(icon, contentDescription = null, tint = tone, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(title, color = Ink, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                }
+                Text(body, color = Muted, style = MaterialTheme.typography.bodySmall)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 2.dp)) {
+                    Button(onClick = primary.second) { Text(primary.first) }
+                    secondary?.let { (label, action) -> OutlinedButton(onClick = action) { Text(label) } }
+                }
+            }
+        }
+    }
+}
+
+/** While the first snapshot loads, show the shape of Home so the screen doesn't look broken or empty. */
+@Composable
+private fun LoadingSkeleton(modifier: Modifier) {
+    val motionEnabled = LocalInteractionMotion.current
+    val pulse = if (motionEnabled) {
+        val transition = androidx.compose.animation.core.rememberInfiniteTransition(label = "skeleton")
+        transition.animateFloat(0.05f, 0.10f, androidx.compose.animation.core.infiniteRepeatable(tween(900), androidx.compose.animation.core.RepeatMode.Reverse), label = "skeleton pulse").value
+    } else 0.07f
+    val block = Ink.copy(alpha = pulse)
+    @Composable fun Bar(width: androidx.compose.ui.unit.Dp, height: androidx.compose.ui.unit.Dp = 10.dp) =
+        Box(Modifier.width(width).height(height).background(block, RoundedCornerShape(4.dp)))
+    @Composable fun Rows(count: Int) = repeat(count) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Box(Modifier.size(8.dp).background(block, CircleShape))
+            Spacer(Modifier.width(8.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(TitleSubtitleGap + 2.dp)) { Bar(110.dp); Bar(48.dp, 8.dp) }
+            Bar(44.dp)
+            Spacer(Modifier.width(12.dp))
+            Bar(28.dp)
+        }
+    }
+    Column(modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        MutedCopy(appText(R.string.ui_connecting_to_your_hub_588c6, "Connecting to your Hub…"))
+        Text(appText(R.string.ui_total_tokens_7ea54, "TOTAL TOKENS"), color = Muted, style = MaterialTheme.typography.labelMedium)
+        Bar(210.dp, 40.dp)
+        Bar(48.dp)
+        listOf(appText(R.string.ui_limits_83fa9, "LIMITS") to 2, appText(R.string.ui_tools_9d0e5, "TOOLS") to 3, appText(R.string.ui_models_441ba, "MODELS") to 3).forEach { (title, rows) ->
+            Text(title, color = Muted, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp))
+            Rows(rows)
+        }
+    }
+}
+
+/** Space between a row's title and the line under it, so descenders never touch the subtitle. */
+internal val TitleSubtitleGap = 3.dp
+
+/**
+ * A meter split into coloured parts. The parts share the filled length [ratio] in proportion to
+ * their weights, with a 1 dp gap between them, over the same track as [UsageBar].
+ */
+@Composable
+internal fun StackedUsageBar(ratio: Float, parts: List<Pair<Color, Float>>, height: androidx.compose.ui.unit.Dp = 6.dp) {
+    val motionEnabled = LocalInteractionMotion.current
+    val animatedRatio by animateFloatAsState(
+        targetValue = ratio.coerceIn(0f, 1f),
+        animationSpec = tween(if (motionEnabled) 360 else 0, easing = DesktopEaseOut),
+        label = "stacked usage bar",
+    )
+    val palette = LocalPalette.current
+    val visible = parts.filter { it.second > 0f }
+    Canvas(modifier = Modifier.fillMaxWidth().height(height)) {
+        val radius = CornerRadius(size.height / 2f, size.height / 2f)
+        drawRoundRect(palette.sunken.copy(alpha = 0.55f), cornerRadius = radius)
+        val total = visible.sumOf { it.second.toDouble() }.toFloat().takeIf { it > 0f } ?: return@Canvas
+        val gap = 1.dp.toPx()
+        val filled = size.width * animatedRatio.coerceIn(0.02f, 1f) - gap * (visible.size - 1).coerceAtLeast(0)
+        var x = 0f
+        visible.forEach { (color, weight) ->
+            val w = (filled * weight / total).coerceAtLeast(1f)
+            drawRoundRect(color, topLeft = Offset(x, 0f), size = Size(w, size.height), cornerRadius = radius)
+            x += w + gap
+        }
     }
 }

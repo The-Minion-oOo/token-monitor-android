@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
@@ -33,7 +34,7 @@ import java.time.LocalDate
 @Composable
 internal fun UsageComparisonPanel(history: List<HistoryPoint>) {
     var days by rememberSaveable { mutableIntStateOf(7) }
-    val today = LocalDate.now()
+    val today = currentPresentationDate()
     val comparison = remember(history, days, today) { compareUsage(history, today, days) }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 12.dp)) {
         Text(appText(R.string.ui_period_comparison_66c3d, "PERIOD COMPARISON"), color = Ink, style = MaterialTheme.typography.labelMedium)
@@ -144,11 +145,13 @@ internal fun CompactSearchField(value: String, onValueChange: (String) -> Unit, 
     var focused by remember { mutableStateOf(false) }
     val textStyle = MaterialTheme.typography.bodySmall.copy(color = Ink)
     val border = if (focused) Accent else Line
-    Surface(color = Overlay, shape = RoundedCornerShape(8.dp), border = BorderStroke(1.dp, border)) {
+    Surface(color = Overlay, shape = RoundedCornerShape(10.dp), border = BorderStroke(1.dp, border)) {
         BasicTextField(value, onValueChange, singleLine = true, textStyle = textStyle, cursorBrush = SolidColor(Accent),
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).onFocusChanged { focused = it.isFocused }.semantics { contentDescription = hint },
+            modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).onFocusChanged { focused = it.isFocused }.semantics { contentDescription = hint },
             decorationBox = { inner ->
                 Row(Modifier.padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Outlined.Search, contentDescription = null, tint = Muted, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(8.dp))
                     Box(Modifier.weight(1f).padding(vertical = 10.dp), contentAlignment = Alignment.CenterStart) {
                         if (value.isEmpty()) Text(hint, color = Muted, style = MaterialTheme.typography.bodySmall)
                         inner()

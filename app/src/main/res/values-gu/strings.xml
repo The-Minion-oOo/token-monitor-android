@@ -645,4 +645,20 @@
     <string name="ui_codex_credits_unlimited">અમર્યાદિત</string>
     <string name="ui_subscription_plan_history">પ્લાનનો ઇતિહાસ</string>
     <string name="ui_subscription_credited">જમા: %1$s</string>
+    <string name="ui_polish_cant_reach_hub">તમારા Hub સુધી પહોંચી શકાતું નથી</string>
+    <string name="ui_polish_pairing_rejected">જોડાણ નકારવામાં આવ્યું</string>
+    <string name="ui_polish_pairing_rejected_body">Hub હવે આ ફોનનો ગુપ્ત કોડ સ્વીકારતું નથી. ડેસ્કટોપ પરથી ફરીથી જોડો: સેટિંગ્સ → મલ્ટી-ડિવાઈસ સિંક.</string>
+    <string name="ui_polish_try_again">ફરી પ્રયાસ કરો</string>
+    <string name="ui_polish_pair_again">ફરીથી જોડો</string>
+    <string name="ui_polish_connection_settings">કનેક્શન સેટિંગ્સ</string>
+    <string name="ui_polish_status_not_checked">સેવાની સ્થિતિ હજી તપાસવામાં આવી નથી.</string>
+    <string name="ui_polish_check_now">હમણાં તપાસો</string>
+    <string name="ui_polish_section_hub">Hub</string>
+    <string name="ui_polish_section_look">દેખાવ અને અનુભવ</string>
+    <string name="ui_polish_section_alerts">એલર્ટ અને વિજેટ</string>
+    <string name="ui_polish_section_general">સામાન્ય</string>
+    <string name="ui_polish_font">ફોન્ટ</string>
+    <string name="ui_polish_font_system">સિસ્ટમ</string>
+    <string name="ui_polish_font_jetbrains">JETBRAINS MONO</string>
+    <string name="ui_polish_font_description">સિસ્ટમ તમારા ફોનનું પોતાનું મોનોસ્પેસ વાપરે છે. JetBrains Mono એ ફોન્ટ છે જે વિજેટ વાપરે છે, જેથી દરેક ફોન પર એપ અને વિજેટ સરખાં દેખાય.</string>
 </resources>

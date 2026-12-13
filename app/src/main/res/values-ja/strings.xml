@@ -647,4 +647,20 @@
     <string name="ui_codex_credits_unlimited">無制限</string>
     <string name="ui_subscription_plan_history">プラン履歴</string>
     <string name="ui_subscription_credited">付与額: %1$s</string>
+    <string name="ui_polish_cant_reach_hub">Hub に接続できません</string>
+    <string name="ui_polish_pairing_rejected">ペアリングが拒否されました</string>
+    <string name="ui_polish_pairing_rejected_body">Hub がこの電話のシークレットを受け付けなくなりました。デスクトップからもう一度ペアリングしてください：設定 → マルチデバイス同期。</string>
+    <string name="ui_polish_try_again">再試行</string>
+    <string name="ui_polish_pair_again">もう一度ペアリング</string>
+    <string name="ui_polish_connection_settings">接続設定</string>
+    <string name="ui_polish_status_not_checked">サービスステータスはまだ確認されていません。</string>
+    <string name="ui_polish_check_now">今すぐ確認</string>
+    <string name="ui_polish_section_hub">Hub</string>
+    <string name="ui_polish_section_look">外観</string>
+    <string name="ui_polish_section_alerts">アラートとウィジェット</string>
+    <string name="ui_polish_section_general">全般</string>
+    <string name="ui_polish_font">フォント</string>
+    <string name="ui_polish_font_system">システム</string>
+    <string name="ui_polish_font_jetbrains">JETBRAINS MONO</string>
+    <string name="ui_polish_font_description">「システム」は電話標準の等幅フォントを使います。JetBrains Mono はウィジェットが使うフォントなので、どの電話でもアプリとウィジェットの見た目がそろいます。</string>
 </resources>

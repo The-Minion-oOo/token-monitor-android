@@ -645,4 +645,20 @@
     <string name="ui_codex_credits_unlimited">সীমাহীন</string>
     <string name="ui_subscription_plan_history">প্ল্যানের ইতিহাস</string>
     <string name="ui_subscription_credited">জমা: %1$s</string>
+    <string name="ui_polish_cant_reach_hub">আপনার Hub-এ পৌঁছানো যাচ্ছে না</string>
+    <string name="ui_polish_pairing_rejected">পেয়ারিং প্রত্যাখ্যান করা হয়েছে</string>
+    <string name="ui_polish_pairing_rejected_body">Hub আর এই ফোনের গোপন কোড গ্রহণ করছে না। ডেস্কটপ থেকে আবার পেয়ার করুন: সেটিংস → মাল্টি-ডিভাইস সিঙ্ক।</string>
+    <string name="ui_polish_try_again">আবার চেষ্টা করুন</string>
+    <string name="ui_polish_pair_again">আবার পেয়ার করুন</string>
+    <string name="ui_polish_connection_settings">সংযোগ সেটিংস</string>
+    <string name="ui_polish_status_not_checked">পরিষেবার স্থিতি এখনও পরীক্ষা করা হয়নি।</string>
+    <string name="ui_polish_check_now">এখনই পরীক্ষা করুন</string>
+    <string name="ui_polish_section_hub">Hub</string>
+    <string name="ui_polish_section_look">রূপ ও অনুভব</string>
+    <string name="ui_polish_section_alerts">অ্যালার্ট ও উইজেট</string>
+    <string name="ui_polish_section_general">সাধারণ</string>
+    <string name="ui_polish_font">ফন্ট</string>
+    <string name="ui_polish_font_system">সিস্টেম</string>
+    <string name="ui_polish_font_jetbrains">JETBRAINS MONO</string>
+    <string name="ui_polish_font_description">সিস্টেম আপনার ফোনের নিজস্ব মনোস্পেস ব্যবহার করে। JetBrains Mono হলো উইজেটের ব্যবহৃত ফন্ট, তাই প্রতিটি ফোনে অ্যাপ ও উইজেট একই রকম দেখায়।</string>
 </resources>

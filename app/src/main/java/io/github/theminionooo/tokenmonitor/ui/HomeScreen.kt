@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -22,6 +23,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.res.painterResource
@@ -124,7 +133,7 @@ internal fun HomeLimits(accounts: List<LimitAccount>, displayOptions: DisplayOpt
             Row(verticalAlignment = Alignment.CenterVertically) {
                 UpstreamToolMark(account.provider, Blue, size = 6.dp)
                 Spacer(Modifier.width(8.dp))
-                Column(modifier = Modifier.weight(1f)) {
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(TitleSubtitleGap)) {
                     Text(limitDisplayProvider(account).ifBlank { appText(R.string.ui_provider_7ceee, "Provider") }.providerLabel(), color = Ink, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     val email = account.accountEmail.takeIf { displayOptions.showAccountEmails }.orEmpty()
                     val meta = listOf(account.productLabel, account.accountName, account.plan, alibabaRegionLabel(account), email).filterNotNull().filter { it.isNotBlank() }.joinToString(" · ")
@@ -140,11 +149,12 @@ internal fun HomeLimits(accounts: List<LimitAccount>, displayOptions: DisplayOpt
             } else {
                 val (topUps, quotaWindows) = account.windows.partition { it.isCodexTopUp(account.provider) }
                 for (windows in (quotaWindows.take(2) + topUps).chunked(2)) {
-                    Row(modifier = Modifier.padding(start = 14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        windows.forEach { window ->
-                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Row(modifier = Modifier.padding(start = 14.dp).height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(LimitColumnGap)) {
+                        windows.forEachIndexed { index, window ->
+                            if (index > 0) LimitColumnDivider()
+                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(TitleSubtitleGap)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text(limitWindowTitle(account, window), color = Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(limitWindowTitle(account, window), color = Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(1f).padding(end = LimitLabelGap), maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     val remainingPercent = quotaRemainingPercent(window)
                                     val amount = codexTopUpValue(account.provider, window)
                                         ?: museAdditionalTokens(account, window)
@@ -185,7 +195,8 @@ internal fun HomeBreakdown(
         MutedCopy(appText(R.string.ui_no_activity_for_this_period_eeb25, "No activity for this period"))
         return
     }
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    // Rows keep their old pitch: the title/subtitle gap comes out of the space between rows.
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp - TitleSubtitleGap)) {
         val total = tokens.values.sum().coerceAtLeast(1L)
         val display = LocalDisplayOptions.current
         val entries = if (modelRows) tokens.entries.sortedByDescending { (name, value) -> if (rankingMetric == RankingMetric.Cost) costs[name] ?: 0.0 else value.toDouble() }
@@ -208,7 +219,7 @@ internal fun HomeDevices(devices: List<DeviceUsage>, period: DashboardPeriod, ag
         MutedCopy(appText(R.string.ui_no_devices_have_checked_in_759b6, "No devices have checked in"))
         return
     }
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp - TitleSubtitleGap)) {
         devices.take(count.coerceIn(1, 50)).forEach { device ->
             val deviceUsage = period.usage(device)
             val deviceTokens = deviceUsage.totalTokens.takeIf { it > 0 }
@@ -218,7 +229,7 @@ internal fun HomeDevices(devices: List<DeviceUsage>, period: DashboardPeriod, ag
                 primary = if (device.stale) appText(R.string.ui_stale_189cc, "Stale") else formatCompactTokens(deviceTokens),
                 secondary = listOf(device.osName, if (device.stale) appText(R.string.ui_stale_189cc, "Stale") else appText(R.string.ui_synced_b2ef6, "Synced")).filter { it.isNotBlank() }.joinToString(" · "),
                 color = if (device.stale) Muted else Blue,
-                deviceKind = device.deviceKind,
+                deviceKind = deviceMarkKind(device.deviceKind, device.platform),
                 literalName = true,
             )
         }
@@ -244,7 +255,7 @@ internal fun HomeListRow(
             else -> UpstreamToolMark(upstreamName, color, size = 8.dp)
         }
         Spacer(Modifier.width(8.dp))
-        Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(TitleSubtitleGap)) {
             Text(if (literalName || modelRow) name else name.displayName(), color = Ink, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (secondary.isNotBlank()) Text(secondary, color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
@@ -255,20 +266,78 @@ internal fun HomeListRow(
 
 @Composable
 internal fun HomeActivity(activity: ActivityHeatmap, history: List<HistoryPoint>) {
+    val selection = rememberHeatmapDaySelection()
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        ActivityHeatmapGrid(activity, history)
+        ActivityHeatmapGrid(activity, history, selection, showDayBar = false)
         val recent = history.takeLast(45)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(appText(R.string.ui_trend_fbb1c, "TREND"), color = Ink, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             Text(appText(R.string.ui_peak_1_s_4cd6d, "Peak %1\$s", formatCompactTokens(history.maxOfOrNull { it.tokens } ?: 0L)), color = Muted, style = MaterialTheme.typography.labelSmall)
         }
-        TrendChart(recent.map { it.tokens }, height = 70.dp)
+        val day = resolveHeatmapDay(activity, selection.selectedDate, currentPresentationDate())
+        val marker = day.selected?.let { picked -> recent.indexOfFirst { it.label.take(10) == picked.date.toString() } }?.takeIf { it >= 0 }
+        TrendChart(recent.map { it.tokens }, height = 70.dp, markerIndex = marker)
         if (recent.isNotEmpty()) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                listOf(recent.first(), recent[recent.lastIndex / 2], recent.last()).forEach { point ->
-                    Text(shortDate(point.label), color = Muted, style = MaterialTheme.typography.labelSmall)
+            // The heatmap's day lives in the chart's date row, between its first and last dates, instead of a row of its own.
+            TrendDayRow(
+                first = shortDate(recent.first().label),
+                last = shortDate(recent.last().label),
+                day = day,
+                point = day.selected?.let { picked -> history.firstOrNull { it.label.take(10) == picked.date.toString() } },
+                isToday = day.selected?.date == currentPresentationDate(),
+                onSelect = { selection.selectedDate = it },
+                onDetails = { selection.detailDate = day.selected?.date?.toString() },
+            )
+        }
+    }
+}
+
+@Composable
+private fun TrendDayRow(
+    first: String,
+    last: String,
+    day: HeatmapDay,
+    point: HistoryPoint?,
+    isToday: Boolean,
+    onSelect: (String) -> Unit,
+    onDetails: () -> Unit,
+) {
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+    Row(Modifier.fillMaxWidth().height(36.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(first, color = Muted, style = MaterialTheme.typography.labelSmall)
+        @Composable fun Chevron(target: ActivityHeatmapCell?, description: String, icon: androidx.compose.ui.graphics.vector.ImageVector) =
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier.size(36.dp).clip(androidx.compose.foundation.shape.CircleShape)
+                    .clickable(enabled = target != null, role = androidx.compose.ui.semantics.Role.Button) {
+                        haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.SegmentTick)
+                        target?.let { onSelect(it.date.toString()) }
+                    }
+                    .semantics { contentDescription = description },
+            ) { Icon(icon, contentDescription = null, tint = if (target != null) Ink else Muted.copy(alpha = 0.38f), modifier = Modifier.size(18.dp)) }
+        // ‹ day › is one centred group that takes all the room between the first and last dates.
+        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+        Chevron(day.previous, appText(R.string.ui_previous_049a5, "PREVIOUS"), Icons.AutoMirrored.Outlined.KeyboardArrowLeft)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.weight(1f, fill = false).clip(MaterialTheme.shapes.small)
+                .clickable(enabled = day.selected != null, onClickLabel = appText(R.string.ui_details_91204, "DETAILS"), onClick = onDetails)
+                .padding(horizontal = 4.dp, vertical = 6.dp),
+        ) {
+            day.selected?.let { picked ->
+                Text(picked.date.format(dayFormat), color = Ink, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                if (isToday) {
+                    Spacer(Modifier.width(5.dp))
+                    Text(appText(R.string.label_today, "Today"), color = Accent, style = MaterialTheme.typography.labelSmall, maxLines = 1,
+                        modifier = Modifier.border(1.dp, Accent.copy(alpha = 0.5f), RoundedCornerShape(4.dp)).padding(horizontal = 4.dp, vertical = 1.dp))
                 }
+                Spacer(Modifier.width(8.dp))
+                Text(point?.let { "${formatCompactTokens(it.tokens)} · ${displayUsageCost(it.costUsd)}" } ?: appText(R.string.ui_no_recorded_usage_59dec, "No recorded usage"),
+                    color = if (point != null) Ink else Muted, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
+        Chevron(day.next, appText(R.string.ui_next_day_788b4, "NEXT DAY"), Icons.AutoMirrored.Outlined.KeyboardArrowRight)
+        }
+        Text(last, color = Muted, style = MaterialTheme.typography.labelSmall)
     }
 }

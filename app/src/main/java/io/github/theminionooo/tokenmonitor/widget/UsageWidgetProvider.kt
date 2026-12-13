@@ -48,7 +48,7 @@ import io.github.theminionooo.tokenmonitor.ui.formatCompactTokens
 import io.github.theminionooo.tokenmonitor.ui.formatUsageCost
 import io.github.theminionooo.tokenmonitor.ui.formatBoundary
 import io.github.theminionooo.tokenmonitor.ui.formatTokens
-import io.github.theminionooo.tokenmonitor.ui.originalToolColor
+import io.github.theminionooo.tokenmonitor.ui.toolColor
 import io.github.theminionooo.tokenmonitor.ui.providerLabel
 import io.github.theminionooo.tokenmonitor.ui.resolveInterfaceTheme
 import io.github.theminionooo.tokenmonitor.ui.upstreamToolAsset
@@ -81,6 +81,8 @@ internal fun widgetLayout(width: Int, height: Int, fontScale: Float = 1f): Widge
 /** The stats column beside the figure grows the row past the figure once it holds three entries. */
 private const val LARGE_THREE_STATS_DP = 400
 private const val OVERVIEW_CHART_DP = 301
+/** From this height the overview has room for the small seven-day chart beside its figure. */
+private const val OVERVIEW_MINI_CHART_DP = 240
 /** Below these heights the overview drops its second window and then the tool legend. */
 private const val OVERVIEW_SECOND_ROW_DP = 221
 private const val OVERVIEW_LEGEND_DP = 200
@@ -328,8 +330,7 @@ class UsageWidgetProvider : AppWidgetProvider() {
                 val showTools = shares.isNotEmpty() && (layout != WidgetLayout.Compact || heightDp >= 170)
                 views.setViewVisibility(R.id.widget_tools, if (showTools) View.VISIBLE else View.GONE)
                 if (showTools) {
-                    val fallbacks = listOf(palette.blue, palette.purple, palette.yellow)
-                    val colored = shares.mapIndexed { index, (name, share) -> Triple(name, share, originalToolColor(name, fallbacks[index % fallbacks.size]).toArgb()) }
+                    val colored = shares.map { (name, share) -> Triple(name, share, palette.toolColor(name).toArgb()) }
                     views.setImageViewBitmap(R.id.widget_tools_bar, toolsBar(palette, colored, contentWidth, (6 * density).roundToInt().coerceAtLeast(2)))
                     val legend = SpannableStringBuilder()
                     colored.take(if (narrow) 2 else 3).forEachIndexed { index, (name, share, color) ->
@@ -419,6 +420,22 @@ class UsageWidgetProvider : AppWidgetProvider() {
             if (layout == WidgetLayout.Large || layout == WidgetLayout.Overview) {
                 val showChart = layout == WidgetLayout.Large || heightDp >= OVERVIEW_CHART_DP
                 views.setViewVisibility(R.id.widget_chart, if (showChart) View.VISIBLE else View.GONE)
+                // Overview below the full chart's height: a small seven-day chart beside the figure uses the spare band.
+                if (layout == WidgetLayout.Overview) {
+                    val showMini = !showChart && heightDp >= OVERVIEW_MINI_CHART_DP
+                    views.setViewVisibility(R.id.widget_mini_chart, if (showMini) View.VISIBLE else View.GONE)
+                    if (showMini) {
+                        val end = date ?: LocalDate.now()
+                        val week = (6 downTo 0).map { end.minusDays(it.toLong()) }
+                        // Drawn at the exact size the launcher will give the view, like the full chart.
+                        val miniSize = chartMeasurements?.measure(views, layout, size, R.id.widget_mini_chart)
+                            ?: WidgetChartMeasurements(context).use { it.measure(views, layout, size, R.id.widget_mini_chart) }
+                        if (miniSize.width > 0 && miniSize.height > 0) {
+                            views.setImageViewBitmap(R.id.widget_mini_chart, miniTrend(context, week, history.associateBy { it.label.take(10) }, palette, miniSize.width, miniSize.height, density))
+                        } else views.setViewVisibility(R.id.widget_mini_chart, View.GONE)
+                        views.setContentDescription(R.id.widget_mini_chart, appText(R.string.ui_seven_calendar_days_of_tokens_a_dash_means_no_record_6b877, "Seven calendar days of tokens; a dash means no recorded data"))
+                    }
+                }
                 if (showChart) {
                     val end = date ?: LocalDate.now()
                     val week = (6 downTo 0).map { end.minusDays(it.toLong()) }
@@ -477,7 +494,7 @@ class UsageWidgetProvider : AppWidgetProvider() {
             views.setViewVisibility(id, if (asset == null) View.GONE else View.VISIBLE)
             if (asset != null) {
                 views.setImageViewResource(id, asset)
-                views.setInt(id, "setColorFilter", originalToolColor(provider, palette.blue).toArgb())
+                views.setInt(id, "setColorFilter", palette.toolColor(provider).toArgb())
             }
         }
 
@@ -625,6 +642,28 @@ class UsageWidgetProvider : AppWidgetProvider() {
         }
 
         /** Seven calendar days ending on the snapshot date; today takes the accent, a missing day a dash. */
+        /** Seven bars with one-letter day labels underneath, drawn at the view's exact pixel size. */
+        private fun miniTrend(context: Context, days: List<LocalDate>, byDay: Map<String, HistoryPoint>, palette: Palette, width: Int, height: Int, density: Float): Bitmap {
+            val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bitmap)
+            val labels = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                textSize = 8f * density
+                textAlign = Paint.Align.CENTER
+                color = palette.muted.toArgb()
+                typeface = runCatching { androidx.core.content.res.ResourcesCompat.getFont(context, R.font.jetbrains_mono_regular) }.getOrNull() ?: android.graphics.Typeface.MONOSPACE
+            }
+            val labelBand = 11f * density
+            val bars = trend(days, byDay, palette, width, (height - labelBand).toInt().coerceAtLeast(1), density)
+            canvas.drawBitmap(bars, 0f, 0f, null)
+            bars.recycle()
+            val column = width / 7f
+            days.forEachIndexed { index, day ->
+                val letter = day.format(DateTimeFormatter.ofPattern("EEEEE", AppLanguage.locale())).uppercase(AppLanguage.locale())
+                canvas.drawText(letter, index * column + column / 2, height - 2f * density, labels)
+            }
+            return bitmap
+        }
+
         private fun trend(days: List<LocalDate>, byDay: Map<String, HistoryPoint>, palette: Palette, width: Int, height: Int, density: Float): Bitmap {
             val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(bitmap)

@@ -164,6 +164,14 @@ documentation and build tools, not part of the APK.
 I adapted laptop, server, cloud, Mini PC and Workstation vectors from
 [Token Monitor v0.85.0](https://github.com/Javis603/token-monitor/tree/v0.85.0/src/electron/renderer/icons/devices).
 The Linux mark comes from its `assets/icons/os-linux.svg`.
+
+## Settings icons
+
+The Settings rows use the desktop's own section icons from
+[Token Monitor](https://github.com/Javis603/token-monitor/tree/main/src/electron/renderer/icons/settings)
+(Lucide cloud-sync, palette, panels-top-left and sliders-horizontal, plus its card and download
+icons). The bell, layout-grid, languages, gauge, shield-check, qr-code and activity marks are
+Lucide icons. The Windows device mark is my own four-pane outline. The Lucide license follows.
 Lucide/Feather and T3 Code notices follow.
 
 ```text

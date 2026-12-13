@@ -645,4 +645,20 @@
     <string name="ui_codex_credits_unlimited">असीमित</string>
     <string name="ui_subscription_plan_history">प्लान का इतिहास</string>
     <string name="ui_subscription_credited">जमा: %1$s</string>
+    <string name="ui_polish_cant_reach_hub">आपके Hub तक नहीं पहुँचा जा सका</string>
+    <string name="ui_polish_pairing_rejected">युग्मन अस्वीकार कर दिया गया</string>
+    <string name="ui_polish_pairing_rejected_body">Hub अब इस फ़ोन का रहस्य स्वीकार नहीं करता। डेस्कटॉप से फिर से युग्मित करें: सेटिंग्स → मल्टी-डिवाइस सिंक।</string>
+    <string name="ui_polish_try_again">फिर कोशिश करें</string>
+    <string name="ui_polish_pair_again">फिर से युग्मित करें</string>
+    <string name="ui_polish_connection_settings">कनेक्शन सेटिंग्स</string>
+    <string name="ui_polish_status_not_checked">सेवा स्थिति अभी तक जाँची नहीं गई है।</string>
+    <string name="ui_polish_check_now">अभी जाँचें</string>
+    <string name="ui_polish_section_hub">Hub</string>
+    <string name="ui_polish_section_look">रूप और अनुभव</string>
+    <string name="ui_polish_section_alerts">अलर्ट और विजेट</string>
+    <string name="ui_polish_section_general">सामान्य</string>
+    <string name="ui_polish_font">फ़ॉन्ट</string>
+    <string name="ui_polish_font_system">सिस्टम</string>
+    <string name="ui_polish_font_jetbrains">JETBRAINS MONO</string>
+    <string name="ui_polish_font_description">सिस्टम आपके फ़ोन का अपना मोनोस्पेस इस्तेमाल करता है। JetBrains Mono वह फ़ॉन्ट है जो विजेट इस्तेमाल करते हैं, ताकि हर फ़ोन पर ऐप और विजेट एक जैसे दिखें।</string>
 </resources>

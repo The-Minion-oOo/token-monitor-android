@@ -8,7 +8,11 @@
         <include layout="@layout/widget_counter" android:layout_width="match_parent" android:layout_height="40dp" android:layout_weight="1" android:layout_marginTop="2dp" />
         <TextView android:id="@+id/widget_cost" style="@style/WidgetLabel" android:layout_width="match_parent" android:layout_height="16dp" android:layout_marginTop="0dp" android:gravity="center_vertical" android:text="" />
             </LinearLayout>
-            <include layout="@layout/widget_stats" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="10dp" />
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="match_parent" android:orientation="vertical" android:gravity="end" android:layout_marginStart="10dp">
+                <include layout="@layout/widget_stats" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="0dp" />
+                <!-- Seven-day bars as wide as the stats above them, filling the spare height beside the figure while the full chart is hidden. -->
+                <ImageView android:id="@+id/widget_mini_chart" android:layout_width="match_parent" android:layout_height="@dimen/widget_mini_chart_height" android:layout_marginTop="8dp" android:visibility="gone" android:importantForAccessibility="no" />
+            </LinearLayout>
         </LinearLayout>
         <include layout="@layout/widget_tools" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" />
         <ImageView android:id="@+id/widget_divider_1" android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="8dp" android:importantForAccessibility="no" />

@@ -14,6 +14,9 @@ import androidx.compose.foundation.layout.size
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
@@ -67,7 +70,7 @@ internal fun DashboardContent(
     val snapshot = state.snapshot
     val showSessionTitles = LocalSessionTitles.current
     if (snapshot == null) {
-        EmptyDashboard(modifier, state.message, { onChoose(DashboardDestination.Settings) }, hasConnection = state.hasConnection)
+        EmptyDashboard(modifier, state.message, { onChoose(DashboardDestination.Settings) }, hasConnection = state.hasConnection, secretRejected = state.secretRejected, onRetry = onRefresh)
         return
     }
     val accountPresentation = state.limitAccountPresentation
@@ -117,7 +120,8 @@ internal fun DashboardContent(
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         state = listState,
-        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp),
+        contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 4.dp,
+            bottom = FooterClearance + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()),
         verticalArrangement = Arrangement.spacedBy(if (destination in listOf(DashboardDestination.Models, DashboardDestination.Projects, DashboardDestination.Tools)) 4.dp else 10.dp),
     ) {
         item {
@@ -188,7 +192,7 @@ internal fun DashboardContent(
                 emptyMessage = appText(R.string.ui_no_tool_activity_is_available_for_this_period_6ac2a, "No tool activity is available for this period."),
                 rankingMetric = displayOptions.rankingMetric,
             )
-            DashboardDestination.Status -> statusItems(snapshot, state, serviceStatus, onOpenServicePage)
+            DashboardDestination.Status -> statusItems(snapshot, state, serviceStatus, onCheckNow = onRefresh, onOpenServicePage = onOpenServicePage)
             DashboardDestination.Devices -> deviceItems(snapshot.stats.devices, period)
             DashboardDestination.Models -> breakdownItems(
                 tokens = modelUsage.models,

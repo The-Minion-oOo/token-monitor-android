@@ -62,19 +62,22 @@ internal fun <T> TactileSegmentedControl(
         animationSpec = tween(if (motionEnabled) 220 else 0, easing = DesktopEaseOut),
         label = "segmented indicator",
     )
+    val light = LocalPalette.current.isLight
+    // Desktop tints the track and indicator from the theme's overlay colour, which turns dark on light themes.
     Surface(
-        color = Color.White.copy(alpha = 0.026f),
+        color = if (light) Color(0xFF0F1218).copy(alpha = 0.045f) else Color.White.copy(alpha = 0.026f),
         shape = RoundedCornerShape(10.dp),
-        border = BorderStroke(1.dp, Ink.copy(alpha = 0.09f)),
+        border = BorderStroke(1.dp, Ink.copy(alpha = if (light) 0.15f else 0.09f)),
         modifier = modifier.height(36.dp),
     ) {
         BoxWithConstraints(modifier = Modifier.fillMaxSize().padding(3.dp)) {
             val gap = 2.dp
             val segmentWidth = (maxWidth - gap * (options.size - 1)) / options.size
             Surface(
-                color = Color.White.copy(alpha = 0.06f),
+                color = if (light) Color.White else Color.White.copy(alpha = 0.06f),
                 shape = RoundedCornerShape(6.dp),
-                border = BorderStroke(1.dp, Ink.copy(alpha = 0.13f)),
+                border = BorderStroke(1.dp, Ink.copy(alpha = if (light) 0.16f else 0.13f)),
+                shadowElevation = if (light) 1.dp else 0.dp,
                 modifier = Modifier.offset(x = (segmentWidth + gap) * indicatorPosition).width(segmentWidth).fillMaxHeight(),
             ) {}
             Row(horizontalArrangement = Arrangement.spacedBy(gap), modifier = Modifier.fillMaxSize().selectableGroup()) {

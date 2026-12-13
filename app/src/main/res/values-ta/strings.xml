@@ -647,4 +647,20 @@
     <string name="ui_codex_credits_unlimited">வரம்பற்றது</string>
     <string name="ui_subscription_plan_history">திட்ட வரலாறு</string>
     <string name="ui_subscription_credited">வரவு: %1$s</string>
+    <string name="ui_polish_cant_reach_hub">உங்கள் Hub-ஐ அணுக முடியவில்லை</string>
+    <string name="ui_polish_pairing_rejected">இணைத்தல் நிராகரிக்கப்பட்டது</string>
+    <string name="ui_polish_pairing_rejected_body">Hub இனி இந்த ஃபோனின் ரகசியத்தை ஏற்காது. டெஸ்க்டாப்பிலிருந்து மீண்டும் இணைக்கவும்: அமைப்புகள் → பல சாதன ஒத்திசைவு.</string>
+    <string name="ui_polish_try_again">மீண்டும் முயலவும்</string>
+    <string name="ui_polish_pair_again">மீண்டும் இணைக்கவும்</string>
+    <string name="ui_polish_connection_settings">இணைப்பு அமைப்புகள்</string>
+    <string name="ui_polish_status_not_checked">சேவை நிலை இன்னும் சரிபார்க்கப்படவில்லை.</string>
+    <string name="ui_polish_check_now">இப்போது சரிபார்</string>
+    <string name="ui_polish_section_hub">Hub</string>
+    <string name="ui_polish_section_look">தோற்றமும் உணர்வும்</string>
+    <string name="ui_polish_section_alerts">எச்சரிக்கைகளும் விட்ஜெட்களும்</string>
+    <string name="ui_polish_section_general">பொது</string>
+    <string name="ui_polish_font">எழுத்துரு</string>
+    <string name="ui_polish_font_system">சிஸ்டம்</string>
+    <string name="ui_polish_font_jetbrains">JETBRAINS MONO</string>
+    <string name="ui_polish_font_description">சிஸ்டம் உங்கள் ஃபோனின் சொந்த மோனோஸ்பேஸைப் பயன்படுத்தும். விட்ஜெட்கள் பயன்படுத்தும் எழுத்துரு JetBrains Mono, அதனால் ஒவ்வொரு ஃபோனிலும் ஆப்ஸும் விட்ஜெட்களும் ஒரே மாதிரி இருக்கும்.</string>
 </resources>

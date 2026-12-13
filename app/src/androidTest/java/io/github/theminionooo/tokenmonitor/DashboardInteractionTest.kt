@@ -596,11 +596,13 @@ class DashboardInteractionTest {
         val today = LocalDate.now()
         val history = listOf(HistoryPoint(today.toString(), 42, 0.12))
         compose.setContent { MaterialTheme { ActivityHeatmapGrid(buildActivityHeatmap(history), history) } }
-        compose.onNodeWithText("NEXT DAY").assertIsNotEnabled()
-        compose.onNodeWithText("PREVIOUS").performClick()
-        compose.onNodeWithText("NEXT DAY").assertIsEnabled().performClick()
-        compose.onNodeWithText("NEXT DAY").assertIsNotEnabled()
-        compose.onNodeWithText("42 tokens").assertIsDisplayed()
+        // The day bar's chevrons carry the old button labels for screen readers.
+        compose.onNodeWithContentDescription("NEXT DAY").assertIsNotEnabled()
+        compose.onNodeWithContentDescription("PREVIOUS").performClick()
+        compose.onNodeWithContentDescription("NEXT DAY").assertIsEnabled().performClick()
+        compose.onNodeWithContentDescription("NEXT DAY").assertIsNotEnabled()
+        compose.onNodeWithText("42 ·", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Today").assertIsDisplayed()
     }
 
     @Test fun streamCacheSurvivesDiskRoundTripAndWidgetUsesSavedData() {

@@ -4,6 +4,7 @@ import android.provider.Settings
 import io.github.theminionooo.tokenmonitor.R
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -88,7 +89,8 @@ internal fun DesktopHeader(
             IconButton(onClick = onGoHome, modifier = Modifier.size(30.dp)) {
                 Icon(painterResource(R.drawable.action_arrow_left), contentDescription = appText(R.string.ui_back_to_home_ce747, "Back to Home"), tint = Muted, modifier = Modifier.size(18.dp))
             }
-        } else {
+        } else if (state.snapshot != null) {
+            // Nothing to filter until the first snapshot arrives.
             DesktopPeriodTabs(period = period, onPeriodChange = onPeriodChange)
         }
     }
@@ -137,7 +139,7 @@ internal fun DesktopFooter(
         DesktopViewSwitcher(destination = destination, displayOptions = displayOptions, onChoose = onChoose)
         Spacer(Modifier.weight(1f))
         if (!state.streamActive || state.refreshing) {
-            IconButton(onClick = onRefresh, enabled = !state.refreshing, modifier = Modifier.size(30.dp)) {
+            IconButton(onClick = onRefresh, enabled = !state.refreshing, modifier = Modifier.size(FooterControlHeight)) {
                 Icon(Icons.Outlined.Refresh, contentDescription = appText(R.string.ui_refresh_56e3b, "Refresh"), tint = if (state.refreshing) Muted.copy(alpha = 0.5f) else Muted, modifier = Modifier.size(18.dp))
             }
             Spacer(Modifier.width(6.dp))
@@ -146,10 +148,10 @@ internal fun DesktopFooter(
             color = Overlay,
             shape = MaterialTheme.shapes.small,
             border = BorderStroke(1.dp, Line),
-            modifier = Modifier.size(34.dp),
+            modifier = Modifier.size(FooterControlHeight),
         ) {
             IconButton(onClick = { onChoose(DashboardDestination.Settings) }) {
-                Icon(painterResource(R.drawable.action_settings), contentDescription = displayLabel("Settings"), tint = Ink, modifier = Modifier.size(16.dp))
+                Icon(painterResource(R.drawable.action_settings), contentDescription = displayLabel("Settings"), tint = Ink, modifier = Modifier.size(18.dp))
             }
         }
     }
@@ -168,20 +170,20 @@ internal fun DesktopViewSwitcher(
             color = if (expanded) Accent.copy(alpha = 0.08f) else Overlay,
             shape = MaterialTheme.shapes.small,
             border = BorderStroke(1.dp, if (expanded) Accent.copy(alpha = 0.24f) else StrongLine),
-            modifier = Modifier.height(30.dp).width(154.dp),
+            modifier = Modifier.height(FooterControlHeight).width(190.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Row(
                     modifier = Modifier.weight(1f).fillMaxHeight().clip(MaterialTheme.shapes.small).clickable { expanded = !expanded }.padding(horizontal = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(painterResource(destination.iconRes()), contentDescription = null, tint = Muted, modifier = Modifier.size(14.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(destination.displayTitle, color = if (expanded) Ink else Muted, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Icon(painterResource(destination.iconRes()), contentDescription = null, tint = Muted, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(destination.displayTitle, color = if (expanded) Ink else Muted, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 Spacer(Modifier.width(1.dp).fillMaxHeight().background(if (expanded) Accent.copy(alpha = 0.24f) else StrongLine))
-                IconButton(onClick = { expanded = !expanded }, modifier = Modifier.size(30.dp)) {
-                    Icon(Icons.Outlined.KeyboardArrowDown, contentDescription = appText(R.string.ui_choose_view_0035d, "Choose view"), tint = Muted, modifier = Modifier.size(16.dp))
+                IconButton(onClick = { expanded = !expanded }, modifier = Modifier.size(FooterControlHeight)) {
+                    Icon(Icons.Outlined.KeyboardArrowDown, contentDescription = appText(R.string.ui_choose_view_0035d, "Choose view"), tint = Muted, modifier = Modifier.size(20.dp))
                 }
             }
         }
@@ -195,4 +197,25 @@ internal fun DesktopViewSwitcher(
             }
         }
     }
+}
+
+/** Footer controls are thumb-sized, like the widgets' 48 dp targets. */
+internal val FooterControlHeight = 44.dp
+
+/** List bottom padding that lets the last row scroll above the floating footer. */
+internal val FooterClearance = FooterControlHeight + 18.dp + 16.dp
+
+/** Fades the content out under the footer controls, so they float over the list without a bar behind them. */
+@Composable
+internal fun FloatingFooter(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    val palette = LocalPalette.current
+    Box(
+        modifier = modifier.fillMaxWidth().background(
+            Brush.verticalGradient(
+                0f to palette.gradientBottom.copy(alpha = 0f),
+                0.45f to palette.gradientBottom.copy(alpha = 0.92f),
+                1f to palette.gradientBottom.copy(alpha = 0.96f),
+            ),
+        ).padding(top = 28.dp),
+    ) { content() }
 }

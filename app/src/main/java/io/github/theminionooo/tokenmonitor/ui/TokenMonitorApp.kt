@@ -16,6 +16,8 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -70,7 +72,7 @@ internal fun TokenMonitorApp(viewModel: DashboardViewModel) {
         viewModel.navigateBack()
     }
 
-    val typography = remember(displayOptions.textScale) { tokenMonitorTypography(displayOptions.textScale.step) }
+    val typography = remember(displayOptions.textScale, displayOptions.appFont) { tokenMonitorTypography(displayOptions.textScale.step, displayOptions.appFont) }
     val systemDark = androidx.compose.foundation.isSystemInDarkTheme()
     val palette = remember(displayOptions.themeCode, displayOptions.followSystemTheme, systemDark) {
         Palette.from(resolveInterfaceTheme(displayOptions.themeCode, displayOptions.followSystemTheme, systemDark))
@@ -134,6 +136,7 @@ internal fun TokenMonitorApp(viewModel: DashboardViewModel) {
                             onCompactTokenTotalChange = viewModel::setCompactTokenTotal,
                             onReduceMotionChange = viewModel::setReduceMotion,
                             onTextScaleChange = viewModel::setTextScale,
+                            onAppFontChange = viewModel::setAppFont,
                             onThemeCodeChange = viewModel::setThemeCode,
                             onFollowSystemThemeChange = viewModel::setFollowSystemTheme,
                             onShowLiveIndicatorChange = viewModel::setShowLiveIndicator,
@@ -236,18 +239,11 @@ internal fun DashboardScaffold(
                 )
             }
         },
-        bottomBar = {
-            if (!settingsOpen) {
-                DesktopFooter(
-                    destination = destination,
-                    state = state,
-                    displayOptions = displayOptions,
-                    onChoose = chooseDestination,
-                    onRefresh = onRefresh,
-                )
-            }
-        },
     ) { padding ->
+        // The footer floats over the list: content runs to the bottom edge, fades out under the controls,
+        // and every list adds [FooterClearance] so its last row can scroll clear of them.
+        Box(Modifier.fillMaxSize()) {
+        val contentPadding = PaddingValues(top = padding.calculateTopPadding())
         AnimatedContent(
             targetState = destination,
             transitionSpec = { (fadeIn(tween(if (motionEnabled) 200 else 0, easing = DesktopEaseOut)) + slideInVertically(tween(if (motionEnabled) 240 else 0, easing = DesktopEaseOut)) { it / 28 }) togetherWith fadeOut(tween(if (motionEnabled) 110 else 0)) },
@@ -255,7 +251,7 @@ internal fun DashboardScaffold(
         ) { visibleDestination ->
         if (visibleDestination == DashboardDestination.Settings) {
             ConnectionScreen(
-                modifier = Modifier.padding(padding),
+                modifier = Modifier.padding(if (visibleDestination == DashboardDestination.Settings) padding else contentPadding),
                 state = state,
                 form = form,
                 displayOptions = displayOptions,
@@ -275,7 +271,7 @@ internal fun DashboardScaffold(
             CompositionLocalProvider(LocalTokenRollPeriod provides period,
                 LocalModelNames provides rememberModelNames(state.snapshot, state.modelAliases)) {
                 DashboardContent(
-                    modifier = Modifier.padding(padding),
+                    modifier = Modifier.padding(if (visibleDestination == DashboardDestination.Settings) padding else contentPadding),
                     state = state,
                     destination = visibleDestination,
                     period = period,
@@ -291,6 +287,18 @@ internal fun DashboardScaffold(
                     serviceStatus = serviceStatus,
                     displayOptions = displayOptions,
                     onOpenServicePage = onOpenServicePage,
+                )
+            }
+        }
+        }
+        if (!settingsOpen) {
+            FloatingFooter(modifier = Modifier.align(Alignment.BottomCenter)) {
+                DesktopFooter(
+                    destination = destination,
+                    state = state,
+                    displayOptions = displayOptions,
+                    onChoose = chooseDestination,
+                    onRefresh = onRefresh,
                 )
             }
         }

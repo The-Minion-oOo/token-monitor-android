@@ -646,4 +646,20 @@
     <string name="ui_codex_credits_unlimited">无限</string>
     <string name="ui_subscription_plan_history">套餐历史</string>
     <string name="ui_subscription_credited">到账：%1$s</string>
+    <string name="ui_polish_cant_reach_hub">无法连接到您的 Hub</string>
+    <string name="ui_polish_pairing_rejected">配对被拒绝</string>
+    <string name="ui_polish_pairing_rejected_body">Hub 不再接受此手机的密钥。请在桌面端重新配对：设置 → 多设备同步。</string>
+    <string name="ui_polish_try_again">重试</string>
+    <string name="ui_polish_pair_again">重新配对</string>
+    <string name="ui_polish_connection_settings">连接设置</string>
+    <string name="ui_polish_status_not_checked">尚未检查服务状态。</string>
+    <string name="ui_polish_check_now">立即检查</string>
+    <string name="ui_polish_section_hub">Hub</string>
+    <string name="ui_polish_section_look">外观</string>
+    <string name="ui_polish_section_alerts">提醒和小组件</string>
+    <string name="ui_polish_section_general">常规</string>
+    <string name="ui_polish_font">字体</string>
+    <string name="ui_polish_font_system">系统</string>
+    <string name="ui_polish_font_jetbrains">JETBRAINS MONO</string>
+    <string name="ui_polish_font_description">“系统”使用手机自带的等宽字体。JetBrains Mono 是小组件使用的字体，因此应用和小组件在每部手机上都保持一致。</string>
 </resources>

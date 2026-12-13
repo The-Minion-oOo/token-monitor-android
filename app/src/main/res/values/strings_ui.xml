@@ -563,4 +563,20 @@
     <string name="ui_projects_all_time_incomplete">Some all-time project details are missing from the Hub snapshot.</string>
     <string name="ui_search_models">Search models</string>
     <string name="ui_no_models_match_search">No models match your search.</string>
+    <string name="ui_polish_cant_reach_hub">Can\'t reach your Hub</string>
+    <string name="ui_polish_pairing_rejected">Pairing was rejected</string>
+    <string name="ui_polish_pairing_rejected_body">The Hub no longer accepts this phone\'s secret. Pair again from the desktop: Settings → Multi-device Sync.</string>
+    <string name="ui_polish_try_again">Try again</string>
+    <string name="ui_polish_pair_again">Pair again</string>
+    <string name="ui_polish_connection_settings">Connection settings</string>
+    <string name="ui_polish_status_not_checked">Service status hasn\'t been checked yet.</string>
+    <string name="ui_polish_check_now">Check now</string>
+    <string name="ui_polish_section_hub">Hub</string>
+    <string name="ui_polish_section_look">Look and feel</string>
+    <string name="ui_polish_section_alerts">Alerts and widgets</string>
+    <string name="ui_polish_section_general">General</string>
+    <string name="ui_polish_font">Font</string>
+    <string name="ui_polish_font_system">SYSTEM</string>
+    <string name="ui_polish_font_jetbrains">JETBRAINS MONO</string>
+    <string name="ui_polish_font_description">System uses your phone\'s own monospace. JetBrains Mono is the font the widgets use, so the app and widgets match on every phone.</string>
 </resources>

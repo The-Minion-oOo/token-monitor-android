@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
@@ -33,10 +35,13 @@ internal fun SessionToolFilter(tools: List<String>, selected: String, onSelected
     if (tools.size < 2) return
     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         items(listOf("") + tools, key = { it }) { client ->
+            val active = selected == client
             FilterChip(
-                selected = selected == client,
-                onClick = { onSelected(if (selected == client) "" else client) },
-                label = { Text(if (client.isEmpty()) appText(R.string.ui_all_tools, "All tools") else client.displayName(), maxLines = 1) },
+                selected = active,
+                onClick = { onSelected(if (active) "" else client) },
+                label = { Text(if (client.isEmpty()) appText(R.string.ui_all_tools, "All tools") else client.displayName(), maxLines = 1, fontWeight = if (active) FontWeight.SemiBold else null) },
+                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Accent.copy(alpha = 0.10f), selectedLabelColor = Accent),
+                border = FilterChipDefaults.filterChipBorder(enabled = true, selected = active, borderColor = StrongLine, selectedBorderColor = Accent.copy(alpha = 0.45f), selectedBorderWidth = 1.dp),
             )
         }
     }

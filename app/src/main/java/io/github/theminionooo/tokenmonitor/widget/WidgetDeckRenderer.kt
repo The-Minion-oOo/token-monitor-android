@@ -28,7 +28,7 @@ import io.github.theminionooo.tokenmonitor.ui.displayName
 import io.github.theminionooo.tokenmonitor.ui.formatCompactTokens
 import io.github.theminionooo.tokenmonitor.ui.formatUsageCost
 import io.github.theminionooo.tokenmonitor.ui.formatTokens
-import io.github.theminionooo.tokenmonitor.ui.originalToolColor
+import io.github.theminionooo.tokenmonitor.ui.toolColor
 import io.github.theminionooo.tokenmonitor.ui.providerLabel
 import io.github.theminionooo.tokenmonitor.ui.upstreamToolAsset
 import io.github.theminionooo.tokenmonitor.ui.vendorOf
@@ -156,7 +156,6 @@ private class DeckCanvas(
     private val accent = palette.accent.toArgb()
     private val line = palette.line.compositeOver(palette.shell).toArgb()
     private val strongLine = palette.strongLine.compositeOver(palette.shell).toArgb()
-    private val fallbackColors = listOf(palette.blue, palette.orange, palette.purple, palette.yellow)
 
     private fun font(resource: Int, fallback: Typeface): Typeface =
         runCatching { ResourcesCompat.getFont(context, resource) }.getOrNull() ?: fallback
@@ -525,7 +524,8 @@ private class DeckCanvas(
         text(if (measure(long, caption) <= maxWidth) long else short, x, WidgetDeckGrid.Activity.STAT_CAPTION_BASELINE, caption, muted, maxWidth = maxWidth)
     }
 
-    private fun vendorColor(name: String, index: Int): Int = originalToolColor(name, fallbackColors[index % fallbackColors.size]).toArgb()
+    @Suppress("UNUSED_PARAMETER")
+    private fun vendorColor(name: String, index: Int): Int = palette.toolColor(name).toArgb()
 
     private fun sharePercent(share: Double): String {
         val percent = share * 100
