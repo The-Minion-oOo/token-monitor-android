@@ -151,9 +151,9 @@ internal fun LimitAccountRow(account: LimitAccount, displayOptions: DisplayOptio
 }
 
 /** Space between two limit windows on one line, with a hairline in the middle so each percentage sits with its own window. */
-internal val LimitColumnGap = 7.dp
+internal val LimitColumnGap = 5.dp
 /** Minimum space between a window's label and its value. */
-internal val LimitLabelGap = 5.dp
+internal val LimitLabelGap = 2.dp
 
 @Composable
 internal fun LimitColumnDivider() {
