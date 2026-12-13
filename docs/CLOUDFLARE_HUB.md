@@ -202,7 +202,7 @@ These are the Android app's English messages; another app language translates th
 
 Android refuses redirects and does not accept user-installed certificate
 authorities. Fix the Worker URL, certificate or deployment rather than disabling
-those protections. [More connection options](PAIRING.md#optional-internet-hub-over-https).
+those protections. [More connection options](PAIRING.md#internet-https).
 
 ## Free-plan limits and source references
 

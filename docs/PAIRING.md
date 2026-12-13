@@ -1,123 +1,163 @@
-# Pairing with a desktop Hub
+# Pair with your desktop
 
-On the background-refresh feature branch, I keep scheduled widget reads separate
-from pairing: they start Off, with Wi-Fi only on. Enabling internet access does
-not enable scheduled refresh. A rejected saved secret stops the scheduled job
-until successful verification; disconnecting cancels it immediately. Existing
-Tailscale, home fallback, HTTPS and Hub identity protections apply to every run.
-This option is not included in the published r3 APK.
+The phone reads your usage from the Hub inside desktop Token Monitor. Pairing
+takes about a minute: turn the Hub on, then give the phone its address and secret.
 
-## Recommended: Tailscale
+<table>
+  <tr>
+    <td align="center" valign="top" width="33%"><img src="images/icons/wifi.png" width="32" height="32" alt=""><br><b><a href="#home-wi-fi">Home Wi-Fi</a></b><br>The simplest. Phone and desktop on the same home network. Nothing else to install.</td>
+    <td align="center" valign="top" width="33%"><img src="images/icons/tailnet.png" width="32" height="32" alt=""><br><b><a href="#tailscale">Tailscale</a></b><br>At home and away, through your own private network.</td>
+    <td align="center" valign="top" width="33%"><img src="images/icons/internet.png" width="32" height="32" alt=""><br><b><a href="#internet-https">Internet (HTTPS)</a></b><br>For a Hub you already run online. Off by default.</td>
+  </tr>
+</table>
 
-Each person uses their own Tailscale account and tailnet. No shared server or project account is required.
+<p align="center">You can use Home Wi-Fi and Tailscale together. The phone tries whichever address
+answered last and switches on its own when you leave home or come back.</p>
 
-1. Install Tailscale on the desktop and Android phone.
-2. Sign both devices into the same tailnet.
-3. Open Token Monitor desktop **Settings → Multi-device Sync**.
-4. In the desktop app, choose **Host hub on this device**. Keep Token Monitor running; quitting it stops the Hub.
-5. Copy the Tailscale URL and generated shared secret.
-6. In Android Token Monitor, enter the address that starts with `100.`, paste the secret, and select **Connect**. A bare address is accepted; the app adds `http://` and the default port.
+## Turn on the Hub
 
-While on the home network, **Find** beside the home Wi-Fi field searches the current private network for a Hub and fills the address in. The search reads only the Hub's unauthenticated identity endpoint, stays within private address ranges, and runs only when tapped.
+<img src="images/icons/desktop.png" width="24" height="24" alt=""> On the desktop:
 
-For several computers, host one Hub and set every other desktop Token Monitor to
-**Connect to a hub** with that Hub's URL and secret. The Android app connects
-once and receives the aggregate plus the per-device breakdown.
+1. Open Token Monitor **Settings → Multi-device Sync**.
+2. Choose **Host Hub**. Keep Token Monitor running; quitting it stops the Hub.
+3. Note the addresses in the list and copy the **Hub secret**.
 
-Tailscale may stay enabled at home. When both devices are on the same network it normally uses a direct local path. The Android app stops its Hub stream when backgrounded; an explicit widget Live session uses a lighter 30-second stats refresh instead.
+Treat the Hub secret like a password. Don't post it in screenshots or support
+requests.
 
+Using several computers? Host the Hub on one of them, and set each of the others to
+**Connect to a hub** with that Hub's address and secret. The phone connects once
+and shows every computer.
 
-Settings has an optional **Home Wi-Fi URL** beside the Hub URL. Enter the desktop's private `10.x`, `172.16–31.x`, `192.168.x`, or `.local` address there and the phone switches on its own: it tries the address that answered last, and if that one is silent it tries the other. A Tailscale address is skipped while Tailscale is off, and the home address is skipped on mobile data unless a VPN such as a Tailscale subnet router carries it. Arriving home with Tailscale off, or leaving on mobile data, needs no manual change. While the stream is up, the header names the route that answered: `Tailscale`, `Home Wi-Fi`, or `Private network`. Settings → Hub status shows the same label.
+## Home Wi-Fi
 
-The main **Hub URL** uses Tailscale by default. **Use Wi-Fi as the main Hub address** permits a private address as the only Hub. The separate **Allow an internet Hub over HTTPS** switch permits a public DNS name over HTTPS, as described below. The optional fallback is a separate choice. Tailscale remains preferred because it supplies an encrypted identity-aware path both at home and away.
+<img src="images/icons/phone.png" width="24" height="24" alt=""> With the phone on the same Wi-Fi as the desktop:
 
-### Updating a home address
+1. In the app's **Settings → Connection**, turn on **Use Wi-Fi as the main Hub address**.
+2. Tap **Find**. The app looks for the Hub on your home network and fills in its
+   address. You can also type the address from the desktop's list, such as
+   `192.168.1.20`.
+3. Paste the **Hub secret** and tap **Connect**.
 
-If the desktop's home address changes, open Settings, use **Find** or enter the
-new **Home Wi-Fi URL**, then choose **Test and save home address**. The app checks
-that address with the stored pairing secret before saving it. Your main address
-and other connection settings are preserved; unrelated form edits are not saved.
-A failed check keeps the previous pairing. Replacing the secret or main address
-still uses **Connect** with the current Hub secret.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="images/pair-steps-dark.png">
+    <img src="images/pair-steps-light.png" alt="The first-run screen with fields for the Hub address and secret, and Settings → Connection with a made-up home address and the Find button." width="600">
+  </picture>
+</p>
 
-### Android 17 local-network access
+<details>
+<summary><b>Android 17 asks for local-network access</b></summary>
 
-Android 17 asks for local-network permission when you choose a home Wi-Fi
-connection or **Find**. Denial leaves the saved pairing intact; a configured
-Tailscale route remains available. Use **Allow home Wi-Fi access** to retry, or
-the Android app-settings link if the system no longer shows a prompt. Returning
-to the app rechecks permission, including changes made in Android Settings.
-Revoking access excludes home routes until permission is restored.
+Android 17 asks for permission the first time you choose Home Wi-Fi or tap **Find**.
+If you say no, the saved pairing stays and a Tailscale route still works. Tap
+**Allow home Wi-Fi access** to ask again, or use the link to Android's app
+settings if no prompt appears. Turning the permission off later pauses home
+routes until you allow it again.
 
-The home Wi-Fi field remains private-only. Public IP addresses are rejected.
-The optional internet route below uses the main Hub field and its own consent.
+</details>
 
-## Optional: internet Hub over HTTPS
+### If the desktop's address changes
 
-Available in Android v0.78.0 r2. Tailscale remains the recommended setup.
+Home routers sometimes give the desktop a new address, and the phone then can't
+find it. To fix it, at home:
 
-For the cloud-sync path without Tailscale, start with
-[Cloudflare Hub: desktop to Android](CLOUDFLARE_HUB.md). It covers Worker deployment,
-each desktop's connection, Android pairing and Worker updates in one guide.
+1. Open **Settings → Connection** and tap **Find**, or type the new address.
+2. Tap **Test and save home address**.
 
-1. Set up a Hub separately: the desktop project's official Cloudflare Worker
-   Hub, or a Node Hub behind an HTTPS reverse proxy with a valid certificate.
-2. In Android connection settings, turn on **Allow an internet Hub over HTTPS**.
-   It starts off, including after an upgrade with an existing pairing.
-3. Enter a public DNS name such as `hub.example.com`, or
-   `https://hub.example.com:8443`, in **Hub address**. A bare name gains HTTPS;
-   the default port is 443. Enter the Hub secret and choose **Connect**.
+The app tries the new address with the secret it already has. If it works, it
+saves it and keeps everything else as it was. If it doesn't, nothing changes.
 
-From Android v0.78.0 r3, turning the switch off asks for confirmation when the
-saved main address is an internet Hub. Cancel, Back or a tap outside keeps access enabled. Choosing
-**Turn off** revokes saved permission immediately. A saved Tailscale or home
-Wi-Fi main address turns it off without a dialog. To enable
-it again, check and save the connection with the Hub secret.
+<details>
+<summary><b>How Find works</b></summary>
 
-The switch only permits a connection. It does not expose a computer, open a port
-or deploy anything. With a Cloudflare Worker, desktops upload to the Worker using
-outbound connections; they need no incoming public port. A Node Hub behind a public
-reverse proxy is deliberately internet-accessible. Never publish plain HTTP.
+**Find** runs only when you tap it. It stays within private home-network
+addresses and asks each one only for the Hub's public identity. Your secret
+isn't sent until you connect or test an address.
 
-Only public DNS names are accepted for this option. IP literals, single-label
-names, localhost, private-use suffixes, credentials in URLs, paths, queries and
-fragments are refused. The existing private home fallback works as before.
-Header and Hub status identify the route as **Internet (HTTPS)**.
+The home address must be private: it starts with `10.`, `172.16` to `172.31`
+or `192.168.`, or ends in `.local`. Public addresses are refused.
 
-The Hub secret can also change data on the Hub. Use a long random secret. If the
-phone is lost, change the secret on the Hub and on every connected desktop.
-Android only reads the Hub; the secret itself has broader authority.
+</details>
 
-Android must trust the server certificate through its system certificate store.
-User-installed CAs are not accepted, and the app does not pin a Hub certificate.
-Fix certificate, hostname or TLS errors on the Hub rather than bypassing them.
-Redirects are refused. The unauthenticated identity check runs before protected
-reads. [Security details](SECURITY.md).
+<a id="recommended-tailscale"></a>
 
-## Manual pairing
+## Tailscale
 
-Desktop Token Monitor's Hub settings list the addresses and shared secret.
-Copy those into Android for the first connection. Treat the secret as a password;
-do not post it in screenshots or support requests.
+1. Install [Tailscale](https://tailscale.com/) on the desktop and the phone, and
+   sign both into the same tailnet. Each person uses their own Tailscale account.
+2. On the desktop, copy the Tailscale address from the Hub's list. It starts
+   with `100.`.
+3. In the app, enter it as the **Hub address**, paste the **Hub secret** and tap
+   **Connect**. You can type just the numbers; the app adds the rest.
+
+### Use Tailscale and Home Wi-Fi together
+
+Add your home address as **Home Wi-Fi address (optional)** too. Then you don't
+have to change anything:
+
+- At home with Tailscale off, the phone uses Home Wi-Fi.
+- Away on mobile data, it uses Tailscale.
+- The header shows which one answered: **Tailscale**, **Home Wi-Fi** or
+  **Private network**. **Settings → Hub status** shows the same.
+
+Tailscale can stay on at home. When both devices are on the same network, it
+usually takes the direct local path.
+
+<a id="optional-internet-hub-over-https"></a>
+
+## Internet (HTTPS)
+
+For a Hub that already runs online, such as the desktop project's Cloudflare
+Worker Hub, or a Node Hub behind an HTTPS proxy with a valid certificate. The
+[Cloudflare Hub guide](CLOUDFLARE_HUB.md) covers the whole setup.
+
+1. In the app's **Settings → Connection**, turn on **Allow an internet Hub over HTTPS**.
+2. Enter the Hub's public name, such as `hub.example.com`, as the **Hub address**.
+   The app uses HTTPS and port 443 unless you give another port.
+3. Paste the **Hub secret** and tap **Connect**.
+
+<details>
+<summary><b>Security details</b></summary>
+
+- The switch only lets the phone connect. It doesn't expose a computer, open a
+  port or deploy anything. With a Cloudflare Worker, desktops upload through
+  outbound connections and need no open port. A Node Hub behind a public proxy is
+  reachable from the internet on purpose. Never publish plain HTTP.
+- Only public DNS names are accepted. IP addresses, single-word names,
+  `localhost`, private suffixes, and addresses with a user name, path, query or
+  fragment are refused.
+- Android must trust the server's certificate through its system store.
+  User-installed certificates aren't accepted, and the app doesn't pin one. Fix
+  certificate and hostname errors on the Hub instead. Redirects are refused.
+- The Hub secret can also change data on the Hub. Use a long random secret. If the
+  phone is lost, change the secret on the Hub and on every desktop.
+- Turning the switch off asks first when your main address is an internet Hub.
+  To turn it back on, connect again with the Hub secret.
+
+[Privacy and security](SECURITY.md)
+
+</details>
 
 ## Saved Hubs
 
-Open **Settings → Saved Hubs → Add Hub**, enter its address and secret, then
-connect. A name is optional. **Switch** opens the selected Hub on the dashboard.
-Use **Edit** to rename or remove a profile. Removing the active Hub returns to
-setup, where you can switch to another saved Hub.
+Keep more than one Hub on the phone. Open **Settings → Saved Hubs → Add Hub**,
+enter its address and secret, and connect. A name is optional.
 
-The widget follows the selected Hub. Switching ends Widget Live. Each Hub keeps
-its own saved usage and background refresh settings. Your existing pairing
-appears in Saved Hubs after updating.
+- **Switch** opens the chosen Hub on the dashboard. The widget follows it, and
+  Widget Live stops.
+- Each Hub keeps its own saved usage and background refresh settings.
+- **Edit** renames or removes a Hub. Removing the active Hub takes you back to
+  setup.
 
 ## Troubleshooting
 
-- **The address labeled "Tailscale" starts with `169.254`:** the desktop address list can pick up a Windows placeholder address on an adapter with no real address. A Tailscale address always starts with `100.`; use the one shown in the Tailscale app or by `ipconfig`.
-- **Connection refused:** Token Monitor desktop is not running, the Hub is not in host mode, or a local firewall is blocking it.
-- **Unauthorized:** replace the saved Android connection with the current desktop Hub secret.
-- **Works at home but not away:** confirm both devices appear online in Tailscale and use the listed Tailscale address as the Hub URL, keeping the home-only LAN address in the Home Wi-Fi field.
-- **Old values:** check the timestamp shown in Android Settings. The app keeps the last snapshot visible when the Hub is unreachable.
-
-The signed r2-to-r4 upgrade on my phone retained pairing and reconnected over
-home Wi-Fi. Background refresh remained Off with Wi-Fi only on after upgrading.
+| What you see | What to check |
+| --- | --- |
+| **Connection refused** | Desktop Token Monitor is running, **Host Hub** is on, and no firewall blocks it. |
+| **Unauthorized** | The secret changed. Copy the current **Hub secret** from the desktop and connect again. |
+| Home Wi-Fi stopped working | The desktop's address changed. Tap **Find**, then **Test and save home address**. |
+| **Find** finds nothing | The phone is on the same Wi-Fi as the desktop, and Android 17's local-network access is allowed. |
+| Works at home but not away | Both devices show online in Tailscale, and the **Hub address** is the `100.` address. |
+| The "Tailscale" address starts with `169.254` | That's a Windows placeholder. Use the `100.` address shown in the Tailscale app. |
+| The numbers look old | Check the time shown in Settings. The app keeps the last numbers when the Hub can't be reached. |

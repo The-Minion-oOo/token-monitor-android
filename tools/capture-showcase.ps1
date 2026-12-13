@@ -21,9 +21,12 @@ try {
         $result | Write-Output
         if (($result -join "`n") -notmatch 'OK \(\d+ tests\)') { throw "Showcase tests did not pass for the $theme theme." }
         $suffix = if ($theme -eq 'default') { '' } else { "-$theme" }
-        $names = @('home','models','devices','projects','trends','settings','filtered-models','limits','sessions')
+        $names = @('home','models','devices','projects','trends','settings','filtered-models','limits','sessions','pair-connection','pair-welcome')
         if ($theme -eq 'default') { $names += @('widget-compact','widget-portrait','widget-wide','widget-overview','widget-large') }
         $captures += @($names | ForEach-Object { @{ source = "launch-$_$suffix.png"; target = "docs/images/$_$suffix.png" } })
+        foreach ($language in @('en','gu','hi','zh-CN','zh-TW','ko','ja','pt-BR','es','bn','ta','te')) {
+            $captures += @{ source = "launch-widget-language-$language$suffix.png"; target = "docs/images/widget-language-$language$suffix.png" }
+        }
     }
     $captures += @{ source = 'launch-widget-picker-preview.png'; target = 'app/src/main/res/drawable-xxhdpi/widget_picker_preview.png' }
     $captures += @{ source = 'launch-widget-picker-preview.png'; target = 'docs/images/widget-picker-preview.png' }
