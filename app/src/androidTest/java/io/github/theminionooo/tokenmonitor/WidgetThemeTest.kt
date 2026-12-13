@@ -33,7 +33,8 @@ class WidgetThemeTest {
         val context = instrumentation.targetContext
         check(context.packageName.endsWith(".preview"))
         fun asset(name: String) = instrumentation.context.assets.open("showcase/$name.json").bufferedReader().use { it.readText() }
-        val snapshot = HubProtocolParser.decodeSnapshot(asset("health"), asset("stats"), asset("devices"), asset("history"), asset("subscriptions"), Instant.parse("2026-09-07T18:00:00Z").toEpochMilli(), false)
+        val captured = Instant.parse("2026-09-07T18:00:00Z").toEpochMilli()
+        val snapshot = HubProtocolParser.decodeSnapshot(asset("health"), asset("stats"), asset("devices"), asset("history"), asset("subscriptions"), captured, false)
         val themes = InterfaceTheme.presets + ("custom" to InterfaceTheme("#c4b5fd", "#241e30", "#f5f0ff", "#b8adc9")) +
             ("chart" to InterfaceTheme.fromCode("TM2-B7EAD4-303438-EEF5FB-A3ADBB-FF6688")!!)
         instrumentation.runOnMainSync {
@@ -41,7 +42,7 @@ class WidgetThemeTest {
                 val palette = Palette.from(theme)
                 val view = UsageWidgetProvider.render(context, snapshot.takeUnless { empty }, theme, layout,
                     session = WidgetSession(enabled = true, connected = !empty, expiresAt = System.currentTimeMillis() + 3_600_000),
-                    size = SizeF(if (layout in listOf(WidgetLayout.Compact, WidgetLayout.Portrait)) 160f else 360f, when (layout) { WidgetLayout.Compact -> 160f; WidgetLayout.Wide -> 120f; WidgetLayout.Portrait -> 260f; WidgetLayout.Overview -> 280f; WidgetLayout.Large -> 400f })).apply(context, FrameLayout(context))
+                    size = SizeF(if (layout in listOf(WidgetLayout.Compact, WidgetLayout.Portrait)) 160f else 360f, when (layout) { WidgetLayout.Compact -> 160f; WidgetLayout.Wide -> 120f; WidgetLayout.Portrait -> 260f; WidgetLayout.Overview -> 280f; WidgetLayout.Large -> 400f }), now = captured).apply(context, FrameLayout(context))
                 val density = context.resources.displayMetrics.density
                 val width = ((if (layout in listOf(WidgetLayout.Compact, WidgetLayout.Portrait)) 160 else 360) * density).toInt()
                 val height = ((when (layout) { WidgetLayout.Compact -> 160; WidgetLayout.Wide -> 120; WidgetLayout.Portrait -> 260; WidgetLayout.Overview -> 280; WidgetLayout.Large -> 400 }) * density).toInt()

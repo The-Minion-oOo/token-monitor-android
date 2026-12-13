@@ -41,7 +41,7 @@ older Hub snapshots without the optional count keep their existing cost labels.
 
 ![Pages widget Overview, Limits, Breakdown and Activity](images/widget-pages-overview.png)
 
-The complete four-page gallery is shown in the project [README](../README.md#one-fixed-card-four-focused-pages).
+The complete four-page gallery is shown in the project [README](../README.md#widgets-that-keep-up).
 
 These are content dimensions, not launcher cells. Pixel, One UI and other launchers
 size their cells differently and add their own padding, so the same 2×2 request can

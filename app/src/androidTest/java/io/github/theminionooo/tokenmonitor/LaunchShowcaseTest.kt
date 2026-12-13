@@ -33,10 +33,16 @@ class LaunchShowcaseTest {
     private val captured = Instant.parse("2026-09-07T18:00:00Z").toEpochMilli()
     private fun snapshot(): io.github.theminionooo.tokenmonitor.domain.HubSnapshot {
         fun asset(name: String) = instrumentation.context.assets.open("showcase/$name.json").bufferedReader().use { it.readText() }
-        return HubProtocolParser.decodeSnapshot(asset("health"), asset("stats"), asset("devices"), asset("history"), asset("subscriptions"), captured, false)
+        val decoded = HubProtocolParser.decodeSnapshot(asset("health"), asset("stats"), asset("devices"), asset("history"), asset("subscriptions"), captured, false)
+        // Read quotas a minute before the capture time so Limits shows them as current, not saved.
+        return decoded.copy(stats = decoded.stats.copy(limits = decoded.stats.limits.copy(updatedAt = Instant.ofEpochMilli(captured - 60_000).toString())))
     }
+    /** Pass -e showcaseTheme porcelain to capture the light theme; its files gain a -porcelain suffix. */
+    private val themeId = InstrumentationRegistry.getArguments().getString("showcaseTheme") ?: "default"
+    private val theme = checkNotNull(InterfaceTheme.presets[themeId]) { "Unknown showcase theme: $themeId" }
+    private val suffix = if (themeId == "default") "" else "-$themeId"
     private fun save(name: String, bitmap: Bitmap) {
-        context.openFileOutput("launch-$name.png", 0).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        context.openFileOutput("launch-$name$suffix.png", 0).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
     @Test fun homeGallery() = dashboardGallery(DashboardDestination.Home)
     @Test fun modelsGallery() = dashboardGallery(DashboardDestination.Models)
@@ -45,6 +51,8 @@ class LaunchShowcaseTest {
     @Test fun trendsGallery() = dashboardGallery(DashboardDestination.Trends)
     @Test fun settingsGallery() = dashboardGallery(DashboardDestination.Settings)
     @Test fun filteredModelsGallery() = dashboardGallery(DashboardDestination.Tools)
+    @Test fun limitsGallery() = dashboardGallery(DashboardDestination.Limits)
+    @Test fun sessionsGallery() = dashboardGallery(DashboardDestination.Sessions)
 
     @Test fun desktopNamesAndReconnectGallery() = dashboardGallery(DashboardDestination.Models, compareNames = true)
 
@@ -59,7 +67,7 @@ class LaunchShowcaseTest {
         }
         var state by mutableStateOf(HubRepositoryState(hasConnection = true, snapshot = source, streamActive = true))
         var destination by mutableStateOf(initial)
-        val palette = Palette.from(InterfaceTheme.Default)
+        val palette = Palette.from(theme)
         var captureWindow: android.view.Window? = null
         compose.setContent {
             var owner = androidx.compose.ui.platform.LocalView.current.context
@@ -194,7 +202,7 @@ class LaunchShowcaseTest {
             save("widget-picker-preview", pickerBitmap)
             val sizes = listOf(Triple(WidgetLayout.Compact, 160, 140), Triple(WidgetLayout.Portrait, 160, 260), Triple(WidgetLayout.Wide, 360, 144), Triple(WidgetLayout.Overview, 360, 280), Triple(WidgetLayout.Large, 360, 400))
             for ((layout, widthDp, heightDp) in sizes) {
-                val view = UsageWidgetProvider.render(context, data, InterfaceTheme.Default, layout, session = WidgetSession(enabled = true, connected = true, expiresAt = System.currentTimeMillis() + 3_600_000), size = android.util.SizeF(widthDp.toFloat(), heightDp.toFloat())).apply(context, FrameLayout(context))
+                val view = UsageWidgetProvider.render(context, data, theme, layout, session = WidgetSession(enabled = true, connected = true, expiresAt = System.currentTimeMillis() + 3_600_000), size = android.util.SizeF(widthDp.toFloat(), heightDp.toFloat()), now = captured).apply(context, FrameLayout(context))
                 val density = context.resources.displayMetrics.density
                 val width = (widthDp * density).toInt()
                 val height = (heightDp * density).toInt()
