@@ -2,11 +2,6 @@ package io.github.theminionooo.tokenmonitor.ui
 
 import android.graphics.Paint
 import android.graphics.Typeface
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
@@ -15,7 +10,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -31,6 +25,23 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Surface
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -42,7 +53,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
@@ -68,9 +78,8 @@ internal fun ActivityHeatmapGrid(activity: ActivityHeatmap, history: List<Histor
     val density = LocalDensity.current
     val palette = LocalPalette.current
     val haptic = LocalHapticFeedback.current
-    val motionEnabled = LocalInteractionMotion.current
     val byDate = remember(history) { history.associateBy { it.label.take(10) } }
-    val today = LocalDate.now()
+    val today = currentPresentationDate()
     val selectable = activity.cells.filter { !it.date.isAfter(today) }
     var selectedDate by rememberSaveable { mutableStateOf<String?>(null) }
     val selected = selectable.firstOrNull { it.date.toString() == selectedDate } ?: selectable.lastOrNull()
@@ -89,7 +98,8 @@ internal fun ActivityHeatmapGrid(activity: ActivityHeatmap, history: List<Histor
         Box(modifier = Modifier.fillMaxWidth().horizontalScroll(scroll)) {
             Canvas(
                 modifier = Modifier
-                    .width((activity.weeks * 12 - 3).coerceAtLeast(1).dp)
+                    // 2 dp past the last column so the selected day's outline is never clipped by the scroll edge.
+                    .width(((activity.weeks * 12 - 3).coerceAtLeast(1) + 2).dp)
                     .height(97.dp)
                     .semantics {
                         contentDescription = appText(R.string.ui_activity_heatmap_open_daily_details_or_use_the_day_n_71d5e, "Activity heatmap. Open daily details or use the day navigation below.")
@@ -139,30 +149,57 @@ internal fun ActivityHeatmapGrid(activity: ActivityHeatmap, history: List<Histor
                 }
             }
         }
-        AnimatedContent(
-            targetState = selected,
-            transitionSpec = { fadeIn(tween(if (motionEnabled) 160 else 0)) togetherWith fadeOut(tween(if (motionEnabled) 100 else 0)) },
-            label = "heatmap day",
-        ) { picked ->
-            Box(modifier = Modifier.fillMaxWidth().heightIn(min = 24.dp)) {
-                if (picked != null) {
-                    val point = byDate[picked.date.toString()]
-                    Column(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(picked.date.format(dayFormat), color = Muted, style = MaterialTheme.typography.labelSmall)
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text(point?.let { appText(R.string.ui_1_s_tokens_44298, "%1\$s tokens", formatCompactTokens(it.tokens)) } ?: appText(R.string.ui_no_recorded_usage_59dec, "No recorded usage"), color = Ink, style = MaterialTheme.typography.bodySmall)
-                            if (point != null) Text(displayUsageCost(point.costUsd), color = Ink, style = MaterialTheme.typography.bodySmall)
-                        }
-                    }
-                }
-            }
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            TextButton(onClick = { selectedDate = previousDay?.date?.toString() }, enabled = previousDay != null, modifier = Modifier.weight(1f)) { Text(appText(R.string.ui_previous_049a5, "PREVIOUS"), style = MaterialTheme.typography.labelMedium) }
-            TextButton(onClick = { detailDate = selected?.date?.toString() }, enabled = selected != null, modifier = Modifier.weight(1f)) { Text(appText(R.string.ui_details_91204, "DETAILS"), style = MaterialTheme.typography.labelMedium) }
-            TextButton(onClick = { selectedDate = nextDay?.date?.toString() }, enabled = nextDay != null, modifier = Modifier.weight(1f)) { Text(appText(R.string.ui_next_day_788b4, "NEXT DAY"), style = MaterialTheme.typography.labelMedium) }
-        }
+        // One day bar replaces the date lines and the PREVIOUS / DETAILS / NEXT DAY row: chevrons step through days,
+        // the middle opens the day's details.
+        HeatmapDayBar(
+            date = selected?.date,
+            point = selected?.let { byDate[it.date.toString()] },
+            isToday = selected?.date == today,
+            onPrevious = previousDay?.let { { selectedDate = it.date.toString() } },
+            onNext = nextDay?.let { { selectedDate = it.date.toString() } },
+            onDetails = { detailDate = selected?.date?.toString() },
+        )
         detailDate?.let { DayUsageDialog(it, history) { detailDate = null } }
 
+    }
+}
+
+@Composable
+private fun HeatmapDayBar(
+    date: LocalDate?,
+    point: HistoryPoint?,
+    isToday: Boolean,
+    onPrevious: (() -> Unit)?,
+    onNext: (() -> Unit)?,
+    onDetails: () -> Unit,
+) {
+    val haptic = LocalHapticFeedback.current
+    Surface(color = Overlay, shape = RoundedCornerShape(10.dp), border = BorderStroke(1.dp, StrongLine), modifier = Modifier.fillMaxWidth().height(40.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = { haptic.performHapticFeedback(HapticFeedbackType.SegmentTick); onPrevious?.invoke() }, enabled = onPrevious != null, modifier = Modifier.width(44.dp).fillMaxHeight()) {
+                Icon(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, contentDescription = appText(R.string.ui_previous_049a5, "PREVIOUS"), tint = if (onPrevious != null) Ink else Muted.copy(alpha = 0.38f), modifier = Modifier.size(20.dp))
+            }
+            Box(Modifier.width(1.dp).fillMaxHeight().background(Line))
+            Row(
+                modifier = Modifier.weight(1f).fillMaxHeight()
+                    .clickable(enabled = date != null, onClickLabel = appText(R.string.ui_details_91204, "DETAILS"), onClick = onDetails)
+                    .padding(horizontal = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(date?.format(dayFormat).orEmpty(), color = Ink, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                if (isToday) {
+                    Spacer(Modifier.width(6.dp))
+                    Text(appText(R.string.label_today, "Today"), color = Accent, style = MaterialTheme.typography.labelSmall, maxLines = 1,
+                        modifier = Modifier.border(1.dp, Accent.copy(alpha = 0.5f), RoundedCornerShape(4.dp)).padding(horizontal = 4.dp, vertical = 1.dp))
+                }
+                Spacer(Modifier.weight(1f).widthIn(min = 8.dp))
+                val summary = point?.let { "${formatCompactTokens(it.tokens)} · ${displayUsageCost(it.costUsd)}" } ?: appText(R.string.ui_no_recorded_usage_59dec, "No recorded usage")
+                Text(summary, color = if (point != null) Ink else Muted, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            Box(Modifier.width(1.dp).fillMaxHeight().background(Line))
+            IconButton(onClick = { haptic.performHapticFeedback(HapticFeedbackType.SegmentTick); onNext?.invoke() }, enabled = onNext != null, modifier = Modifier.width(44.dp).fillMaxHeight()) {
+                Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = appText(R.string.ui_next_day_788b4, "NEXT DAY"), tint = if (onNext != null) Ink else Muted.copy(alpha = 0.38f), modifier = Modifier.size(20.dp))
+            }
+        }
     }
 }

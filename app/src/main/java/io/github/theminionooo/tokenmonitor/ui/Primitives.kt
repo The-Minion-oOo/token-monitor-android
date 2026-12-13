@@ -26,6 +26,8 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -76,19 +78,61 @@ internal fun UsageBar(ratio: Float, color: Color, track: Color? = null) {
 internal fun TrendChart(values: List<Long>, height: androidx.compose.ui.unit.Dp) {
     val reveal = rememberChartReveal(values.size)
     val palette = LocalPalette.current
+    // A deeper blue holds up on light themes; a custom chart colour always wins.
+    val lineColor = if (palette.chart != palette.blue) palette.chart else if (palette.isLight) Color(0xFF2E7BD6) else palette.blue
     Canvas(modifier = Modifier.fillMaxWidth().height(height)) {
         if (values.isEmpty()) return@Canvas
         val maximum = max(values.maxOrNull()?.toFloat() ?: 1f, 1f) / reveal.coerceAtLeast(0.001f)
         val step = if (values.size == 1) 0f else size.width / (values.size - 1)
-        val path = Path()
-        values.forEachIndexed { index, value ->
-            val x = index * step
-            val y = size.height - ((value.toFloat() / maximum) * (size.height - 12.dp.toPx())) - 6.dp.toPx()
-            if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
+        val baseline = size.height - 1.dp.toPx()
+        val points = values.mapIndexed { index, value ->
+            Offset(index * step, size.height - ((value.toFloat() / maximum) * (size.height - 12.dp.toPx())) - 6.dp.toPx())
         }
-        drawLine(palette.line, Offset(0f, size.height - 1.dp.toPx()), Offset(size.width, size.height - 1.dp.toPx()), strokeWidth = 1.dp.toPx())
-        drawPath(path, palette.blue, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round))
+        val path = smoothPath(points)
+        // Soft fill under the curve, like the desktop's trend: strongest at the line, gone at the baseline.
+        val fill = Path().apply {
+            addPath(path)
+            lineTo(points.last().x, baseline)
+            lineTo(points.first().x, baseline)
+            close()
+        }
+        drawPath(fill, Brush.verticalGradient(listOf(lineColor.copy(alpha = 0.22f), lineColor.copy(alpha = 0f)), startY = points.minOf { it.y }, endY = baseline))
+        drawLine(palette.line, Offset(0f, baseline), Offset(size.width, baseline), strokeWidth = 1.dp.toPx())
+        drawPath(path, lineColor, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+        if (reveal >= 0.999f && values.size > 1) {
+            val peak = points[values.indices.maxBy { values[it] }]
+            drawCircle(palette.shell, radius = 4.5.dp.toPx(), center = peak)
+            drawCircle(lineColor, radius = 3.dp.toPx(), center = peak)
+        }
     }
+}
+
+/** Monotone cubic through [points]: smooth, and never overshoots above a peak or below a dip. */
+internal fun smoothPath(points: List<Offset>): Path {
+    val path = Path()
+    if (points.isEmpty()) return path
+    path.moveTo(points[0].x, points[0].y)
+    if (points.size == 1) return path
+    val n = points.size
+    val slopes = (0 until n - 1).map { i -> (points[i + 1].y - points[i].y) / (points[i + 1].x - points[i].x).coerceAtLeast(0.0001f) }
+    val tangents = FloatArray(n) { i ->
+        when (i) {
+            0 -> slopes[0]
+            n - 1 -> slopes[n - 2]
+            else -> if (slopes[i - 1] * slopes[i] <= 0f) 0f else {
+                // Fritsch–Carlson limit: a tangent steeper than three times either neighbouring slope would overshoot.
+                val limit = 3f * minOf(kotlin.math.abs(slopes[i - 1]), kotlin.math.abs(slopes[i]))
+                ((slopes[i - 1] + slopes[i]) / 2f).coerceIn(-limit, limit)
+            }
+        }
+    }
+    for (i in 0 until n - 1) {
+        val a = points[i]
+        val b = points[i + 1]
+        val dx = (b.x - a.x) / 3f
+        path.cubicTo(a.x + dx, a.y + tangents[i] * dx, b.x - dx, b.y - tangents[i + 1] * dx, b.x, b.y)
+    }
+    return path
 }
 
 @Composable
