@@ -1,4 +1,4 @@
-param([string]$Device = 'emulator-5554')
+param([string]$Device = 'emulator-5554', [string[]]$Themes = @('default','porcelain'))
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 Push-Location $root
@@ -12,19 +12,30 @@ try {
         & $adb -s $Device install -r $apk
         if ($LASTEXITCODE) { throw "Installation failed: $apk" }
     }
-    $result = & $adb -s $Device shell am instrument -w -e class 'io.github.theminionooo.tokenmonitor.LaunchShowcaseTest,io.github.theminionooo.tokenmonitor.WidgetThemeTest#allShapesUseAppPaletteIncludingLightAndCustomThemes,io.github.theminionooo.tokenmonitor.WidgetDeckDesignTest' io.github.theminionooo.tokenmonitor.preview.test/androidx.test.runner.AndroidJUnitRunner
-    $result | Write-Output
-    if (($result -join "`n") -notmatch 'OK \(\d+ tests\)') { throw 'Showcase tests did not pass.' }
-    $names = @('home','models','devices','projects','trends','settings','filtered-models','widget-compact','widget-portrait','widget-wide','widget-overview','widget-large','widget-picker-preview')
-    $captures = @($names | ForEach-Object {
-        @{ source = "launch-$_.png"; target = if ($_ -eq 'widget-picker-preview') { 'app/src/main/res/drawable-xxhdpi/widget_picker_preview.png' } else { "docs/images/$_.png" } }
-    })
+    $runner = 'io.github.theminionooo.tokenmonitor.preview.test/androidx.test.runner.AndroidJUnitRunner'
+    $captures = @()
+    foreach ($theme in $Themes) {
+        # The default run also renders the widget theme and Pages suites; other themes only repeat the app screens.
+        $classes = if ($theme -eq 'default') { 'io.github.theminionooo.tokenmonitor.LaunchShowcaseTest,io.github.theminionooo.tokenmonitor.WidgetThemeTest#allShapesUseAppPaletteIncludingLightAndCustomThemes,io.github.theminionooo.tokenmonitor.WidgetDeckDesignTest' } else { 'io.github.theminionooo.tokenmonitor.LaunchShowcaseTest' }
+        $result = & $adb -s $Device shell am instrument -w -e showcaseTheme $theme -e class $classes $runner
+        $result | Write-Output
+        if (($result -join "`n") -notmatch 'OK \(\d+ tests\)') { throw "Showcase tests did not pass for the $theme theme." }
+        $suffix = if ($theme -eq 'default') { '' } else { "-$theme" }
+        $names = @('home','models','devices','projects','trends','settings','filtered-models','limits','sessions')
+        if ($theme -eq 'default') { $names += @('widget-compact','widget-portrait','widget-wide','widget-overview','widget-large') }
+        $captures += @($names | ForEach-Object { @{ source = "launch-$_$suffix.png"; target = "docs/images/$_$suffix.png" } })
+    }
+    $captures += @{ source = 'launch-widget-picker-preview.png'; target = 'app/src/main/res/drawable-xxhdpi/widget_picker_preview.png' }
     $captures += @{ source = 'launch-widget-picker-preview.png'; target = 'docs/images/widget-picker-preview.png' }
     foreach ($theme in @('default','obsidian','porcelain','custom')) {
         $captures += @{ source = "theme-$theme-large-live.png"; target = "docs/images/widget-theme-$theme.png" }
     }
     foreach ($page in @('overview','limits','breakdown','activity')) {
         $captures += @{ source = "widget-deck-$page-default-360x220.png"; target = "docs/images/widget-pages-$page.png" }
+        $captures += @{ source = "widget-deck-$page-porcelain-360x220.png"; target = "docs/images/widget-pages-$page-porcelain.png" }
+    }
+    foreach ($theme in @('obsidian')) {
+        $captures += @{ source = "widget-deck-overview-$theme-360x220.png"; target = "docs/images/widget-pages-overview-$theme.png" }
     }
     foreach ($capture in $captures) {
         $start = [System.Diagnostics.ProcessStartInfo]::new()
@@ -41,5 +52,5 @@ try {
         if ($process.ExitCode) { throw "Capture extraction failed: $($capture.source)" }
         $process.Dispose()
     }
-    Write-Output 'Inspect the captures, then run node tools/build-showcase.mjs.'
+    Write-Output 'Inspect the captures, then run node tools/build-readme-showcase.mjs and node tools/build-showcase.mjs.'
 } finally { Pop-Location }

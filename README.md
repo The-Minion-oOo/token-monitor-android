@@ -1,36 +1,46 @@
 <p align="center">
-  <img src="docs/images/app-icon.png" alt="Token Monitor app icon" width="96" height="96">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-banner-dark.png">
+    <img src="docs/images/readme-banner-light.png" alt="Token Monitor for Android. Your desktop usage, in your pocket: Home, Trends and Limits screens and the Pages widget, shown with made-up data." width="100%">
+  </picture>
 </p>
 
 <h1 align="center">Token Monitor for Android</h1>
 
 <p align="center">
-  <a href="https://github.com/The-Minion-oOo/token-monitor-android/releases/latest">Download APK</a> ·
-  <a href="docs/PAIRING.md">Pair with your desktop</a> ·
-  <a href="docs/WIDGETS.md">Widgets</a> ·
-  <a href="CHANGELOG.md">What changed</a>
+  <a href="https://github.com/The-Minion-oOo/token-monitor-android/releases/latest"><img src="docs/images/readme-download.png" alt="Download for Android: signed APK for Android 8 or newer" width="300"></a>
+  <a href="docs/PAIRING.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-pair-dark.png"><img src="docs/images/readme-pair-light.png" alt="Pair with your desktop over Tailscale, Wi-Fi or HTTPS" width="300"></picture></a>
 </p>
-
-<p align="center"><a href="README.zh-CN.md">简体中文</a> · <a href="docs/LANGUAGES.md">Languages / भाषाएँ / ભાષાઓ / భాషలు</a></p>
 
 <p align="center">
   <a href="https://github.com/The-Minion-oOo/token-monitor-android/actions/workflows/android.yml"><img alt="Android checks" src="https://github.com/The-Minion-oOo/token-monitor-android/actions/workflows/android.yml/badge.svg?branch=main"></a>
-  <img alt="Android 8 or newer" src="https://img.shields.io/badge/Android-8%2B-6fa79b?style=flat-square&logo=android&logoColor=10221c">
-  <img alt="Desktop baseline v0.108.0" src="https://img.shields.io/badge/Desktop-v0.108.0-73bdf5?style=flat-square">
-  <img alt="Kotlin and Compose" src="https://img.shields.io/badge/Kotlin-Compose-ff9c72?style=flat-square&logo=kotlin&logoColor=white">
-  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-b39cff?style=flat-square"></a>
+  <img alt="Android 8 or newer" src="https://img.shields.io/badge/Android-8%2B-2d7a66?style=flat-square&logo=android&logoColor=white&labelColor=1b2733">
+  <img alt="Desktop baseline v0.108.0" src="https://img.shields.io/badge/Desktop-v0.108.0-2d7a66?style=flat-square&labelColor=1b2733">
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-2d7a66?style=flat-square&labelColor=1b2733"></a>
   <a href="https://github.com/The-Minion-oOo/token-monitor-android/releases"><img alt="Public release asset downloads (dated snapshot)" src="docs/images/downloads-badge.svg"></a>
 </p>
 
-<p>
-  <a href="docs/images/hero-light.png#gh-light-mode-only"><img src="docs/images/hero-light.png" alt="Your desktop usage. In your pocket. Totals, account limits, models and trends from the Token Monitor Hub, shown in the Android app with synthetic data." width="100%"></a><a href="docs/images/hero-dark.png#gh-dark-mode-only"><img src="docs/images/hero-dark.png" alt="Your desktop usage. In your pocket. Totals, account limits, models and trends from the Token Monitor Hub, shown in the Android app with synthetic data." width="100%"></a>
+<p align="center">
+  <a href="#the-desktop-dashboard-made-mobile">Screens</a> ·
+  <a href="#widgets-that-keep-up">Widgets</a> ·
+  <a href="#get-started">Get started</a> ·
+  <a href="#connection-and-privacy">Privacy</a> ·
+  <a href="CHANGELOG.md">What changed</a> ·
+  <a href="README.zh-CN.md">简体中文</a> ·
+  <a href="docs/LANGUAGES.md">Languages / भाषाएँ / ભાષાઓ / భాషలు</a>
 </p>
+
+> [!TIP]
+> **New in v0.108.0 r1:** Home and Limits show the Codex top-up balance when the Hub reports it.
+> Antigravity shows an exhausted five-hour allowance when the weekly cap blocks it.
+> [Release notes](docs/releases/android-v0.108.0-r1.md).
 
 ## The desktop dashboard, made mobile
 
-**New in v0.108.0 r1:** Home and Limits show the Codex top-up balance when the Hub reports it.
-Antigravity shows an exhausted five-hour allowance when the weekly cap blocks it.
-[Release notes](docs/releases/android-v0.108.0-r1.md).
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-screens-dark.png">
+  <img src="docs/images/readme-screens-light.png" alt="Five app screens with made-up data: Home with totals and limits, a tool's spending and models, Trends with streaks and the activity heatmap, Limits, and Projects." width="100%">
+</picture>
 
 **Also included:** smaller live updates through the released v4 Hub stream,
 session reasoning effort and personal Volcengine quotas. Muse and Ollama
@@ -71,34 +81,29 @@ supplied by the Hub.
 - **Share less when troubleshooting:** preview an allowlisted diagnostic report
   before copying or sharing it. Addresses, secrets and conversation text stay out.
 
-<table>
-  <tr>
-    <td align="center" valign="top" width="33%"><a href="docs/images/home.png"><img src="docs/images/framed-home.png" alt="Home dashboard with totals, limits, tools, devices and models" width="100%"></a><br><b>Command center</b><br>Totals, limits, tools, devices, models</td>
-    <td align="center" valign="top" width="33%"><a href="docs/images/filtered-models.png"><img src="docs/images/framed-filtered-models.png" alt="Models filtered to Codex after tapping it in the tools list" width="100%"></a><br><b>Tap a tool</b><br>See the models behind it</td>
-    <td align="center" valign="top" width="33%"><a href="docs/images/trends.png"><img src="docs/images/framed-trends.png" alt="Usage overview cards and an activity heatmap with a selected day" width="100%"></a><br><b>Find the busy days</b><br>Cards, heatmap, daily series</td>
-  </tr>
-  <tr>
-    <td align="center" valign="top" width="33%"><a href="docs/images/devices.png"><img src="docs/images/framed-devices.png" alt="Usage grouped by two made-up desktop devices" width="100%"></a><br><b>Every desktop</b><br>What each machine contributes</td>
-    <td align="center" valign="top" width="33%"><a href="docs/images/projects.png"><img src="docs/images/framed-projects.png" alt="Searchable project usage with token and cost totals" width="100%"></a><br><b>Projects and sessions</b><br>Searchable, without transcripts</td>
-    <td align="center" valign="top" width="33%"><a href="docs/images/settings.png"><img src="docs/images/framed-settings.png" alt="Appearance, dashboard, widget and connection settings" width="100%"></a><br><b>Make it yours</b><br>Themes, text size, motion, views</td>
-  </tr>
-</table>
+Tap a tool in **Tools** to see its share of known estimated
+cost, its reported token breakdown, and the costs attributed to its models for
+Day, Month, and Total. Rolling ranges show reported tool spending and explain
+when model detail is missing.
+
+Open **Weekly usage report** in Trends to preview a PNG
+of the last seven days and share it through Android. The report shows aggregate
+usage, estimated cost and history coverage. It labels sample and saved readings
+and groups unrecognized tool labels under unattributed usage.
+
+In **Trends → Overview**, compare your current and longest recorded activity
+streaks. A day with no recorded activity breaks the streak.
 
 > Every image is a capture of the Android app using made-up accounts, devices,
-> projects, and usage. Capture instructions are in the [development guide](docs/DEVELOPMENT.md#showcase-captures).
+> projects, and usage. Dark mode shows the Default theme and light mode shows
+> Porcelain. Capture instructions are in the [development guide](docs/DEVELOPMENT.md#showcase-captures).
 
-## One fixed card, four focused pages
+## Widgets that keep up
 
-<table>
-  <tr>
-    <td align="center" valign="top" width="50%"><a href="docs/images/widget-pages-overview.png"><img src="docs/images/widget-pages-overview.png" alt="Pages widget Overview with tokens, cost, recent activity and tool share" width="100%"></a><br><b>Overview</b><br>Totals, cost, activity and tool share</td>
-    <td align="center" valign="top" width="50%"><a href="docs/images/widget-pages-limits.png"><img src="docs/images/widget-pages-limits.png" alt="Pages widget Limits with account windows and reset times" width="100%"></a><br><b>Limits</b><br>Account windows and reset times</td>
-  </tr>
-  <tr>
-    <td align="center" valign="top" width="50%"><a href="docs/images/widget-pages-breakdown.png"><img src="docs/images/widget-pages-breakdown.png" alt="Pages widget Breakdown with tools and models" width="100%"></a><br><b>Breakdown</b><br>Leading tools and models</td>
-    <td align="center" valign="top" width="50%"><a href="docs/images/widget-pages-activity.png"><img src="docs/images/widget-pages-activity.png" alt="Pages widget Activity with seven-day chart and thirteen-week heatmap" width="100%"></a><br><b>Activity</b><br>Daily chart and activity heatmap</td>
-  </tr>
-</table>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-widgets-dark.png">
+  <img src="docs/images/readme-widgets-light.png" alt="The Pages widget's four pages with made-up data: Overview with totals and tool share, Limits with account windows and resets, Breakdown with tools and models, and Activity with a seven-day chart and heatmap." width="100%">
+</picture>
 
 **Token Monitor · Pages** has four manually selected pages in one fixed
 composition. Tap the left or right edge to switch pages; page changes stay local.
@@ -107,6 +112,11 @@ by your launcher.
 
 The picker also includes **Token Monitor · Usage**, a responsive summary widget
 that reflows as you resize it. Both widgets follow the app's theme.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-themes-dark.png">
+  <img src="docs/images/readme-themes-light.png" alt="The Pages widget Overview in the Default, Obsidian and Porcelain themes." width="100%">
+</picture>
 
 ### Keep widgets current without opening the app
 
@@ -126,20 +136,6 @@ keep the last snapshot and mark it stale; changing pages never starts a fetch.
 
 ## Get started
 
-Choose **Try sample data** on the welcome screen to explore a week of example
-usage before pairing. Tap a tool in **Tools** to see its share of known estimated
-cost, its reported token breakdown, and the costs attributed to its models for
-Day, Month, and Total. Rolling ranges show reported tool spending and explain
-when model detail is missing.
-
-Open **Weekly usage report** in Trends to preview a PNG
-of the last seven days and share it through Android. The report shows aggregate
-usage, estimated cost and history coverage. It labels sample and saved readings
-and groups unrecognized tool labels under unattributed usage.
-
-In **Trends → Overview**, compare your current and longest recorded activity
-streaks. A day with no recorded activity breaks the streak.
-
 Your desktop usage, wherever you check it. Choose how your phone reaches the
 [Token Monitor](https://github.com/Javis603/token-monitor) Hub:
 
@@ -153,9 +149,12 @@ Your desktop usage, wherever you check it. Choose how your phone reaches the
 
 **Install first:** on Android 8 or newer, download the signed APK from
 [Releases](https://github.com/The-Minion-oOo/token-monitor-android/releases/latest).
-Already installed? Use **Settings → App updates**.
+Already installed? Use **Settings → App updates**. Not ready to pair? Choose
+**Try sample data** on the welcome screen to explore a week of example usage.
 
-### Tailscale setup
+<a id="tailscale-setup"></a>
+<details>
+<summary><b>Tailscale setup</b></summary>
 
 1. Install [Tailscale](https://tailscale.com/) on the desktop and phone, and sign
    both into the same tailnet.
@@ -164,7 +163,11 @@ Already installed? Use **Settings → App updates**.
 3. Copy the desktop's Tailscale address (`100.x`) and Hub secret into Android,
    then tap **Connect**.
 
-### Home Wi-Fi setup
+</details>
+
+<a id="home-wi-fi-setup"></a>
+<details>
+<summary><b>Home Wi-Fi setup</b></summary>
 
 1. Connect the desktop and phone to the same home network. In desktop Token
    Monitor, enable **Host hub on this device** under **Settings → Multi-device Sync**.
@@ -176,7 +179,11 @@ Already installed? Use **Settings → App updates**.
 Allow Android's local-network permission if prompted. The home route is for your
 private network; use Tailscale or an HTTPS Hub when away.
 
-### Internet HTTPS setup
+</details>
+
+<a id="internet-https-setup"></a>
+<details>
+<summary><b>Internet HTTPS setup</b></summary>
 
 For a setup without Tailscale, follow [Cloudflare Hub: desktop to Android](docs/CLOUDFLARE_HUB.md)
 to deploy the free-plan Hub, connect each Windows or Mac desktop, then pair Android.
@@ -192,6 +199,8 @@ The switch does not expose your computer, open a port or deploy a Hub. A Worker
 uses outbound desktop connections; a public reverse proxy deliberately exposes
 its Hub. Use a long random secret: it can also change Hub data. If the phone is
 lost, change that secret on the Hub and every connected desktop.
+
+</details>
 
 [Installation and updates](docs/INSTALL.md) · [Pairing and connection options](docs/PAIRING.md)
 

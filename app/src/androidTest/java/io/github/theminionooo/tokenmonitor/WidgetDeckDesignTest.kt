@@ -199,7 +199,7 @@ class WidgetDeckDesignTest {
         assertEquals(2, data.limitGroups.size)
         assertEquals(7, data.week.size)
         instrumentation.runOnMainSync {
-            for (theme in listOf(InterfaceTheme.Default, InterfaceTheme.Porcelain,
+            for (theme in listOf(InterfaceTheme.Default, InterfaceTheme.Obsidian, InterfaceTheme.Porcelain,
                 InterfaceTheme.fromCode("TM2-B7EAD4-303438-EEF5FB-A3ADBB-FF6688")!!)) {
                 // The last two are taller and wider than the card, so the targets must follow the fitted card.
                 for (size in listOf(SizeF(250f, 110f), SizeF(320f, 180f), SizeF(360f, 220f), SizeF(370f, 340f), SizeF(500f, 180f))) {

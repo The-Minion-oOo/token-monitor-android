@@ -91,7 +91,13 @@ marketing so typography, card geometry, navigation controls, and empty-space
 handling can be compared directly.
 
 `tools/capture-showcase.ps1` builds the preview package, runs the showcase tests
-on the emulator and pulls the captures into `docs/images/`. It and
+on the emulator and pulls the captures into `docs/images/`. It captures the app
+screens in the Default theme and again in Porcelain, which adds a `-porcelain`
+suffix; pass `-Themes default` to skip the light set. Use an emulator with a
+density of 480 dpi so each screen is 1179 pixels wide. Then run
+`node tools/build-readme-showcase.mjs` to rebuild the README banner, screen strip,
+widget and theme boards and buttons. Each has a `-dark` and `-light` version that
+the README shows with `<picture>`. It and
 `tools/subset-fonts.mjs` are helper scripts that assume Windows PowerShell and a
 default Android Studio install. The capture script finds `adb` on `PATH` or under
 `%LOCALAPPDATA%\Android\Sdk`; the font script reads Android Studio's bundled
