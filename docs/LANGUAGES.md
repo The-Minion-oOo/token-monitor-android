@@ -29,11 +29,14 @@ that language. The English README has every detail. GitHub always opens the
 English README first; the language bar at the top of each README links to the
 others.
 
-App controls, explanations and widget labels use these resources. Tool/provider
-names, Hub-supplied window titles, projects, session titles, notes and remote
-error text remain as reported. Compact units such as K/M/B and d/h/m stay
-consistent across languages to fit existing chart and widget slots. Diagnostic
-report field names remain stable English keys for troubleshooting.
+Everything the app writes itself is translated: controls, explanations, widget
+labels, connection and update errors, service status, common quota window names
+(Weekly, Session, 5-hour, Credits…), durations such as "3d 7h", and month and
+weekday names. Numbers stay the same in every language: Western digits, K/M/B,
+percentages and currency amounts, so figures line up in charts and widgets.
+Tool, provider, model and plan names, projects, session titles, notes, quota
+windows the app doesn't know and remote error text remain as reported.
+Diagnostic report field names remain stable English keys for troubleshooting.
 
 I check resource coverage, format placeholders, emulator switching, font fallback
 and captured dashboard/widget renders. These checks do not replace native-speaker

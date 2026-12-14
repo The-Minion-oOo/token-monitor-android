@@ -130,7 +130,7 @@ private fun SeriesUsageDialog(name: String, models: Boolean, history: List<Histo
     val points = history.mapNotNull { point -> (if (models) point.perModel else point.perClient)[name]?.let { point.label to it } }
     UsageDetailDialog(name, onDismiss) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(appText(R.string.ui_1_s_tokens_across_2_s_recorded_3_s_381b2, "%1\$s tokens across %2\$s recorded %3\$s", formatCompactTokens(points.sumOf { it.second.tokens }), points.size, if (points.size == 1) "day" else "days"), color = Ink)
+            Text(appText(R.string.ui_1_s_tokens_across_2_s_recorded_3_s_381b2, "%1\$s tokens across %2\$s recorded %3\$s", formatCompactTokens(points.sumOf { it.second.tokens }), points.size, if (points.size == 1) appText(R.string.ui_r2_day_unit, "day") else appText(R.string.ui_r2_days_unit, "days")), color = Ink)
             Text(appText(R.string.ui_daily_usage_newest_first_costs_are_estimates_from_th_c37c9, "Daily usage, newest first. Costs are estimates from the desktop Hub."), color = Muted, style = MaterialTheme.typography.bodySmall)
             LazyColumn(Modifier.heightIn(max = 360.dp)) {
                 items(points.reversed(), key = { it.first }) { (date, value) ->

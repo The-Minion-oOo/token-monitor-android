@@ -675,4 +675,7 @@
     <string name="ui_r2_use_private_home_address">Use the desktop\'s private home Wi-Fi address here.</string>
     <string name="ui_r2_use_tailscale_or_private">Use a Tailscale address, or enable a private Wi-Fi address as the main Hub.</string>
     <string name="ui_r2_valid_port">Use a valid Hub port.</string>
+    <string name="ui_r2_day_unit">day</string>
+    <string name="ui_r2_days_unit">days</string>
+    <string name="ui_r2_share_column">Share</string>
 </resources>
