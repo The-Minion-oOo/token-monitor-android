@@ -62,7 +62,6 @@ import io.github.theminionooo.tokenmonitor.R
 import io.github.theminionooo.tokenmonitor.domain.HistoryPoint
 import java.time.LocalDate
 import java.time.format.TextStyle as DateTextStyle
-import java.util.Locale
 
 /*
  * The tappable activity heatmap shared by Home and Trends.
@@ -146,9 +145,15 @@ internal fun ActivityHeatmapGrid(
                     )
                 }
                 drawIntoCanvas { canvas ->
+                    // Localized month names can run longer than English; a label that would overlap the previous one is skipped.
+                    var lastRight = Float.NEGATIVE_INFINITY
                     activity.monthLabels.forEach { label ->
-                        val month = label.date.month.getDisplayName(DateTextStyle.SHORT, Locale.US)
-                        canvas.nativeCanvas.drawText(month, label.column * pitch, gridHeight + 12.dp.toPx(), monthPaint)
+                        val month = label.date.month.getDisplayName(DateTextStyle.SHORT, AppLanguage.locale())
+                        val x = label.column * pitch
+                        if (x >= lastRight + gap) {
+                            canvas.nativeCanvas.drawText(month, x, gridHeight + 12.dp.toPx(), monthPaint)
+                            lastRight = x + monthPaint.measureText(month)
+                        }
                     }
                 }
             }

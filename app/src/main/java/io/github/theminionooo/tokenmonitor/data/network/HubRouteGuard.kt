@@ -1,5 +1,7 @@
 package io.github.theminionooo.tokenmonitor.data.network
 
+import io.github.theminionooo.tokenmonitor.R
+import io.github.theminionooo.tokenmonitor.ui.appText
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
@@ -60,7 +62,7 @@ internal data class PhoneNetworkFacts(val lan: Boolean, val vpn: Boolean, val ad
  * Names are resolved first so a hostile DNS answer cannot point a private name at a public host.
  */
 internal object HubRouteGuard {
-    private const val privateNameMessage = "The Hub name did not resolve to a private address, so the secret was not sent."
+    private val privateNameMessage: String get() = appText(R.string.ui_r2_name_not_private, "The Hub name did not resolve to a private address, so the secret was not sent.")
 
     fun usable(url: String, networks: PhoneNetworks): Boolean = when {
         HubAddressValidator.isTailscaleRoute(url) -> networks.tailscaleVpn
@@ -73,9 +75,9 @@ internal object HubRouteGuard {
         val tailscaleOff = routes.any(HubAddressValidator::isTailscaleRoute) && !networks.tailscaleVpn
         val offLan = routes.any(HubAddressValidator::isLocalAddress) && !networks.lan && !networks.tailscaleVpn
         return when {
-            tailscaleOff && offLan -> "Tailscale is off and this phone is not on Wi-Fi, so neither Hub address can be reached."
-            tailscaleOff -> "Tailscale is not connected on this phone. Turn it on to reach the Hub."
-            else -> "This phone is not on Wi-Fi, so the home Hub address is not tried."
+            tailscaleOff && offLan -> appText(R.string.ui_r2_tailscale_off_no_wifi, "Tailscale is off and this phone is not on Wi-Fi, so neither Hub address can be reached.")
+            tailscaleOff -> appText(R.string.ui_r2_tailscale_not_connected, "Tailscale is not connected on this phone. Turn it on to reach the Hub.")
+            else -> appText(R.string.ui_r2_not_on_wifi, "This phone is not on Wi-Fi, so the home Hub address is not tried.")
         }
     }
 

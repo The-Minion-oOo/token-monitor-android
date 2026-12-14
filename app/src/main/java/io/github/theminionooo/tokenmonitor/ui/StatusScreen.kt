@@ -126,13 +126,39 @@ internal fun ServiceStatusRow(provider: ServiceProviderStatus, onOpenServicePage
         Row(verticalAlignment = Alignment.CenterVertically) {
             UpstreamToolMark(provider.id, tone, size = 14.dp)
             Spacer(Modifier.width(7.dp))
-            Text(provider.label, color = Ink, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            Text(localizedStatusLabel(provider.label), color = Ink, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             Surface(color = Color.Transparent, border = BorderStroke(1.dp, tone.copy(alpha = 0.4f)), shape = MaterialTheme.shapes.small) {
                 Text(label, color = textTone, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp))
             }
         }
-        Text(provider.description, color = Ink.copy(alpha = 0.88f), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(localizedStatusDescription(provider.description), color = Ink.copy(alpha = 0.88f), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(details, color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
         HorizontalDivider(color = Line)
     }
+}
+
+/** Standard Statuspage phrases and the app's own status texts in the app language; incident titles and other text pass through. */
+internal fun localizedStatusDescription(text: String): String {
+    val (id, english) = when (text.trim().lowercase(java.util.Locale.US)) {
+        "all systems operational" -> R.string.ui_r2_status_all_operational to "All Systems Operational"
+        "degraded performance" -> R.string.ui_r2_status_degraded_performance to "Degraded Performance"
+        "partial service outage" -> R.string.ui_r2_status_partial_service_outage to "Partial Service Outage"
+        "partial system outage" -> R.string.ui_r2_status_partial_system_outage to "Partial System Outage"
+        "partially degraded service" -> R.string.ui_r2_status_partially_degraded_service to "Partially Degraded Service"
+        "major outage" -> R.string.ui_r2_status_major_outage to "Major Outage"
+        "under maintenance" -> R.string.ui_r2_status_under_maintenance to "Under Maintenance"
+        "unknown" -> R.string.ui_unknown_bc781 to "Unknown"
+        "upstream provider issues" -> R.string.ui_r2_status_upstream_issues to "Upstream provider issues"
+        "unable to check status" -> R.string.ui_r2_status_unable_to_check to "Unable to check status"
+        else -> return text
+    }
+    val translated = appText(id, english)
+    return if (translated == english) text else translated
+}
+
+/** Status page names the app defines itself; brand names stay, the region words are translated. */
+internal fun localizedStatusLabel(label: String): String = when (label) {
+    "MiniMax (China)" -> appText(R.string.ui_r2_status_minimax_china, "MiniMax (China)")
+    "MiniMax (International)" -> appText(R.string.ui_r2_status_minimax_international, "MiniMax (International)")
+    else -> label
 }

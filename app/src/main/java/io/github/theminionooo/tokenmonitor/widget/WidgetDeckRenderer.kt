@@ -114,7 +114,8 @@ internal object WidgetDeckRenderer {
 
     private fun description(context: Context, page: WidgetDeckPage, data: WidgetDeckData): String {
         val summary = widgetDeckPageSummary(page, data)
-        return "Token Monitor ${AppLanguage.wrap(context).getString(page.subtitle)}. $summary ${data.statusDescription}. Tap the left or right edge to change page, or tap the content to open."
+        return appText(R.string.ui_r2_widget_page_description, "Token Monitor %1\$s. %2\$s %3\$s. Tap the left or right edge to change page, or tap the content to open.",
+            AppLanguage.wrap(context).getString(page.subtitle), summary, data.statusDescription)
     }
 }
 
@@ -384,7 +385,7 @@ private class DeckCanvas(
         text(appText(R.string.ui_peak_1_s_4cd6d, "Peak %1\$s", compactFigure(peak)), g.LEFT_RIGHT_EDGE, g.SUMMARY_BASELINE, caption, muted, Paint.Align.RIGHT)
         drawWeekChart(data.history, data.date)
 
-        text("Activity", g.RIGHT_X, g.SECTION_BASELINE, section, label)
+        text(displayLabel("Activity"), g.RIGHT_X, g.SECTION_BASELINE, section, label, maxWidth = right - g.RIGHT_X)
         drawHeatmap(data.history, data.date)
         hline(g.RIGHT_X, right, g.RULE_Y, line)
         vline(g.STAT_DIVIDER_X, g.STAT_DIVIDER_TOP, g.STAT_DIVIDER_BOTTOM, line)
@@ -444,7 +445,11 @@ private class DeckCanvas(
                     }
                 }
             }
-            text(days[index].dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.US), x + barWidth / 2f, g.DAY_LABEL_BASELINE, caption, muted, Paint.Align.CENTER)
+            // Localized short weekday names vary in width; a name wider than its column falls back to the narrow form.
+            val weekday = days[index].dayOfWeek
+            val shortName = weekday.getDisplayName(TextStyle.SHORT, AppLanguage.locale())
+            val dayName = if (measure(shortName, caption) <= column - 2f) shortName else weekday.getDisplayName(TextStyle.NARROW, AppLanguage.locale())
+            text(dayName, x + barWidth / 2f, g.DAY_LABEL_BASELINE, caption, muted, Paint.Align.CENTER, maxWidth = column)
         }
     }
 
@@ -481,7 +486,7 @@ private class DeckCanvas(
         var lastLabelRight = Float.NEGATIVE_INFINITY
         months.forEach { (column, monthDate) ->
             val x = g.RIGHT_X + column * (cell + g.HEAT_GAP)
-            val name = monthDate.month.getDisplayName(TextStyle.SHORT, Locale.US)
+            val name = monthDate.month.getDisplayName(TextStyle.SHORT, AppLanguage.locale())
             val labelWidth = measure(name, caption)
             if (x >= lastLabelRight + 4f && x + labelWidth <= right + 1f) {
                 text(name, x, g.MONTH_BASELINE, caption, muted)

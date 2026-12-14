@@ -1,5 +1,7 @@
 package io.github.theminionooo.tokenmonitor.data.network
 
+import io.github.theminionooo.tokenmonitor.R
+import io.github.theminionooo.tokenmonitor.ui.appText
 import io.github.theminionooo.tokenmonitor.BuildConfig
 import io.github.theminionooo.tokenmonitor.data.protocol.HubProtocolParser
 import io.github.theminionooo.tokenmonitor.domain.HubConnection
@@ -52,7 +54,7 @@ internal open class HubApiException(
 ) : Exception(presentation)
 
 /** A GET body over the phone's size cap; optional endpoints treat it like an omitted one. */
-internal class HubResponseTooLargeException : HubApiException(200, "The Hub response is too large for this phone dashboard.")
+internal class HubResponseTooLargeException : HubApiException(200, appText(R.string.ui_r2_response_too_large, "The Hub response is too large for this phone dashboard."))
 
 /** A deliberately small GET-only client for the Token Monitor Hub. */
 internal class HubApiClient(
@@ -82,7 +84,7 @@ internal class HubApiClient(
         val health = get(connection, "/api/health", authenticated = false, connectTimeoutMs = healthBudget.timeoutMs)
         val identity = runCatching { HubProtocolParser.decodeHealth(health) }.getOrNull()
         if (identity?.ok != true || identity.role != "hub") {
-            throw HubApiException(200, "The address is not a Token Monitor Hub.")
+            throw HubApiException(200, appText(R.string.ui_r2_not_a_hub, "The address is not a Token Monitor Hub."))
         }
         // Identity must be verified first. The four independent reads then share
         // a two-request budget and are all complete before publishing a snapshot.
@@ -119,7 +121,7 @@ internal class HubApiClient(
     fun loadWidgetSnapshot(connection: HubConnection, previous: WireHubSnapshot?): WireHubSnapshot {
         val health = get(connection, "/api/health", authenticated = false)
         val identity = HubProtocolParser.decodeHealth(health)
-        if (!identity.ok || identity.role != "hub") throw HubApiException(200, "The address is not a Token Monitor Hub.")
+        if (!identity.ok || identity.role != "hub") throw HubApiException(200, appText(R.string.ui_r2_not_a_hub, "The address is not a Token Monitor Hub."))
         return WireHubSnapshot(health, get(connection, "/api/stats"), previous?.devices,
             getOptional(connection, "/api/history"), previous?.subscriptions, System.currentTimeMillis())
     }
@@ -259,9 +261,9 @@ internal class HubApiClient(
     }
 
     private fun responseException(http: HttpURLConnection): HubApiException = when (http.responseCode) {
-        401 -> HubApiException(401, "The Hub rejected the secret. Check the connection settings.")
-        404 -> HubApiException(404, "This Hub endpoint is not available. Update the desktop Token Monitor Hub.")
-        else -> HubApiException(http.responseCode, "The Hub returned HTTP ${http.responseCode}. Try again when it is online.")
+        401 -> HubApiException(401, appText(R.string.ui_r2_secret_rejected, "The Hub rejected the secret. Check the connection settings."))
+        404 -> HubApiException(404, appText(R.string.ui_r2_endpoint_unavailable, "This Hub endpoint is not available. Update the desktop Token Monitor Hub."))
+        else -> HubApiException(http.responseCode, appText(R.string.ui_r2_hub_returned_http, "The Hub returned HTTP %1\$s. Try again when it is online.", http.responseCode))
     }
 
     private suspend fun readEvents(reader: BufferedReader, session: SseSession, onEvent: suspend (HubStreamEvent) -> Unit) {
@@ -281,7 +283,7 @@ internal class HubApiClient(
             } else if (line.startsWith("data:")) {
                 val payload = line.removePrefix("data:").trimStart()
                 if (data.length + payload.length + (if (data.isEmpty()) 0 else 1) > maxSseEventChars) {
-                    throw HubApiException(200, "The Hub stream event is too large for this phone dashboard.")
+                    throw HubApiException(200, appText(R.string.ui_r2_stream_event_too_large, "The Hub stream event is too large for this phone dashboard."))
                 }
                 if (data.isNotEmpty()) data.append('\n')
                 data.append(payload)
@@ -298,7 +300,7 @@ internal class HubApiClient(
                 '\r'.code -> Unit
                 else -> {
                     if (line.length >= maxSseLineChars) {
-                        throw HubApiException(200, "The Hub stream line is too large for this phone dashboard.")
+                        throw HubApiException(200, appText(R.string.ui_r2_stream_line_too_large, "The Hub stream line is too large for this phone dashboard."))
                     }
                     line.append(character.toChar())
                 }

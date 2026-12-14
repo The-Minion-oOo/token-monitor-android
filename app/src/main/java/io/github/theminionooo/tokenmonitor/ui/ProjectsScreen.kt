@@ -323,14 +323,14 @@ internal fun SessionUsageRow(session: SessionUsage, title: String, meta: String,
             Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 if (session.projectLabel.isNotBlank()) DetailLine(appText(R.string.ui_project_f6f4d, "Project"), session.projectLabel)
                 if (session.startedAt.isNotBlank()) DetailLine(appText(R.string.ui_started_faa9e, "Started"), session.startedAt.shortTime())
-                if (session.modelNames.isNotEmpty()) DetailLine("Models", session.modelNames.map(LocalModelNames.current::name).distinct().joinToString())
+                if (session.modelNames.isNotEmpty()) DetailLine(displayLabel("Models"), session.modelNames.map(LocalModelNames.current::name).distinct().joinToString())
                 DetailLine(appText(R.string.ui_session_f7f19, "Session"), session.id)
                 if (session.dotsObservedOnly) Text(
                     appText(R.string.ui_dots_usage_covers_observations_while_the_desktop_was_91afa, "Dots usage covers observations while the desktop was connected, not complete history."),
                     color = Muted, style = MaterialTheme.typography.labelSmall,
                 )
                 Text(
-                    "Prompt and reply text stays on the desktop and is not synchronized by the v${BuildConfig.UPSTREAM_VERSION} Hub.",
+                    appText(R.string.ui_r2_prompt_text_stays_on_desktop, "Prompt and reply text stays on the desktop and is not synchronized by the v%1\$s Hub.", BuildConfig.UPSTREAM_VERSION),
                     color = Muted,
                     style = MaterialTheme.typography.labelSmall,
                     modifier = Modifier.padding(start = 20.dp, top = 2.dp),

@@ -251,8 +251,8 @@ class UsageWidgetProvider : AppWidgetProvider() {
             if (frame.changed) views.setDisplayedChild(R.id.widget_counter, frame.child)
 
             val date = snapshotDate(snapshot)
-            val shortDate = date?.format(DateTimeFormatter.ofPattern("MMM d", AppLanguage.locale()))?.uppercase(AppLanguage.locale()) ?: "TODAY"
-            val longDate = date?.format(DateTimeFormatter.ofPattern("EEE, MMM d", AppLanguage.locale()))?.uppercase(AppLanguage.locale()) ?: "TODAY"
+            val shortDate = date?.format(DateTimeFormatter.ofPattern("MMM d", AppLanguage.locale()))?.uppercase(AppLanguage.locale()) ?: appText(R.string.widget_today, "TODAY")
+            val longDate = date?.format(DateTimeFormatter.ofPattern("EEE, MMM d", AppLanguage.locale()))?.uppercase(AppLanguage.locale()) ?: appText(R.string.widget_today, "TODAY")
             if (narrow) views.setTextViewText(R.id.widget_date, shortDate)
             val history = usageHistory(snapshot)
             val today = history.firstOrNull { it.label.take(10) == date?.toString() }
@@ -301,7 +301,7 @@ class UsageWidgetProvider : AppWidgetProvider() {
                 status == "SAVED" -> if (size.width < 300) displayLabel("SAVED") else appText(R.string.ui_saved_1_s_bb2d3, "SAVED · %1\$s", savedAt)
                 else -> displayLabel(status)
             })
-            views.setContentDescription(R.id.widget_status, status.lowercase(AppLanguage.locale()).replaceFirstChar { it.titlecase(AppLanguage.locale()) })
+            views.setContentDescription(R.id.widget_status, displayLabel(status).lowercase(AppLanguage.locale()).replaceFirstChar { it.titlecase(AppLanguage.locale()) })
             views.setTextColor(R.id.widget_status, if (enabled && session.connected) accent else muted)
             val updated = appText(R.string.ui_updated_1_s_62d23, "Updated %1\$s", stamp.format(Instant.ofEpochMilli(snapshot.capturedAt)))
             val detail = updated + when {

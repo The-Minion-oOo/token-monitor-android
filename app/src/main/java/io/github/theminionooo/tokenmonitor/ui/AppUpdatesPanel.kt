@@ -54,11 +54,11 @@ internal fun AppUpdatesPanel(onOpenReleasePage: () -> Unit) {
 
     LaunchedEffect(Unit) { check() }
 
-    StatusLine("Installed", "${BuildConfig.VERSION_NAME} r${BuildConfig.VERSION_CODE % 1000}")
+    StatusLine(appText(R.string.ui_r2_installed, "Installed"), "${BuildConfig.VERSION_NAME} r${BuildConfig.VERSION_CODE % 1000}")
     StatusLine(appText(R.string.ui_source_6da13, "Source"), "GitHub Releases")
     when (val current = result) {
         is UpdateCheck.Current -> Text(
-            "No newer published update. Latest release: ${current.latestTag.removePrefix("android-")}.",
+            appText(R.string.ui_r2_no_newer_update, "No newer published update. Latest release: %1\$s.", current.latestTag.removePrefix("android-")),
             color = Muted,
             style = MaterialTheme.typography.bodySmall,
         )

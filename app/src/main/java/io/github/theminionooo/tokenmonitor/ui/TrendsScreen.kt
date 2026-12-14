@@ -48,8 +48,17 @@ import kotlin.math.max
 private enum class TrendGroup { Tool, Model }
 private enum class TrendStyle { Bars, KLine }
 private enum class DashboardTab { Overview, Trends }
-private enum class TrendRange(val label: String, val days: Int?) {
-    Seven(appText(R.string.ui_7_days_ba6e9, "7 DAYS"), 7), Thirty(appText(R.string.ui_30_days_f1f09, "30 DAYS"), 30), Ninety(appText(R.string.ui_90_days_52ad3, "90 DAYS"), 90), Year(appText(R.string.ui_1_year_e8895, "1 YEAR"), 365), All(appText(R.string.ui_all_6b428, "ALL"), null)
+private enum class TrendRange(val days: Int?) {
+    Seven(7), Thirty(30), Ninety(90), Year(365), All(null);
+
+    // Read on each use, so a language switch relabels the chips.
+    val label: String get() = when (this) {
+        Seven -> appText(R.string.ui_7_days_ba6e9, "7 DAYS")
+        Thirty -> appText(R.string.ui_30_days_f1f09, "30 DAYS")
+        Ninety -> appText(R.string.ui_90_days_52ad3, "90 DAYS")
+        Year -> appText(R.string.ui_1_year_e8895, "1 YEAR")
+        All -> appText(R.string.ui_all_6b428, "ALL")
+    }
 }
 
 /** [history] is the Hub's daily history, built once per snapshot by the caller and shared by every panel here. */

@@ -2,6 +2,8 @@ package io.github.theminionooo.tokenmonitor.data
 
 // Source origin: tm-android-1fe514ceeabd3cccd77ffd1f
 
+import io.github.theminionooo.tokenmonitor.R
+import io.github.theminionooo.tokenmonitor.ui.appText
 import android.content.Context
 import android.os.SystemClock
 import io.github.theminionooo.tokenmonitor.data.network.BackoffPolicy
@@ -155,7 +157,7 @@ internal fun decodeStatsUpdate(
         decodedHistory = bodies.history(wire.history), decodedSubscriptions = bodies.subscriptions(wire.subscriptions),
         decodedStats = decodedStats,
     )
-    if (!decoded.health.ok || decoded.health.role != "hub") throw HubApiException(200, "The address is not a Token Monitor Hub.")
+    if (!decoded.health.ok || decoded.health.role != "hub") throw HubApiException(200, appText(R.string.ui_r2_not_a_hub, "The address is not a Token Monitor Hub."))
     val updated = decoded.copy(stats = retainDeviceHistory(decoded.stats, previousDevices))
     return previousSnapshot?.let { reuseSnapshotData(it, updated) } ?: updated
 }
@@ -409,7 +411,7 @@ internal class HubRepository(
         val fallback = if (rawFallbackUrl.isBlank()) null else {
             when (val result = HubAddressValidator.validate(rawFallbackUrl, secret, true)) {
                 is HubAddressValidation.Allowed -> result.connection.baseUrl
-                is HubAddressValidation.Rejected -> return "Home Wi-Fi address: ${result.reason}"
+                is HubAddressValidation.Rejected -> return appText(R.string.ui_r2_home_wifi_address_reason, "Home Wi-Fi address: %1\$s", result.reason)
             }
         }
         val candidate = primary.copy(fallbackUrl = fallback?.takeIf { it != primary.baseUrl })
@@ -439,9 +441,9 @@ internal class HubRepository(
                 EndpointFailover.run(routes) { api.loadSnapshot(candidate.copy(baseUrl = it)) }
             }
             coroutineContext.ensureActive()
-            if (generation != token) return "Connection check cancelled. Try again."
+            if (generation != token) return appText(R.string.ui_r2_connection_check_cancelled, "Connection check cancelled. Try again.")
             val snapshot = withContext(Dispatchers.IO) { parse(wire) }
-            if (generation != token) return "Connection check cancelled. Try again."
+            if (generation != token) return appText(R.string.ui_r2_connection_check_cancelled, "Connection check cancelled. Try again.")
             val changedHub = connection?.let { it.baseUrl != candidate.baseUrl || it.secret != candidate.secret } != false
             val saved = connectionStore.save(candidate, resetAliases = changedHub, addedName = addedName, newCacheIdentity = changedHub)
             if (saved.activeId != savedProfiles.activeId) {
@@ -456,7 +458,7 @@ internal class HubRepository(
             null
         } catch (cancelled: CancellationException) { throw cancelled }
         catch (error: HubApiException) { error.presentation }
-        catch (error: Exception) { hubTlsMessage(error) ?: "The Hub could not be verified. Check the address and try again." }
+        catch (error: Exception) { hubTlsMessage(error) ?: appText(R.string.ui_r2_hub_not_verified, "The Hub could not be verified. Check the address and try again.") }
         finally { api.close(); if (activeApi === api) activeApi = null }
     }
 
@@ -736,7 +738,7 @@ internal class HubRepository(
 
     private fun parse(wire: WireHubSnapshot, cached: Boolean = false): HubSnapshot = HubProtocolParser.decodeSnapshot(
         wire.health, wire.resolvedStats, wire.devices, wire.history, wire.subscriptions, wire.capturedAt, cached,
-    ).also { if (!it.health.ok || it.health.role != "hub") throw HubApiException(200, "The address is not a Token Monitor Hub.") }
+    ).also { if (!it.health.ok || it.health.role != "hub") throw HubApiException(200, appText(R.string.ui_r2_not_a_hub, "The address is not a Token Monitor Hub.")) }
 
     private fun needsLocalPermission(): Boolean = connection?.let {
         LocalNetworkAccess.needed(it) && !LocalNetworkAccess.granted(appContext)

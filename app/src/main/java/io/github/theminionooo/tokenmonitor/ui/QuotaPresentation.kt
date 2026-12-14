@@ -109,10 +109,10 @@ internal fun limitWindowTitle(account: LimitAccount, window: LimitWindow): Strin
 internal fun alibabaRegionLabel(account: LimitAccount): String? {
     if (account.provider != "alibaba") return null
     return when (account.region) {
-        "cn" -> "Bailian Team"
-        "cn-personal" -> "Bailian Personal"
-        "intl" -> "Model Studio Team"
-        "intl-personal" -> "Model Studio Personal"
+        "cn" -> appText(R.string.ui_r2_plan_team, "%1\$s Team", "Bailian")
+        "cn-personal" -> appText(R.string.ui_r2_plan_personal, "%1\$s Personal", "Bailian")
+        "intl" -> appText(R.string.ui_r2_plan_team, "%1\$s Team", "Model Studio")
+        "intl-personal" -> appText(R.string.ui_r2_plan_personal, "%1\$s Personal", "Model Studio")
         else -> null
     }
 }
@@ -135,11 +135,12 @@ internal fun limitAttention(snapshot: HubSnapshot, now: Long): List<String> = sn
     if (updated == null || snapshot.fromCache || snapshot.stale || account.hasUnavailableAntigravityCliQuota() ||
         updated > now + 60_000L || now - updated > staleAfter
     ) {
-        listOf(QuotaNote("$provider: ${if (updated == null) "freshness unavailable" else "saved quota; refresh to confirm"}", 3))
+        listOf(QuotaNote(if (updated == null) appText(R.string.ui_r2_freshness_unavailable, "%1\$s: freshness unavailable", provider)
+            else appText(R.string.ui_r2_saved_quota_refresh, "%1\$s: saved quota; refresh to confirm", provider), 3))
     } else account.windows.mapNotNull { window ->
         val remaining = quotaRemainingPercent(window)
         val reset = runCatching { Instant.parse(window.resetsAt).toEpochMilli() }.getOrNull()
-        val label = window.label.ifBlank { window.kind }
+        val label = localizedWindowLabel(window.label.ifBlank { window.kind })
         when {
             reset != null && reset <= now -> QuotaNote(appText(R.string.ui_1_s_2_s_3_s_awaiting_updated_quota_3e4e5, "%1\$s %2\$s: %3\$s; awaiting updated quota", provider, label, formatBoundary(window.resetsAt, window.boundaryKind, now)), 1, boundary = reset)
             remaining != null && (quotaPercentLeft(window) ?: 100) <= 20 -> QuotaNote(appText(R.string.ui_1_s_2_s_3_s_left_003dd, "%1\$s %2\$s: %3\$s%% left", provider, label, quotaPercentLeft(window)), 0, remaining)

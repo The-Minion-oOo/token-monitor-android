@@ -19,6 +19,8 @@ internal fun displayLabel(key: String): String = when (key) {
     "MONTH" -> appText(R.string.label_month, "MONTH")
     "WEEK" -> appText(R.string.label_week, "WEEK")
     "TOTAL" -> appText(R.string.label_total, "TOTAL")
+    "7 DAYS" -> appText(R.string.ui_7_days_ba6e9, "7 DAYS")
+    "30 DAYS" -> appText(R.string.ui_30_days_f1f09, "30 DAYS")
     "Today" -> appText(R.string.label_today, "Today")
     "This month" -> appText(R.string.label_this_month, "This month")
     "This week" -> appText(R.string.label_this_week, "This week")
@@ -40,6 +42,7 @@ internal fun displayLabel(key: String): String = when (key) {
     "Internet (HTTPS)" -> appText(R.string.label_internet_https, "Internet (HTTPS)")
     "Private network" -> appText(R.string.label_private_network, "Private network")
     "Tailscale" -> appText(R.string.label_tailscale, "Tailscale")
+    "Hub" -> appText(R.string.ui_polish_section_hub, "Hub")
     "LIVE" -> appText(R.string.label_live, "LIVE")
     "CONNECTING" -> appText(R.string.label_connecting, "CONNECTING")
     "UPDATING" -> appText(R.string.label_updating, "UPDATING")
@@ -48,4 +51,11 @@ internal fun displayLabel(key: String): String = when (key) {
     "OFFLINE" -> appText(R.string.label_offline, "OFFLINE")
     "NO DATA" -> appText(R.string.label_no_data, "NO DATA")
     else -> key
+}
+
+/** Theme chip and summary names: Default and Custom are words, Obsidian and Porcelain are names and stay. */
+internal fun themeLabel(id: String): String = when (id) {
+    "default" -> appText(R.string.ui_r2_theme_default, "Default")
+    "custom" -> appText(R.string.ui_r2_theme_custom, "Custom")
+    else -> id.replaceFirstChar { it.titlecase(java.util.Locale.US) }
 }

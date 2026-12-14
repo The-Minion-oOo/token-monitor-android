@@ -97,7 +97,13 @@ internal fun DashboardContent(
     }
     val listState = rememberSaveable(destination, modelFilter, saver = LazyListState.Saver) { LazyListState() }
     // Once the big total scrolls off, the header carries a small copy of it.
-    val totalScrolledAway by remember(listState) { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
+    val totalScrolledAway by remember(listState) {
+        derivedStateOf {
+            // Most of the big number is out of sight; a short list can stop with a sliver of it still on screen.
+            val first = listState.layoutInfo.visibleItemsInfo.firstOrNull()
+            listState.firstVisibleItemIndex > 0 || (first != null && first.index == 0 && listState.firstVisibleItemScrollOffset > first.size * 0.6f)
+        }
+    }
     val shownUsage = if (spending != null) modelUsage else usage
     val shownCost = if (spending != null) spending.costUsd else usage.costUsd
     val headerTotal = if (totalScrolledAway) HeaderTotal(shownUsage.totalTokens,

@@ -1,5 +1,6 @@
 package io.github.theminionooo.tokenmonitor.ui
 
+import io.github.theminionooo.tokenmonitor.R
 import io.github.theminionooo.tokenmonitor.domain.ModelNames
 
 import io.github.theminionooo.tokenmonitor.domain.SessionUsage
@@ -217,8 +218,8 @@ internal fun sessionRowActivity(row: SessionRow, now: Long, observationGraceMs: 
 
 /** The row's name and meta line, matching the desktop's group labels. */
 internal fun sessionRowPresentation(row: SessionRow, showTitles: Boolean = true, names: ModelNames = ModelNames()): SessionRowLabels = when (row.kind) {
-    SessionGroupKind.AutoReview -> SessionRowLabels("Codex Auto Review", "${row.members.size} background runs")
-    SessionGroupKind.GrokBot -> SessionRowLabels("Grok Bot", "${row.members.size} activity records")
+    SessionGroupKind.AutoReview -> SessionRowLabels("Codex Auto Review", appText(R.string.ui_r2_background_runs, "%1\$s background runs", row.members.size))
+    SessionGroupKind.GrokBot -> SessionRowLabels("Grok Bot", appText(R.string.ui_1_s_activity_records_2cade, "%1\$s activity records", row.members.size))
     SessionGroupKind.Conversation -> {
         val latest = row.sessions.maxByOrNull(::sessionSortTime) ?: row.display
         val models = names.fold(row.modelTokens, Long::plus)
@@ -232,12 +233,12 @@ internal fun sessionRowPresentation(row: SessionRow, showTitles: Boolean = true,
             lastUsedAt = latest.lastUsedAt.ifBlank { latest.startedAt },
             messageCount = 0,
         ), showTitles, useProjectFallback = true)
-        val count = row.subagentCount.takeIf { it > 0 }?.let { if (it == 1) "1 subagent" else "$it subagents" }
+        val count = row.subagentCount.takeIf { it > 0 }?.let { if (it == 1) appText(R.string.ui_1_subagent_cdb57, "1 subagent") else appText(R.string.ui_1_s_subagents_74d31, "%1\$s subagents", it) }
         // The count leads, so a narrow row shortens the project rather than hiding how many subagents ran.
-        val messages = row.usageMetrics.messageCount.takeIf { it > 0 }?.let { "$it messages" }
-        labels.copy(meta = listOfNotNull(count, "Subagent".takeIf { row.subagent }, labels.meta, messages).joinToString(" · "))
+        val messages = row.usageMetrics.messageCount.takeIf { it > 0 }?.let { appText(R.string.ui_1_s_messages_d4b92, "%1\$s messages", it) }
+        labels.copy(meta = listOfNotNull(count, appText(R.string.ui_subagent_b639a, "Subagent").takeIf { row.subagent }, labels.meta, messages).joinToString(" · "))
     }
     null -> sessionRowLabels(row.display, showTitles, names, useProjectFallback = true).let { labels ->
-        if (row.subagent) labels.copy(meta = "Subagent · ${labels.meta}") else labels
+        if (row.subagent) labels.copy(meta = "${appText(R.string.ui_subagent_b639a, "Subagent")} · ${labels.meta}") else labels
     }
 }

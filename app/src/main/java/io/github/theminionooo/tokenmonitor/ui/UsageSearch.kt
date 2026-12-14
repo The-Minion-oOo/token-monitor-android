@@ -1,10 +1,10 @@
 package io.github.theminionooo.tokenmonitor.ui
 
+import io.github.theminionooo.tokenmonitor.R
 import io.github.theminionooo.tokenmonitor.domain.ModelNames
 
 import io.github.theminionooo.tokenmonitor.domain.ProjectUsage
 import io.github.theminionooo.tokenmonitor.domain.SessionUsage
-import java.util.Locale
 
 internal fun SessionUsage.matchesSearch(query: String, showTitles: Boolean, names: ModelNames = ModelNames()): Boolean {
     val text = query.trim()
@@ -22,11 +22,13 @@ internal fun ProjectUsage.matchesSearch(query: String): Boolean {
 }
 
 internal fun usageListEmptyMessage(sessions: Boolean, period: DashboardPeriod, searching: Boolean): String {
-    val kind = if (sessions) "sessions" else "projects"
+    val periodName = period.label.lowercase(AppLanguage.locale())
     return when {
-        period.statsKey == null -> "The Hub reports $kind for Day, Month, and Total only."
-        searching -> "No $kind match this search."
-        sessions -> "No session detail is available for ${period.label.lowercase(Locale.US)}."
-        else -> "No project attribution is available for ${period.label.lowercase(Locale.US)}."
+        period.statsKey == null && sessions -> appText(R.string.ui_r2_sessions_day_month_total_only, "The Hub reports sessions for Day, Month, and Total only.")
+        period.statsKey == null -> appText(R.string.ui_r2_projects_day_month_total_only, "The Hub reports projects for Day, Month, and Total only.")
+        searching && sessions -> appText(R.string.ui_r2_no_sessions_match_search, "No sessions match this search.")
+        searching -> appText(R.string.ui_r2_no_projects_match_search, "No projects match this search.")
+        sessions -> appText(R.string.ui_r2_no_session_detail_for_period, "No session detail is available for %1\$s.", periodName)
+        else -> appText(R.string.ui_r2_no_project_attribution_for_period, "No project attribution is available for %1\$s.", periodName)
     }
 }

@@ -26,13 +26,16 @@ internal fun LiveRatePanel(snapshot: HubSnapshot, options: DisplayOptions, activ
         }
     }
     val burn = options.liveRateMode == LiveRateMode.Burn
-    val unit = if (burn) "tokens/min" else "tok/s"
+    val withUnit = { rate: Double ->
+        if (burn) appText(R.string.ui_r2_tokens_per_minute, "%1\$s tokens/min", formatLiveRate(rate))
+        else appText(R.string.ui_1_s_tok_s_59360, "%1\$s tok/s", formatLiveRate(rate))
+    }
     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Text(if (burn) appText(R.string.ui_recent_token_burn_056aa, "RECENT TOKEN BURN") else appText(R.string.ui_recent_output_speed_1289e, "RECENT OUTPUT SPEED"), color = Muted, style = MaterialTheme.typography.labelMedium)
         val value = reading?.let { if (burn) it.tokensPerMinute else it.outputPerSecond }
-        Text(value?.let { "${formatLiveRate(it)} $unit" } ?: appText(R.string.ui_waiting_for_matched_live_samples_9d2e5, "Waiting for matched live samples"), color = Ink, style = MaterialTheme.typography.bodySmall)
+        Text(value?.let(withUnit) ?: appText(R.string.ui_waiting_for_matched_live_samples_9d2e5, "Waiting for matched live samples"), color = Ink, style = MaterialTheme.typography.bodySmall)
         if (options.showLiveRateModels) reading?.models?.filter { it.model.isNotBlank() }?.sortedByDescending { if (burn) it.tokensPerMinute else it.outputPerSecond }?.take(5)?.forEach { rate ->
-            Text("${rate.model.displayName()}: ${formatLiveRate(if (burn) rate.tokensPerMinute else rate.outputPerSecond)} $unit", color = Muted, style = MaterialTheme.typography.labelSmall)
+            Text("${rate.model.displayName()}: ${withUnit(if (burn) rate.tokensPerMinute else rate.outputPerSecond)}", color = Muted, style = MaterialTheme.typography.labelSmall)
         }
     }
 }

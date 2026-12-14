@@ -45,4 +45,27 @@
     <string name="label_left">left</string>
     <string name="label_next_renewal">Next renewal</string>
     <string name="label_coverage_ends">Coverage ends</string>
+    <string name="ui_r2_theme_custom">Custom</string>
+    <string name="ui_r2_theme_default">Default</string>
+    <string name="ui_r2_window_5_hour">5-hour</string>
+    <string name="ui_r2_window_5h">5h</string>
+    <string name="ui_r2_window_additional_balance">Additional balance</string>
+    <string name="ui_r2_window_balance">Balance</string>
+    <string name="ui_r2_window_billing">Billing</string>
+    <string name="ui_r2_window_credit">Credit</string>
+    <string name="ui_r2_window_credit_balance">Credit balance</string>
+    <string name="ui_r2_window_credits">Credits</string>
+    <string name="ui_r2_window_daily">Daily</string>
+    <string name="ui_r2_window_included_credits">Included credits</string>
+    <string name="ui_r2_window_included_usage">Included usage</string>
+    <string name="ui_r2_window_key_limit">Key limit</string>
+    <string name="ui_r2_window_limit">Limit</string>
+    <string name="ui_r2_window_monthly_credits_used">Monthly credits used</string>
+    <string name="ui_r2_window_premium">Premium</string>
+    <string name="ui_r2_window_prepaid_balance">Prepaid balance</string>
+    <string name="ui_r2_window_rolling">Rolling</string>
+    <string name="ui_r2_window_standard">Standard</string>
+    <string name="ui_r2_window_team_credits">Team credits</string>
+    <string name="ui_r2_window_top_up">Top-up</string>
+    <string name="ui_r2_window_weekly">Weekly</string>
 </resources>
