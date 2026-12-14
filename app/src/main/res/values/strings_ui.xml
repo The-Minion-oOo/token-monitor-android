@@ -579,4 +579,10 @@
     <string name="ui_polish_font_system">SYSTEM</string>
     <string name="ui_polish_font_jetbrains">JETBRAINS MONO</string>
     <string name="ui_polish_font_description">System uses your phone\'s own monospace. JetBrains Mono is the font the widgets use, so the app and widgets match on every phone.</string>
+    <string name="ui_reconnecting_saved_data">Reconnecting · saved data</string>
+    <string name="ui_internet_access_off">Internet Hub access is off. Use Tailscale or update the connection settings.</string>
+    <string name="ui_about_quota">About these numbers</string>
+    <string name="ui_all_windows_healthy">All windows healthy</string>
+    <string name="ui_comparison_current">Last %1$s days</string>
+    <string name="ui_comparison_previous">Previous %1$s</string>
 </resources>

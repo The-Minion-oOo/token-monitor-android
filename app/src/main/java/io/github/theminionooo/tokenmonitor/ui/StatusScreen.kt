@@ -61,7 +61,7 @@ internal fun LazyListScope.statusItems(
         val ordered = list.sortedBy { when (it.health) { ServiceHealth.Outage -> 0; ServiceHealth.Degraded -> 1; else -> 2 } }
         item(key = "status-summary") { ServiceStatusSummary(list, serviceStatus.snapshot.checkedAt) }
         items(ordered, key = { it.id }) { provider ->
-            ServiceStatusRow(provider, onOpenServicePage)
+            ServiceStatusRow(provider, onOpenServicePage, summaryCheckedAt = serviceStatus.snapshot.checkedAt)
         }
     }
 }
@@ -96,7 +96,7 @@ private fun healthLabel(health: ServiceHealth): String = when (health) {
 }
 
 @Composable
-internal fun ServiceStatusRow(provider: ServiceProviderStatus, onOpenServicePage: (String) -> Unit) {
+internal fun ServiceStatusRow(provider: ServiceProviderStatus, onOpenServicePage: (String) -> Unit, summaryCheckedAt: Long = 0L) {
     val tone = when (provider.health) {
         ServiceHealth.Ok -> Success
         ServiceHealth.Degraded -> Yellow
@@ -114,7 +114,10 @@ internal fun ServiceStatusRow(provider: ServiceProviderStatus, onOpenServicePage
         if (provider.incidentCount > 0) add(appText(R.string.ui_1_s_incident_2_s_074aa, "Incidents: %1\$s", provider.incidentCount, if (provider.incidentCount == 1) "" else "s"))
         if (provider.maintenanceCount > 0) add(appText(R.string.ui_1_s_maintenance_2c3be, "%1\$s maintenance", provider.maintenanceCount))
         if (isEmpty() && provider.health == ServiceHealth.Ok) add(appText(R.string.ui_no_ongoing_issues_d7bd9, "No ongoing issues"))
-        add(formatRelativeAge(provider.checkedAt, LocalNow.current))
+        // The summary already says when the list was updated; a row names its own time only when it differs.
+        val now = LocalNow.current
+        val age = formatRelativeAge(provider.checkedAt, now)
+        if (summaryCheckedAt <= 0 || age != formatRelativeAge(summaryCheckedAt, now)) add(age)
     }.joinToString(" · ")
     Column(
         modifier = Modifier.fillMaxWidth().clickable { onOpenServicePage(provider.pageUrl) }.padding(bottom = 11.dp),

@@ -63,7 +63,7 @@ internal fun LazyListScope.trendItems(snapshot: HubSnapshot, history: List<Histo
         val months = snapshot.history.monthly.takeLast(12).reversed()
         val keys = uniqueKeys(months) { it.label }
         itemsIndexed(months, key = { index, _ -> keys[index] }) { _, point ->
-            DesktopDetailRow(point.label, "", formatTokens(point.tokens), displayUsageCost(point.costUsd, point.unpricedTokens), Blue)
+            DesktopDetailRow(monthLabel(point.label), "", formatTokens(point.tokens), displayUsageCost(point.costUsd, point.unpricedTokens), Blue)
         }
     }
 }

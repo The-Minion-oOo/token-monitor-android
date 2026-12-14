@@ -325,7 +325,7 @@ private fun TrendDayRow(
                 .padding(horizontal = 4.dp, vertical = 6.dp),
         ) {
             day.selected?.let { picked ->
-                Text(picked.date.format(dayFormat), color = Ink, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                Text(picked.date.format(monthDayFormat), color = Ink, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, maxLines = 1)
                 if (isToday) {
                     Spacer(Modifier.width(5.dp))
                     Text(appText(R.string.label_today, "Today"), color = Accent, style = MaterialTheme.typography.labelSmall, maxLines = 1,

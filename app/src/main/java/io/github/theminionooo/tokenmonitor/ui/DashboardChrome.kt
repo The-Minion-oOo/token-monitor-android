@@ -1,5 +1,17 @@
 package io.github.theminionooo.tokenmonitor.ui
 
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.withStyle
 import android.provider.Settings
 import io.github.theminionooo.tokenmonitor.R
 import androidx.compose.foundation.BorderStroke
@@ -49,6 +61,9 @@ import io.github.theminionooo.tokenmonitor.data.storage.DisplayOptions
 /*
  * The desktop-style header, period tabs, footer, and view switcher around the dashboard.
  */
+/** The period total the header shows once the list's big total has scrolled off. */
+internal data class HeaderTotal(val tokens: Long, val cost: String)
+
 @Composable
 internal fun DesktopHeader(
     state: HubRepositoryState,
@@ -57,6 +72,7 @@ internal fun DesktopHeader(
     period: DashboardPeriod,
     onPeriodChange: (DashboardPeriod) -> Unit,
     onGoHome: () -> Unit,
+    total: HeaderTotal? = null,
 ) {
     Row(
         modifier = Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 14.dp, vertical = 10.dp),
@@ -70,6 +86,28 @@ internal fun DesktopHeader(
                     Spacer(Modifier.width(6.dp))
                     StatusDot(if (state.streamActive) Success else if (state.snapshot?.stale == true) Orange else Muted, size = 5.dp)
                 }
+                // The scrolled-off total, full when it fits and short ("3.47M") when it doesn't.
+                var lastTotal by remember { mutableStateOf(total) }
+                if (total != null) lastTotal = total
+                AnimatedVisibility(
+                    visible = !settingsOpen && total != null,
+                    enter = fadeIn(tween(if (LocalInteractionMotion.current) 160 else 0)),
+                    exit = fadeOut(tween(if (LocalInteractionMotion.current) 120 else 0)),
+                    modifier = Modifier.weight(1f, fill = false),
+                ) {
+                    lastTotal?.let { shown ->
+                        var short by remember(shown.tokens) { mutableStateOf(false) }
+                        Text(
+                            buildAnnotatedString {
+                                withStyle(SpanStyle(color = Ink, fontWeight = FontWeight.SemiBold)) { append(if (short) formatCompactTokens(shown.tokens) else formatTokens(shown.tokens)) }
+                                withStyle(SpanStyle(color = Muted, fontSize = MaterialTheme.typography.labelSmall.fontSize)) { append("  ·  ${shown.cost}") }
+                            },
+                            style = MaterialTheme.typography.titleSmall, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(start = 10.dp),
+                            onTextLayout = { if (!short && it.hasVisualOverflow) short = true },
+                        )
+                    }
+                }
             }
             state.profiles.firstOrNull { it.id == state.activeProfileId && it.name.isNotEmpty() }?.let {
                 Text(it.name, color = Ink, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -79,11 +117,14 @@ internal fun DesktopHeader(
                 state.snapshot?.stale == true -> appText(R.string.ui_saved_snapshot_1_s_94588, "Saved snapshot · %1\$s", formatCapturedAt(state.snapshot.capturedAt))
                 // Name the route that is answering, so Tailscale gets a label the way home Wi-Fi does.
                 state.streamActive -> displayLabel(HubAddressValidator.routeLabel(state.activeUrl ?: state.connectionUrl, state.fallbackUrl))
+                // The generic reconnect notice gets a short label that fits; the body no longer repeats it.
+                state.message != null && state.snapshot != null && state.message == hubReconnectingNotice() -> appText(R.string.ui_reconnecting_saved_data, "Reconnecting · saved data")
                 state.message != null -> state.message
                 state.refreshing -> appText(R.string.ui_refreshing_505dd, "Refreshing")
                 else -> null
             }
-            if (status != null) Text(status, color = if (state.snapshot?.stale == true) OrangeText else Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            val warn = state.snapshot?.stale == true || (state.message != null && state.message == hubReconnectingNotice())
+            if (status != null) Text(status, color = if (warn) OrangeText else Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (settingsOpen) {
             IconButton(onClick = onGoHome, modifier = Modifier.size(30.dp)) {
@@ -204,6 +245,28 @@ internal val FooterControlHeight = 44.dp
 
 /** List bottom padding that lets the last row scroll above the floating footer. */
 internal val FooterClearance = FooterControlHeight + 18.dp + 16.dp
+
+/** One dot per view in swipe order, the current one larger and in the accent. */
+@Composable
+internal fun PageDots(count: Int, selected: Int, modifier: Modifier = Modifier) {
+    Row(modifier.clearAndSetSemantics { }, horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        repeat(count) { index ->
+            Box(Modifier.size(if (index == selected) 6.dp else 4.dp).background(if (index == selected) Accent else Muted.copy(alpha = 0.45f), CircleShape))
+        }
+    }
+}
+
+/** The name of the view a swipe leads to, at the edge it comes from. */
+@Composable
+internal fun SwipeHint(label: String, toNext: Boolean, modifier: Modifier = Modifier) {
+    Surface(color = Overlay, border = BorderStroke(1.dp, Line), shape = RoundedCornerShape(8.dp), modifier = modifier.padding(horizontal = 6.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)) {
+            if (!toNext) Icon(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, contentDescription = null, tint = Muted, modifier = Modifier.size(14.dp))
+            Text(label, color = Ink, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+            if (toNext) Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = Muted, modifier = Modifier.size(14.dp))
+        }
+    }
+}
 
 /** Fades the content out under the footer controls, so they float over the list without a bar behind them. */
 @Composable

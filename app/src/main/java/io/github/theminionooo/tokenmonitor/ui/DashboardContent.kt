@@ -1,5 +1,7 @@
 package io.github.theminionooo.tokenmonitor.ui
 
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -66,6 +68,7 @@ internal fun DashboardContent(
     modelFilter: String? = null,
     onClearModelFilter: () -> Unit = {},
     onOpenToolModels: (String) -> Unit = {},
+    onHeaderTotal: (DashboardDestination, HeaderTotal?) -> Unit = { _, _ -> },
 ) {
     val snapshot = state.snapshot
     val showSessionTitles = LocalSessionTitles.current
@@ -93,6 +96,14 @@ internal fun DashboardContent(
         names.usage(rawUsage.modelsForTool(filteredTool))
     }
     val listState = rememberSaveable(destination, modelFilter, saver = LazyListState.Saver) { LazyListState() }
+    // Once the big total scrolls off, the header carries a small copy of it.
+    val totalScrolledAway by remember(listState) { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
+    val shownUsage = if (spending != null) modelUsage else usage
+    val shownCost = if (spending != null) spending.costUsd else usage.costUsd
+    val headerTotal = if (totalScrolledAway) HeaderTotal(shownUsage.totalTokens,
+        if (shownCost != null || shownUsage.unpricedTokens > 0) displayUsageCost(shownCost ?: 0.0, shownUsage.unpricedTokens) else appText(R.string.ui_spending_cost_unavailable, "Cost not reported")) else null
+    LaunchedEffect(destination, headerTotal) { onHeaderTotal(destination, headerTotal) }
+    DisposableEffect(destination) { onDispose { onHeaderTotal(destination, null) } }
     var search by rememberSaveable(destination) { mutableStateOf("") }
     var sessionTool by rememberSaveable(destination) { mutableStateOf("") }
     var sessionSort by rememberSaveable { mutableStateOf(SessionSort.MostTokens) }
@@ -145,7 +156,7 @@ internal fun DashboardContent(
             }
         }
         if (spending != null) item { ToolSpendingPanel(spending) }
-        if (state.message != null && !state.streamActive) item { StatusMessage(state.message, state.snapshot.stale) }
+        if (state.message != null && !state.streamActive && state.message != hubReconnectingNotice()) item { StatusMessage(state.message, state.snapshot.stale) }
         if (destination != DashboardDestination.Home && homeReturnVisible && modelFilter == null) item { BackToHomeRow { onChoose(DashboardDestination.Home) } }
         if (destination == DashboardDestination.Sessions || destination == DashboardDestination.Projects) {
             item { CompactSearchField(search, { search = it }, if (destination == DashboardDestination.Sessions) {
@@ -189,6 +200,7 @@ internal fun DashboardContent(
                 outputs = usage.clientOutputs,
                 unclassified = usage.clientUnclassifiedTokens,
                 onToolSelected = onOpenToolModels,
+                toolModels = usage.clientModels,
                 emptyMessage = appText(R.string.ui_no_tool_activity_is_available_for_this_period_6ac2a, "No tool activity is available for this period."),
                 rankingMetric = displayOptions.rankingMetric,
             )

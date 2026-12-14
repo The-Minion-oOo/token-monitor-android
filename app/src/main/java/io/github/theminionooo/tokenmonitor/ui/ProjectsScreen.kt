@@ -27,6 +27,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -245,16 +246,24 @@ private fun SessionActivityLine(activity: SessionActivityState, meta: String) {
             Spacer(Modifier.width(5.dp))
         }
         val waiting = OrangeText
+        // One line when it fits; otherwise the details break between two parts, never inside one ("18 me…").
+        var twoLines by remember(meta, label) { mutableStateOf(false) }
+        val parts = meta.split(" · ").filter { it.isNotBlank() }
+        val breakAfter = if (twoLines && parts.size > 1) (parts.size + 1) / 2 - 1 else -1
         Text(
             buildAnnotatedString {
                 if (activity == SessionActivityState.Waiting) withStyle(SpanStyle(color = waiting)) { append(label) } else append(label)
-                if (label.isNotBlank() && meta.isNotBlank()) append(" · ")
-                append(meta)
+                if (label.isNotBlank() && meta.isNotBlank()) append(if (twoLines && parts.size <= 1) "\n" else " · ")
+                parts.forEachIndexed { index, part ->
+                    if (index > 0) append(if (index - 1 == breakAfter) "\n" else " · ")
+                    append(part)
+                }
             },
             color = Muted,
             style = MaterialTheme.typography.labelSmall,
-            maxLines = 1,
+            maxLines = if (twoLines) 2 else 1,
             overflow = TextOverflow.Ellipsis,
+            onTextLayout = { if (!twoLines && it.hasVisualOverflow) twoLines = true },
         )
     }
 }

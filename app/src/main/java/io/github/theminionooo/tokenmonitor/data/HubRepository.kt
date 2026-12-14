@@ -467,7 +467,8 @@ internal class HubRepository(
         savedProfiles = connectionStore.save(privateOnly, resetAliases = false)
         stopForegroundWork()
         connection = privateOnly
-        _state.update { it.copy(allowPublicHttps = false, message = "Internet Hub access is off. Use Tailscale or update the connection settings.") }
+        _state.update { it.copy(allowPublicHttps = false, message = io.github.theminionooo.tokenmonitor.ui.appText(io.github.theminionooo.tokenmonitor.R.string.ui_internet_access_off,
+            "Internet Hub access is off. Use Tailscale or update the connection settings.")) }
         reconcileWork()
     }
 
@@ -905,9 +906,7 @@ internal class HubRepository(
         }
     }
 
-    private fun reconnectNotice(): String = reconnectCause
-        ?: io.github.theminionooo.tokenmonitor.ui.appText(io.github.theminionooo.tokenmonitor.R.string.ui_hub_reconnecting,
-            "Hub reconnecting. Showing the last successful snapshot.")
+    private fun reconnectNotice(): String = reconnectCause ?: io.github.theminionooo.tokenmonitor.ui.hubReconnectingNotice()
 
     private fun clearReconnectNotice() {
         reconnectNoticeJob?.cancel()

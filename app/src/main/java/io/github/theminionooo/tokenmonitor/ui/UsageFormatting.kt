@@ -23,6 +23,22 @@ private val clockFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm"
 private val shortDateFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("M/d")
 internal val dayFormat: DateTimeFormatter get() = DateTimeFormatter.ofPattern("EEE, MMM d", AppLanguage.locale())
 
+/** A date pattern in the app language's own order and words ("Sep 7", "9月7日"), from Android's skeletons; plain English order off-device. */
+private fun skeletonFormat(skeleton: String, fallback: String): DateTimeFormatter {
+    val locale = AppLanguage.locale()
+    val pattern = runCatching { android.text.format.DateFormat.getBestDateTimePattern(locale, skeleton) }.getOrNull() ?: fallback
+    return runCatching { DateTimeFormatter.ofPattern(pattern, locale) }.getOrElse { DateTimeFormatter.ofPattern(fallback, locale) }
+}
+internal val monthDayFormat: DateTimeFormatter get() = skeletonFormat("MMMd", "MMM d")
+internal val longDateFormat: DateTimeFormatter get() = skeletonFormat("yMMMd", "MMM d, yyyy")
+internal val monthYearFormat: DateTimeFormatter get() = skeletonFormat("yMMM", "MMM yyyy")
+
+/** "2027-01-01" as "Jan 1, 2027", or the value unchanged when it isn't a date. */
+internal fun longDate(value: String): String = runCatching { LocalDate.parse(value.take(10)).format(longDateFormat) }.getOrDefault(value)
+
+/** A "2026-09" month key as "Sep 2026", or the key unchanged when it isn't one. */
+internal fun monthLabel(value: String): String = runCatching { java.time.YearMonth.parse(value.take(7)).format(monthYearFormat) }.getOrDefault(value)
+
 internal fun formatTokens(tokens: Long): String = wholeNumberFormat.format(tokens)
 
 private val compactUnits = listOf(1_000L to "K", 1_000_000L to "M", 1_000_000_000L to "B")
