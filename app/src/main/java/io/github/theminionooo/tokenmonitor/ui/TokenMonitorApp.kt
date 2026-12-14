@@ -348,7 +348,7 @@ internal fun DashboardScaffold(
         }
         if (!settingsOpen) {
             FloatingFooter(modifier = Modifier.align(Alignment.BottomCenter)) {
-                if (swipeEnabled) PageDots(count = swipeViews.size, selected = swipeIndex, modifier = Modifier.align(Alignment.TopCenter).offset(y = (-7).dp))
+                if (swipeEnabled) PageDots(count = swipeViews.size, selected = swipeIndex, modifier = Modifier.align(Alignment.TopCenter).offset(y = (-14).dp))
                 DesktopFooter(
                     destination = destination,
                     state = state,
