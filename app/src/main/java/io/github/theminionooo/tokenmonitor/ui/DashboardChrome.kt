@@ -249,7 +249,11 @@ internal val FooterClearance = FooterControlHeight + 18.dp + 16.dp
 /** One dot per view in swipe order, the current one larger and in the accent. */
 @Composable
 internal fun PageDots(count: Int, selected: Int, modifier: Modifier = Modifier) {
-    Row(modifier.clearAndSetSemantics { }, horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+    // A small pill of the footer's own colour keeps the dots clean over whatever list text fades out behind them.
+    Row(
+        modifier.clearAndSetSemantics { }.background(LocalPalette.current.gradientBottom.copy(alpha = 0.94f), RoundedCornerShape(50)).padding(horizontal = 7.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically,
+    ) {
         repeat(count) { index ->
             Box(Modifier.size(if (index == selected) 6.dp else 4.dp).background(if (index == selected) Accent else Muted.copy(alpha = 0.45f), CircleShape))
         }
