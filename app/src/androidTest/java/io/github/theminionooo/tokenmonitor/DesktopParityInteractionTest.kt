@@ -57,7 +57,7 @@ class DesktopParityInteractionTest {
         compose.onNodeWithText("Studio").assertIsDisplayed()
         compose.onAllNodesWithText("Show payment details")[0].performClick()
         compose.onNodeWithText("Plan history").assertIsDisplayed()
-        compose.onNodeWithText("Basic · 2026-01-01 – 2026-03-01 · TRY 95.00").assertIsDisplayed()
+        compose.onNodeWithText("Basic · Jan 1, 2026 – Mar 1, 2026 · TRY 95.00").assertIsDisplayed()
 
         val list = compose.onNode(hasScrollToIndexAction())
         list.performScrollToNode(hasText("Show payment details"))
@@ -77,7 +77,7 @@ class DesktopParityInteractionTest {
         compose.onNodeWithText("private@example.com", substring = true).assertDoesNotExist()
         compose.onNodeWithText("Show payment details").performClick()
         compose.onNodeWithText("Synthetic payment note").assertIsDisplayed()
-        compose.onNodeWithText("2026-10-01", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Oct 1, 2026", substring = true).assertIsDisplayed()
     }
 
     @Test fun resetCreditsAndTokenSummaryExpandWithoutChangingQuotaWindows() {
