@@ -788,4 +788,10 @@
     <string name="ui_r2_day_unit">día</string>
     <string name="ui_r2_days_unit">días</string>
     <string name="ui_r2_share_column">Parte</string>
+    <string name="pairing_qr_invalid">Este no es un código QR de emparejamiento del Hub compatible. Pruebe otro código o ingrese los datos abajo.</string>
+    <string name="pairing_qr_review">¿Conectar a este Hub?</string>
+    <string name="pairing_qr_local">Al conectar, permite el acceso a este Hub en su red privada.</string>
+    <string name="pairing_qr_internet">Al conectar, permite el acceso cifrado a este Hub por Internet.</string>
+    <string name="pairing_qr_tailscale">La conexión a este Hub usa Tailscale.</string>
+    <string name="pairing_qr_pick_image">Elegir imagen QR</string>
 </resources>

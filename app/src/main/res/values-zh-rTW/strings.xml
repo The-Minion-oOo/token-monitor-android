@@ -788,4 +788,10 @@
     <string name="ui_r2_day_unit">天</string>
     <string name="ui_r2_days_unit">天</string>
     <string name="ui_r2_share_column">占比</string>
+    <string name="pairing_qr_invalid">這不是支援的 Hub 配對 QR 碼。請嘗試其他 QR 碼，或在下方輸入連線資訊。</string>
+    <string name="pairing_qr_review">連線到此 Hub？</string>
+    <string name="pairing_qr_local">連線後可透過私人網路存取此 Hub。</string>
+    <string name="pairing_qr_internet">連線後可透過網際網路加密存取此 Hub。</string>
+    <string name="pairing_qr_tailscale">連線將使用 Tailscale 存取此 Hub。</string>
+    <string name="pairing_qr_pick_image">選擇 QR 碼圖片</string>
 </resources>

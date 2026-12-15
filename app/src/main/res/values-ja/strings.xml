@@ -788,4 +788,10 @@
     <string name="ui_r2_day_unit">日</string>
     <string name="ui_r2_days_unit">日</string>
     <string name="ui_r2_share_column">割合</string>
+    <string name="pairing_qr_invalid">この Hub ペアリング QR コードには対応していません。別のコードを試すか、下に接続情報を入力してください。</string>
+    <string name="pairing_qr_review">この Hub に接続しますか？</string>
+    <string name="pairing_qr_local">接続するとプライベートネットワーク経由でこの Hub にアクセスできます。</string>
+    <string name="pairing_qr_internet">接続すると、この Hub にインターネット経由で暗号化してアクセスできます。</string>
+    <string name="pairing_qr_tailscale">接続には Tailscale を使用します。</string>
+    <string name="pairing_qr_pick_image">QR 画像を選択</string>
 </resources>
