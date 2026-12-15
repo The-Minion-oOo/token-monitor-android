@@ -147,6 +147,12 @@ phone reaches it:
 
 <p align="center"><a href="docs/PAIRING.md">Pair guide</a> · <a href="docs/INSTALL.md">Installation and updates</a></p>
 
+To pair from a QR, use **Scan QR code** or **Choose QR image** during setup or
+in **Saved Hubs → Add Hub**. Android requests camera access only when you
+choose to scan. The camera runs while the scanner is open in the foreground
+and turns off when it reads a code or you leave. No frames are saved or
+uploaded. You can still choose a QR image without camera access.
+
 ## What it shows
 
 | View | Content |
