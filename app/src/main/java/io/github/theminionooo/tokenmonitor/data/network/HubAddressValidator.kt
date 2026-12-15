@@ -1,5 +1,7 @@
 package io.github.theminionooo.tokenmonitor.data.network
 
+import io.github.theminionooo.tokenmonitor.R
+import io.github.theminionooo.tokenmonitor.ui.appText
 import io.github.theminionooo.tokenmonitor.domain.HubConnection
 import java.net.URI
 
@@ -16,30 +18,30 @@ object HubAddressValidator {
         allowLocalNetwork: Boolean,
         allowPublicHttps: Boolean = false,
     ): HubAddressValidation {
-        if (secret.isBlank()) return HubAddressValidation.Rejected("Enter the Hub secret before connecting.")
+        if (secret.isBlank()) return HubAddressValidation.Rejected(appText(R.string.ui_r2_enter_secret, "Enter the Hub secret before connecting."))
         val uri = try {
             val normalized = normalize(rawUrl)
             val initial = URI(normalized)
             val publicName = !isTailscaleRoute(normalized) && !isLocalAddress(normalized)
             URI(if (allowPublicHttps && publicName && "://" !in rawUrl) normalized.replaceFirst("http://", "https://") else initial.toString())
         } catch (_: Exception) {
-            return HubAddressValidation.Rejected("Enter the address, such as 100.101.102.103.")
+            return HubAddressValidation.Rejected(appText(R.string.ui_r2_enter_address, "Enter the address, such as 100.101.102.103."))
         }
         if (uri.host.isNullOrBlank() && uri.scheme == null) {
-            return HubAddressValidation.Rejected("Enter the address, such as 100.101.102.103.")
+            return HubAddressValidation.Rejected(appText(R.string.ui_r2_enter_address, "Enter the address, such as 100.101.102.103."))
         }
         val scheme = uri.scheme?.lowercase()
         if (scheme !in setOf("http", "https")) {
-            return HubAddressValidation.Rejected("Only http and https Hub URLs are supported.")
+            return HubAddressValidation.Rejected(appText(R.string.ui_r2_only_http_https, "Only http and https Hub URLs are supported."))
         }
         if (uri.host.isNullOrBlank() || uri.userInfo != null || uri.query != null || uri.fragment != null) {
-            return HubAddressValidation.Rejected("Use only a Hub host and optional port; do not include credentials or a path.")
+            return HubAddressValidation.Rejected(appText(R.string.ui_r2_host_and_port_only, "Use only a Hub host and optional port; do not include credentials or a path."))
         }
         if (uri.path !in listOf("", "/")) {
-            return HubAddressValidation.Rejected("Use the Hub base address, without an API path.")
+            return HubAddressValidation.Rejected(appText(R.string.ui_r2_base_address_only, "Use the Hub base address, without an API path."))
         }
         if (uri.port !in -1..65535 || uri.port == 0) {
-            return HubAddressValidation.Rejected("Use a valid Hub port.")
+            return HubAddressValidation.Rejected(appText(R.string.ui_r2_valid_port, "Use a valid Hub port."))
         }
 
         val host = uri.host.lowercase().removePrefix("[").removeSuffix("]").removeSuffix(".")
@@ -47,12 +49,12 @@ object HubAddressValidator {
         val local = isPrivateIpv4(host) || host.endsWith(".local")
         val internet = !tailscale && !local
         if (internet) {
-            if (scheme != "https") return HubAddressValidation.Rejected("Internet Hubs require https://. The secret was not sent.")
-            if (!allowPublicHttps) return HubAddressValidation.Rejected("Turn on Allow an internet Hub over HTTPS, or use Tailscale (recommended).")
-            if (!publicDnsName(host)) return HubAddressValidation.Rejected("Use a public DNS name for an internet Hub, without an IP address or private-use name.")
+            if (scheme != "https") return HubAddressValidation.Rejected(appText(R.string.ui_r2_internet_requires_https, "Internet Hubs require https://. The secret was not sent."))
+            if (!allowPublicHttps) return HubAddressValidation.Rejected(appText(R.string.ui_r2_turn_on_internet_hub, "Turn on Allow an internet Hub over HTTPS, or use Tailscale (recommended)."))
+            if (!publicDnsName(host)) return HubAddressValidation.Rejected(appText(R.string.ui_r2_public_dns_name, "Use a public DNS name for an internet Hub, without an IP address or private-use name."))
         } else if (!tailscale && !(allowLocalNetwork && local)) {
             return HubAddressValidation.Rejected(
-                "Use a Tailscale address, or enable a private Wi-Fi address as the main Hub.",
+                appText(R.string.ui_r2_use_tailscale_or_private, "Use a Tailscale address, or enable a private Wi-Fi address as the main Hub."),
             )
         }
         val port = if (uri.port == -1) { if (internet) 443 else defaultPort } else uri.port
@@ -72,7 +74,7 @@ object HubAddressValidator {
     internal fun requireAllowed(connection: HubConnection) {
         if (connection.baseUrl == connection.fallbackUrl &&
             !isLocalAddress(connection.baseUrl) && !isTailscaleRoute(connection.baseUrl)) {
-            throw HubApiException(0, "The home fallback must use a private address.")
+            throw HubApiException(0, appText(R.string.ui_r2_fallback_must_be_private, "The home fallback must use a private address."))
         }
         val result = validate(connection.baseUrl, connection.secret,
             connection.allowLocalNetwork || connection.baseUrl == connection.fallbackUrl, connection.allowPublicHttps)

@@ -124,7 +124,8 @@ internal data class Palette(
                 accent = hex(theme.accent),
                 success = if (light) Color(0xFF18794E) else Color(0xFFB7EAD4),
                 blue = blue,
-                chart = if (theme.chart.equals("#73bdf5", ignoreCase = true)) blue else hex(theme.chart),
+                // The default sky blue is too pale on white, so light themes draw charts one step stronger.
+                chart = if (theme.chart.equals("#73bdf5", ignoreCase = true)) (if (light) Color(0xFF4F93D9) else blue) else hex(theme.chart),
                 orange = Color(0xFFF4A073),
                 purple = Color(0xFFB394F4),
                 yellow = Color(0xFFF1D973),
@@ -138,7 +139,7 @@ internal data class Palette(
                     listOf(if (light) Color(0xFFE3E7EC) else lerp(shell, Color.Black, 0.35f)) +
                         (0..3).map { level -> lerp(chart, Color.White, level * 0.18f) }
                 } else if (light) {
-                    listOf(Color(0xFFE3E7EC), lerp(Color(0xFFE3E7EC), blue, 0.3f), lerp(Color(0xFFE3E7EC), blue, 0.55f), lerp(Color(0xFFE3E7EC), blue, 0.8f), Color(0xFF2E7BD6))
+                    listOf(Color(0xFFE3E7EC), Color(0xFFA5CDF0), Color(0xFF7EB8EB), Color(0xFF569AE1), Color(0xFF2E7BD6))
                 } else {
                     listOf(lerp(shell, Color.Black, 0.35f), Color(0xFF2E4645), Color(0xFF46706A), Color(0xFF6FA79B), Color(0xFFA9D9C8))
                 },

@@ -23,6 +23,22 @@ private val clockFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm"
 private val shortDateFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("M/d")
 internal val dayFormat: DateTimeFormatter get() = DateTimeFormatter.ofPattern("EEE, MMM d", AppLanguage.locale())
 
+/** A date pattern in the app language's own order and words ("Sep 7", "9月7日"), from Android's skeletons; plain English order off-device. */
+private fun skeletonFormat(skeleton: String, fallback: String): DateTimeFormatter {
+    val locale = AppLanguage.locale()
+    val pattern = runCatching { android.text.format.DateFormat.getBestDateTimePattern(locale, skeleton) }.getOrNull() ?: fallback
+    return runCatching { DateTimeFormatter.ofPattern(pattern, locale) }.getOrElse { DateTimeFormatter.ofPattern(fallback, locale) }
+}
+internal val monthDayFormat: DateTimeFormatter get() = skeletonFormat("MMMd", "MMM d")
+internal val longDateFormat: DateTimeFormatter get() = skeletonFormat("yMMMd", "MMM d, yyyy")
+internal val monthYearFormat: DateTimeFormatter get() = skeletonFormat("yMMM", "MMM yyyy")
+
+/** "2027-01-01" as "Jan 1, 2027", or the value unchanged when it isn't a date. */
+internal fun longDate(value: String): String = runCatching { LocalDate.parse(value.take(10)).format(longDateFormat) }.getOrDefault(value)
+
+/** A "2026-09" month key as "Sep 2026", or the key unchanged when it isn't one. */
+internal fun monthLabel(value: String): String = runCatching { java.time.YearMonth.parse(value.take(7)).format(monthYearFormat) }.getOrDefault(value)
+
 internal fun formatTokens(tokens: Long): String = wholeNumberFormat.format(tokens)
 
 private val compactUnits = listOf(1_000L to "K", 1_000_000L to "M", 1_000_000_000L to "B")
@@ -92,10 +108,10 @@ internal fun formatDuration(milliseconds: Long): String {
     val hours = (totalMinutes % 1_440) / 60
     val minutes = totalMinutes % 60
     return when {
-        days > 0 -> "${days}d ${hours}h"
-        hours > 0 -> "${hours}h ${minutes}m"
-        minutes > 0 -> "${minutes}m"
-        else -> "<1m"
+        days > 0 -> appText(R.string.format_r2_duration_dh, "%1\$sd %2\$sh", days, hours)
+        hours > 0 -> appText(R.string.format_r2_duration_hm, "%1\$sh %2\$sm", hours, minutes)
+        minutes > 0 -> appText(R.string.format_r2_duration_m, "%1\$sm", minutes)
+        else -> appText(R.string.format_r2_duration_lt1m, "<1m")
     }
 }
 
@@ -104,7 +120,8 @@ internal fun formatActiveDuration(milliseconds: Long): String {
     val totalMinutes = Math.round(milliseconds.coerceAtLeast(0L) / 60_000.0)
     val hours = totalMinutes / 60
     val minutes = totalMinutes % 60
-    return if (hours > 0) "${hours}h ${minutes}m" else "${minutes}m"
+    return if (hours > 0) appText(R.string.format_r2_duration_hm, "%1\$sh %2\$sm", hours, minutes)
+    else appText(R.string.format_r2_duration_m, "%1\$sm", minutes)
 }
 
 /** The desktop `formatReset`: a countdown such as `Reset 1h 59m`, `Reset now` once due, or nothing without a timestamp. */
@@ -198,7 +215,9 @@ private val toolLabels = mapOf(
  * Tool ids get the desktop's label, model ids stay exactly as the Hub reports them
  * (the desktop prints `gpt-5.6-sol`, not `Gpt-5.6-sol`), and anything else is title-cased.
  */
-internal fun String.knownToolLabel(): String? = toolLabels[trim().lowercase(Locale.US)]
+internal fun String.knownToolLabel(): String? = trim().lowercase(Locale.US).let { key ->
+    if (key == "thirdparty") appText(R.string.ui_r2_third_party, "Third-party") else toolLabels[key]
+}
 
 internal fun String.displayName(): String {
     knownToolLabel()?.let { return it }
@@ -208,12 +227,50 @@ internal fun String.displayName(): String {
 
 /** The desktop's period words for a limit window kind, used when two windows share a name. */
 internal fun windowPeriodLabel(kind: String): String = when (kind.trim().lowercase(Locale.US)) {
-    "session" -> "5-hour"
-    "daily" -> "Daily"
-    "weekly" -> "Weekly"
-    "monthly" -> "Monthly"
-    "billing" -> "Billing"
-    else -> kind.providerName()
+    "session" -> localizedWindowLabel("5-hour")
+    "daily" -> localizedWindowLabel("Daily")
+    "weekly" -> localizedWindowLabel("Weekly")
+    "monthly" -> localizedWindowLabel("Monthly")
+    "billing" -> localizedWindowLabel("Billing")
+    else -> localizedWindowLabel(kind.providerName())
+}
+
+/** Window names the Hub reports in English, keyed in lower case; anything not listed stays exactly as sent. */
+private val windowLabelKeys: Map<String, Pair<Int, String>> = listOf(
+    R.string.ui_r2_window_weekly to "Weekly", R.string.ui_session_f7f19 to "Session",
+    R.string.ui_r2_window_daily to "Daily", R.string.ui_monthly_d31ed to "Monthly",
+    R.string.ui_r2_window_5_hour to "5-hour", R.string.ui_r2_window_5h to "5h",
+    R.string.ui_r2_window_credits to "Credits", R.string.ui_r2_window_balance to "Balance",
+    R.string.ui_r2_window_included_usage to "Included usage", R.string.ui_r2_window_top_up to "Top-up",
+    R.string.ui_r2_window_credit_balance to "Credit balance", R.string.ui_r2_window_additional_balance to "Additional balance",
+    R.string.ui_r2_window_premium to "Premium", R.string.ui_r2_window_team_credits to "Team credits",
+    R.string.ui_r2_window_monthly_credits_used to "Monthly credits used", R.string.ui_r2_window_key_limit to "Key limit",
+    R.string.ui_r2_window_included_credits to "Included credits", R.string.ui_r2_window_credit to "Credit",
+    R.string.ui_r2_window_prepaid_balance to "Prepaid balance", R.string.ui_r2_window_standard to "Standard",
+    R.string.ui_r2_window_rolling to "Rolling", R.string.ui_r2_window_billing to "Billing",
+    R.string.ui_r2_window_limit to "Limit",
+).associate { (id, english) -> english.lowercase(Locale.US) to (id to english) }
+
+/** Period words that may trail a brand in a compound window name, such as `Gemini weekly` or `Claude/GPT 5-hour`. */
+private val trailingPeriodWords = setOf("weekly", "daily", "monthly", "5-hour", "5h", "session", "rolling")
+
+/**
+ * A known Hub window name in the app language, matched without regard to case. In English the name is
+ * returned exactly as sent; unknown names, model names and brands always are.
+ */
+internal fun localizedWindowLabel(label: String): String {
+    val trimmed = label.trim()
+    windowLabelKeys[trimmed.lowercase(Locale.US)]?.let { (id, english) ->
+        val translated = appText(id, english)
+        return if (translated == english) label else translated
+    }
+    val split = trimmed.lastIndexOf(' ')
+    if (split <= 0) return label
+    val tail = trimmed.substring(split + 1).lowercase(Locale.US)
+    if (tail !in trailingPeriodWords) return label
+    val (id, english) = windowLabelKeys[tail] ?: return label
+    val translated = appText(id, english)
+    return if (translated == english) label else trimmed.substring(0, split + 1) + translated
 }
 
 /**
@@ -225,13 +282,14 @@ internal fun windowTitle(window: io.github.theminionooo.tokenmonitor.domain.Limi
     if (window.isCodexTopUp(provider)) return appText(R.string.ui_codex_top_up_credits, "Top-up credits")
     if (provider == "cursor" && window.label.trim() == "Included usage") {
         when (window.kind) {
-            "weekly" -> return "Weekly"
-            "billing" -> return "Monthly"
+            "weekly" -> return localizedWindowLabel("Weekly")
+            "billing" -> return localizedWindowLabel("Monthly")
         }
     }
     val base = window.label.ifBlank { window.kind.ifBlank { "Limit" } }.displayName()
     val shared = siblings.count { it !== window && it.label.ifBlank { it.kind.ifBlank { "Limit" } }.displayName() == base } > 0
-    return if (shared && window.kind.isNotBlank()) "$base · ${windowPeriodLabel(window.kind)}" else base
+    val title = localizedWindowLabel(base)
+    return if (shared && window.kind.isNotBlank()) "$title · ${windowPeriodLabel(window.kind)}" else title
 }
 
 /** Plain title case for provider and platform names, where the desktop shows `Claude` rather than `Claude Code`. */
@@ -265,6 +323,7 @@ private val providerLabels = mapOf(
 
 internal fun String.providerLabel(): String {
     val key = trim().lowercase(Locale.US)
+    if (key == "thirdparty") return appText(R.string.ui_r2_third_party_apis, "Third-party APIs")
     return providerLabels[key] ?: displayName()
 }
 

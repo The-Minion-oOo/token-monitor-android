@@ -88,7 +88,6 @@ import io.github.theminionooo.tokenmonitor.data.storage.RankingMetric
 import io.github.theminionooo.tokenmonitor.data.storage.ReduceMotionMode
 import io.github.theminionooo.tokenmonitor.data.storage.TextScale
 import io.github.theminionooo.tokenmonitor.data.storage.TokenNumberAnimation
-import java.util.Locale
 
 private val LocalOpenSettingsSection = compositionLocalOf<MutableState<String?>?> { null }
 
@@ -263,7 +262,7 @@ internal fun ConnectionScreen(
             }
             SettingsSection(appText(R.string.ui_polish_section_hub, "Hub")) {
                 row {
-                    SettingsGroup(appText(R.string.ui_connection_6512e, "Connection"), icon = R.drawable.settings_connection, summary = listOfNotNull(route, appText(R.string.ui_home_fallback_ba90d, "home fallback").takeIf { state.fallbackUrl != null && route != "Home Wi-Fi" }).joinToString(" · ")) {
+                    SettingsGroup(appText(R.string.ui_connection_6512e, "Connection"), icon = R.drawable.settings_connection, summary = listOfNotNull(displayLabel(route), appText(R.string.ui_home_fallback_ba90d, "home fallback").takeIf { state.fallbackUrl != null && route != "Home Wi-Fi" }).joinToString(" · ")) {
                         Text(appText(R.string.ui_this_phone_only_reads_your_hub_it_cannot_control_the_654a0, "This phone only reads your Hub. It cannot control the desktop or access its files."), color = Muted, style = MaterialTheme.typography.bodySmall, lineHeight = 18.sp)
                         Text(appText(R.string.ui_repair_the_home_address_with_the_saved_pairing_or_en_07412, "Repair the home address with the saved pairing, or enter the secret again to replace the connection."), color = Accent, style = MaterialTheme.typography.bodySmall, lineHeight = 18.sp)
                         fields(appText(R.string.ui_check_and_save_connection_e118a, "CHECK AND SAVE CONNECTION"))
@@ -290,11 +289,11 @@ internal fun ConnectionScreen(
                         }
                         SettingsGroup(appText(R.string.ui_hub_status_5117a, "Hub status"), icon = R.drawable.settings_hub_status, summary = delivery) {
                             StatusLine(appText(R.string.ui_connection_6512e, "Connection"), delivery, if (state.streamActive || state.widgetLiveActive) Success else Muted)
-                            StatusLine(appText(R.string.ui_route_49995, "Route"), io.github.theminionooo.tokenmonitor.data.network.HubAddressValidator.routeLabel(state.activeUrl ?: state.connectionUrl, state.fallbackUrl))
+                            StatusLine(appText(R.string.ui_route_49995, "Route"), displayLabel(io.github.theminionooo.tokenmonitor.data.network.HubAddressValidator.routeLabel(state.activeUrl ?: state.connectionUrl, state.fallbackUrl)))
                             StatusLine(appText(R.string.ui_hub_build_3bb17, "Hub build"), formatHubBuild(snapshot.health.hubBuild))
                             StatusLine(appText(R.string.ui_runtime_c4740, "Runtime"), hubRuntimeLabel(snapshot.health))
                             StatusLine(appText(R.string.ui_collector_role_dbeda, "Collector role"), snapshot.health.role.ifBlank { appText(R.string.ui_not_reported_98e85, "Not reported") })
-                            StatusLine("Devices", snapshot.health.deviceCount.toString())
+                            StatusLine(displayLabel("Devices"), snapshot.health.deviceCount.toString())
                             StatusLine(appText(R.string.ui_last_read_c9ec8, "Last read"), formatRelativeAge(snapshot.capturedAt, LocalNow.current).ifBlank { appText(R.string.ui_unknown_bc781, "Unknown") })
                             StatusLine(appText(R.string.ui_phone_data_b89f2, "Phone data"), if (snapshot.fromCache || snapshot.stale) appText(R.string.ui_saved_snapshot_c3933, "Saved snapshot") else appText(R.string.ui_current_4fc0e, "Current"))
                         }
@@ -307,10 +306,10 @@ internal fun ConnectionScreen(
                     val themeId = InterfaceTheme.idOf(currentTheme)
                     var themeCodeInput by rememberSaveable(currentTheme.code) { mutableStateOf(currentTheme.code) }
                     var themeCodeInvalid by remember { mutableStateOf(false) }
-                    SettingsGroup(appText(R.string.ui_appearance_41def, "Appearance"), icon = R.drawable.settings_appearance, summary = "${if (displayOptions.followSystemTheme) "Follows phone" else themeId.replaceFirstChar { it.titlecase(Locale.US) }} · ${displayLabel(displayOptions.textScale.name)}") {
+                    SettingsGroup(appText(R.string.ui_appearance_41def, "Appearance"), icon = R.drawable.settings_appearance, summary = "${if (displayOptions.followSystemTheme) appText(R.string.ui_r2_follows_phone, "Follows phone") else themeLabel(themeId)} · ${displayLabel(displayOptions.textScale.name)}") {
                         Text(appText(R.string.ui_interface_theme_f47f8, "Interface theme"), color = Ink, style = MaterialTheme.typography.bodyMedium)
                         ChoiceGroup(
-                            options = InterfaceTheme.presets.keys.map { it.uppercase(Locale.US) to it },
+                            options = InterfaceTheme.presets.keys.map { themeLabel(it).uppercase(AppLanguage.locale()) to it },
                             selected = themeId,
                             onSelect = { id -> displayActions.onThemeCodeChange(if (id == "default") null else InterfaceTheme.presets[id]?.code) },
                         )
@@ -336,7 +335,7 @@ internal fun ConnectionScreen(
                             },
                             singleLine = true,
                         )
-                        SettingsToggle(appText(R.string.ui_follow_phone_light_and_dark_9547b, "Follow phone light and dark"), appText(R.string.ui_porcelain_while_the_phone_is_in_light_mode_1_s_at_ni_4330f, "Porcelain while the phone is in light mode, %1\$s at night. Widgets follow at their next update.", if (currentTheme.isLight) "Default" else themeId.replaceFirstChar { it.titlecase(Locale.US) }), displayOptions.followSystemTheme, displayActions.onFollowSystemThemeChange)
+                        SettingsToggle(appText(R.string.ui_follow_phone_light_and_dark_9547b, "Follow phone light and dark"), appText(R.string.ui_porcelain_while_the_phone_is_in_light_mode_1_s_at_ni_4330f, "Porcelain while the phone is in light mode, %1\$s at night. Widgets follow at their next update.", if (currentTheme.isLight) themeLabel("default") else themeLabel(themeId)), displayOptions.followSystemTheme, displayActions.onFollowSystemThemeChange)
                         SettingsToggle(appText(R.string.ui_live_indicator_0ff7b, "Live indicator"), appText(R.string.ui_show_the_small_dot_beside_the_while_the_stream_is_li_64bff, "Show the small dot beside the Σ while the stream is live."), displayOptions.showLiveIndicator, displayActions.onShowLiveIndicatorChange)
                         SettingsToggle(appText(R.string.ui_tool_icons_eeb37, "Tool icons"), appText(R.string.ui_show_provider_marks_beside_tools_and_models_instead_ffa03, "Show provider marks beside tools and models instead of plain dots."), displayOptions.showToolIcons, displayActions.onShowToolIconsChange)
                         SettingsToggle(appText(R.string.ui_colorful_tool_marks_9e679, "Colorful tool marks"), appText(R.string.ui_use_original_provider_colors_instead_of_monochrome_m_ec3aa, "Use original provider colors instead of monochrome marks."), displayOptions.colorfulToolMarks, displayActions.onColorfulToolMarksChange)
@@ -373,11 +372,11 @@ internal fun ConnectionScreen(
                     }
                 }
                 row {
-                    SettingsGroup(appText(R.string.ui_main_dashboard_5eaea, "Main dashboard"), icon = R.drawable.settings_main, summary = appText(R.string.ui_1_s_2_s_views_3_s_8ed52, "%1\$s/%2\$s views · %3\$s", displayOptions.visibleViews.size, DisplayOptions.defaultViews.size, DashboardPeriod.entries.firstOrNull { it.name == displayOptions.defaultPeriod }?.let(::periodRangeLabel) ?: "Day")) {
+                    SettingsGroup(appText(R.string.ui_main_dashboard_5eaea, "Main dashboard"), icon = R.drawable.settings_main, summary = appText(R.string.ui_1_s_2_s_views_3_s_8ed52, "%1\$s/%2\$s views · %3\$s", displayOptions.visibleViews.size, DisplayOptions.defaultViews.size, DashboardPeriod.entries.firstOrNull { it.name == displayOptions.defaultPeriod }?.let(::periodRangeLabel) ?: appText(R.string.ui_r2_day, "Day"))) {
                         Text(appText(R.string.ui_default_usage_range_0d7b0, "Default usage range"), color = Ink, style = MaterialTheme.typography.bodyMedium)
                         DashboardPeriod.entries.chunked(3).forEach { row ->
                             ChoiceGroup(
-                                options = row.map { periodRangeLabel(it).uppercase(Locale.US) to it.name },
+                                options = row.map { periodRangeLabel(it).uppercase(AppLanguage.locale()) to it.name },
                                 selected = displayOptions.defaultPeriod,
                                 onSelect = displayActions.onDefaultPeriodChange,
                                 modifier = Modifier.fillMaxWidth(),
@@ -464,14 +463,14 @@ internal fun ConnectionScreen(
                     LanguageSettings()
                 }
                 row {
-                    SettingsGroup("Compatibility", icon = R.drawable.settings_compatibility, summary = "Desktop v${BuildConfig.UPSTREAM_VERSION}") {
-                        StatusLine("Android app", BuildConfig.VERSION_NAME)
-                        StatusLine("Desktop baseline", "Token Monitor v${BuildConfig.UPSTREAM_VERSION}")
+                    SettingsGroup(appText(R.string.ui_r2_compatibility, "Compatibility"), icon = R.drawable.settings_compatibility, summary = appText(R.string.ui_r2_desktop_version, "Desktop v%1\$s", BuildConfig.UPSTREAM_VERSION)) {
+                        StatusLine(appText(R.string.ui_r2_android_app, "Android app"), BuildConfig.VERSION_NAME)
+                        StatusLine(appText(R.string.ui_r2_desktop_baseline, "Desktop baseline"), "Token Monitor v${BuildConfig.UPSTREAM_VERSION}")
                         Text(appText(R.string.ui_protocol_changes_are_reviewed_against_versioned_fixt_b6c04, "Protocol changes are reviewed against versioned fixtures before this baseline moves forward."), color = Muted, style = MaterialTheme.typography.bodySmall, lineHeight = 18.sp)
                     }
                 }
                 row {
-                    SettingsGroup("App updates", icon = R.drawable.settings_updates, summary = "${BuildConfig.VERSION_NAME} r${BuildConfig.VERSION_CODE % 1000}") {
+                    SettingsGroup(appText(R.string.ui_r2_app_updates, "App updates"), icon = R.drawable.settings_updates, summary = "${BuildConfig.VERSION_NAME} r${BuildConfig.VERSION_CODE % 1000}") {
                         AppUpdatesPanel(onOpenReleasePage)
                     }
                 }
@@ -617,7 +616,7 @@ private fun WelcomeSetup(
             Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { fields(appText(R.string.ui_connect_6e288, "CONNECT")) }
         }
         Text(appText(R.string.ui_connect_privately_with_tailscale_recommended_or_enab_6df72, "Connect privately with Tailscale (recommended), or enable an existing internet Hub over HTTPS. App update checks contact GitHub."), color = Muted, style = MaterialTheme.typography.labelSmall, lineHeight = 15.sp)
-        SettingsGroup("App updates", icon = R.drawable.settings_updates, summary = "${BuildConfig.VERSION_NAME} r${BuildConfig.VERSION_CODE % 1000}") {
+        SettingsGroup(appText(R.string.ui_r2_app_updates, "App updates"), icon = R.drawable.settings_updates, summary = "${BuildConfig.VERSION_NAME} r${BuildConfig.VERSION_CODE % 1000}") {
             AppUpdatesPanel(onOpenReleasePage)
         }
     }
@@ -710,7 +709,7 @@ internal fun SettingsGroup(
                     }
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text(title.uppercase(Locale.US), color = Ink, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                    Text(title.uppercase(AppLanguage.locale()), color = Ink, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                     if (!summary.isNullOrBlank()) {
                         Text(summary, color = Muted, style = MaterialTheme.typography.labelMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }

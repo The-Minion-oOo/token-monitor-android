@@ -86,10 +86,13 @@ All colors come from the dashboard `Palette` for the active theme.
   seven-day chart. Unknown vendors fall back to blue, orange, purple, yellow in
   row order.
 - chart: seven-day bars for days other than today. TM2 may supply a custom
-  chart color; TM1 and unchanged presets retain their existing blue bars.
+  chart color; TM1 and unchanged presets retain their existing blue bars,
+  drawn one step stronger (`#4f93d9`) on light themes so they hold on white.
 - heat ramp: the five palette heat steps, index 0 for an inactive day. A custom
   TM2 chart color supplies the four active steps with successive white tints;
-  otherwise the established theme ramp is retained.
+  otherwise the established theme ramp is retained. The light ramp is
+  `#e3e7ec`, `#a5cdf0`, `#7eb8eb`, `#569ae1`, `#2e7bd6`, evenly spaced so the
+  lighter steps read apart on white.
 - line and strongLine: rules, dividers, bar tracks, inactive page dots.
 
 ## Header (all pages)

@@ -22,7 +22,7 @@ internal fun widgetDeckPageSummary(page: WidgetDeckPage, data: WidgetDeckData): 
         }
         WidgetDeckPage.Limits -> data.limitGroups.take(WidgetDeckGrid.Limits.ROW_TOPS.size).flatMap { group ->
             group.windows.take(2).map { window ->
-                appText(R.string.ui_1_s_2_s_3_s_left_4_s_313e9, "%1\$s %2\$s: %3\$s%% left. %4\$s.", group.provider.providerLabel(), window.title, window.remainingPercent.roundToInt(), window.reset.ifBlank { "Reset not reported" })
+                appText(R.string.ui_1_s_2_s_3_s_left_4_s_313e9, "%1\$s %2\$s: %3\$s%% left. %4\$s.", group.provider.providerLabel(), window.title, window.remainingPercent.roundToInt(), window.reset.ifBlank { appText(R.string.ui_reset_not_reported_13aea, "Reset not reported") })
             }
         }.joinToString(" ").ifBlank { appText(R.string.ui_no_quota_windows_reported_8ba8c, "No quota windows reported.") }
         WidgetDeckPage.Breakdown -> buildString {

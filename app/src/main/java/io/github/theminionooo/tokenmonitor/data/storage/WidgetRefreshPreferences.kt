@@ -3,8 +3,11 @@ package io.github.theminionooo.tokenmonitor.data.storage
 import android.content.Context
 import androidx.core.content.edit
 
-internal enum class WidgetRefreshInterval(val minutes: Int, val label: String) {
-    Off(0, "Off"), Thirty(30, "Every 30 minutes"), Sixty(60, "Every 60 minutes");
+internal enum class WidgetRefreshInterval(val minutes: Int) {
+    Off(0), Thirty(30), Sixty(60);
+
+    val label: String get() = if (this == Off) io.github.theminionooo.tokenmonitor.ui.displayLabel("Off")
+        else io.github.theminionooo.tokenmonitor.ui.appText(io.github.theminionooo.tokenmonitor.R.string.ui_r2_every_n_minutes, "Every %1\$s minutes", minutes)
     companion object {
         fun fromMinutes(minutes: Int) = entries.firstOrNull { it.minutes == minutes } ?: Off
     }

@@ -60,6 +60,9 @@ internal fun StatusLine(label: String, value: String, color: Color = Ink) {
     }
 }
 
+/** The generic notice while the Hub reconnects; the header shows it as a short label instead. */
+internal fun hubReconnectingNotice(): String = appText(R.string.ui_hub_reconnecting, "Hub reconnecting. Showing the last successful snapshot.")
+
 @Composable
 internal fun StatusMessage(message: String, stale: Boolean) {
     Text(message, color = if (stale) OrangeText else Muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(vertical = 3.dp))
@@ -214,10 +217,35 @@ private fun HubProblemCard(
                     Text(title, color = Ink, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                 }
                 Text(body, color = Muted, style = MaterialTheme.typography.bodySmall)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 2.dp)) {
-                    Button(onClick = primary.second) { Text(primary.first) }
-                    secondary?.let { (label, action) -> OutlinedButton(onClick = action) { Text(label) } }
+                FitOrStack(gap = 8.dp, modifier = Modifier.padding(top = 2.dp)) {
+                    Button(onClick = primary.second) { Text(primary.first, maxLines = 1) }
+                    secondary?.let { (label, action) -> OutlinedButton(onClick = action) { Text(label, maxLines = 1) } }
                 }
+            }
+        }
+    }
+}
+
+/** Buttons side by side when their labels fit on one line each, otherwise under each other at full width. */
+@Composable
+internal fun FitOrStack(gap: androidx.compose.ui.unit.Dp, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    androidx.compose.ui.layout.Layout(content, modifier.fillMaxWidth()) { measurables, constraints ->
+        val gapPx = gap.roundToPx()
+        val natural = measurables.sumOf { it.maxIntrinsicWidth(androidx.compose.ui.unit.Constraints.Infinity) } + gapPx * (measurables.size - 1).coerceAtLeast(0)
+        val width = constraints.maxWidth
+        if (natural <= width) {
+            val placeables = measurables.map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }
+            val height = placeables.maxOfOrNull { it.height } ?: 0
+            layout(width, height) {
+                var x = 0
+                placeables.forEach { it.placeRelative(x, (height - it.height) / 2); x += it.width + gapPx }
+            }
+        } else {
+            val placeables = measurables.map { it.measure(androidx.compose.ui.unit.Constraints.fixedWidth(width)) }
+            val height = placeables.sumOf { it.height } + gapPx * (placeables.size - 1).coerceAtLeast(0)
+            layout(width, height) {
+                var y = 0
+                placeables.forEach { it.placeRelative(0, y); y += it.height + gapPx }
             }
         }
     }

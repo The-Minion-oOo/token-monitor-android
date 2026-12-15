@@ -114,7 +114,8 @@ internal object WidgetDeckRenderer {
 
     private fun description(context: Context, page: WidgetDeckPage, data: WidgetDeckData): String {
         val summary = widgetDeckPageSummary(page, data)
-        return "Token Monitor ${AppLanguage.wrap(context).getString(page.subtitle)}. $summary ${data.statusDescription}. Tap the left or right edge to change page, or tap the content to open."
+        return appText(R.string.ui_r2_widget_page_description, "Token Monitor %1\$s. %2\$s %3\$s. Tap the left or right edge to change page, or tap the content to open.",
+            AppLanguage.wrap(context).getString(page.subtitle), summary, data.statusDescription)
     }
 }
 
@@ -329,7 +330,7 @@ private class DeckCanvas(
                 fitText(compactFigure(row.tokens), left, g.SPARSE_VALUE_BASELINE, figure, Type.STAT, ink, 72f)
                 text(sharePercent(row.share), g.TOOL_RIGHT, g.SPARSE_VALUE_BASELINE, figure, ink, Paint.Align.RIGHT, 68f)
                 text(appText(R.string.ui_tokens_c38c6, "Tokens"), left, g.SPARSE_CAPTION_BASELINE, caption, muted)
-                text(appText(R.string.ui_share_09ca5, "Share"), g.TOOL_RIGHT, g.SPARSE_CAPTION_BASELINE, caption, muted, Paint.Align.RIGHT)
+                text(appText(R.string.ui_r2_share_column, "Share"), g.TOOL_RIGHT, g.SPARSE_CAPTION_BASELINE, caption, muted, Paint.Align.RIGHT)
                 drawBar(RectF(left, g.SPARSE_BAR_TOP, g.TOOL_RIGHT, g.SPARSE_BAR_BOTTOM), row.share, color)
                 if (row.costUsd > 0 || row.unpricedTokens > 0) text(appText(R.string.ui_1_s_estimated_cost_bf81a, "%1\$s estimated cost", formatUsageCost(row.costUsd, row.unpricedTokens, compact = true, currency = currency)), left, g.SPARSE_COST_BASELINE, secondary, muted)
             }
@@ -340,7 +341,7 @@ private class DeckCanvas(
                 fitText(compactFigure(row.tokens), g.MODELS_X, g.SPARSE_VALUE_BASELINE, figure, Type.STAT, ink, 72f)
                 text(sharePercent(row.share), right, g.SPARSE_VALUE_BASELINE, figure, ink, Paint.Align.RIGHT, 68f)
                 text(appText(R.string.ui_tokens_c38c6, "Tokens"), g.MODELS_X, g.SPARSE_CAPTION_BASELINE, caption, muted)
-                text(appText(R.string.ui_share_09ca5, "Share"), right, g.SPARSE_CAPTION_BASELINE, caption, muted, Paint.Align.RIGHT)
+                text(appText(R.string.ui_r2_share_column, "Share"), right, g.SPARSE_CAPTION_BASELINE, caption, muted, Paint.Align.RIGHT)
                 drawBar(RectF(g.MODELS_X, g.SPARSE_BAR_TOP, right, g.SPARSE_BAR_BOTTOM), row.share, color)
             }
             return
@@ -384,7 +385,7 @@ private class DeckCanvas(
         text(appText(R.string.ui_peak_1_s_4cd6d, "Peak %1\$s", compactFigure(peak)), g.LEFT_RIGHT_EDGE, g.SUMMARY_BASELINE, caption, muted, Paint.Align.RIGHT)
         drawWeekChart(data.history, data.date)
 
-        text("Activity", g.RIGHT_X, g.SECTION_BASELINE, section, label)
+        text(displayLabel("Activity"), g.RIGHT_X, g.SECTION_BASELINE, section, label, maxWidth = right - g.RIGHT_X)
         drawHeatmap(data.history, data.date)
         hline(g.RIGHT_X, right, g.RULE_Y, line)
         vline(g.STAT_DIVIDER_X, g.STAT_DIVIDER_TOP, g.STAT_DIVIDER_BOTTOM, line)
@@ -444,7 +445,11 @@ private class DeckCanvas(
                     }
                 }
             }
-            text(days[index].dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.US), x + barWidth / 2f, g.DAY_LABEL_BASELINE, caption, muted, Paint.Align.CENTER)
+            // Localized short weekday names vary in width; a name wider than its column falls back to the narrow form.
+            val weekday = days[index].dayOfWeek
+            val shortName = weekday.getDisplayName(TextStyle.SHORT, AppLanguage.locale())
+            val dayName = if (measure(shortName, caption) <= column - 2f) shortName else weekday.getDisplayName(TextStyle.NARROW, AppLanguage.locale())
+            text(dayName, x + barWidth / 2f, g.DAY_LABEL_BASELINE, caption, muted, Paint.Align.CENTER, maxWidth = column)
         }
     }
 
@@ -481,7 +486,7 @@ private class DeckCanvas(
         var lastLabelRight = Float.NEGATIVE_INFINITY
         months.forEach { (column, monthDate) ->
             val x = g.RIGHT_X + column * (cell + g.HEAT_GAP)
-            val name = monthDate.month.getDisplayName(TextStyle.SHORT, Locale.US)
+            val name = monthDate.month.getDisplayName(TextStyle.SHORT, AppLanguage.locale())
             val labelWidth = measure(name, caption)
             if (x >= lastLabelRight + 4f && x + labelWidth <= right + 1f) {
                 text(name, x, g.MONTH_BASELINE, caption, muted)

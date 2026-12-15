@@ -12,4 +12,8 @@
     <string name="format_duration_ago">%1$s ago</string>
     <string name="format_unknown_time">an unknown time</string>
     <string name="format_recently">recently</string>
+    <string name="format_r2_duration_dh">%1$sd %2$sh</string>
+    <string name="format_r2_duration_hm">%1$sh %2$sm</string>
+    <string name="format_r2_duration_lt1m">&lt;1m</string>
+    <string name="format_r2_duration_m">%1$sm</string>
 </resources>

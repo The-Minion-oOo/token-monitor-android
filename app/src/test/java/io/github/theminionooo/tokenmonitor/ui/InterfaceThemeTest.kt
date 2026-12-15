@@ -18,7 +18,9 @@ class InterfaceThemeTest {
         assertEquals(original.heat[0], palette.heat[0])
         assertEquals("#73bdf5", InterfaceTheme.fromCode(InterfaceTheme.Default.code)!!.chart)
         assertEquals(original.heat, Palette.from(InterfaceTheme.Default.copy(chart = "#73BDF5")).heat)
-        assertEquals(Palette.from(InterfaceTheme.Porcelain).blue, Palette.from(InterfaceTheme.Porcelain).chart)
+        // Light themes draw the default chart blue one step stronger so bars hold on white.
+        assertEquals(androidx.compose.ui.graphics.Color(0xFF4F93D9), Palette.from(InterfaceTheme.Porcelain).chart)
+        assertEquals(Palette.from(InterfaceTheme.Default).blue, Palette.from(InterfaceTheme.Default).chart)
         assertNull(InterfaceTheme.fromCode("TM1-B7EAD4-303438-EEF5FB-A3ADBB-FF6688"))
         assertNull(InterfaceTheme.fromCode("TM3-B7EAD4-303438-EEF5FB-A3ADBB-FF6688"))
     }

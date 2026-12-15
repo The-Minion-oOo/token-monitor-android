@@ -22,7 +22,7 @@ internal fun ProviderDetailRows(account: LimitAccount) {
     if (credits == null && usage == null) return
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (credits != null) {
-            Text(appText(R.string.ui_reset_credits_1_s_c22df, "Reset credits: %1\$s", credits.availableCount?.toString() ?: "Not reported"), color = Ink, style = MaterialTheme.typography.bodySmall)
+            Text(appText(R.string.ui_reset_credits_1_s_c22df, "Reset credits: %1\$s", credits.availableCount?.toString() ?: appText(R.string.format_not_reported, "Not reported")), color = Ink, style = MaterialTheme.typography.bodySmall)
             val boundary = formatBoundary(credits.nextExpiresAt.ifBlank { credits.expirations.firstOrNull().orEmpty() }, "expiry", LocalNow.current)
             if (boundary.isNotBlank()) Text(boundary, color = Muted, style = MaterialTheme.typography.labelSmall)
         }
@@ -31,7 +31,7 @@ internal fun ProviderDetailRows(account: LimitAccount) {
         TextButton(onClick = { expanded = !expanded }) { Text(if (expanded) appText(R.string.ui_hide_quota_details_70b94, "Hide quota details") else appText(R.string.ui_show_quota_details_14ec2, "Show quota details")) }
         if (expanded) {
             credits?.expirations.orEmpty().forEach { expiry ->
-                formatBoundary(expiry, appText(R.string.ui_expiry_7ea8c, "expiry"), LocalNow.current).takeIf(String::isNotBlank)?.let { Text(it, color = Muted, style = MaterialTheme.typography.labelSmall) }
+                formatBoundary(expiry, "expiry", LocalNow.current).takeIf(String::isNotBlank)?.let { Text(it, color = Muted, style = MaterialTheme.typography.labelSmall) }
             }
             credits?.grants.orEmpty().forEach { grant ->
                 Text(grant.label.ifBlank { appText(R.string.ui_reset_grant_16ed0, "Reset grant") }, color = Ink, style = MaterialTheme.typography.bodySmall)
@@ -41,7 +41,7 @@ internal fun ProviderDetailRows(account: LimitAccount) {
                 if (grant.useRequiresLimit == true) Text(appText(R.string.ui_requires_a_reached_limit_0fea2, "Requires a reached limit"), color = Muted, style = MaterialTheme.typography.labelSmall)
                 if (grant.clears.isNotEmpty()) Text(appText(R.string.ui_clears_1_s_38e14, "Clears: %1\$s", grant.clears.joinToString(", ")), color = Muted, style = MaterialTheme.typography.labelSmall)
                 if (grant.startsAt.isNotBlank()) Text(appText(R.string.ui_starts_1_s_9fb18, "Starts: %1\$s", grant.startsAt), color = Muted, style = MaterialTheme.typography.labelSmall)
-                formatBoundary(grant.endsAt, appText(R.string.ui_expiry_7ea8c, "expiry"), LocalNow.current).takeIf(String::isNotBlank)?.let { Text(it, color = Muted, style = MaterialTheme.typography.labelSmall) }
+                formatBoundary(grant.endsAt, "expiry", LocalNow.current).takeIf(String::isNotBlank)?.let { Text(it, color = Muted, style = MaterialTheme.typography.labelSmall) }
             }
             usage?.weekTokens?.let { Text(appText(R.string.ui_last_7_days_1_s_tokens_38e26, "Last 7 days: %1\$s tokens", formatTokens(it)), color = Muted, style = MaterialTheme.typography.labelSmall) }
             usage?.inputTokens?.let { Text(appText(R.string.ui_input_1_s_tokens_c42a8, "Input: %1\$s tokens", formatTokens(it)), color = Muted, style = MaterialTheme.typography.labelSmall) }

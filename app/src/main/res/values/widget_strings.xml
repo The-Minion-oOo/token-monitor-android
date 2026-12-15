@@ -18,4 +18,5 @@
     <string name="widget_deck_limits">LIMITS · 2/4</string>
     <string name="widget_deck_breakdown">BREAKDOWN · 3/4</string>
     <string name="widget_deck_activity">ACTIVITY · 4/4</string>
+    <string name="ui_r2_widget_page_description">Token Monitor %1$s. %2$s %3$s. Tap the left or right edge to change page, or tap the content to open.</string>
 </resources>

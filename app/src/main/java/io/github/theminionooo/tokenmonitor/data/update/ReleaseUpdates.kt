@@ -1,5 +1,7 @@
 package io.github.theminionooo.tokenmonitor.data.update
 
+import io.github.theminionooo.tokenmonitor.R
+import io.github.theminionooo.tokenmonitor.ui.appText
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -75,10 +77,10 @@ internal object ReleaseUpdates {
         try {
             val connection = openHttps(release.apkUrl)
             try {
-                if (connection.responseCode != 200) error("Download failed (HTTP ${connection.responseCode}).")
+                if (connection.responseCode != 200) error(appText(R.string.ui_r2_download_failed_http, "Download failed (HTTP %1\$s).", connection.responseCode))
                 val claimedSize = connection.contentLengthLong
                 if (claimedSize > maxApkBytes || claimedSize > 0 && claimedSize != release.sizeBytes) {
-                    error("The APK size does not match the published release.")
+                    error(appText(R.string.ui_r2_apk_size_mismatch, "The APK size does not match the published release."))
                 }
                 var count = 0L
                 connection.inputStream.use { input ->
@@ -88,17 +90,17 @@ internal object ReleaseUpdates {
                             val read = input.read(buffer)
                             if (read < 0) break
                             count += read
-                            if (count > maxApkBytes || count > release.sizeBytes) error("The APK is larger than expected.")
+                            if (count > maxApkBytes || count > release.sizeBytes) error(appText(R.string.ui_r2_apk_too_large, "The APK is larger than expected."))
                             output.write(buffer, 0, read)
                         }
                     }
                 }
                 if (count != release.sizeBytes || digest(temporary) != release.sha256) {
-                    error("The APK did not match its release checksum.")
+                    error(appText(R.string.ui_r2_apk_checksum_mismatch, "The APK did not match its release checksum."))
                 }
                 validateApk(context, temporary, release)
                 if (ready.exists()) ready.delete()
-                if (!temporary.renameTo(ready)) error("Could not finish the APK download.")
+                if (!temporary.renameTo(ready)) error(appText(R.string.ui_r2_apk_download_unfinished, "Could not finish the APK download."))
                 ready
             } finally {
                 connection.disconnect()
@@ -129,7 +131,7 @@ internal object ReleaseUpdates {
 
     internal fun compareTags(left: String, right: String): Int {
         fun parts(tag: String): List<Int> = releaseTag.matchEntire(tag)?.groupValues?.drop(1)?.map(String::toInt)
-            ?: error("Unexpected release version: $tag")
+            ?: error(appText(R.string.ui_r2_unexpected_release_version, "Unexpected release version: %1\$s", tag))
         val a = parts(left)
         val b = parts(right)
         return a.zip(b).firstNotNullOfOrNull { (x, y) -> x.compareTo(y).takeIf { it != 0 } } ?: 0
@@ -138,29 +140,29 @@ internal object ReleaseUpdates {
     internal fun parseManifest(release: JsonObject, manifest: JsonObject, installedCode: Int): AppRelease {
         val tag = release.string("tag_name")
         require(releaseTag.matches(tag) && release.boolean("draft") == false && release.boolean("prerelease") == false) {
-            "This is not a published Android release."
+            appText(R.string.ui_r2_not_published_release, "This is not a published Android release.")
         }
         require(manifest.int("schemaVersion") == 1 && manifest.string("packageName") == packageName && manifest.string("tag") == tag) {
-            "The update details do not match the release."
+            appText(R.string.ui_r2_update_details_mismatch, "The update details do not match the release.")
         }
         val versionCode = manifest.int("versionCode")
         val versionName = manifest.string("versionName")
         require(versionCode > installedCode && "android-$versionName-r${versionCode % 1000}" == tag) {
-            "The update version is inconsistent."
+            appText(R.string.ui_r2_update_version_inconsistent, "The update version is inconsistent.")
         }
         val apkName = manifest.string("apk")
         require(apkName == "token-monitor-android-${tag.removePrefix("android-")}.apk") {
-            "Unexpected update file name."
+            appText(R.string.ui_r2_unexpected_update_file, "Unexpected update file name.")
         }
-        val apkUrl = assetUrl(release, apkName) ?: error("The release APK is missing.")
+        val apkUrl = assetUrl(release, apkName) ?: error(appText(R.string.ui_r2_release_apk_missing, "The release APK is missing."))
         val size = manifest.long("sizeBytes")
         val digest = manifest.string("sha256")
         require(size in 1..maxApkBytes && sha256Pattern.matches(digest)) {
-            "The update checksum or size is invalid."
+            appText(R.string.ui_r2_update_checksum_invalid, "The update checksum or size is invalid.")
         }
         val pageUrl = release.string("html_url")
         require(pageUrl == "https://github.com/$repository/releases/tag/$tag") {
-            "Unexpected release page."
+            appText(R.string.ui_r2_unexpected_release_page, "Unexpected release page.")
         }
         return AppRelease(
             tag = tag,
@@ -184,16 +186,16 @@ internal object ReleaseUpdates {
 
     @Suppress("DEPRECATION")
     private fun validateApk(context: Context, file: File, release: AppRelease) {
-        require(context.packageName == packageName) { "Preview builds cannot update the installed app." }
+        require(context.packageName == packageName) { appText(R.string.ui_r2_preview_cannot_update, "Preview builds cannot update the installed app.") }
         val flags = if (Build.VERSION.SDK_INT >= 28) PackageManager.GET_SIGNING_CERTIFICATES else PackageManager.GET_SIGNATURES
         val info = context.packageManager.getPackageArchiveInfo(file.absolutePath, flags)
-            ?: error("The downloaded file is not an Android APK.")
+            ?: error(appText(R.string.ui_r2_not_an_apk, "The downloaded file is not an Android APK."))
         require(info.packageName == packageName && info.versionName == release.versionName &&
             (if (Build.VERSION.SDK_INT >= 28) info.longVersionCode else info.versionCode.toLong()) == release.versionCode.toLong()
-        ) { "The APK package or version does not match the release." }
+        ) { appText(R.string.ui_r2_apk_package_mismatch, "The APK package or version does not match the release.") }
         val signatures = if (Build.VERSION.SDK_INT >= 28) info.signingInfo?.apkContentsSigners else info.signatures
         require(signatures?.size == 1 && signatures.single().toByteArray().sha256() == releaseCertificate) {
-            "The APK is not signed with the Token Monitor release key."
+            appText(R.string.ui_r2_apk_signature_mismatch, "The APK is not signed with the Token Monitor release key.")
         }
     }
 
@@ -214,14 +216,14 @@ internal object ReleaseUpdates {
     private fun readText(url: String, maxBytes: Int): String {
         val connection = openHttps(url)
         try {
-            if (connection.responseCode != 200) error("Could not check releases (HTTP ${connection.responseCode}).")
+            if (connection.responseCode != 200) error(appText(R.string.ui_r2_check_releases_failed_http, "Could not check releases (HTTP %1\$s).", connection.responseCode))
             val bytes = connection.inputStream.use { input ->
                 val output = java.io.ByteArrayOutputStream()
                 val buffer = ByteArray(8192)
                 while (true) {
                     val read = input.read(buffer)
                     if (read < 0) break
-                    if (output.size() + read > maxBytes) error("The release response is too large.")
+                    if (output.size() + read > maxBytes) error(appText(R.string.ui_r2_release_response_too_large, "The release response is too large."))
                     output.write(buffer, 0, read)
                 }
                 output.toByteArray()
@@ -236,7 +238,7 @@ internal object ReleaseUpdates {
         var current = URL(url)
         repeat(6) {
             require(current.protocol == "https" && (current.host == "api.github.com" || current.host == "github.com" || current.host == "release-assets.githubusercontent.com")) {
-                "Unexpected update download location."
+                appText(R.string.ui_r2_unexpected_download_location, "Unexpected update download location.")
             }
             val connection = (current.openConnection() as HttpURLConnection).apply {
                 connectTimeout = 10_000
@@ -254,13 +256,13 @@ internal object ReleaseUpdates {
             if (status !in 300..399) return connection
             val location = connection.getHeaderField("Location")
             connection.disconnect()
-            current = URL(current, location ?: error("Release redirect has no destination."))
+            current = URL(current, location ?: error(appText(R.string.ui_r2_redirect_no_destination, "Release redirect has no destination.")))
         }
-        error("Too many release redirects.")
+        error(appText(R.string.ui_r2_too_many_redirects, "Too many release redirects."))
     }
 
-    private fun JsonObject.string(key: String): String = this[key]?.jsonPrimitive?.content ?: error("Missing release $key.")
-    private fun JsonObject.int(key: String): Int = this[key]?.jsonPrimitive?.int ?: error("Missing release $key.")
-    private fun JsonObject.long(key: String): Long = this[key]?.jsonPrimitive?.content?.toLongOrNull() ?: error("Missing release $key.")
-    private fun JsonObject.boolean(key: String): Boolean = this[key]?.jsonPrimitive?.content?.toBooleanStrictOrNull() ?: error("Missing release $key.")
+    private fun JsonObject.string(key: String): String = this[key]?.jsonPrimitive?.content ?: error(appText(R.string.ui_r2_missing_release_field, "Missing release %1\$s.", key))
+    private fun JsonObject.int(key: String): Int = this[key]?.jsonPrimitive?.int ?: error(appText(R.string.ui_r2_missing_release_field, "Missing release %1\$s.", key))
+    private fun JsonObject.long(key: String): Long = this[key]?.jsonPrimitive?.content?.toLongOrNull() ?: error(appText(R.string.ui_r2_missing_release_field, "Missing release %1\$s.", key))
+    private fun JsonObject.boolean(key: String): Boolean = this[key]?.jsonPrimitive?.content?.toBooleanStrictOrNull() ?: error(appText(R.string.ui_r2_missing_release_field, "Missing release %1\$s.", key))
 }

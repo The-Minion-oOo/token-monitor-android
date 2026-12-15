@@ -75,6 +75,7 @@
   <a href="README.bn.md">বাংলা</a> ·
   <a href="README.ta.md">தமிழ்</a> ·
   <a href="README.te.md">తెలుగు</a><br>
+  <sub>Every screen, message and widget is translated. Numbers read the same in every language.</sub><br>
   <a href="docs/LANGUAGES.md">Language settings</a>
 </p>
 
@@ -155,7 +156,7 @@ phone reaches it:
 | Projects and sessions | Searchable usage, running sessions and available context, speed and cache details |
 | Accounts and services | Provider allowances, reported spend and wallet balances, subscriptions and service status |
 | Appearance | Default, Obsidian and Porcelain themes, desktop theme codes, text size and motion controls |
-| Dashboard layout | Reorderable views and Home modules, tool filters and adjustable row counts |
+| Dashboard layout | Reorderable views you can swipe between, Home modules, tool filters and adjustable row counts |
 
 Missing prices remain explicit rather than silently becoming zero. Details
 appear only when the desktop Hub provides them; the app does not collect usage

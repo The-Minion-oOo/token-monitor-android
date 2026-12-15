@@ -2,6 +2,16 @@ package io.github.theminionooo.tokenmonitor.ui
 
 // Source origin: tm-android-1fe514ceeabd3cccd77ffd1f
 
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.mutableStateMapOf
 import android.app.Activity
 import android.provider.Settings
 import androidx.compose.runtime.SideEffect
@@ -208,6 +218,7 @@ internal fun DashboardScaffold(
     var homeReturnVisible by rememberSaveable { mutableStateOf(false) }
     // Destinations have separate compositions during AnimatedContent transitions.
     var modelFilter by rememberSaveable { mutableStateOf<String?>(null) }
+    val headerTotals = remember { mutableStateMapOf<DashboardDestination, HeaderTotal>() }
     val motionEnabled = LocalInteractionMotion.current
     val period = DashboardPeriod.entries.firstOrNull { it.name == periodName } ?: DashboardPeriod.Today
     val settingsOpen = destination == DashboardDestination.Settings
@@ -217,12 +228,26 @@ internal fun DashboardScaffold(
             periodName = displayOptions.defaultPeriod
         }
     }
+    var swipeDirection by remember { mutableIntStateOf(0) }
     val chooseDestination: (DashboardDestination) -> Unit = { next ->
+        swipeDirection = 0
         modelFilter = null
         homeReturnVisible = destination == DashboardDestination.Home && next != DashboardDestination.Home
         if (next == DashboardDestination.Home || next == DashboardDestination.Settings) homeReturnVisible = false
         onChoose(next)
     }
+    // Swiping moves through the views in the dropdown's order; the dropdown stays the way to jump.
+    val swipeViews = displayOptions.visibleViews.mapNotNull { title -> DashboardDestination.entries.firstOrNull { it.title == title } }
+    val swipeIndex = swipeViews.indexOf(destination)
+    val swipeEnabled = !settingsOpen && state.snapshot != null && swipeIndex >= 0 && swipeViews.size > 1
+    var dragX by remember { mutableFloatStateOf(0f) }
+    val dragTarget = when {
+        !swipeEnabled -> null
+        dragX < 0f -> swipeViews.getOrNull(swipeIndex + 1)
+        dragX > 0f -> swipeViews.getOrNull(swipeIndex - 1)
+        else -> null
+    }
+    val swipeThreshold = with(LocalDensity.current) { 72.dp.toPx() }
 
     Scaffold(
         containerColor = Color.Transparent,
@@ -236,6 +261,7 @@ internal fun DashboardScaffold(
                     period = period,
                     onPeriodChange = { periodName = it.name },
                     onGoHome = { chooseDestination(DashboardDestination.Home) },
+                    total = headerTotals[destination],
                 )
             }
         },
@@ -246,8 +272,31 @@ internal fun DashboardScaffold(
         val contentPadding = PaddingValues(top = padding.calculateTopPadding())
         AnimatedContent(
             targetState = destination,
-            transitionSpec = { (fadeIn(tween(if (motionEnabled) 200 else 0, easing = DesktopEaseOut)) + slideInVertically(tween(if (motionEnabled) 240 else 0, easing = DesktopEaseOut)) { it / 28 }) togetherWith fadeOut(tween(if (motionEnabled) 110 else 0)) },
+            transitionSpec = {
+                val enter = if (swipeDirection != 0) slideInHorizontally(tween(if (motionEnabled) 240 else 0, easing = DesktopEaseOut)) { it / 10 * swipeDirection }
+                    else slideInVertically(tween(if (motionEnabled) 240 else 0, easing = DesktopEaseOut)) { it / 28 }
+                (fadeIn(tween(if (motionEnabled) 200 else 0, easing = DesktopEaseOut)) + enter) togetherWith fadeOut(tween(if (motionEnabled) 110 else 0))
+            },
             label = "dashboard view",
+            modifier = Modifier
+                .graphicsLayer { translationX = (dragTarget?.let { dragX * 0.25f } ?: 0f) }
+                .pointerInput(swipeEnabled, swipeIndex, swipeViews) {
+                    if (!swipeEnabled) return@pointerInput
+                    // Rows that scroll sideways themselves (heatmap, charts) consume their drags first and keep them.
+                    detectHorizontalDragGestures(
+                        onDragStart = { dragX = 0f },
+                        onDragCancel = { dragX = 0f },
+                        onDragEnd = {
+                            val target = when {
+                                dragX <= -swipeThreshold -> swipeViews.getOrNull(swipeIndex + 1)?.let { it to 1 }
+                                dragX >= swipeThreshold -> swipeViews.getOrNull(swipeIndex - 1)?.let { it to -1 }
+                                else -> null
+                            }
+                            dragX = 0f
+                            target?.let { (next, direction) -> chooseDestination(next); swipeDirection = direction }
+                        },
+                    ) { change, amount -> change.consume(); dragX += amount }
+                },
         ) { visibleDestination ->
         if (visibleDestination == DashboardDestination.Settings) {
             ConnectionScreen(
@@ -287,12 +336,19 @@ internal fun DashboardScaffold(
                     serviceStatus = serviceStatus,
                     displayOptions = displayOptions,
                     onOpenServicePage = onOpenServicePage,
+                    onHeaderTotal = { shownFor, total -> if (total == null) headerTotals.remove(shownFor) else headerTotals[shownFor] = total },
                 )
             }
         }
         }
+        // While dragging, the view the swipe leads to fades in at that edge.
+        dragTarget?.let { target ->
+            val progress = (kotlin.math.abs(dragX) / swipeThreshold).coerceIn(0f, 1f)
+            SwipeHint(target.displayTitle, toNext = dragX < 0f, modifier = Modifier.align(if (dragX < 0f) Alignment.CenterEnd else Alignment.CenterStart).graphicsLayer { alpha = progress })
+        }
         if (!settingsOpen) {
             FloatingFooter(modifier = Modifier.align(Alignment.BottomCenter)) {
+                if (swipeEnabled) PageDots(count = swipeViews.size, selected = swipeIndex, modifier = Modifier.align(Alignment.TopCenter).offset(y = (-14).dp))
                 DesktopFooter(
                     destination = destination,
                     state = state,

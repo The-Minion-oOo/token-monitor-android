@@ -12,6 +12,7 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.window.Dialog
@@ -37,12 +38,22 @@ internal fun UsageComparisonPanel(history: List<HistoryPoint>) {
     val today = currentPresentationDate()
     val comparison = remember(history, days, today) { compareUsage(history, today, days) }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 12.dp)) {
-        Text(appText(R.string.ui_period_comparison_66c3d, "PERIOD COMPARISON"), color = Ink, style = MaterialTheme.typography.labelMedium)
+        val currentTokens = comparison.current.sumOf { it.tokens }
+        val previousTokens = comparison.previous.sumOf { it.tokens }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(appText(R.string.ui_period_comparison_66c3d, "PERIOD COMPARISON"), color = Ink, style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1f))
+            // The change is the headline, so it sits beside the heading as a chip.
+            if (comparison.complete) {
+                val change = listOfNotNull(signedTokens(comparison.tokenDelta), comparison.percentChange?.let { "%+.1f%%".format(java.util.Locale.US, it) }).joinToString(" · ")
+                Text(change, color = Accent, style = MaterialTheme.typography.labelSmall, maxLines = 1,
+                    modifier = Modifier.border(1.dp, Accent.copy(alpha = 0.5f), RoundedCornerShape(4.dp)).padding(horizontal = 5.dp, vertical = 1.dp))
+            }
+        }
         ChoiceGroup(listOf(appText(R.string.ui_7_days_ba6e9, "7 DAYS") to "7", appText(R.string.ui_30_days_f1f09, "30 DAYS") to "30"), days.toString(), { days = it.toInt() })
-        Text(appText(R.string.ui_last_1_s_completed_days_vs_preceding_2_s_422be, "Last %1\$s completed days vs preceding %2\$s", days, days), color = Muted, style = MaterialTheme.typography.labelSmall)
-        Text(appText(R.string.ui_1_s_vs_2_s_tokens_d4026, "%1\$s vs %2\$s tokens", formatCompactTokens(comparison.current.sumOf { it.tokens }), formatCompactTokens(comparison.previous.sumOf { it.tokens })), color = Ink)
+        val most = maxOf(currentTokens, previousTokens, 1L).toFloat()
+        ComparisonBar(appText(R.string.ui_comparison_current, "Last %1\$s days", days), currentTokens, currentTokens / most, Blue, Ink)
+        ComparisonBar(appText(R.string.ui_comparison_previous, "Previous %1\$s", days), previousTokens, previousTokens / most, Muted.copy(alpha = 0.45f), Muted)
         if (comparison.complete) {
-            Text(appText(R.string.ui_1_s_tokens_2_s_fdd7d, "%1\$s tokens%2\$s", signedTokens(comparison.tokenDelta), comparison.percentChange?.let { " · %+.1f%%".format(java.util.Locale.US, it) }.orEmpty()), color = Accent)
             Text(appText(R.string.ui_estimated_cost_1_s_vs_2_s_6ae1a, "Estimated cost: %1\$s vs %2\$s", displayUsageCost(comparison.current.sumOf { it.costUsd }, comparison.current.sumOf { it.unpricedTokens }), displayUsageCost(comparison.previous.sumOf { it.costUsd }, comparison.previous.sumOf { it.unpricedTokens })), color = Muted, style = MaterialTheme.typography.bodySmall)
             comparison.drivers(byModel = true).filter { it.second != 0L }.take(3).forEach { (name, delta) ->
                 Text(appText(R.string.ui_1_s_2_s_tokens_e2cfb, "%1\$s: %2\$s tokens", name, signedTokens(delta)), color = Ink, style = MaterialTheme.typography.bodySmall)
@@ -52,6 +63,17 @@ internal fun UsageComparisonPanel(history: List<HistoryPoint>) {
             Text(appText(R.string.ui_incomplete_history_1_s_2_s_and_3_s_4_s_days_recorded_e9ac0, "Incomplete history: %1\$s/%2\$s and %3\$s/%4\$s days recorded. Missing days are not treated as zero; percentage change is unavailable.", comparison.current.size, days, comparison.previous.size, days), color = Muted, style = MaterialTheme.typography.bodySmall)
         }
         HorizontalDivider(color = Line)
+    }
+}
+
+@Composable
+private fun ComparisonBar(label: String, tokens: Long, ratio: Float, color: androidx.compose.ui.graphics.Color, valueColor: androidx.compose.ui.graphics.Color) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(label, color = Ink, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Text(formatCompactTokens(tokens), color = valueColor, style = MaterialTheme.typography.bodySmall)
+        }
+        UsageBar(ratio, color)
     }
 }
 
@@ -73,8 +95,9 @@ internal fun UsageExplorer(history: List<HistoryPoint>) {
         Text(appText(R.string.ui_tap_a_tool_or_model_to_see_its_recorded_daily_usage_f6ec4, "Tap a tool or model to see its recorded daily usage."), color = Muted, style = MaterialTheme.typography.bodySmall)
         ChoiceGroup(listOf(appText(R.string.ui_by_model_5d75a, "BY MODEL") to "model", appText(R.string.ui_by_tool_c2917, "BY TOOL") to "tool"), if (models) "model" else "tool", { models = it == "model" })
         CompactSearchField(query, { query = it }, appText(R.string.ui_find_a_tool_or_model_c5588, "Find a tool or model"))
+        val most = values.firstOrNull()?.value?.coerceAtLeast(1L) ?: 1L
         Column { values.take(8).forEach { (name, value) ->
-            ExplorerRow(name, formatCompactTokens(value)) { focus.clearFocus(); selected = name }
+            ExplorerRow(name, formatCompactTokens(value), share = value.toFloat() / most, model = models) { focus.clearFocus(); selected = name }
         } }
         if (values.size > 8) Text(appText(R.string.ui_1_s_more_matches_refine_the_search_to_find_them_8c54a, "%1\$s more matches. Refine the search to find them.", values.size - 8), color = Muted, style = MaterialTheme.typography.labelSmall)
         if (values.isEmpty()) Text(appText(R.string.ui_no_matching_attribution_in_the_available_history_b8e86, "No matching attribution in the available history."), color = Muted)
@@ -107,7 +130,7 @@ private fun SeriesUsageDialog(name: String, models: Boolean, history: List<Histo
     val points = history.mapNotNull { point -> (if (models) point.perModel else point.perClient)[name]?.let { point.label to it } }
     UsageDetailDialog(name, onDismiss) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(appText(R.string.ui_1_s_tokens_across_2_s_recorded_3_s_381b2, "%1\$s tokens across %2\$s recorded %3\$s", formatCompactTokens(points.sumOf { it.second.tokens }), points.size, if (points.size == 1) "day" else "days"), color = Ink)
+            Text(appText(R.string.ui_1_s_tokens_across_2_s_recorded_3_s_381b2, "%1\$s tokens across %2\$s recorded %3\$s", formatCompactTokens(points.sumOf { it.second.tokens }), points.size, if (points.size == 1) appText(R.string.ui_r2_day_unit, "day") else appText(R.string.ui_r2_days_unit, "days")), color = Ink)
             Text(appText(R.string.ui_daily_usage_newest_first_costs_are_estimates_from_th_c37c9, "Daily usage, newest first. Costs are estimates from the desktop Hub."), color = Muted, style = MaterialTheme.typography.bodySmall)
             LazyColumn(Modifier.heightIn(max = 360.dp)) {
                 items(points.reversed(), key = { it.first }) { (date, value) ->
@@ -123,10 +146,20 @@ private fun SeriesUsageDialog(name: String, models: Boolean, history: List<Histo
 }
 
 @Composable
-private fun ExplorerRow(name: String, value: String, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable(onClickLabel = appText(R.string.ui_explore_1_s_cbf23, "Explore %1\$s", name), onClick = onClick).padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(name, color = Ink, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
-        Text(value, color = Accent, style = MaterialTheme.typography.bodySmall)
+private fun ExplorerRow(name: String, value: String, share: Float? = null, model: Boolean = true, onClick: () -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable(onClickLabel = appText(R.string.ui_explore_1_s_cbf23, "Explore %1\$s", name), onClick = onClick).padding(vertical = 6.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            // The same mark and share bar as the app's other lists, when the row ranks against the others.
+            if (share != null) {
+                if (model) ModelMark(name, accentFor(name), size = 8.dp) else UpstreamToolMark(name, accentFor(name), size = 8.dp)
+            }
+            Text(if (share != null && !model) name.displayName() else name, color = Ink, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
+            Text(value, color = Accent, style = MaterialTheme.typography.bodySmall)
+        }
+        if (share != null) UsageBar(share, accentFor(name))
     }
 }
 

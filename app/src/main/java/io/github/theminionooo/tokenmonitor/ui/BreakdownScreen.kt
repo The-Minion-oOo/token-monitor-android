@@ -7,6 +7,8 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -51,6 +53,7 @@ internal fun LazyListScope.breakdownItems(
     unpriced: Map<String, Long> = emptyMap(),
     displayOptions: DisplayOptions = DisplayOptions(),
     modelQuery: String = "",
+    toolModels: Map<String, Map<String, Long>> = emptyMap(),
 ) {
     val query = modelQuery.trim()
     val visible = if (query.isEmpty()) tokens else tokens.filterKeys { it.contains(query, ignoreCase = true) }
@@ -82,6 +85,7 @@ internal fun LazyListScope.breakdownItems(
                 unclassifiedTokens = unclassified[name] ?: 0L,
                 modelRow = modelRows,
                 onToolSelected = onToolSelected,
+                topModels = if (modelRows) emptyList() else toolModels[name].orEmpty().entries.filter { it.value > 0 }.sortedByDescending { it.value }.take(2).map { it.key to it.value },
             )
         }
     }
@@ -98,6 +102,7 @@ internal fun DesktopUsageRow(
     unclassifiedTokens: Long,
     modelRow: Boolean,
     onToolSelected: ((String) -> Unit)? = null,
+    topModels: List<Pair<String, Long>> = emptyList(),
 ) {
     val hasBreakdown = cacheReadTokens > 0 || outputTokens > 0 || unclassifiedTokens > 0
     var expanded by rememberSaveable(name) { mutableStateOf(false) }
@@ -122,6 +127,15 @@ internal fun DesktopUsageRow(
             }
         }
         UsageBar(ratio, accentFor(name))
+        // A tool's top models, so the Tools view answers "which models?" without a tap.
+        if (topModels.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 3.dp, bottom = 2.dp)) {
+            topModels.forEach { (model, tokens) ->
+                Text(
+                    "$model ${formatCompactTokens(tokens)}", color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false).border(1.dp, Line, RoundedCornerShape(6.dp)).padding(horizontal = 7.dp, vertical = 3.dp),
+                )
+            }
+        }
         AnimatedVisibility(
             visible = expanded && hasBreakdown,
             enter = fadeIn(tween(if (motionEnabled) 160 else 0)) + expandVertically(tween(if (motionEnabled) 240 else 0, easing = DesktopEaseOut)),

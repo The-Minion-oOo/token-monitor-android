@@ -27,6 +27,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -245,16 +246,24 @@ private fun SessionActivityLine(activity: SessionActivityState, meta: String) {
             Spacer(Modifier.width(5.dp))
         }
         val waiting = OrangeText
+        // One line when it fits; otherwise the details break between two parts, never inside one ("18 me…").
+        var twoLines by remember(meta, label) { mutableStateOf(false) }
+        val parts = meta.split(" · ").filter { it.isNotBlank() }
+        val breakAfter = if (twoLines && parts.size > 1) (parts.size + 1) / 2 - 1 else -1
         Text(
             buildAnnotatedString {
                 if (activity == SessionActivityState.Waiting) withStyle(SpanStyle(color = waiting)) { append(label) } else append(label)
-                if (label.isNotBlank() && meta.isNotBlank()) append(" · ")
-                append(meta)
+                if (label.isNotBlank() && meta.isNotBlank()) append(if (twoLines && parts.size <= 1) "\n" else " · ")
+                parts.forEachIndexed { index, part ->
+                    if (index > 0) append(if (index - 1 == breakAfter) "\n" else " · ")
+                    append(part)
+                }
             },
             color = Muted,
             style = MaterialTheme.typography.labelSmall,
-            maxLines = 1,
+            maxLines = if (twoLines) 2 else 1,
             overflow = TextOverflow.Ellipsis,
+            onTextLayout = { if (!twoLines && it.hasVisualOverflow) twoLines = true },
         )
     }
 }
@@ -314,14 +323,14 @@ internal fun SessionUsageRow(session: SessionUsage, title: String, meta: String,
             Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 if (session.projectLabel.isNotBlank()) DetailLine(appText(R.string.ui_project_f6f4d, "Project"), session.projectLabel)
                 if (session.startedAt.isNotBlank()) DetailLine(appText(R.string.ui_started_faa9e, "Started"), session.startedAt.shortTime())
-                if (session.modelNames.isNotEmpty()) DetailLine("Models", session.modelNames.map(LocalModelNames.current::name).distinct().joinToString())
+                if (session.modelNames.isNotEmpty()) DetailLine(displayLabel("Models"), session.modelNames.map(LocalModelNames.current::name).distinct().joinToString())
                 DetailLine(appText(R.string.ui_session_f7f19, "Session"), session.id)
                 if (session.dotsObservedOnly) Text(
                     appText(R.string.ui_dots_usage_covers_observations_while_the_desktop_was_91afa, "Dots usage covers observations while the desktop was connected, not complete history."),
                     color = Muted, style = MaterialTheme.typography.labelSmall,
                 )
                 Text(
-                    "Prompt and reply text stays on the desktop and is not synchronized by the v${BuildConfig.UPSTREAM_VERSION} Hub.",
+                    appText(R.string.ui_r2_prompt_text_stays_on_desktop, "Prompt and reply text stays on the desktop and is not synchronized by the v%1\$s Hub.", BuildConfig.UPSTREAM_VERSION),
                     color = Muted,
                     style = MaterialTheme.typography.labelSmall,
                     modifier = Modifier.padding(start = 20.dp, top = 2.dp),
