@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## v0.109.0 r3 — 2026-12-15
+
+- Swipe between dashboard views and see the compact total after scrolling. Dates and the 360 dp layouts are easier to read.
+- Translate the app's own text across all 11 language packs and keep usage figures in Western digits.
+- Show reset dates and times on widgets and return to the saved reading after a normal Live expiry.
+- Preserve the saved Hub registry during failed credential reads, handle duplicate device IDs, and bound finite Hub requests.
+- Prepare Sessions grouping off the UI thread and reuse rolling totals between data changes.
+
 ## v0.109.0 r2 — 2026-12-13
 
 - In Porcelain, make the active tab and filter easier to spot. Quota meters use provider colours, with orange and red warnings as a window runs low.
