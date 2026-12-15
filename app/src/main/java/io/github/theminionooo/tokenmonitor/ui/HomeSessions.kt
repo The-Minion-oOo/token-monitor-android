@@ -46,7 +46,7 @@ internal fun visibleHomeSessions(grouped: List<SessionRow>, now: Long, count: In
     }
 
 /** Decoder reconciliation owns structural comparisons; preparation keys only track new inputs. */
-private class ReferenceKey(private val value: Any?) {
+internal class ReferenceKey(private val value: Any?) {
     override fun equals(other: Any?): Boolean = other is ReferenceKey && value === other.value
     override fun hashCode(): Int = System.identityHashCode(value)
 }

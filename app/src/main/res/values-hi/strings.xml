@@ -1,7 +1,6 @@
 <resources>
     <string name="ui_activity_heatmap_open_daily_details_or_use_the_day_n_71d5e">गतिविधि हीटमैप। दैनिक विवरण खोलें या नीचे दिए गए दिन के नेविगेशन का उपयोग करें।</string>
     <string name="ui_open_latest_recorded_day_63a32">नवीनतम रिकॉर्ड किया गया दिन खोलें</string>
-    <string name="ui_1_s_tokens_44298">%1$s टोकन</string>
     <string name="ui_no_recorded_usage_59dec">कोई रिकॉर्ड किया गया उपयोग नहीं</string>
     <string name="ui_previous_049a5">पिछला</string>
     <string name="ui_details_91204">विवरण</string>
@@ -236,7 +235,6 @@
     <string name="ui_quota_at_a_glance_d7262">कोटा एक नज़र में</string>
     <string name="ui_1_s_more_quota_notices_see_the_accounts_below_34cc3">%1$s और कोटा सूचनाएँ; नीचे दिए गए खाते देखें।</string>
     <string name="ui_no_quota_windows_were_reported_53886">कोई कोटा विंडो रिपोर्ट नहीं की गई।</string>
-    <string name="ui_no_low_quota_or_imminent_reset_in_the_reported_windo_41196">रिपोर्ट की गई विंडो में कोई कम कोटा या आसन्न रीसेट नहीं है।</string>
     <string name="ui_quota_is_provider_reported_usage_costs_are_estimates_6c8ad">कोटा प्रदाता द्वारा रिपोर्ट किया गया है। उपयोग लागत अनुमान हैं; सदस्यताएँ रिकॉर्ड किए गए भुगतान हैं।</string>
     <string name="ui_month_spend_99258">महीने का खर्च</string>
     <string name="ui_all_time_spend_8c82f">अब तक का खर्च</string>
@@ -268,7 +266,6 @@
     <string name="ui_tokens_min_3a4a4">टोकन/मिनट</string>
     <string name="ui_show_model_rates_4435d">मॉडल की दरें दिखाएँ</string>
     <string name="ui_show_up_to_five_active_reported_models_below_the_tot_9396f">कुल से नीचे अधिकतम पांच सक्रिय रिपोर्ट किए गए मॉडल दिखाएं।</string>
-    <string name="ui_waiting_for_activity_from_your_saved_hub_e67ff">आपके सहेजे गए Hub से गतिविधि की प्रतीक्षा की जा रही है।</string>
     <string name="ui_connect_a_hub_to_see_desktop_activity_here_tailscale_9635e">यहां डेस्कटॉप गतिविधि देखने के लिए Hub कनेक्ट करें। Tailscale की अनुशंसा की जाती है।</string>
     <string name="ui_open_connection_settings_9249f">कनेक्शन सेटिंग खोलें</string>
     <string name="ui_unknown_model_450cb">अज्ञात मॉडल</string>
@@ -291,7 +288,6 @@
     <string name="ui_1_s_2_s_tokens_e2cfb">%1$s: %2$s टोकन</string>
     <string name="ui_hide_quota_details_70b94">कोटा विवरण छिपाएँ</string>
     <string name="ui_show_quota_details_14ec2">कोटा विवरण दिखाएं</string>
-    <string name="ui_expiry_7ea8c">समाप्ति</string>
     <string name="ui_reset_grant_16ed0">रीसेट स्वीकृति</string>
     <string name="ui_remaining_resets_1_s_802ca">शेष रीसेट: %1$s</string>
     <string name="ui_granted_resets_1_s_f5b55">स्वीकृत रीसेट: %1$s</string>
@@ -380,9 +376,6 @@
     <string name="ui_some_reported_breakdowns_conflict_with_their_daily_t_f9fb6">कुछ रिपोर्ट किए गए ब्रेकडाउन उनके दैनिक योग से मेल नहीं खाते। उन दिनों को अनिर्दिष्ट के रूप में दिखाया गया है।</string>
     <string name="ui_unattributed_61047">अनिर्दिष्ट</string>
     <string name="ui_period_comparison_66c3d">अवधि तुलना</string>
-    <string name="ui_last_1_s_completed_days_vs_preceding_2_s_422be">अंतिम %1$s पूर्ण दिन बनाम पिछले %2$s</string>
-    <string name="ui_1_s_vs_2_s_tokens_d4026">%1$s बनाम %2$s टोकन</string>
-    <string name="ui_1_s_tokens_2_s_fdd7d">%1$s टोकन%2$s</string>
     <string name="ui_estimated_cost_1_s_vs_2_s_6ae1a">अनुमानित लागत: %1$s बनाम %2$s</string>
     <string name="ui_model_changes_use_reported_attribution_missing_break_166cf">मॉडल परिवर्तन रिपोर्ट किए गए एट्रिब्यूशन का उपयोग करते हैं; अनुपलब्ध ब्रेकडाउन का अनुमान नहीं लगाया जाता।</string>
     <string name="ui_incomplete_history_1_s_2_s_and_3_s_4_s_days_recorded_e9ac0">अधूरा इतिहास: %1$s/%2$s और %3$s/%4$s दिन रिकॉर्ड किए गए। छूटे हुए दिनों को शून्य नहीं माना जाता; प्रतिशत परिवर्तन उपलब्ध नहीं है।</string>
@@ -584,6 +577,7 @@
     <string name="format_reset">रीसेट: %1$s</string>
     <string name="format_now">अभी</string>
     <string name="format_expires">समाप्ति: %1$s</string>
+    <string name="format_widget_changes_at">बदलाव: %1$s</string>
     <string name="format_changes">%1$s में बदलेगा</string>
     <string name="format_changes_now">अभी बदल रहा है</string>
     <string name="format_just_now">अभी-अभी</string>

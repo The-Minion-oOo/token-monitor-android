@@ -10,6 +10,10 @@ internal const val MAX_STREAM_EVENT_CHARS = 2 * 1024 * 1024 + 16 * 1024
 /** Check received text before the JSON parser can allocate a deeply nested tree. */
 internal fun requireStreamJsonLimits(raw: String) {
     if (raw.length > MAX_STREAM_EVENT_CHARS) streamJsonLimit()
+    requireHubJsonDepth(raw)
+}
+
+internal fun requireHubJsonDepth(raw: String) {
     var depth = 0
     var quoted = false
     var escaped = false

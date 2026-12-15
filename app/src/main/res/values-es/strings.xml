@@ -1,7 +1,6 @@
 <resources>
     <string name="ui_activity_heatmap_open_daily_details_or_use_the_day_n_71d5e">Mapa de calor de actividad. Abra los detalles diarios o utilice la navegación diaria a continuación.</string>
     <string name="ui_open_latest_recorded_day_63a32">Abrir el último día registrado</string>
-    <string name="ui_1_s_tokens_44298">%1$s tokens</string>
     <string name="ui_no_recorded_usage_59dec">No hay uso registrado</string>
     <string name="ui_previous_049a5">ANTERIOR</string>
     <string name="ui_details_91204">DETALLES</string>
@@ -236,7 +235,6 @@
     <string name="ui_quota_at_a_glance_d7262">CUOTA DE UN VISTAZO</string>
     <string name="ui_1_s_more_quota_notices_see_the_accounts_below_34cc3">%1$s avisos de cuota más; vea las cuentas a continuación.</string>
     <string name="ui_no_quota_windows_were_reported_53886">No se informaron ventanas de cuota.</string>
-    <string name="ui_no_low_quota_or_imminent_reset_in_the_reported_windo_41196">No hay cuota baja ni reinicio inminente en las ventanas reportadas.</string>
     <string name="ui_quota_is_provider_reported_usage_costs_are_estimates_6c8ad">La cuota la informa el proveedor. Los costos de uso son estimaciones; las suscripciones son pagos registrados.</string>
     <string name="ui_month_spend_99258">Gasto mensual</string>
     <string name="ui_all_time_spend_8c82f">Gasto total</string>
@@ -268,7 +266,6 @@
     <string name="ui_tokens_min_3a4a4">TOKENS/MIN</string>
     <string name="ui_show_model_rates_4435d">Mostrar tasas por modelo</string>
     <string name="ui_show_up_to_five_active_reported_models_below_the_tot_9396f">Muestra hasta cinco modelos activos reportados debajo del total.</string>
-    <string name="ui_waiting_for_activity_from_your_saved_hub_e67ff">Esperando actividad desde su Hub guardado.</string>
     <string name="ui_connect_a_hub_to_see_desktop_activity_here_tailscale_9635e">Conecte un Hub para ver la actividad del escritorio aquí. Se recomienda Tailscale.</string>
     <string name="ui_open_connection_settings_9249f">ABRIR CONFIGURACIÓN DE CONEXIÓN</string>
     <string name="ui_unknown_model_450cb">Modelo desconocido</string>
@@ -291,7 +288,6 @@
     <string name="ui_1_s_2_s_tokens_e2cfb">%1$s: %2$s tokens</string>
     <string name="ui_hide_quota_details_70b94">Ocultar detalles de cuota</string>
     <string name="ui_show_quota_details_14ec2">Mostrar detalles de la cuota</string>
-    <string name="ui_expiry_7ea8c">caducidad</string>
     <string name="ui_reset_grant_16ed0">Concesión de reinicios</string>
     <string name="ui_remaining_resets_1_s_802ca">Reinicios restantes: %1$s</string>
     <string name="ui_granted_resets_1_s_f5b55">Reinicios concedidos: %1$s</string>
@@ -380,9 +376,6 @@
     <string name="ui_some_reported_breakdowns_conflict_with_their_daily_t_f9fb6">Algunos desgloses informados no coinciden con sus totales diarios. Esos días se muestran como no atribuidos.</string>
     <string name="ui_unattributed_61047">Sin atribuir</string>
     <string name="ui_period_comparison_66c3d">COMPARACIÓN DE PERIODO</string>
-    <string name="ui_last_1_s_completed_days_vs_preceding_2_s_422be">Últimos %1$s días completos frente a los %2$s anteriores</string>
-    <string name="ui_1_s_vs_2_s_tokens_d4026">%1$s frente a %2$s tokens</string>
-    <string name="ui_1_s_tokens_2_s_fdd7d">%1$s tokens%2$s</string>
     <string name="ui_estimated_cost_1_s_vs_2_s_6ae1a">Costo estimado: %1$s vs %2$s</string>
     <string name="ui_model_changes_use_reported_attribution_missing_break_166cf">Los cambios de modelo usan la atribución informada; los desgloses que faltan no se estiman.</string>
     <string name="ui_incomplete_history_1_s_2_s_and_3_s_4_s_days_recorded_e9ac0">Historial incompleto: %1$s/%2$s y %3$s/%4$s días registrados. Los días que faltan no se consideran cero; el cambio porcentual no está disponible.</string>
@@ -584,6 +577,7 @@
     <string name="format_reset">Reinicio: %1$s</string>
     <string name="format_now">ahora</string>
     <string name="format_expires">Vence %1$s</string>
+    <string name="format_widget_changes_at">Cambio: %1$s</string>
     <string name="format_changes">Cambia en %1$s</string>
     <string name="format_changes_now">Cambia ahora</string>
     <string name="format_just_now">ahora mismo</string>

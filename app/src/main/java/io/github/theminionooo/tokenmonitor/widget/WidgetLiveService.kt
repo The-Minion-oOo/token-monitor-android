@@ -11,6 +11,8 @@ import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import androidx.core.content.ContextCompat
 import io.github.theminionooo.tokenmonitor.R
@@ -28,6 +30,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.collectLatest
 
@@ -39,6 +42,7 @@ internal data class WidgetSession(
     val snapshot: HubSnapshot? = null,
     val note: String? = null,
     val profileId: String? = null,
+    val connectionFailed: Boolean = false,
 )
 
 /** Deliberately process-local: a killed process never advertises a surviving Live session. */
@@ -164,7 +168,8 @@ class WidgetLiveService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val manager = getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(NotificationChannel(CHANNEL, appText(R.string.ui_widget_live_updates_e64fb, "Widget live updates"), NotificationManager.IMPORTANCE_LOW))
-        if (intent?.action !in listOf(ACTION_LIVE, ACTION_REFRESH) || finishing) {
+        if (intent?.action !in listOf(ACTION_LIVE, ACTION_REFRESH) ||
+            intent?.getIntExtra(START_GENERATION, 0) != startGeneration.get() || finishing) {
             // Every start arrives through startForegroundService, which Android only accepts once
             // startForeground has run, even when this start ends straight away.
             runCatching { enterForeground(notificationContent(WidgetRuntime.session, false)); stopForeground(STOP_FOREGROUND_REMOVE) }
@@ -181,7 +186,7 @@ class WidgetLiveService : Service() {
         live = live || intent?.action == ACTION_LIVE
         val activeDeadline = widgetSessionDeadline(deadline, alreadyLive, live, SystemClock.elapsedRealtime(), System.currentTimeMillis())
         deadline = activeDeadline
-        WidgetRuntime.session = WidgetRuntime.session.copy(enabled = live, refreshing = true, expiresAt = activeDeadline.displayExpiresAt, note = null)
+        WidgetRuntime.session = WidgetRuntime.session.copy(enabled = live, refreshing = true, expiresAt = activeDeadline.displayExpiresAt, note = null, connectionFailed = false)
         try {
             val content = shownNotification?.takeIf { alreadyLive } ?: notificationContent(WidgetRuntime.session, live)
             enterForeground(content)
@@ -207,18 +212,19 @@ class WidgetLiveService : Service() {
                 }
                 // The repository has stopped retrying a rejected secret, so there is nothing left to wait for.
                 if (state.secretRejected) {
-                    finishSession(appText(R.string.ui_hub_rejected_the_secret_open_the_app_c1cae, "Hub rejected the secret · open the app"))
+                    finishSession(appText(R.string.ui_hub_rejected_the_secret_open_the_app_c1cae, "Hub rejected the secret · open the app"), connectionFailed = true)
                     return@collectLatest
                 }
                 WidgetRuntime.session = WidgetRuntime.session.copy(
                     connected = state.streamActive || state.widgetLiveActive, refreshing = state.refreshing,
                     snapshot = state.snapshot, note = if (state.message != null) appText(R.string.ui_hub_offline_retrying_a9d88, "Hub offline · retrying") else null,
                     profileId = state.activeProfileId,
+                    connectionFailed = state.message != null,
                 )
                 withContext(Dispatchers.IO) { WidgetUpdateCoordinator.refresh(this@WidgetLiveService) }
                 showNotification()
                 if (!live && ((state.snapshot !== before && state.snapshot?.fromCache == false) || state.message != null)) {
-                    finishSession(if (state.message != null) appText(R.string.ui_refresh_failed_showing_saved_data_bb1cc, "Refresh failed · showing saved data") else null)
+                    finishSession(if (state.message != null) appText(R.string.ui_refresh_failed_showing_saved_data_bb1cc, "Refresh failed · showing saved data") else null, connectionFailed = state.message != null)
                 }
             }
         }
@@ -290,7 +296,7 @@ class WidgetLiveService : Service() {
         }
     }
 
-    private fun finishSession(note: String? = null) {
+    private fun finishSession(note: String? = null, connectionFailed: Boolean = false) {
         if (finishing) return
         finishing = true
         collection?.cancel()
@@ -300,7 +306,7 @@ class WidgetLiveService : Service() {
             observingWake = false
         }
         repository?.setWidgetActive(false)
-        WidgetRuntime.session = WidgetRuntime.session.copy(enabled = false, refreshing = false, connected = false, expiresAt = 0, note = note)
+        WidgetRuntime.session = WidgetRuntime.session.copy(enabled = false, refreshing = false, connected = false, expiresAt = 0, note = note, connectionFailed = connectionFailed)
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
         refreshAsync(applicationContext)
@@ -323,13 +329,26 @@ class WidgetLiveService : Service() {
         private const val EXPIRY_CHECK_MS = 30_000L
         private const val CHANNEL = "widget_live"
         private const val NOTIFICATION_ID = 71
+        private const val START_GENERATION = "widget.startGeneration"
+        private val startGeneration = AtomicInteger()
         private var current: WidgetLiveService? = null
 
+        internal fun start(context: Context, action: String) {
+            context.startForegroundService(Intent(context, WidgetLiveService::class.java)
+                .setAction(action).putExtra(START_GENERATION, startGeneration.get()))
+        }
+
         internal fun stop(context: Context) {
+            val app = context.applicationContext
+            if (Looper.myLooper() != Looper.getMainLooper()) {
+                Handler(Looper.getMainLooper()).post { stop(app) }
+                return
+            }
+            // Pending starts still have to promote themselves before ending. They must not acquire a Hub.
+            startGeneration.incrementAndGet()
             current?.finishSession()
-            context.stopService(Intent(context, WidgetLiveService::class.java))
             WidgetRuntime.session = WidgetSession()
-            refreshAsync(context.applicationContext)
+            refreshAsync(app)
         }
 
         private fun refreshAsync(context: Context) {

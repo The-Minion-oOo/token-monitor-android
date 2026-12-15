@@ -47,6 +47,7 @@ import io.github.theminionooo.tokenmonitor.domain.LimitAccountPresentation
 import io.github.theminionooo.tokenmonitor.domain.ModelAliasSettings
 import io.github.theminionooo.tokenmonitor.domain.HubStats
 import io.github.theminionooo.tokenmonitor.domain.DeviceUsage
+import io.github.theminionooo.tokenmonitor.domain.retainDeviceHistories
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -104,17 +105,7 @@ internal data class HubRepositoryState(
 )
 
 internal fun retainDeviceHistory(streamed: HubStats, previous: List<DeviceUsage>): HubStats = streamed.copy(
-    devices = streamed.devices.map { incoming ->
-        val existing = previous.firstOrNull { it.id == incoming.id }
-        if (existing != null && incoming.history.daily.isEmpty() && incoming.history.monthly.isEmpty()) {
-            incoming.copy(
-                historyAvailable = incoming.historyAvailable ?: existing.historyAvailable,
-                history = existing.history,
-            )
-        } else {
-            incoming
-        }
-    },
+    devices = retainDeviceHistories(streamed.devices, previous),
 )
 
 /**
@@ -339,7 +330,13 @@ internal class HubRepository(
         val id = savedProfiles.activeId
         scope.launch {
             val stored = withContext(Dispatchers.IO) {
-                connectionStore.readModelAliases(id)?.let { decodeModelAliases(it) }
+                try {
+                    connectionStore.readModelAliases(id)?.let(::decodeModelAliases)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    null
+                }
             }
             if (connection === saved && aliasRecord == null) {
                 aliasRecord = stored
@@ -445,7 +442,8 @@ internal class HubRepository(
             val snapshot = withContext(Dispatchers.IO) { parse(wire) }
             if (generation != token) return appText(R.string.ui_r2_connection_check_cancelled, "Connection check cancelled. Try again.")
             val changedHub = connection?.let { it.baseUrl != candidate.baseUrl || it.secret != candidate.secret } != false
-            val saved = connectionStore.save(candidate, resetAliases = changedHub, addedName = addedName, newCacheIdentity = changedHub)
+            val saved = connectionStore.save(candidate, resetAliases = changedHub, addedName = addedName,
+                newCacheIdentity = changedHub, expectedProfiles = savedProfiles)
             if (saved.activeId != savedProfiles.activeId) {
                 val replaced = addedName == null && savedProfiles.activeId != null
                 adoptProfile(saved, deletePreviousCache = replaced, hydrate = false)
@@ -466,7 +464,7 @@ internal class HubRepository(
     fun disablePublicHttps() {
         val saved = connection?.takeIf { it.allowPublicHttps } ?: return
         val privateOnly = saved.copy(allowPublicHttps = false)
-        savedProfiles = connectionStore.save(privateOnly, resetAliases = false)
+        savedProfiles = connectionStore.save(privateOnly, resetAliases = false, expectedProfiles = savedProfiles)
         stopForegroundWork()
         connection = privateOnly
         _state.update { it.copy(allowPublicHttps = false, message = io.github.theminionooo.tokenmonitor.ui.appText(io.github.theminionooo.tokenmonitor.R.string.ui_internet_access_off,
@@ -801,13 +799,25 @@ internal class HubRepository(
         streamFlushJob = scope.launch {
             delay(wait)
             if (generation != token) return@launch
-            applyStreamEvents(streamUpdates.drain(SystemClock.elapsedRealtime()), token)
-            refreshSubscriptions(saved, api, token)
-            refreshModelAliases(saved, api, token)
-            refreshLimitAccountPresentation(saved, api, token)
-            // An update that arrived while this one was decoding is held; schedule it before finishing.
-            streamFlushJob = null
-            scheduleStreamFlush(saved, api, token)
+            try {
+                applyStreamEvents(streamUpdates.drain(SystemClock.elapsedRealtime()), token)
+                refreshSubscriptions(saved, api, token)
+                refreshModelAliases(saved, api, token)
+                refreshLimitAccountPresentation(saved, api, token)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // The foreground loop establishes a new baseline after this connection closes.
+                if (generation == token && activeApi === api) {
+                    streamUpdates.clear()
+                    api.closeLiveStream()
+                }
+                return@launch
+            } finally {
+                if (streamFlushJob === coroutineContext[Job]) streamFlushJob = null
+            }
+            // An update may have arrived while this one was decoding.
+            if (generation == token && activeApi === api) scheduleStreamFlush(saved, api, token)
         }
     }
 

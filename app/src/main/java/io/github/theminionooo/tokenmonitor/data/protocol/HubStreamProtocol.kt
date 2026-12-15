@@ -107,6 +107,7 @@ internal object HubStreamProtocol {
     }
 
     private fun statsObject(raw: String): JsonObject {
+        requireHubJsonDepth(raw)
         val root = json.parseToJsonElement(raw) as? JsonObject
             ?: throw HubProtocolException("The Hub returned a JSON value where an object was expected.")
         return root.objectField("stats") ?: root

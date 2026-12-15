@@ -29,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.referentialEqualityPolicy
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -48,6 +49,9 @@ import io.github.theminionooo.tokenmonitor.data.HubRepositoryState
 import io.github.theminionooo.tokenmonitor.data.storage.DisplayOptions
 import io.github.theminionooo.tokenmonitor.data.storage.TokenNumberAnimation
 import io.github.theminionooo.tokenmonitor.domain.UsagePeriod
+import io.github.theminionooo.tokenmonitor.domain.usageHistoryInput
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlin.math.roundToLong
 
 /*
@@ -80,19 +84,22 @@ internal fun DashboardContent(
         ?.takeIf { it.revision == snapshot.stats.limitAccountPresentationRevision }
     // Direct periods already have shared decoded data; no whole-snapshot comparison is needed.
     val names = LocalModelNames.current
-    val rawUsage = if (period.statsKey != null) period.usage(snapshot)
-        else remember(snapshot, period) { period.usage(snapshot) }
-    val aliasInputs = ModelAliasInputs(snapshot)
-    val usage = remember(aliasInputs, period, names) { names.usage(rawUsage) }
+    val rawUsage = if (period.statsKey != null) period.usage(snapshot) else {
+        val date = currentPresentationDate()
+        val input = usageHistoryInput(snapshot)
+        remember(input, period, date) { period.rollingUsage(input, date) }
+    }
+    val rawUsageKey = ReferenceKey(rawUsage)
+    val usage = remember(rawUsageKey, names) { names.usage(rawUsage) }
     val trendHistory = if (destination == DashboardDestination.Trends) rememberUsageHistory(snapshot, LocalModelNames.current) else null
     BackHandler(destination == DashboardDestination.Models && modelFilter != null) {
         onChoose(DashboardDestination.Tools)
     }
     val filteredTool = modelFilter.takeIf { destination == DashboardDestination.Models }
-    val spending = if (filteredTool != null) remember(aliasInputs, period, filteredTool) {
+    val spending = if (filteredTool != null) remember(rawUsageKey, period, filteredTool) {
         rawUsage.toolSpending(filteredTool, fromHistory = period.statsKey == null)
     } else null
-    val modelUsage = if (filteredTool == null) usage else remember(aliasInputs, period, filteredTool, names) {
+    val modelUsage = if (filteredTool == null) usage else remember(rawUsageKey, filteredTool, names) {
         names.usage(rawUsage.modelsForTool(filteredTool))
     }
     val listState = rememberSaveable(destination, modelFilter, saver = LazyListState.Saver) { LazyListState() }
@@ -118,6 +125,25 @@ internal fun DashboardContent(
     } else emptyList()
     val selectedSessionTool = sessionToolSelection(sessionTool, sessionTools)
     LaunchedEffect(selectedSessionTool) { if (sessionTool != selectedSessionTool) sessionTool = selectedSessionTool }
+    val searchingSessions = search.isNotBlank() || selectedSessionTool.isNotEmpty()
+    val rankedSessions = if (destination == DashboardDestination.Sessions) {
+        val sessions = usage.sessions
+        val evidence = HomeSessionInputs(snapshot.month.sessions, snapshot.today.sessions)
+        var grouped by remember(state.activeProfileId, period) {
+            mutableStateOf<List<SessionRow>?>(null, referentialEqualityPolicy())
+        }
+        LaunchedEffect(state.activeProfileId, period, SessionToolInputs(sessions), evidence) {
+            grouped = withContext(Dispatchers.Default) { groupSessions(sessions, evidence.today + evidence.month) }
+        }
+        remember(ReferenceKey(grouped), selectedSessionTool, search, showSessionTitles, names, sessionSort) {
+            grouped?.let { rows ->
+                val filtered = filterSessionRows(rows, selectedSessionTool)
+                val matches = searchSessionRows(filtered, searchingSessions, { it.matchesSearch(search, showSessionTitles, names) },
+                    search, showSessionTitles, names)
+                sortSessionRows(matches, sessionSort)
+            }
+        }
+    } else null
     val pullState = rememberPullToRefreshState()
     PullToRefreshBox(
         isRefreshing = state.refreshing,
@@ -236,16 +262,11 @@ internal fun DashboardContent(
                     projectItems(projects, period, search.isNotBlank())
                 }
             }
-            DashboardDestination.Sessions -> sessionItems(
-                usage.sessions, period, search.isNotBlank() || selectedSessionTool.isNotEmpty(),
-                evidence = snapshot.today.sessions + snapshot.month.sessions,
-                matches = { it.matchesSearch(search, showSessionTitles, names) },
-                query = search,
-                toolFilter = selectedSessionTool,
-                showTitles = showSessionTitles,
-                names = names,
-                sort = sessionSort,
-            )
+            DashboardDestination.Sessions -> {
+                if (rankedSessions == null) item {
+                    MutedCopy(appText(R.string.ui_loading_sessions_31640, "Loading sessions…"))
+                } else sessionItems(rankedSessions, period, searchingSessions)
+            }
             DashboardDestination.Limits -> limitItems(snapshot, displayOptions, accountPresentation)
             DashboardDestination.Trends -> if (trendHistory == null) item { MutedCopy(appText(R.string.ui_loading_activity_4c959, "Loading activity…")) }
                 else trendItems(snapshot, trendHistory)

@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -42,7 +42,8 @@ internal fun LazyListScope.deviceItems(devices: List<DeviceUsage>, period: Dashb
     else {
         val values = devices.associateWith { device -> period.usage(device).totalTokens }
         val maximum = values.values.maxOrNull()?.coerceAtLeast(1L) ?: 1L
-        items(devices, key = { it.id }) { device ->
+        val keys = uniqueKeys(devices) { it.id }
+        itemsIndexed(devices, key = { index, _ -> keys[index] }) { _, device ->
             val usage = LocalModelNames.current.usage(period.usage(device))
             val operatingSystem = listOf(device.osName.ifBlank { device.platform.displayName() }, device.osVersion)
                 .filter { it.isNotBlank() }

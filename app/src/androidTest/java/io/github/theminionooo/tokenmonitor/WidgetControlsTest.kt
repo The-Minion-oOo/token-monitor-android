@@ -30,6 +30,30 @@ class WidgetControlsTest {
     private val context = instrumentation.targetContext
     private fun asset(name: String) = instrumentation.context.assets.open("protocol/v0.54.0/$name").bufferedReader().use { it.readText() }
 
+    @Test fun stopWhileLiveIsStartingDoesNotRequestTheSavedHub() {
+        check(context.packageName.endsWith(".preview"))
+        grantFixtureNetworkAccess()
+        val address = NetworkInterface.getNetworkInterfaces().toList().flatMap { it.inetAddresses.toList() }
+            .filterIsInstance<Inet4Address>().first { it.isSiteLocalAddress }.hostAddress
+        val store = SecureConnectionStore(context)
+        ServerSocket(0).use { server ->
+            server.soTimeout = 3_500
+            try {
+                store.save(HubConnection("http://$address:${server.localPort}", "synthetic-test", true))
+                instrumentation.runOnMainSync {
+                    WidgetLiveService.start(context, WidgetLiveService.ACTION_LIVE)
+                    WidgetLiveService.stop(context)
+                }
+                assertThrows(java.net.SocketTimeoutException::class.java) { server.accept().close() }
+                assertFalse(WidgetRuntime.session.enabled)
+                assertFalse(WidgetRuntime.session.refreshing)
+            } finally {
+                instrumentation.runOnMainSync { WidgetLiveService.stop(context) }
+                store.clear()
+            }
+        }
+    }
+
     @Test fun fullDigitsRollOnChangeAndReducedMotionStaysStill() {
         val snapshot = HubProtocolParser.decodeSnapshot(asset("health.json"), asset("stats.json"), asset("devices.json"), asset("history.json"), asset("subscriptions.json"), System.currentTimeMillis(), false)
         instrumentation.runOnMainSync {
@@ -175,7 +199,7 @@ class WidgetControlsTest {
         }
         try {
             SecureConnectionStore(context).save(HubConnection("http://$address:${server.localPort}", "synthetic-test", true))
-            fun start(action: String) = context.startForegroundService(Intent(context, WidgetLiveService::class.java).setAction(action))
+            fun start(action: String) = WidgetLiveService.start(context, action)
             start(WidgetLiveService.ACTION_LIVE)
             await { WidgetRuntime.session.connected && WidgetRuntime.session.snapshot != null }
             if (android.os.Build.VERSION.SDK_INT >= 36 &&

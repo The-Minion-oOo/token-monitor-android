@@ -52,7 +52,8 @@ drops to the next layout down rather than clipping.
 ![The five widget layouts](images/widget-gallery.png)
 
 The widget is set in the dashboard's own type: monospace labels and section titles,
-a tabular sans-serif figure, and the same `Reset 1d 13h` countdowns the app shows.
+a tabular sans-serif figure, and a local reset or expiry date and time such as
+`Reset Dec 14 16:05`. The open app shows a countdown.
 The card takes the launcher's system corner radius on Android 12 and newer. Quota
 bars and the seven-day chart are drawn at the exact pixel size the launcher reports
 for the widget, so nothing is scaled after the fact and edges stay sharp at any size.

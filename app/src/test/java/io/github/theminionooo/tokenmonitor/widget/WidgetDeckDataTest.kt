@@ -64,7 +64,7 @@ class WidgetDeckDataTest {
         val stale = prepareWidgetDeck(snapshot, WidgetSession(), capturedAt + 600_000, ZoneOffset.UTC, Locale.US)
         assertEquals("STALE", stale.status)
 
-        val offline = prepareWidgetDeck(snapshot, WidgetSession(note = "Hub offline · retrying"), capturedAt + 60_000, ZoneOffset.UTC, Locale.US)
+        val offline = prepareWidgetDeck(snapshot, WidgetSession(note = "Hub offline · retrying", connectionFailed = true), capturedAt + 60_000, ZoneOffset.UTC, Locale.US)
         assertEquals("OFFLINE", offline.status)
         assertTrue(offline.statusDescription.contains("Hub offline"))
 
@@ -72,6 +72,14 @@ class WidgetDeckDataTest {
         assertFalse(empty.hasData)
         assertEquals("UPDATING", empty.status)
         assertTrue(empty.emptyMessage.startsWith("Refreshing"))
+    }
+
+    @Test fun `normal live expiry keeps saved status and its explanatory note`() {
+        val expires = WidgetSession(snapshot = snapshot, note = "Live session ended")
+        val data = prepareWidgetDeck(snapshot, expires, capturedAt + 1_000, ZoneOffset.UTC, Locale.US)
+        assertEquals("SAVED", data.status)
+        assertTrue(data.statusDescription.contains("Live session ended"))
+        assertFalse(data.liveEnabled)
     }
 
     private fun resource(version: String, name: String): String = checkNotNull(

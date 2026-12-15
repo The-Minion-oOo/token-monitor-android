@@ -34,6 +34,20 @@ import java.time.LocalDate
 class DashboardInteractionTest {
     @get:Rule val compose = createComposeRule()
 
+
+    @Test fun devicesWithMissingAndRepeatedIdsAllRemainVisible() {
+        val devices = HubProtocolParser.decodeDevices("""{"devices":[
+            {"hostname":"Missing A"},{"hostname":"Missing B"},
+            {"deviceId":"duplicate","hostname":"Repeated A"},{"deviceId":"duplicate","hostname":"Repeated B"}
+        ]}""")
+        compose.setContent {
+            MaterialTheme { LazyColumn { deviceItems(devices, DashboardPeriod.Today) } }
+        }
+        for (name in listOf("Missing A", "Missing B", "Repeated A", "Repeated B")) {
+            compose.onNodeWithText(name).assertExists()
+        }
+    }
+
     @Test fun codexTopUpBalancesAppearOnHomeAndLimitsAndFollowVisibility() {
         val accounts = releasedV108Limits().filter { it.provider == "codex" }.associateBy { it.accountName }
         var account by mutableStateOf(accounts.getValue("funded"))
@@ -316,7 +330,7 @@ class DashboardInteractionTest {
                     if (showHome) {
                         HomeSessionsModule(HomeSessionInputs(sessions, sessions)) {}
                     } else {
-                        androidx.compose.foundation.lazy.LazyColumn { sessionItems(sessions, DashboardPeriod.Today) }
+                        androidx.compose.foundation.lazy.LazyColumn { fixtureSessionItems(sessions, DashboardPeriod.Today) }
                     }
                 }
             }
@@ -345,7 +359,7 @@ class DashboardInteractionTest {
                     if (showHome) {
                         HomeSessionsModule(HomeSessionInputs(rows, rows)) {}
                     } else {
-                        androidx.compose.foundation.lazy.LazyColumn { sessionItems(rows, DashboardPeriod.Today) }
+                        androidx.compose.foundation.lazy.LazyColumn { fixtureSessionItems(rows, DashboardPeriod.Today) }
                     }
                 }
             }
@@ -427,7 +441,7 @@ class DashboardInteractionTest {
     @Test fun sessionsUseTheSamePrivacyChoiceAndMetrics() {
         val now = java.time.Instant.parse("2026-10-02T12:00:00Z").toEpochMilli()
         compose.setContent { MaterialTheme { CompositionLocalProvider(LocalNow provides now, LocalSessionTitles provides false) {
-            androidx.compose.foundation.lazy.LazyColumn { sessionItems(listOf(metricSession()), DashboardPeriod.Today) }
+            androidx.compose.foundation.lazy.LazyColumn { fixtureSessionItems(listOf(metricSession()), DashboardPeriod.Today) }
         } } }
         compose.onNodeWithText("Private planning title").assertDoesNotExist()
         compose.onNodeWithText("Codex · gpt-6-terra +1").assertIsDisplayed()
@@ -458,7 +472,7 @@ class DashboardInteractionTest {
         val second = first.copy(client = "muse", title = "Example Muse session")
         compose.setContent {
             MaterialTheme { androidx.compose.foundation.lazy.LazyColumn {
-                sessionItems(listOf(first, second), DashboardPeriod.Today)
+                fixtureSessionItems(listOf(first, second), DashboardPeriod.Today)
             } }
         }
         compose.onNodeWithText("Example Codex session").assertIsDisplayed()
@@ -648,3 +662,9 @@ internal val noDisplaySettingsActions = DisplaySettingsActions(
     onTokenNumberAnimationChange = {},
     onHomeListCountChange = { _, _ -> },
 )
+
+
+internal fun androidx.compose.foundation.lazy.LazyListScope.fixtureSessionItems(
+    sessions: List<SessionUsage>,
+    period: DashboardPeriod,
+) = sessionItems(sortSessionRows(groupSessions(sessions), SessionSort.MostTokens), period)

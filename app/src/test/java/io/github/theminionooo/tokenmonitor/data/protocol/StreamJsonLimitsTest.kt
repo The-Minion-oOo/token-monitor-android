@@ -8,6 +8,16 @@ import org.junit.Test
 class StreamJsonLimitsTest {
     private fun nested(depth: Int) = "[".repeat(depth) + "0" + "]".repeat(depth)
 
+    @Test fun `REST and cache readers reject excessive JSON depth but accept the boundary`() {
+        val limit = """{"periods":{},"optional":${nested(MAX_STREAM_JSON_DEPTH - 1)}}"""
+        val tooDeep = """{"periods":{},"optional":${nested(MAX_STREAM_JSON_DEPTH)}}"""
+        HubProtocolParser.decodeStats(limit)
+        HubStreamProtocol.normalizeComplete(limit)
+        assertThrows(HubProtocolException::class.java) { HubProtocolParser.decodeStats(tooDeep) }
+        assertThrows(HubProtocolException::class.java) { HubProtocolParser.decodeHistory(tooDeep) }
+        assertThrows(HubProtocolException::class.java) { HubStreamProtocol.normalizeComplete(tooDeep) }
+    }
+
     @Test fun `deep objects and arrays are rejected before parsing or recursive serialization`() {
         for (value in listOf(nested(10_000), "{\"a\":".repeat(10_000) + "0" + "}".repeat(10_000))) {
             for (type in listOf("snapshot", "stats", "message", "delta", "freshness")) {

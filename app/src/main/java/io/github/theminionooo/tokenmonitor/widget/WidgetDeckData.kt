@@ -80,7 +80,7 @@ internal fun prepareWidgetDeck(
     val staleAfter = snapshot?.stats?.staleAfterMs ?: 5 * 60_000L
     val stale = snapshot?.stale == true || (age != null && age > staleAfter)
     val status = when {
-        session.note != null -> "OFFLINE"
+        session.connectionFailed -> "OFFLINE"
         liveEnabled && session.connected -> "LIVE"
         liveEnabled -> "CONNECTING"
         session.refreshing -> "UPDATING"
@@ -88,7 +88,7 @@ internal fun prepareWidgetDeck(
         snapshot == null -> "NO DATA"
         else -> "SAVED"
     }
-    val clock = DateTimeFormatter.ofPattern("HH:mm", locale).withZone(zoneId)
+    val clock = DateTimeFormatter.ofPattern("MMM d HH:mm", locale).withZone(zoneId)
     val saved = snapshot?.capturedAt?.takeIf { it > 0 }?.let { clock.format(Instant.ofEpochMilli(it)) }
     val statusDescription = buildString {
         append(io.github.theminionooo.tokenmonitor.ui.displayLabel(status).lowercase(locale).replaceFirstChar { it.titlecase(locale) })
@@ -98,7 +98,7 @@ internal fun prepareWidgetDeck(
     val emptyMessage = when {
         liveEnabled -> appText(R.string.ui_connecting_to_your_hub_588c6, "Connecting to your Hub…")
         session.refreshing -> appText(R.string.ui_refreshing_your_saved_usage_cfa3c, "Refreshing your saved usage…")
-        session.note != null -> appText(R.string.ui_hub_offline_open_token_monitor_to_check_the_connecti_1565d, "Hub offline. Open Token Monitor to check the connection.")
+        session.connectionFailed -> appText(R.string.ui_hub_offline_open_token_monitor_to_check_the_connecti_1565d, "Hub offline. Open Token Monitor to check the connection.")
         else -> appText(R.string.ui_open_token_monitor_to_connect_or_refresh_your_hub_59e24, "Open Token Monitor to connect or refresh your Hub.")
     }
     val date = snapshot?.let { snapshotDate(it, zoneId) } ?: Instant.ofEpochMilli(now).atZone(zoneId).toLocalDate()
@@ -125,7 +125,7 @@ internal fun prepareWidgetDeck(
                     provider = io.github.theminionooo.tokenmonitor.ui.limitDisplayProvider(account),
                     title = io.github.theminionooo.tokenmonitor.ui.windowTitle(window, account.windows),
                     remainingPercent = remaining,
-                    reset = io.github.theminionooo.tokenmonitor.ui.formatBoundary(window.resetsAt, window.boundaryKind, now),
+                    reset = io.github.theminionooo.tokenmonitor.ui.formatWidgetBoundary(window.resetsAt, window.boundaryKind, zoneId, locale),
                 )
             }
         }.sortedBy { it.remainingPercent }

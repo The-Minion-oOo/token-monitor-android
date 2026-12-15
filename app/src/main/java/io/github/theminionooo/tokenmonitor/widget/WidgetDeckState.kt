@@ -51,7 +51,7 @@ internal fun loadWidgetSnapshot(context: Context): WidgetSnapshot {
     // A completed quiet run supersedes an old explicit-session error. Failed quiet runs
     // use STALE rather than retaining an unrelated process-local OFFLINE message.
     val settled = snapshot != null && (failed.successAt >= snapshot.capturedAt || failed.stale(snapshot.capturedAt))
-    val displayedSession = if (settled && !session.enabled && !session.refreshing) session.copy(note = null) else session
+    val displayedSession = if (settled && !session.enabled && !session.refreshing) session.copy(note = null, connectionFailed = false) else session
     val names = snapshot?.let { current ->
         store.readModelAliases(profileId)
             ?.let(::decodeModelAliases)?.takeIf { it.revision == current.stats.modelAliasRevision }?.resolver(current)

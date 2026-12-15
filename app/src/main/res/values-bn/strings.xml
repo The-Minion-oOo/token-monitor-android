@@ -1,7 +1,6 @@
 <resources>
     <string name="ui_activity_heatmap_open_daily_details_or_use_the_day_n_71d5e">কার্যকলাপ হিটম্যাপ। দৈনিক বিবরণ খুলুন বা নীচের দিন নেভিগেশন ব্যবহার করুন.</string>
     <string name="ui_open_latest_recorded_day_63a32">সর্বশেষ রেকর্ড করা দিন খুলুন</string>
-    <string name="ui_1_s_tokens_44298">%1$s টোকেন</string>
     <string name="ui_no_recorded_usage_59dec">কোনো রেকর্ড করা ব্যবহার নেই</string>
     <string name="ui_previous_049a5">আগের</string>
     <string name="ui_details_91204">বিস্তারিত</string>
@@ -236,7 +235,6 @@
     <string name="ui_quota_at_a_glance_d7262">এক নজরে কোটা</string>
     <string name="ui_1_s_more_quota_notices_see_the_accounts_below_34cc3">%1$s আরও কোটার নোটিশ; নীচের অ্যাকাউন্ট দেখুন।</string>
     <string name="ui_no_quota_windows_were_reported_53886">কোনো কোটা উইন্ডো রিপোর্ট করা হয়নি।</string>
-    <string name="ui_no_low_quota_or_imminent_reset_in_the_reported_windo_41196">রিপোর্ট করা উইন্ডোতে কোন কম কোটা বা আসন্ন রিসেট নেই।</string>
     <string name="ui_quota_is_provider_reported_usage_costs_are_estimates_6c8ad">কোটা প্রদানকারীর রিপোর্ট করা। ব্যবহারের খরচ আনুমানিক; সাবস্ক্রিপশন হলো রেকর্ড করা পেমেন্ট।</string>
     <string name="ui_month_spend_99258">মাসের খরচ</string>
     <string name="ui_all_time_spend_8c82f">সর্বমোট খরচ</string>
@@ -268,7 +266,6 @@
     <string name="ui_tokens_min_3a4a4">টোকেন/মিনিট</string>
     <string name="ui_show_model_rates_4435d">মডেল অনুযায়ী হার দেখান</string>
     <string name="ui_show_up_to_five_active_reported_models_below_the_tot_9396f">মোটের নিচে সর্বোচ্চ পাঁচটি সক্রিয় রিপোর্ট করা মডেল দেখান।</string>
-    <string name="ui_waiting_for_activity_from_your_saved_hub_e67ff">আপনার সংরক্ষিত Hub থেকে কার্যকলাপের জন্য অপেক্ষা করা হচ্ছে।</string>
     <string name="ui_connect_a_hub_to_see_desktop_activity_here_tailscale_9635e">এখানে ডেস্কটপ কার্যকলাপ দেখতে একটি Hub সংযোগ করুন। Tailscale সুপারিশ করা হয়।</string>
     <string name="ui_open_connection_settings_9249f">সংযোগ সেটিংস খুলুন</string>
     <string name="ui_unknown_model_450cb">অজানা মডেল</string>
@@ -291,7 +288,6 @@
     <string name="ui_1_s_2_s_tokens_e2cfb">%1$s: %2$s টোকেন</string>
     <string name="ui_hide_quota_details_70b94">কোটার বিবরণ লুকান</string>
     <string name="ui_show_quota_details_14ec2">কোটার বিবরণ দেখান</string>
-    <string name="ui_expiry_7ea8c">মেয়াদ শেষ</string>
     <string name="ui_reset_grant_16ed0">রিসেট মঞ্জুরি</string>
     <string name="ui_remaining_resets_1_s_802ca">অবশিষ্ট রিসেট: %1$s</string>
     <string name="ui_granted_resets_1_s_f5b55">মঞ্জুর করা রিসেট: %1$s</string>
@@ -380,9 +376,6 @@
     <string name="ui_some_reported_breakdowns_conflict_with_their_daily_t_f9fb6">কিছু রিপোর্ট করা ব্রেকডাউন তাদের দৈনিক মোটের সাথে মেলে না। সেই দিনগুলিকে অনির্ধারিত হিসাবে দেখানো হয়েছে।</string>
     <string name="ui_unattributed_61047">অনির্ধারিত</string>
     <string name="ui_period_comparison_66c3d">পিরিয়ড তুলনা</string>
-    <string name="ui_last_1_s_completed_days_vs_preceding_2_s_422be">গত %1$s সম্পূর্ণ দিন বনাম আগের %2$s</string>
-    <string name="ui_1_s_vs_2_s_tokens_d4026">%1$s বনাম %2$s টোকেন</string>
-    <string name="ui_1_s_tokens_2_s_fdd7d">%1$s টোকেন%2$s</string>
     <string name="ui_estimated_cost_1_s_vs_2_s_6ae1a">আনুমানিক খরচ: %1$s বনাম %2$s</string>
     <string name="ui_model_changes_use_reported_attribution_missing_break_166cf">মডেল পরিবর্তন রিপোর্ট করা অ্যাট্রিবিউশন ব্যবহার করে; অনুপস্থিত ব্রেকডাউন অনুমান করা হয় না।</string>
     <string name="ui_incomplete_history_1_s_2_s_and_3_s_4_s_days_recorded_e9ac0">অসম্পূর্ণ ইতিহাস: %1$s/%2$s এবং %3$s/%4$s দিন রেকর্ড করা হয়েছে। অনুপস্থিত দিনগুলিকে শূন্য হিসাবে গণ্য করা হয় না; শতাংশ পরিবর্তন অনুপলব্ধ।</string>
@@ -584,6 +577,7 @@
     <string name="format_reset">রিসেট: %1$s</string>
     <string name="format_now">এখন</string>
     <string name="format_expires">মেয়াদ শেষ হবে %1$s</string>
+    <string name="format_widget_changes_at">বদল: %1$s</string>
     <string name="format_changes">%1$s-এ বদলাবে</string>
     <string name="format_changes_now">এখনই বদলাবে</string>
     <string name="format_just_now">এইমাত্র</string>

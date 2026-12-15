@@ -1,7 +1,6 @@
 <resources>
     <string name="ui_activity_heatmap_open_daily_details_or_use_the_day_n_71d5e">પ્રવૃત્તિ હીટમેપ. દૈનિક વિગતો ખોલો અથવા નીચે આપેલા દિવસના નેવિગેશનનો ઉપયોગ કરો.</string>
     <string name="ui_open_latest_recorded_day_63a32">નવીનતમ રેકોર્ડ કરેલ દિવસ ખોલો</string>
-    <string name="ui_1_s_tokens_44298">%1$s ટોકન્સ</string>
     <string name="ui_no_recorded_usage_59dec">કોઈ રેકોર્ડ કરેલ ઉપયોગ નથી</string>
     <string name="ui_previous_049a5">પહેલાનું</string>
     <string name="ui_details_91204">વિગતો</string>
@@ -236,7 +235,6 @@
     <string name="ui_quota_at_a_glance_d7262">એક નજરમાં ક્વોટા</string>
     <string name="ui_1_s_more_quota_notices_see_the_accounts_below_34cc3">%1$s વધુ ક્વોટા નોટિસ; નીચેના એકાઉન્ટ્સ જુઓ.</string>
     <string name="ui_no_quota_windows_were_reported_53886">કોઈ ક્વોટા વિન્ડોની જાણ કરવામાં આવી નથી.</string>
-    <string name="ui_no_low_quota_or_imminent_reset_in_the_reported_windo_41196">રિપોર્ટ કરેલ વિન્ડોમાં કોઈ ઓછો ક્વોટા અથવા નિકટવર્તી રીસેટ નથી.</string>
     <string name="ui_quota_is_provider_reported_usage_costs_are_estimates_6c8ad">ક્વોટા પ્રદાતા દ્વારા જાણ કરવામાં આવે છે. વપરાશ ખર્ચ અંદાજ છે; સબ્સ્ક્રિપ્શન્સ રેકોર્ડ કરેલી ચૂકવણી છે.</string>
     <string name="ui_month_spend_99258">મહિનાનો ખર્ચ</string>
     <string name="ui_all_time_spend_8c82f">અત્યાર સુધીનો ખર્ચ</string>
@@ -268,7 +266,6 @@
     <string name="ui_tokens_min_3a4a4">ટોકન્સ/મિનિટ</string>
     <string name="ui_show_model_rates_4435d">મોડલના દર બતાવો</string>
     <string name="ui_show_up_to_five_active_reported_models_below_the_tot_9396f">કુલની નીચે વધુમાં વધુ પાંચ સક્રિય રિપોર્ટ થયેલા મોડલ બતાવો.</string>
-    <string name="ui_waiting_for_activity_from_your_saved_hub_e67ff">તમારા સાચવેલા Hub માંથી પ્રવૃત્તિની રાહ જોઈ રહ્યાં છીએ.</string>
     <string name="ui_connect_a_hub_to_see_desktop_activity_here_tailscale_9635e">અહીં ડેસ્કટૉપ પ્રવૃત્તિ જોવા માટે Hub કનેક્ટ કરો. Tailscale ની ભલામણ કરવામાં આવે છે.</string>
     <string name="ui_open_connection_settings_9249f">કનેક્શન સેટિંગ્સ ખોલો</string>
     <string name="ui_unknown_model_450cb">અજ્ઞાત મોડલ</string>
@@ -291,7 +288,6 @@
     <string name="ui_1_s_2_s_tokens_e2cfb">%1$s: %2$s ટોકન્સ</string>
     <string name="ui_hide_quota_details_70b94">ક્વોટા વિગતો છુપાવો</string>
     <string name="ui_show_quota_details_14ec2">ક્વોટા વિગતો બતાવો</string>
-    <string name="ui_expiry_7ea8c">સમાપ્તિ</string>
     <string name="ui_reset_grant_16ed0">રીસેટ મંજૂરી</string>
     <string name="ui_remaining_resets_1_s_802ca">બાકીના રીસેટ: %1$s</string>
     <string name="ui_granted_resets_1_s_f5b55">મંજૂર રીસેટ: %1$s</string>
@@ -380,9 +376,6 @@
     <string name="ui_some_reported_breakdowns_conflict_with_their_daily_t_f9fb6">કેટલાક રિપોર્ટ થયેલા બ્રેકડાઉન તેમના દૈનિક કુલ સાથે મેળ ખાતા નથી. તે દિવસો અનિર્દિષ્ટ તરીકે દર્શાવવામાં આવ્યા છે.</string>
     <string name="ui_unattributed_61047">અનિર્દિષ્ટ</string>
     <string name="ui_period_comparison_66c3d">સમયગાળાની સરખામણી</string>
-    <string name="ui_last_1_s_completed_days_vs_preceding_2_s_422be">છેલ્લા %1$s પૂર્ણ દિવસો વિ પહેલાંના %2$s</string>
-    <string name="ui_1_s_vs_2_s_tokens_d4026">%1$s વિ %2$s ટોકન્સ</string>
-    <string name="ui_1_s_tokens_2_s_fdd7d">%1$s ટોકન્સ%2$s</string>
     <string name="ui_estimated_cost_1_s_vs_2_s_6ae1a">અંદાજિત ખર્ચ: %1$s વિ %2$s</string>
     <string name="ui_model_changes_use_reported_attribution_missing_break_166cf">મોડલ ફેરફારો રિપોર્ટ કરેલ એટ્રિબ્યુશનનો ઉપયોગ કરે છે; ખૂટતા બ્રેકડાઉનનો અંદાજ લગાવાતો નથી.</string>
     <string name="ui_incomplete_history_1_s_2_s_and_3_s_4_s_days_recorded_e9ac0">અપૂર્ણ ઇતિહાસ: %1$s/%2$s અને %3$s/%4$s દિવસો રેકોર્ડ થયા. ખૂટતા દિવસોને શૂન્ય તરીકે ગણવામાં આવતા નથી; ટકાવારી ફેરફાર અનુપલબ્ધ છે.</string>
@@ -584,6 +577,7 @@
     <string name="format_reset">રીસેટ: %1$s</string>
     <string name="format_now">હવે</string>
     <string name="format_expires">સમાપ્તિ: %1$s</string>
+    <string name="format_widget_changes_at">ફેરફાર: %1$s</string>
     <string name="format_changes">%1$s માં બદલાશે</string>
     <string name="format_changes_now">હમણાં બદલાય છે</string>
     <string name="format_just_now">હમણાં જ</string>

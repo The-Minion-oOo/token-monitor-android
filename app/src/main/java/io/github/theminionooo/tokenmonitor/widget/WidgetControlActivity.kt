@@ -55,7 +55,7 @@ class WidgetControlActivity : Activity() {
 
     private fun startUpdates() {
         try {
-            startForegroundService(Intent(this, WidgetLiveService::class.java).setAction(requestedAction()))
+            WidgetLiveService.start(this, checkNotNull(requestedAction()))
         } catch (_: RuntimeException) {
             Toast.makeText(this, appText(R.string.ui_android_could_not_start_widget_updates_tap_again_to_d4a15, "Android could not start widget updates. Tap again to retry."), Toast.LENGTH_LONG).show()
         }
