@@ -277,7 +277,7 @@ class WidgetDeckDesignTest {
         assertTrue(!old.today.throughputAvailable)
         val saved = prepareWidgetDeck(old, WidgetSession(), now = old.capturedAt)
         val stale = prepareWidgetDeck(old, WidgetSession(), now = old.capturedAt + (old.stats.staleAfterMs ?: 300_000L) + 1)
-        val offline = prepareWidgetDeck(old, WidgetSession(note = "Connection refused"), now = old.capturedAt)
+        val offline = prepareWidgetDeck(old, WidgetSession(note = "Connection refused", connectionFailed = true), now = old.capturedAt)
         val empty = prepareWidgetDeck(null, WidgetSession(), now = old.capturedAt)
         assertEquals("SAVED", saved.status)
         assertEquals("STALE", stale.status)
