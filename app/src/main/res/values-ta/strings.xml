@@ -397,7 +397,7 @@
     <string name="ui_sessions_and_projects_are_available_for_the_hub_s_da_6c231">Hub இன் நாள், மாதம் மற்றும் மொத்த காலங்களுக்கு அமர்வுகள் மற்றும் திட்டங்கள் உள்ளன.</string>
     <string name="ui_1_s_tokens_across_2_s_recorded_3_s_381b2">பதிவுசெய்யப்பட்ட %2$s %3$s முழுவதும் %1$s டோக்கன்கள்</string>
     <string name="ui_daily_usage_newest_first_costs_are_estimates_from_th_c37c9">தினசரி பயன்பாடு, புதியது முதலில். செலவுகள் டெஸ்க்டாப் Hub இலிருந்து மதிப்பீடுகள்.</string>
-    <string name="ui_1_s_tokens_2_s_8aebf">%1$s டோக்கன்கள் · %2$s</string>
+    <string name="ui_1_s_tokens_2_s_8aebf">%1$s டோக்கன் · %2$s</string>
     <string name="ui_explore_1_s_cbf23">%1$s ஐ ஆராயுங்கள்</string>
     <string name="ui_clear_search_67300">தேடலை அழிக்கவும்</string>
     <string name="ui_close_dbc87">மூடு</string>
@@ -483,7 +483,7 @@
     <string name="ui_share_09ca5">பகிரவும்</string>
     <string name="ui_no_activity_history_reported_96628">செயல்பாட்டு வரலாறு எதுவும் தெரிவிக்கப்படவில்லை</string>
     <string name="ui_7_days_0a8dd">7 நாட்கள்</string>
-    <string name="ui_tokens_1_s_f6e4e">டோக்கன்கள் · %1$s</string>
+    <string name="ui_tokens_1_s_f6e4e">டோக்கன் · %1$s</string>
     <string name="ui_active_days_340f3">செயலில் உள்ள நாட்கள்</string>
     <string name="ui_days_f6bb0">நாட்கள்</string>
     <string name="ui_messages_today_4401b">இன்று செய்திகள்</string>
