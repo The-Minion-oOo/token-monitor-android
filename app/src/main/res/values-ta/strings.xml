@@ -793,5 +793,5 @@
     <string name="pairing_qr_local">இணைப்பது தனிப்பட்ட நெட்வொர்க்கில் இந்த Hub ஐ அணுக அனுமதிக்கும்.</string>
     <string name="pairing_qr_internet">இணைப்பது இணையம் வழியாக இந்த Hub ஐ குறியாக்கத்துடன் அணுக அனுமதிக்கும்.</string>
     <string name="pairing_qr_tailscale">இந்த Hub உடன் இணைக்க Tailscale பயன்படுத்தப்படும்.</string>
-    <string name="pairing_qr_pick_image">QR படத்தைத் தேர்வு செய்</string>
+    <string name="pairing_qr_pick_image">QR படத்தைத் தேர்ந்தெடுக்கவும்</string>
 </resources>
