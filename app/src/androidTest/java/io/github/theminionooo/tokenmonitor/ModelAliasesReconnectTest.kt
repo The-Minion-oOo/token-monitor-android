@@ -189,9 +189,8 @@ class ModelAliasesReconnectTest {
         val manager = context.getSystemService(android.app.NotificationManager::class.java)
         instrumentation.uiAutomation.grantRuntimePermission(context.packageName, android.Manifest.permission.POST_NOTIFICATIONS)
         server.reading = "sessions"
-        context.startForegroundService(android.content.Intent(context,
-            io.github.theminionooo.tokenmonitor.widget.WidgetLiveService::class.java)
-            .setAction(io.github.theminionooo.tokenmonitor.widget.WidgetLiveService.ACTION_LIVE))
+        io.github.theminionooo.tokenmonitor.widget.WidgetLiveService.start(context,
+            io.github.theminionooo.tokenmonitor.widget.WidgetLiveService.ACTION_LIVE)
         fun notification() = manager.activeNotifications.firstOrNull { it.id == 71 }?.notification
         fun headline() = notification()?.extras?.getCharSequence(android.app.Notification.EXTRA_TEXT)?.toString().orEmpty()
         fun capture(label: String) {

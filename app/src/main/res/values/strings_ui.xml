@@ -1,7 +1,6 @@
 <resources>
     <string name="ui_activity_heatmap_open_daily_details_or_use_the_day_n_71d5e">Activity heatmap. Open daily details or use the day navigation below.</string>
     <string name="ui_open_latest_recorded_day_63a32">Open latest recorded day</string>
-    <string name="ui_1_s_tokens_44298">%1$s tokens</string>
     <string name="ui_no_recorded_usage_59dec">No recorded usage</string>
     <string name="ui_previous_049a5">PREVIOUS</string>
     <string name="ui_details_91204">DETAILS</string>
@@ -236,7 +235,6 @@
     <string name="ui_quota_at_a_glance_d7262">QUOTA AT A GLANCE</string>
     <string name="ui_1_s_more_quota_notices_see_the_accounts_below_34cc3">%1$s more quota notices; see the accounts below.</string>
     <string name="ui_no_quota_windows_were_reported_53886">No quota windows were reported.</string>
-    <string name="ui_no_low_quota_or_imminent_reset_in_the_reported_windo_41196">No low quota or imminent reset in the reported windows.</string>
     <string name="ui_quota_is_provider_reported_usage_costs_are_estimates_6c8ad">Quota is provider-reported. Usage costs are estimates; subscriptions are recorded payments.</string>
     <string name="ui_month_spend_99258">Month spend</string>
     <string name="ui_all_time_spend_8c82f">All-time spend</string>
@@ -268,7 +266,6 @@
     <string name="ui_tokens_min_3a4a4">TOKENS/MIN</string>
     <string name="ui_show_model_rates_4435d">Show model rates</string>
     <string name="ui_show_up_to_five_active_reported_models_below_the_tot_9396f">Show up to five active reported models below the total.</string>
-    <string name="ui_waiting_for_activity_from_your_saved_hub_e67ff">Waiting for activity from your saved Hub.</string>
     <string name="ui_connect_a_hub_to_see_desktop_activity_here_tailscale_9635e">Connect a Hub to see desktop activity here. Tailscale is recommended.</string>
     <string name="ui_open_connection_settings_9249f">OPEN CONNECTION SETTINGS</string>
     <string name="ui_unknown_model_450cb">Unknown model</string>
@@ -291,7 +288,6 @@
     <string name="ui_1_s_2_s_tokens_e2cfb">%1$s: %2$s tokens</string>
     <string name="ui_hide_quota_details_70b94">Hide quota details</string>
     <string name="ui_show_quota_details_14ec2">Show quota details</string>
-    <string name="ui_expiry_7ea8c">expiry</string>
     <string name="ui_reset_grant_16ed0">Reset grant</string>
     <string name="ui_remaining_resets_1_s_802ca">Remaining resets: %1$s</string>
     <string name="ui_granted_resets_1_s_f5b55">Granted resets: %1$s</string>
@@ -380,9 +376,6 @@
     <string name="ui_some_reported_breakdowns_conflict_with_their_daily_t_f9fb6">Some reported breakdowns conflict with their daily totals. Those days are shown as unattributed.</string>
     <string name="ui_unattributed_61047">Unattributed</string>
     <string name="ui_period_comparison_66c3d">PERIOD COMPARISON</string>
-    <string name="ui_last_1_s_completed_days_vs_preceding_2_s_422be">Last %1$s completed days vs preceding %2$s</string>
-    <string name="ui_1_s_vs_2_s_tokens_d4026">%1$s vs %2$s tokens</string>
-    <string name="ui_1_s_tokens_2_s_fdd7d">%1$s tokens%2$s</string>
     <string name="ui_estimated_cost_1_s_vs_2_s_6ae1a">Estimated cost: %1$s vs %2$s</string>
     <string name="ui_model_changes_use_reported_attribution_missing_break_166cf">Model changes use reported attribution; missing breakdowns are not estimated.</string>
     <string name="ui_incomplete_history_1_s_2_s_and_3_s_4_s_days_recorded_e9ac0">Incomplete history: %1$s/%2$s and %3$s/%4$s days recorded. Missing days are not treated as zero; percentage change is unavailable.</string>

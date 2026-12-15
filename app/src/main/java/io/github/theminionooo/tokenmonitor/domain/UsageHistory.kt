@@ -32,6 +32,19 @@ fun historyInRange(points: List<HistoryPoint>, start: LocalDate, end: LocalDate)
         if (date != null && !date.isBefore(start) && !date.isAfter(end)) date to point else null
     }.toMap().toSortedMap().values.toList()
 
+internal fun retainDeviceHistories(incoming: List<DeviceUsage>, previous: List<DeviceUsage>): List<DeviceUsage> {
+    if (previous.isEmpty()) return incoming
+    val saved = previous.groupBy { it.id }
+    val counts = incoming.groupingBy { it.id }.eachCount()
+    return incoming.map { device ->
+        val id = device.id
+        val old = if (id.isNotBlank() && counts[id] == 1) saved[id]?.singleOrNull() else null
+        if (old != null && device.history.daily.isEmpty() && device.history.monthly.isEmpty()) {
+            device.copy(history = old.history, historyAvailable = device.historyAvailable ?: old.historyAvailable)
+        } else device
+    }
+}
+
 fun snapshotDate(snapshot: HubSnapshot, zone: ZoneId = ZoneId.systemDefault()): LocalDate? =
     runCatching { Instant.parse(snapshot.stats.updatedAt).atZone(zone).toLocalDate() }.getOrNull()
         ?: snapshot.capturedAt.takeIf { it > 0 }?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalDate() }

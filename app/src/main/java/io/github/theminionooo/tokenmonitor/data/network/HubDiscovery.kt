@@ -16,7 +16,7 @@ import java.util.concurrent.atomic.AtomicReference
  * and it runs solely when the person taps Find.
  */
 internal class HubDiscovery(
-    private val probe: (baseUrl: String, timeoutMs: Int) -> Boolean = HubApiClient()::probeHub,
+    private val probe: ((baseUrl: String, timeoutMs: Int) -> Boolean)? = null,
     private val addresses: () -> List<String>,
 ) {
     suspend fun findOnLocalNetwork(): String? = withContext(Dispatchers.IO) {
@@ -27,15 +27,20 @@ internal class HubDiscovery(
         }
         val winner = AtomicReference<String?>(null)
         val permits = Semaphore(parallelProbes)
-        coroutineScope {
-            candidates.map { url ->
-                async {
-                    permits.withPermit {
-                        // Once one address has answered, the remaining candidates are skipped, not probed.
-                        if (winner.get() == null && probe(url, probeTimeoutMs)) winner.compareAndSet(null, url)
+        HubApiClient().use { client ->
+            val check = probe ?: client::probeHub
+            coroutineScope {
+                candidates.map { url ->
+                    async {
+                        permits.withPermit {
+                            // A successful probe also closes the other sockets in this search.
+                            if (winner.get() == null && check(url, probeTimeoutMs) && winner.compareAndSet(null, url)) {
+                                client.close()
+                            }
+                        }
                     }
-                }
-            }.awaitAll()
+                }.awaitAll()
+            }
         }
         winner.get()
     }

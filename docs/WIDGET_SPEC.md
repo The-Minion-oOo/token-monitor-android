@@ -116,7 +116,10 @@ knob.
 
 LIVE, SAVED and STALE leave the refresh icon at x 238. OFFLINE, NO DATA, UPDATING
 and CONNECTING are wider, so the icon moves left (to about x 207 for
-CONNECTING) and the brand and page lines end 8 units before it.
+CONNECTING) and the brand and page lines end 8 units before it. When Live ends,
+the widget shows the saved reading with its current status. OFFLINE means a
+connection failure. The accessible saved time includes the date. Widget redraws
+continue to use the existing refresh triggers.
 
 Touch targets are separate transparent views in `usage_widget_deck.xml` and are
 not drawn. The widget root is padded to the fitted card, so every target is
@@ -171,12 +174,15 @@ left. At most two providers.
 | Title "CODEX · WEEKLY" (bold mono 10, uppercase, +0.04 em, label color) | baseline row top + 14 |
 | Percent (figure) plus " left" (regular mono 13, ink) | baseline row top + 36 |
 | Bar | y row top + 42 … row top + 46.5, radius 2.25, track strong line |
-| Reset (secondary) | baseline row top + 57 |
+| Reset or expiry date and local time (secondary) | baseline row top + 57, inside its existing cell |
 
 The title is "Provider · Window" when that fits the cell, otherwise the window
 name alone. The percent takes the ink color above 35 percent remaining and the
 risk tone below. One provider draws one row. No limits draws the "no limits"
-empty state.
+empty state. Show the reported boundary as an absolute local date and time,
+such as `Reset Dec 14 16:05`. Keep the distinction between reset, expiry, and a
+combined boundary. The same saved reading remains legible after midnight.
+Relative countdowns remain in the open app and the active Live notification.
 
 ## Breakdown
 

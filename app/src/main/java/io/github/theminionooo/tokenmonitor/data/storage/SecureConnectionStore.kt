@@ -51,10 +51,19 @@ internal class SecureConnectionStore(context: Context) {
     }
 
     fun profiles(): SavedHubProfiles = synchronized(storeLock) {
+        try { readProfiles() } catch (_: Exception) { SavedHubProfiles() }
+    }
+
+    // Only a genuinely empty store can seed a new registry. Mutations must preserve unreadable data.
+    private fun readProfiles(): SavedHubProfiles {
         val values = preferences.all
-        val iv = values[ivKey] as? String ?: return@synchronized SavedHubProfiles()
-        val ciphertext = values[ciphertextKey] as? String ?: return@synchronized SavedHubProfiles()
-        runCatching { decodeProfiles(decrypt(iv, ciphertext)) }.getOrDefault(SavedHubProfiles())
+        if (!values.containsKey(ivKey) && !values.containsKey(ciphertextKey)) {
+            check(values[activeIdKey] == null || values[activeIdKey] == "")
+            return SavedHubProfiles()
+        }
+        val iv = checkNotNull(values[ivKey] as? String)
+        val ciphertext = checkNotNull(values[ciphertextKey] as? String)
+        return decodeProfiles(decrypt(iv, ciphertext))
     }
 
     fun save(
@@ -62,8 +71,12 @@ internal class SecureConnectionStore(context: Context) {
         resetAliases: Boolean = true,
         addedName: String? = null,
         newCacheIdentity: Boolean = false,
+        expectedProfiles: SavedHubProfiles? = null,
     ): SavedHubProfiles = synchronized(storeLock) {
-        val current = profiles()
+        val current = readProfiles()
+        // A temporary read failure can make an existing registry look unpaired.
+        check(expectedProfiles == null || current == expectedProfiles)
+
         val previous = current.active
         val id = when {
             addedName != null || newCacheIdentity || (previous == null && current.entries.isNotEmpty()) ->
@@ -77,18 +90,18 @@ internal class SecureConnectionStore(context: Context) {
     }
 
     fun activate(id: String): SavedHubProfiles? = synchronized(storeLock) {
-        val current = profiles()
+        val current = readProfiles()
         if (current.entries.none { it.id == id }) return@synchronized null
         if (id == current.activeId) current else write(current.copy(activeId = id))
     }
 
     fun rename(id: String, name: String): SavedHubProfiles = synchronized(storeLock) {
-        val current = profiles()
+        val current = readProfiles()
         write(current.copy(entries = current.entries.map { if (it.id == id) it.copy(name = cleanName(name)) else it }))
     }
 
     fun remove(id: String): SavedHubProfiles = synchronized(storeLock) {
-        val current = profiles()
+        val current = readProfiles()
         write(SavedHubProfiles(current.activeId?.takeUnless { it == id }, current.entries.filterNot { it.id == id }), id)
     }
 
@@ -140,24 +153,27 @@ internal class SecureConnectionStore(context: Context) {
 
     private fun decodeProfiles(value: String): SavedHubProfiles {
         if (!value.startsWith(profilePrefix)) {
-            val legacy = decode(value) ?: return SavedHubProfiles()
+            val legacy = checkNotNull(decode(value))
             return SavedHubProfiles(LEGACY_HUB_PROFILE, listOf(SavedHubProfile(LEGACY_HUB_PROFILE, "", legacy)))
         }
-        val payload = Json.parseToJsonElement(value.removePrefix(profilePrefix)) as? JsonObject ?: return SavedHubProfiles()
-        val entries = (payload["entries"] as? JsonArray).orEmpty().mapNotNull { element ->
-            val entry = element as? JsonObject ?: return@mapNotNull null
-            val id = entry.string("id")?.takeIf(::validHubProfileId) ?: return@mapNotNull null
-            val pairing = entry.string("pairing")?.let(::decode) ?: return@mapNotNull null
+        val payload = checkNotNull(Json.parseToJsonElement(value.removePrefix(profilePrefix)) as? JsonObject)
+        val entries = checkNotNull(payload["entries"] as? JsonArray).map { element ->
+            val entry = checkNotNull(element as? JsonObject)
+            val id = checkNotNull(entry.string("id")?.takeIf(::validHubProfileId))
+            val pairing = checkNotNull(entry.string("pairing")?.let(::decode))
             SavedHubProfile(id, cleanName(entry.string("name").orEmpty()), pairing)
-        }.distinctBy { it.id }
-        return SavedHubProfiles(payload.string("activeId")?.takeIf { id -> entries.any { it.id == id } }, entries)
+        }
+        check(entries.map { it.id }.toSet().size == entries.size)
+        val activeId = payload.string("activeId")
+        check(activeId == null || entries.any { it.id == activeId })
+        return SavedHubProfiles(activeId, entries)
     }
 
     private fun JsonObject.string(key: String): String? = (this[key] as? JsonPrimitive)?.contentOrNull
 
     private fun encrypt(value: String): EncryptedValue {
         val cipher = Cipher.getInstance(transformation)
-        cipher.init(Cipher.ENCRYPT_MODE, key())
+        cipher.init(Cipher.ENCRYPT_MODE, key(create = true))
         return EncryptedValue(
             iv = Base64.encodeToString(cipher.iv, base64Flags),
             ciphertext = Base64.encodeToString(
@@ -171,15 +187,16 @@ internal class SecureConnectionStore(context: Context) {
         val cipher = Cipher.getInstance(transformation)
         cipher.init(
             Cipher.DECRYPT_MODE,
-            key(),
+            key(create = false),
             GCMParameterSpec(128, Base64.decode(encodedIv, base64Flags)),
         )
         return cipher.doFinal(Base64.decode(encodedCiphertext, base64Flags)).toString(StandardCharsets.UTF_8)
     }
 
-    private fun key(): SecretKey {
+    private fun key(create: Boolean): SecretKey {
         val store = KeyStore.getInstance(keyStoreName).apply { load(null) }
         (store.getKey(keyAlias, null) as? SecretKey)?.let { return it }
+        check(create)
         return KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, keyStoreName).apply {
             init(
                 KeyGenParameterSpec.Builder(

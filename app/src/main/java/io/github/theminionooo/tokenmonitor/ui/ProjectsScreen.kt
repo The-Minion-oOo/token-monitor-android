@@ -124,26 +124,11 @@ internal fun ProjectUsageRow(project: ProjectUsage, ratio: Float) {
     }
 }
 
-/**
- * [evidence] holds other periods' sessions, which can prove a Cursor conversation is a Grok Bot run. Search runs
- * after grouping, so a match keeps its whole group and its totals, and a group's own label can be searched.
- */
 internal fun LazyListScope.sessionItems(
-    sessions: List<SessionUsage>,
+    ranked: List<SessionRow>,
     period: DashboardPeriod,
     searching: Boolean = false,
-    evidence: List<SessionUsage> = emptyList(),
-    matches: (SessionUsage) -> Boolean = { true },
-    query: String = "",
-    toolFilter: String = "",
-    showTitles: Boolean = true,
-    names: ModelNames = ModelNames(),
-    sort: SessionSort = SessionSort.MostTokens,
 ) {
-    val ranked = sortSessionRows(
-        searchSessionRows(filterSessionRows(groupSessions(sessions, evidence), toolFilter), searching, matches, query, showTitles, names),
-        sort,
-    )
     if (ranked.isEmpty()) item { MutedCopy(usageListEmptyMessage(true, period, searching), modifier = Modifier.padding(vertical = 12.dp)) }
     else {
         val maximum = ranked.maxOf { it.totalTokens }.coerceAtLeast(1L)

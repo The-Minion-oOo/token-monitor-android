@@ -46,7 +46,7 @@ import io.github.theminionooo.tokenmonitor.ui.displayName
 import io.github.theminionooo.tokenmonitor.ui.formatActiveDuration
 import io.github.theminionooo.tokenmonitor.ui.formatCompactTokens
 import io.github.theminionooo.tokenmonitor.ui.formatUsageCost
-import io.github.theminionooo.tokenmonitor.ui.formatBoundary
+import io.github.theminionooo.tokenmonitor.ui.formatWidgetBoundary
 import io.github.theminionooo.tokenmonitor.ui.formatTokens
 import io.github.theminionooo.tokenmonitor.ui.toolColor
 import io.github.theminionooo.tokenmonitor.ui.providerLabel
@@ -174,39 +174,44 @@ class UsageWidgetProvider : AppWidgetProvider() {
             val fontScale = context.resources.configuration.fontScale.coerceAtLeast(1f)
             WidgetChartMeasurements(context).use { chartMeasurements ->
                 ids.forEach { id ->
-                    val frame = synchronized(frames) { counterFrame(frames[id], snapshot?.today?.totalTokens).also { frames[id] = it } }
-                    val options = manager.getAppWidgetOptions(id)
-                    fun sized(layout: WidgetLayout, size: SizeF) = render(context, snapshot, theme, layout, frame, motion, session, size, chartMeasurements)
-                    val views = if (Build.VERSION.SDK_INT >= 31) {
-                        // The launcher lists every size this widget can take; each gets a render drawn for exactly that space.
-                        val sizes = if (Build.VERSION.SDK_INT >= 33) {
-                            options.getParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES, SizeF::class.java)
+                    try {
+                        val frame = synchronized(frames) { counterFrame(frames[id], snapshot?.today?.totalTokens) }
+                        val options = manager.getAppWidgetOptions(id)
+                        fun sized(layout: WidgetLayout, size: SizeF) = render(context, snapshot, theme, layout, frame, motion, session, size, chartMeasurements)
+                        val views = if (Build.VERSION.SDK_INT >= 31) {
+                            // The launcher lists every size this widget can take; each gets a render drawn for exactly that space.
+                            val sizes = if (Build.VERSION.SDK_INT >= 33) {
+                                options.getParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES, SizeF::class.java)
+                            } else {
+                                @Suppress("DEPRECATION")
+                                options.getParcelableArrayList<SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES)
+                            }.orEmpty()
+                                .filter { it.width > 0 && it.height > 0 }.distinct().take(16)
+                            if (sizes.isEmpty()) {
+                                RemoteViews(WidgetLayout.entries.associate { layout ->
+                                    val size = SizeF(layout.width.toFloat(), layout.requiredHeight(fontScale))
+                                    size to sized(layout, size)
+                                })
+                            } else {
+                                RemoteViews(sizes.associateWith { size -> sized(widgetLayout(size.width.toInt(), size.height.toInt(), fontScale), size) })
+                            }
                         } else {
-                            @Suppress("DEPRECATION")
-                            options.getParcelableArrayList<SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES)
-                        }.orEmpty()
-                            .filter { it.width > 0 && it.height > 0 }.distinct().take(16)
-                        if (sizes.isEmpty()) {
-                            RemoteViews(WidgetLayout.entries.associate { layout ->
-                                val size = SizeF(layout.width.toFloat(), layout.requiredHeight(fontScale))
-                                size to sized(layout, size)
-                            })
-                        } else {
-                            RemoteViews(sizes.associateWith { size -> sized(widgetLayout(size.width.toInt(), size.height.toInt(), fontScale), size) })
+                            fun forSize(widthKey: String, heightKey: String): RemoteViews {
+                                val width = options.getInt(widthKey)
+                                val height = options.getInt(heightKey)
+                                val layout = widgetLayout(width, height, fontScale)
+                                return sized(layout, SizeF(width.coerceAtLeast(layout.width).toFloat(), height.coerceAtLeast(layout.height).toFloat()))
+                            }
+                            RemoteViews(
+                                forSize(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT),
+                                forSize(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT),
+                            )
                         }
-                    } else {
-                        fun forSize(widthKey: String, heightKey: String): RemoteViews {
-                            val width = options.getInt(widthKey)
-                            val height = options.getInt(heightKey)
-                            val layout = widgetLayout(width, height, fontScale)
-                            return sized(layout, SizeF(width.coerceAtLeast(layout.width).toFloat(), height.coerceAtLeast(layout.height).toFloat()))
-                        }
-                        RemoteViews(
-                            forSize(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT),
-                            forSize(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT),
-                        )
+                        manager.updateAppWidget(id, views)
+                        synchronized(frames) { frames[id] = frame }
+                    } catch (_: RuntimeException) {
+                        // A broken launcher allocation must not block other widget instances.
                     }
-                    manager.updateAppWidget(id, views)
                 }
             }
         }
@@ -382,7 +387,7 @@ class UsageWidgetProvider : AppWidgetProvider() {
                         views.setTextViewText(cell[2], appText(R.string.ui_1_s_left_e96f9, "%1\$s%% left", remaining.toInt()))
                         views.setTextColor(cell[2], if (tone == palette.success) ink else textTone(palette, tone).toArgb())
                         views.setImageViewBitmap(cell[3], quotaBar(palette, tone.toArgb(), remaining, if (windows.size == 1) contentWidth else cellWidth, (4 * density).roundToInt().coerceAtLeast(2)))
-                        val reset = formatBoundary(window.resetsAt, window.boundaryKind, now)
+                        val reset = formatWidgetBoundary(window.resetsAt, window.boundaryKind)
                         views.setTextViewText(cell[4], reset)
                         views.setTextColor(cell[4], muted)
                         views.setContentDescription(cell[0], appText(R.string.ui_1_s_2_s_3_s_percent_remaining_4_s_64eec, "%1\$s, %2\$s, %3\$s percent remaining, %4\$s", label, title, remaining.toInt(), reset))

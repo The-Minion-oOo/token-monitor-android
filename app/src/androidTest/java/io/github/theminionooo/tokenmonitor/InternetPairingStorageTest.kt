@@ -47,4 +47,40 @@ class InternetPairingStorageTest {
             }
         } finally { store.clear() }
     }
+    @Test fun unreadableSavedHubsRejectEditsWithoutOverwritingEitherProfile() {
+        val target = InstrumentationRegistry.getInstrumentation().targetContext
+        check(target.packageName.endsWith(".preview"))
+        val context = object : ContextWrapper(target) {
+            override fun getSharedPreferences(name: String, mode: Int): SharedPreferences =
+                target.getSharedPreferences("unreadable-hubs-test-$name", mode)
+        }
+        val prefs = context.getSharedPreferences("secure_connection", 0)
+        val store = SecureConnectionStore(context)
+        try {
+            val first = HubConnection("http://100.88.1.2:17321", "synthetic-one", false)
+            val second = first.copy(baseUrl = "http://100.88.1.3:17321", secret = "synthetic-two")
+            val firstId = store.save(first).activeId!!
+            val registry = store.save(second, addedName = "Second Hub")
+            val ciphertext = prefs.getString("ciphertext", null)!!
+            for (damaged in listOf("unreadable payload", null)) {
+                assertTrue(prefs.edit().putString("ciphertext", damaged).commit())
+                val before = prefs.all
+                val unreadable = store.profiles()
+                assertTrue(unreadable.entries.isEmpty())
+                assertThrows(Exception::class.java) { store.save(first) }
+                assertThrows(Exception::class.java) { store.rename(firstId, "Renamed") }
+                assertThrows(Exception::class.java) { store.remove(firstId) }
+                assertThrows(Exception::class.java) { store.activate(firstId) }
+                assertEquals(before, prefs.all)
+                assertTrue(prefs.edit().putString("ciphertext", ciphertext).commit())
+                val restored = prefs.all
+                assertThrows(IllegalStateException::class.java) { store.save(first, expectedProfiles = unreadable) }
+                assertEquals(restored, prefs.all)
+                assertEquals(registry, store.profiles())
+            }
+        } finally {
+            store.clear()
+        }
+    }
+
 }

@@ -1,7 +1,6 @@
 <resources>
     <string name="ui_activity_heatmap_open_daily_details_or_use_the_day_n_71d5e">活動熱圖。開啟每日詳細資訊，或使用下方的日期導覽。</string>
     <string name="ui_open_latest_recorded_day_63a32">開啟最近有記錄的一天</string>
-    <string name="ui_1_s_tokens_44298">%1$s Token</string>
     <string name="ui_no_recorded_usage_59dec">沒有使用記錄</string>
     <string name="ui_previous_049a5">上一個</string>
     <string name="ui_details_91204">詳細資訊</string>
@@ -236,7 +235,6 @@
     <string name="ui_quota_at_a_glance_d7262">配額一覽</string>
     <string name="ui_1_s_more_quota_notices_see_the_accounts_below_34cc3">另有 %1$s 則配額提示；請查看下方帳戶。</string>
     <string name="ui_no_quota_windows_were_reported_53886">未回報任何配額時段。</string>
-    <string name="ui_no_low_quota_or_imminent_reset_in_the_reported_windo_41196">已回報的配額時段中沒有額度不足或即將重設的情況。</string>
     <string name="ui_quota_is_provider_reported_usage_costs_are_estimates_6c8ad">配額由提供者報告。使用成本為估算值；訂閱是記錄的付款。</string>
     <string name="ui_month_spend_99258">本月支出</string>
     <string name="ui_all_time_spend_8c82f">總支出</string>
@@ -268,7 +266,6 @@
     <string name="ui_tokens_min_3a4a4">Token/分鐘</string>
     <string name="ui_show_model_rates_4435d">顯示各模型速率</string>
     <string name="ui_show_up_to_five_active_reported_models_below_the_tot_9396f">在總數下方顯示最多五個已報告的活動模型。</string>
-    <string name="ui_waiting_for_activity_from_your_saved_hub_e67ff">正在等待您儲存的 Hub 的活動。</string>
     <string name="ui_connect_a_hub_to_see_desktop_activity_here_tailscale_9635e">連線 Hub 即可在此查看桌面活動。建議使用 Tailscale。</string>
     <string name="ui_open_connection_settings_9249f">開啟連線設定</string>
     <string name="ui_unknown_model_450cb">未知模型</string>
@@ -291,7 +288,6 @@
     <string name="ui_1_s_2_s_tokens_e2cfb">%1$s：%2$s Token</string>
     <string name="ui_hide_quota_details_70b94">隱藏配額詳細資訊</string>
     <string name="ui_show_quota_details_14ec2">顯示配額詳細資訊</string>
-    <string name="ui_expiry_7ea8c">到期</string>
     <string name="ui_reset_grant_16ed0">重設額度</string>
     <string name="ui_remaining_resets_1_s_802ca">剩餘重設次數：%1$s</string>
     <string name="ui_granted_resets_1_s_f5b55">已獲重設次數：%1$s</string>
@@ -380,9 +376,6 @@
     <string name="ui_some_reported_breakdowns_conflict_with_their_daily_t_f9fb6">部分報告的明細與每日總數不一致。這些日子顯示為未歸屬。</string>
     <string name="ui_unattributed_61047">未歸屬</string>
     <string name="ui_period_comparison_66c3d">時段比較</string>
-    <string name="ui_last_1_s_completed_days_vs_preceding_2_s_422be">最近 %1$s 個完整日與之前 %2$s 天比較</string>
-    <string name="ui_1_s_vs_2_s_tokens_d4026">%1$s 與 %2$s Token</string>
-    <string name="ui_1_s_tokens_2_s_fdd7d">%1$s Token%2$s</string>
     <string name="ui_estimated_cost_1_s_vs_2_s_6ae1a">預估費用：%1$s 與 %2$s</string>
     <string name="ui_model_changes_use_reported_attribution_missing_break_166cf">模型變化使用報告的歸因資料；缺失的明細不做估算。</string>
     <string name="ui_incomplete_history_1_s_2_s_and_3_s_4_s_days_recorded_e9ac0">不完整的歷史記錄：記錄了 %1$s/%2$s 和 %3$s/%4$s 天。缺失天數不視為零；百分比變化不可用。</string>
@@ -584,6 +577,7 @@
     <string name="format_reset">重設：%1$s</string>
     <string name="format_now">現在</string>
     <string name="format_expires">到期：%1$s</string>
+    <string name="format_widget_changes_at">變更：%1$s</string>
     <string name="format_changes">%1$s後變更</string>
     <string name="format_changes_now">即將變更</string>
     <string name="format_just_now">剛剛</string>

@@ -32,7 +32,7 @@ class DesktopV078InteractionTest {
             MaterialTheme(colorScheme = tokenMonitorColors(palette), typography = tokenMonitorTypography(1)) {
                 CompositionLocalProvider(LocalPalette provides palette, LocalInteractionMotion provides false,
                     LocalSessionTitles provides showTitles) {
-                    LazyColumn(Modifier.background(palette.shell).padding(16.dp)) { sessionItems(records, DashboardPeriod.Today) }
+                    LazyColumn(Modifier.background(palette.shell).padding(16.dp)) { fixtureSessionItems(records, DashboardPeriod.Today) }
                 }
             }
         }

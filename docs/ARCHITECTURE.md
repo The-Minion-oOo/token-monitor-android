@@ -390,6 +390,11 @@ and settings. Shared presentation rules live alongside them in focused files:
   like the desktop settings list. A fresh install shows `WelcomeSetup` instead
   of Settings until a Hub is saved.
 
+The Sessions list prepares conversation groups on a background dispatcher when
+its session lists change. Search, tool filters, and sort reuse the groups.
+Week, 7-day, and 30-day totals key off daily history inputs and the dashboard's
+current day, so a transport timestamp or a session-only update does less work.
+
 ## Heatmap geometry
 
 `ActivityHeatmap.kt` computes the rolling twelve-month contribution grid and

@@ -1,7 +1,6 @@
 <resources>
     <string name="ui_activity_heatmap_open_daily_details_or_use_the_day_n_71d5e">활동 히트맵. 일별 세부정보를 열거나 아래의 날짜 탐색을 사용하세요.</string>
     <string name="ui_open_latest_recorded_day_63a32">가장 최근 기록일 열기</string>
-    <string name="ui_1_s_tokens_44298">%1$s 토큰</string>
     <string name="ui_no_recorded_usage_59dec">기록된 사용량이 없습니다.</string>
     <string name="ui_previous_049a5">이전</string>
     <string name="ui_details_91204">세부 정보</string>
@@ -236,7 +235,6 @@
     <string name="ui_quota_at_a_glance_d7262">할당량 한눈에 보기</string>
     <string name="ui_1_s_more_quota_notices_see_the_accounts_below_34cc3">할당량 알림 %1$s개가 더 있습니다. 아래 계정을 확인하세요.</string>
     <string name="ui_no_quota_windows_were_reported_53886">할당량이 보고되지 않았습니다.</string>
-    <string name="ui_no_low_quota_or_imminent_reset_in_the_reported_windo_41196">보고된 할당량 중 부족하거나 곧 재설정되는 항목이 없습니다.</string>
     <string name="ui_quota_is_provider_reported_usage_costs_are_estimates_6c8ad">할당량은 공급자가 보고합니다. 사용 비용은 추정치입니다. 구독은 기록된 지불입니다.</string>
     <string name="ui_month_spend_99258">월 지출</string>
     <string name="ui_all_time_spend_8c82f">전체 기간 지출</string>
@@ -268,7 +266,6 @@
     <string name="ui_tokens_min_3a4a4">토큰/분</string>
     <string name="ui_show_model_rates_4435d">모델별 속도 표시</string>
     <string name="ui_show_up_to_five_active_reported_models_below_the_tot_9396f">합계 아래에 보고된 활성 모델을 최대 5개 표시합니다.</string>
-    <string name="ui_waiting_for_activity_from_your_saved_hub_e67ff">저장된 Hub의 활동을 기다리는 중입니다.</string>
     <string name="ui_connect_a_hub_to_see_desktop_activity_here_tailscale_9635e">여기에서 데스크톱 활동을 보려면 Hub를 연결하세요. Tailscale을 권장합니다.</string>
     <string name="ui_open_connection_settings_9249f">연결 설정 열기</string>
     <string name="ui_unknown_model_450cb">알 수 없는 모델</string>
@@ -291,7 +288,6 @@
     <string name="ui_1_s_2_s_tokens_e2cfb">%1$s: %2$s 토큰</string>
     <string name="ui_hide_quota_details_70b94">할당량 세부정보 숨기기</string>
     <string name="ui_show_quota_details_14ec2">할당량 세부정보 표시</string>
-    <string name="ui_expiry_7ea8c">만료</string>
     <string name="ui_reset_grant_16ed0">재설정 부여</string>
     <string name="ui_remaining_resets_1_s_802ca">남은 재설정: %1$s</string>
     <string name="ui_granted_resets_1_s_f5b55">부여된 재설정: %1$s</string>
@@ -380,9 +376,6 @@
     <string name="ui_some_reported_breakdowns_conflict_with_their_daily_t_f9fb6">보고된 일부 내역이 일일 합계와 맞지 않습니다. 해당 날짜는 미귀속으로 표시됩니다.</string>
     <string name="ui_unattributed_61047">미귀속</string>
     <string name="ui_period_comparison_66c3d">기간 비교</string>
-    <string name="ui_last_1_s_completed_days_vs_preceding_2_s_422be">완료된 최근 %1$s일과 이전 %2$s 비교</string>
-    <string name="ui_1_s_vs_2_s_tokens_d4026">%1$s 대 %2$s 토큰</string>
-    <string name="ui_1_s_tokens_2_s_fdd7d">%1$s 토큰%2$s</string>
     <string name="ui_estimated_cost_1_s_vs_2_s_6ae1a">예상 비용: %1$s 대 %2$s</string>
     <string name="ui_model_changes_use_reported_attribution_missing_break_166cf">모델 변화는 보고된 귀속 정보를 사용합니다. 누락된 내역은 추정하지 않습니다.</string>
     <string name="ui_incomplete_history_1_s_2_s_and_3_s_4_s_days_recorded_e9ac0">불완전한 기록: %1$s/%2$s일 및 %3$s/%4$s일이 기록되었습니다. 누락된 날짜는 0으로 처리하지 않으므로 변화율을 표시할 수 없습니다.</string>
@@ -584,6 +577,7 @@
     <string name="format_reset">재설정: %1$s</string>
     <string name="format_now">지금</string>
     <string name="format_expires">만료: %1$s</string>
+    <string name="format_widget_changes_at">변경: %1$s</string>
     <string name="format_changes">%1$s 후 변경</string>
     <string name="format_changes_now">곧 변경</string>
     <string name="format_just_now">방금</string>

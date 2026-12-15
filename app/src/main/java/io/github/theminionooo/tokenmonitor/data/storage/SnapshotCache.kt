@@ -9,6 +9,8 @@ import java.io.BufferedInputStream
 import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.io.File
+import java.io.FileNotFoundException
+import java.io.OutputStream
 import java.nio.charset.StandardCharsets
 import java.util.zip.GZIPInputStream
 import java.util.zip.GZIPOutputStream
@@ -38,8 +40,13 @@ internal class SnapshotCache(context: Context, private val profileId: String = S
             if (bounded.approximateBytes() > maxUncompressedBytes) return
             val output = file.startWrite()
             try {
-                val gzip = GZIPOutputStream(output)
-                DataOutputStream(gzip).also { data ->
+                // Close the compressor without closing the descriptor before AtomicFile syncs it.
+                val sink = object : OutputStream() {
+                    override fun write(value: Int) = output.write(value)
+                    override fun write(bytes: ByteArray, offset: Int, length: Int) = output.write(bytes, offset, length)
+                    override fun flush() = output.flush()
+                }
+                DataOutputStream(GZIPOutputStream(sink)).use { data ->
                     data.writeInt(formatVersion)
                     data.writeLong(bounded.capturedAt)
                     data.writePart(bounded.health)
@@ -49,7 +56,6 @@ internal class SnapshotCache(context: Context, private val profileId: String = S
                     data.writePart(bounded.subscriptions)
                     data.flush()
                 }
-                gzip.finish()
                 file.finishWrite(output)
             } catch (error: Exception) {
                 file.failWrite(output)
@@ -66,18 +72,20 @@ internal class SnapshotCache(context: Context, private val profileId: String = S
     }
 
     private fun readFile(): WireHubSnapshot? {
-        if (!file.baseFile.exists()) return null
-        return DataInputStream(GZIPInputStream(BufferedInputStream(file.openRead()))).use { data ->
-            if (data.readInt() != formatVersion) return null
-            val capturedAt = data.readLong()
-            WireHubSnapshot(
-                health = data.readPart() ?: return null,
-                stats = data.readPart() ?: return null,
-                devices = data.readPart(),
-                history = data.readPart(),
-                subscriptions = data.readPart(),
-                capturedAt = capturedAt,
-            )
+        val input = try { file.openRead() } catch (_: FileNotFoundException) { return null }
+        input.use { source ->
+            return DataInputStream(GZIPInputStream(BufferedInputStream(source))).use { data ->
+                if (data.readInt() != formatVersion) return null
+                val capturedAt = data.readLong()
+                WireHubSnapshot(
+                    health = data.readPart() ?: return null,
+                    stats = data.readPart() ?: return null,
+                    devices = data.readPart(),
+                    history = data.readPart(),
+                    subscriptions = data.readPart(),
+                    capturedAt = capturedAt,
+                )
+            }
         }
     }
 

@@ -1,7 +1,6 @@
 <resources>
     <string name="ui_activity_heatmap_open_daily_details_or_use_the_day_n_71d5e">செயல்பாட்டு வெப்ப வரைபடம். தினசரி விவரங்களைத் திறக்கவும் அல்லது கீழே உள்ள நாள் வழிசெலுத்தலைப் பயன்படுத்தவும்.</string>
     <string name="ui_open_latest_recorded_day_63a32">சமீபத்திய பதிவுசெய்யப்பட்ட நாளைத் திறக்கவும்</string>
-    <string name="ui_1_s_tokens_44298">%1$s டோக்கன்கள்</string>
     <string name="ui_no_recorded_usage_59dec">பதிவு செய்யப்பட்ட பயன்பாடு இல்லை</string>
     <string name="ui_previous_049a5">முந்தைய</string>
     <string name="ui_details_91204">விவரங்கள்</string>
@@ -236,7 +235,6 @@
     <string name="ui_quota_at_a_glance_d7262">ஒதுக்கீடு ஒரு பார்வையில்</string>
     <string name="ui_1_s_more_quota_notices_see_the_accounts_below_34cc3">மேலும் %1$s ஒதுக்கீட்டு அறிவிப்புகள்; கீழே உள்ள கணக்குகளைப் பார்க்கவும்.</string>
     <string name="ui_no_quota_windows_were_reported_53886">ஒதுக்கீடு சாளரங்கள் எதுவும் தெரிவிக்கப்படவில்லை.</string>
-    <string name="ui_no_low_quota_or_imminent_reset_in_the_reported_windo_41196">அறிக்கையிடப்பட்ட சாளரங்களில் குறைந்த ஒதுக்கீடு அல்லது உடனடி மீட்டமைப்பு இல்லை.</string>
     <string name="ui_quota_is_provider_reported_usage_costs_are_estimates_6c8ad">ஒதுக்கீடு வழங்குநர் அறிவித்தது. பயன்பாட்டுச் செலவுகள் மதிப்பீடுகள்; சந்தாக்கள் பதிவுசெய்யப்பட்ட கட்டணங்கள்.</string>
     <string name="ui_month_spend_99258">மாதச் செலவு</string>
     <string name="ui_all_time_spend_8c82f">எல்லாக் காலச் செலவு</string>
@@ -268,7 +266,6 @@
     <string name="ui_tokens_min_3a4a4">டோக்கன்கள்/நிமிடம்</string>
     <string name="ui_show_model_rates_4435d">மாதிரி வாரியான வேகத்தைக் காட்டு</string>
     <string name="ui_show_up_to_five_active_reported_models_below_the_tot_9396f">மொத்தத்திற்குக் கீழே, அறிவிக்கப்பட்ட செயலில் உள்ள மாதிரிகளில் ஐந்து வரை காட்டு.</string>
-    <string name="ui_waiting_for_activity_from_your_saved_hub_e67ff">நீங்கள் சேமித்த Hub இலிருந்து செயல்பாட்டிற்காகக் காத்திருக்கிறது.</string>
     <string name="ui_connect_a_hub_to_see_desktop_activity_here_tailscale_9635e">டெஸ்க்டாப் செயல்பாட்டை இங்கே பார்க்க Hub ஐ இணைக்கவும். Tailscale பரிந்துரைக்கப்படுகிறது.</string>
     <string name="ui_open_connection_settings_9249f">இணைப்பு அமைப்புகளைத் திறக்கவும்</string>
     <string name="ui_unknown_model_450cb">தெரியாத மாதிரி</string>
@@ -291,7 +288,6 @@
     <string name="ui_1_s_2_s_tokens_e2cfb">%1$s: %2$s டோக்கன்கள்</string>
     <string name="ui_hide_quota_details_70b94">ஒதுக்கீட்டு விவரங்களை மறை</string>
     <string name="ui_show_quota_details_14ec2">ஒதுக்கீடு விவரங்களைக் காட்டு</string>
-    <string name="ui_expiry_7ea8c">காலாவதி</string>
     <string name="ui_reset_grant_16ed0">மீட்டமைப்பு வழங்கல்</string>
     <string name="ui_remaining_resets_1_s_802ca">மீதமுள்ள மீட்டமைப்புகள்: %1$s</string>
     <string name="ui_granted_resets_1_s_f5b55">வழங்கப்பட்ட மீட்டமைப்புகள்: %1$s</string>
@@ -380,9 +376,6 @@
     <string name="ui_some_reported_breakdowns_conflict_with_their_daily_t_f9fb6">அறிவிக்கப்பட்ட சில பகுப்புகள் அவற்றின் தினசரி மொத்தங்களுடன் முரண்படுகின்றன. அந்த நாட்கள் குறிப்பிடப்படாதவையாகக் காட்டப்படுகின்றன.</string>
     <string name="ui_unattributed_61047">குறிப்பிடப்படாதது</string>
     <string name="ui_period_comparison_66c3d">கால ஒப்பீடு</string>
-    <string name="ui_last_1_s_completed_days_vs_preceding_2_s_422be">கடைசி %1$s முடிந்த நாட்கள் vs முந்தைய %2$s</string>
-    <string name="ui_1_s_vs_2_s_tokens_d4026">%1$s vs %2$s டோக்கன்கள்</string>
-    <string name="ui_1_s_tokens_2_s_fdd7d">%1$s டோக்கன்கள்%2$s</string>
     <string name="ui_estimated_cost_1_s_vs_2_s_6ae1a">மதிப்பிடப்பட்ட செலவு: %1$s vs %2$s</string>
     <string name="ui_model_changes_use_reported_attribution_missing_break_166cf">மாதிரி மாற்றங்கள் அறிவிக்கப்பட்ட பகிர்வைப் பயன்படுத்துகின்றன; விடுபட்ட பகுப்புகள் மதிப்பிடப்படுவதில்லை.</string>
     <string name="ui_incomplete_history_1_s_2_s_and_3_s_4_s_days_recorded_e9ac0">முழுமையற்ற வரலாறு: %1$s/%2$s மற்றும் %3$s/%4$s நாட்கள் பதிவுசெய்யப்பட்டது. விடுபட்ட நாட்கள் பூஜ்ஜியமாகக் கருதப்படுவதில்லை; சதவீத மாற்றம் கிடைக்கவில்லை.</string>
@@ -584,6 +577,7 @@
     <string name="format_reset">மீட்டமைப்பு: %1$s</string>
     <string name="format_now">இப்போது</string>
     <string name="format_expires">காலாவதி: %1$s</string>
+    <string name="format_widget_changes_at">மாற்றம்: %1$s</string>
     <string name="format_changes">%1$s இல் மாறும்</string>
     <string name="format_changes_now">இப்போது மாறும்</string>
     <string name="format_just_now">இப்போதுதான்</string>

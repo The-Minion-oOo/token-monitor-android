@@ -86,6 +86,19 @@ class HubSnapshotConcurrencyTest {
         }
     }
 
+    @Test fun `closing a live stream lets the same client read a new baseline and reopen it`() = runBlocking {
+        Fixture().use { fixture ->
+            HubApiClient().use { client ->
+                client.streamStats(fixture.connection, { client.closeLiveStream() }, { fail("A closed stream must not publish") })
+                val baseline = client.loadSnapshot(fixture.connection)
+                assertEquals(fixture.bodies.getValue("/api/stats"), baseline.stats)
+                var updates = 0
+                client.streamStats(fixture.connection, {}, { updates++ })
+                assertEquals(1, updates)
+            }
+        }
+    }
+
     private class Fixture(
         private val deviceStatus: Int = 200,
         private val statsDelayMs: Long = 100,
@@ -120,7 +133,10 @@ class HubSnapshotConcurrencyTest {
                     try {
                         Thread.sleep(if (path == "/api/stats") statsDelayMs else delayMs)
                     } finally { activeWork.decrementAndGet() }
-                    val body = bodies.getValue(path).toByteArray()
+                    val body = if (path == "/api/stats/stream") {
+                        exchange.responseHeaders.set("Content-Type", "text/event-stream")
+                        "event: snapshot\ndata: ${bodies.getValue("/api/stats")}\n\n".toByteArray()
+                    } else bodies.getValue(path).toByteArray()
                     exchange.sendResponseHeaders(if (path == "/api/devices") deviceStatus else 200, body.size.toLong())
                     exchange.responseBody.use { it.write(body) }
                 } catch (_: Exception) { /* Cancellation deliberately closes pending sockets. */ }

@@ -143,6 +143,21 @@ internal fun formatBoundary(resetsAt: String, boundaryKind: String, now: Long): 
     }
 }
 
+internal fun formatWidgetBoundary(
+    resetsAt: String,
+    boundaryKind: String,
+    zoneId: ZoneId = ZoneId.systemDefault(),
+    locale: Locale = AppLanguage.locale(),
+): String {
+    val instant = runCatching { Instant.parse(resetsAt) }.getOrNull() ?: return ""
+    val date = DateTimeFormatter.ofPattern("MMM d HH:mm", locale).withZone(zoneId).format(instant)
+    return when (boundaryKind.lowercase(Locale.ROOT)) {
+        "expiry" -> appText(R.string.format_expires, "Expires %1\$s", date)
+        "mixed" -> appText(R.string.format_widget_changes_at, "Changes %1\$s", date)
+        else -> appText(R.string.format_reset, "Reset %1\$s", date)
+    }
+}
+
 /** Desktop-style age such as `38s ago`, `5m ago`, `2h 10m ago`, or `3d 4h ago`. */
 internal fun formatRelativeAge(timestamp: Long, now: Long): String {
     if (timestamp <= 0) return ""

@@ -3,6 +3,7 @@ package io.github.theminionooo.tokenmonitor.data.protocol
 // Source origin: tm-android-1fe514ceeabd3cccd77ffd1f
 
 import io.github.theminionooo.tokenmonitor.domain.DeviceUsage
+import io.github.theminionooo.tokenmonitor.domain.retainDeviceHistories
 import io.github.theminionooo.tokenmonitor.domain.HubHealth
 import io.github.theminionooo.tokenmonitor.domain.HubHistory
 import io.github.theminionooo.tokenmonitor.domain.HistoryAttribution
@@ -84,12 +85,7 @@ object HubProtocolParser {
         val devices = devicesRaw?.let(::decodeDevices).orEmpty()
         // The stats record advances with SSE. /devices is retained only for its
         // detailed history, never to overwrite newer device counters or removals.
-        val stats = parsedStats.copy(devices = parsedStats.devices.map { current ->
-            val saved = devices.firstOrNull { it.id == current.id }
-            if (saved != null && current.history.daily.isEmpty() && current.history.monthly.isEmpty()) {
-                current.copy(history = saved.history, historyAvailable = current.historyAvailable ?: saved.historyAvailable)
-            } else current
-        })
+        val stats = parsedStats.copy(devices = retainDeviceHistories(parsedStats.devices, devices))
         val savedHistory = decodedHistory ?: historyRaw?.let(::decodeHistory) ?: HubHistory()
         val history = HubHistory(
             daily = mergeHistory(savedHistory.daily, stats.historyPreview.daily),
@@ -117,8 +113,11 @@ object HubProtocolParser {
         stats.toStatsDto().toDomain()
     }.getOrNull()
 
-    private fun parseObject(raw: String): JsonObject = json.parseToJsonElement(raw).objectOrNull()
-        ?: throw HubProtocolException("The Hub returned a JSON value where an object was expected.")
+    private fun parseObject(raw: String): JsonObject {
+        requireHubJsonDepth(raw)
+        return json.parseToJsonElement(raw).objectOrNull()
+            ?: throw HubProtocolException("The Hub returned a JSON value where an object was expected.")
+    }
 
     private fun decodeHealthDto(root: JsonObject) = HubHealthDto(
         ok = root.boolean("ok") ?: false,
