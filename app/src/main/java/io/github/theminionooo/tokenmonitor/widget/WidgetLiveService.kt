@@ -199,6 +199,7 @@ class WidgetLiveService : Service() {
             finishSession(appText(R.string.ui_open_the_app_to_connect_your_hub_cd8a1, "Open the app to connect your Hub"))
             return START_NOT_STICKY
         }
+        if (live && !alreadyLive && WidgetUpdateCoordinator.hasWidgets(this)) WidgetLiveExpiry.schedule(this, activeDeadline.elapsedRealtime)
         collection?.cancel()
         val before = hub.state.value.snapshot
         hub.setWidgetActive(true, activeDeadline.elapsedRealtime)
@@ -301,6 +302,7 @@ class WidgetLiveService : Service() {
         finishing = true
         collection?.cancel()
         expiry?.cancel()
+        WidgetLiveExpiry.cancel(this)
         if (observingWake) {
             unregisterReceiver(wakeReceiver)
             observingWake = false
@@ -346,6 +348,7 @@ class WidgetLiveService : Service() {
             }
             // Pending starts still have to promote themselves before ending. They must not acquire a Hub.
             startGeneration.incrementAndGet()
+            WidgetLiveExpiry.cancel(app)
             current?.finishSession()
             WidgetRuntime.session = WidgetSession()
             refreshAsync(app)

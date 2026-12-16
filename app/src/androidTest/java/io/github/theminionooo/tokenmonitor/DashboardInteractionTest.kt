@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.unit.Density
@@ -19,6 +20,7 @@ import io.github.theminionooo.tokenmonitor.data.network.serviceStatusProviders
 import io.github.theminionooo.tokenmonitor.data.network.summarizeServiceProvider
 import io.github.theminionooo.tokenmonitor.data.protocol.HubProtocolParser
 import io.github.theminionooo.tokenmonitor.data.storage.DisplayOptions
+import io.github.theminionooo.tokenmonitor.data.storage.DisplayPreferences
 import io.github.theminionooo.tokenmonitor.data.storage.SnapshotCache
 import io.github.theminionooo.tokenmonitor.domain.*
 import io.github.theminionooo.tokenmonitor.ui.DisplaySettingsActions
@@ -29,11 +31,91 @@ import org.junit.Rule
 import org.junit.Test
 import android.view.View
 import android.widget.FrameLayout
+import android.content.ContextWrapper
 import java.time.LocalDate
+import java.time.ZoneId
 
 class DashboardInteractionTest {
     @get:Rule val compose = createComposeRule()
 
+    @Test fun yesterdayIsSecondInTheMonthMenuAndRestoresAcrossMidnight() {
+        val zone = ZoneId.systemDefault()
+        val midnight = LocalDate.of(2026, 3, 9).atStartOfDay(zone).toInstant().toEpochMilli()
+        var now by mutableLongStateOf(midnight - 1)
+        val snapshot = HubSnapshot(history = HubHistory(daily = listOf(
+            HistoryPoint("2026-03-07", 710, 1.0),
+            HistoryPoint("2026-03-08", 820, 2.0),
+            HistoryPoint("2026-03-09", 930, 3.0),
+        )))
+        val restoration = StateRestorationTester(compose)
+        restoration.setContent {
+            MaterialTheme {
+                CompositionLocalProvider(LocalInteractionMotion provides false, LocalNow provides now) {
+                    DashboardScaffold(
+                        state = HubRepositoryState(snapshot = snapshot),
+                        destination = DashboardDestination.Tools,
+                        form = ConnectionFormState(),
+                        displayOptions = DisplayOptions(defaultPeriod = "Last7"),
+                        serviceStatus = ServiceStatusState(),
+                        onChoose = {}, onRefresh = {}, onSaveConnection = { _, _, _, _, _ -> },
+                        displayActions = noDisplaySettingsActions, onDisconnect = {},
+                        onOpenServicePage = {}, onOpenReleasePage = {}, discovery = HubDiscoveryState(), onFindHomeHub = {},
+                    )
+                }
+            }
+        }
+
+        compose.onNodeWithText("7 DAYS").performClick()
+        val labels = listOf("This month", "Yesterday", "This week", "Last 7 days", "Last 30 days")
+        val positions = labels.map { label ->
+            compose.onNodeWithText(label).assertIsDisplayed().fetchSemanticsNode().boundsInRoot.top
+        }
+        assertTrue(positions.zipWithNext().all { (first, second) -> first < second })
+        compose.onNodeWithText("Yesterday").performClick()
+        compose.onNodeWithText("YDAY").assertIsDisplayed()
+        compose.onNodeWithText("710").assertIsDisplayed()
+
+        restoration.emulateSavedInstanceStateRestore()
+        compose.onNodeWithText("YDAY").assertIsDisplayed()
+        compose.runOnIdle { now = midnight }
+        compose.onNodeWithText("820").assertIsDisplayed()
+        compose.onNodeWithText("710").assertDoesNotExist()
+    }
+
+    @Test fun settingsCanSaveYesterdayAsTheDefaultUsageRange() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        check(context.packageName.endsWith(".preview"))
+        val preferenceFile = "yesterday_default_period_test"
+        val isolated = object : ContextWrapper(context) {
+            override fun getSharedPreferences(name: String, mode: Int) =
+                super.getSharedPreferences(preferenceFile, mode)
+        }
+        try {
+            isolated.getSharedPreferences(preferenceFile, 0).edit().putString("default_period", "Last30").commit()
+            val store = DisplayPreferences(isolated)
+            assertEquals("Last30", store.options.value.defaultPeriod)
+            compose.setContent {
+                val options by store.options.collectAsState()
+                MaterialTheme {
+                    CompositionLocalProvider(LocalInteractionMotion provides false) {
+                        ConnectionScreen(
+                            modifier = Modifier.fillMaxSize(), state = HubRepositoryState(hasConnection = true),
+                            form = ConnectionFormState(), displayOptions = options, onSaveConnection = { _, _, _, _, _ -> },
+                            displayActions = displaySettingsActions(store::setDefaultPeriod), onDisconnect = {},
+                            onOpenReleasePage = {}, discovery = HubDiscoveryState(), onFindHomeHub = {},
+                        )
+                    }
+                }
+            }
+            compose.onNodeWithText("MAIN DASHBOARD").performScrollTo().performClick()
+            compose.onNodeWithText("YESTERDAY").performScrollTo().performClick()
+            compose.runOnIdle {
+                assertEquals("Yesterday", DisplayPreferences(isolated).options.value.defaultPeriod)
+            }
+        } finally {
+            context.deleteSharedPreferences(preferenceFile)
+        }
+    }
 
     @Test fun devicesWithMissingAndRepeatedIdsAllRemainVisible() {
         val devices = HubProtocolParser.decodeDevices("""{"devices":[
@@ -640,7 +722,9 @@ class DashboardInteractionTest {
     }
 }
 
-internal val noDisplaySettingsActions = DisplaySettingsActions(
+internal val noDisplaySettingsActions = displaySettingsActions()
+
+private fun displaySettingsActions(onDefaultPeriodChange: (String) -> Unit = {}) = DisplaySettingsActions(
     onColorfulToolMarksChange = {},
     onCompactTokenTotalChange = {},
     onReduceMotionChange = {},
@@ -654,7 +738,7 @@ internal val noDisplaySettingsActions = DisplaySettingsActions(
     onShowAccountEmailsChange = {},
     onShowSessionTitlesChange = {},
     onLimitBarMetricChange = {},
-    onDefaultPeriodChange = {},
+    onDefaultPeriodChange = onDefaultPeriodChange,
     onViewVisibleChange = { _, _ -> },
     onHomeModuleVisibleChange = { _, _ -> },
     onMoveView = { _, _ -> },

@@ -2,6 +2,7 @@ package io.github.theminionooo.tokenmonitor.data.storage
 
 import android.content.Context
 import androidx.core.content.edit
+import java.io.IOException
 
 internal enum class WidgetRefreshInterval(val minutes: Int) {
     Off(0), Thirty(30), Sixty(60);
@@ -63,4 +64,22 @@ internal class WidgetRefreshPreferences(
         remove("success_at"); remove("failure_at"); remove("rejected"); remove("received_bytes"); remove("completed")
     }
     fun clear() = preferences.edit(commit = true) { clear() }
+
+    companion object {
+        private val profileFile = Regex("widget_refresh_([a-f0-9]{32})\\.xml(?:\\.bak)?")
+
+        fun clearSavedHubs(context: Context) {
+            val directory = context.dataDir.resolve("shared_prefs")
+            val names = if (directory.exists()) directory.list() ?: throw IOException("Could not list widget refresh settings.")
+                else emptyArray()
+            val ids = names.mapNotNull { name ->
+                profileFile.matchEntire(name)?.groupValues?.get(1)
+            }.toSet()
+            for (id in ids + LEGACY_HUB_PROFILE) {
+                if (!WidgetRefreshPreferences(context, id).preferences.edit().clear().commit()) {
+                    throw IOException("Could not clear widget refresh settings.")
+                }
+            }
+        }
+    }
 }

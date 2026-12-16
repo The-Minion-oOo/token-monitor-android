@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,7 +30,40 @@ internal class HubProfileActions(
     val rename: (String, String) -> Unit,
     val remove: (String) -> Unit,
     val resetEditor: () -> Unit = {},
+    val retryRead: () -> Unit = {},
+    val resetUnreadable: () -> Unit = {},
 )
+
+@Composable
+internal fun HubProfilesRecovery(form: ConnectionFormState, actions: HubProfileActions, canReset: Boolean) {
+    var confirmReset by rememberSaveable(canReset) { mutableStateOf(false) }
+    val reset = appText(R.string.hub_profiles_reset, "Reset saved Hubs")
+    SettingsGroup(appText(R.string.hub_profile_title, "Saved Hubs"), collapsible = false) {
+        Text(appText(R.string.hub_profiles_unreadable, "Android couldn't read your saved Hubs."), color = Ink)
+        OutlinedButton(onClick = actions.retryRead, enabled = !form.saving, modifier = Modifier.fillMaxWidth()) {
+            Text(appText(R.string.ui_polish_try_again, "Try again"))
+        }
+        if (canReset) {
+            TextButton(onClick = { confirmReset = true }, enabled = !form.saving, modifier = Modifier.fillMaxWidth()) {
+                Text(reset)
+            }
+        }
+        if (form.profileUpdateFailed) form.result?.let { StatusMessage(it, stale = true) }
+    }
+    if (canReset && confirmReset) {
+        AlertDialog(
+            onDismissRequest = { confirmReset = false },
+            title = { Text(reset) },
+            text = { Text(appText(R.string.hub_profiles_reset_confirm, "This removes all saved pairings and readings from this phone. You can pair again with your Hub secret.")) },
+            dismissButton = {
+                TextButton(onClick = { confirmReset = false }) { Text(appText(R.string.ui_cancel_77dfd, "Cancel")) }
+            },
+            confirmButton = {
+                TextButton(onClick = { confirmReset = false; actions.resetUnreadable() }) { Text(reset, color = DangerText) }
+            },
+        )
+    }
+}
 
 @Composable
 internal fun HubProfilesPanel(state: HubRepositoryState, form: ConnectionFormState, actions: HubProfileActions, onAdd: (() -> Unit)?) {

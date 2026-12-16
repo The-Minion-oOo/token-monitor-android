@@ -183,6 +183,8 @@ internal fun TokenMonitorApp(viewModel: DashboardViewModel) {
                         rename = viewModel::renameHubProfile,
                         remove = viewModel::removeHubProfile,
                         resetEditor = viewModel::resetConnectionEditor,
+                        retryRead = viewModel::retrySavedHubs,
+                        resetUnreadable = viewModel::resetSavedHubs,
                     ),
                 )
             }

@@ -27,7 +27,7 @@
                         <TextView android:id="@+id/widget_cell_1_1_pct" style="@style/WidgetRow" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" />
                     </LinearLayout>
                     <ImageView android:id="@+id/widget_cell_1_1_bar" android:layout_width="match_parent" android:layout_height="4dp" android:layout_marginTop="2dp" android:scaleType="fitXY" android:importantForAccessibility="no" />
-                    <TextView android:id="@+id/widget_cell_1_1_reset" style="@style/WidgetLabel" android:layout_width="match_parent" android:layout_height="13dp" android:layout_marginTop="2dp" android:gravity="center_vertical" android:textSize="10sp" />
+                    <TextView android:id="@+id/widget_cell_1_1_reset" style="@style/WidgetQuotaBoundary" android:layout_width="match_parent" android:layout_height="13dp" android:layout_marginTop="2dp" android:gravity="center_vertical" />
                 </LinearLayout>
                 <LinearLayout android:id="@+id/widget_cell_1_2" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginStart="14dp">
                     <LinearLayout android:layout_width="match_parent" android:layout_height="15dp" android:gravity="center_vertical" android:baselineAligned="false">
@@ -35,7 +35,7 @@
                         <TextView android:id="@+id/widget_cell_1_2_pct" style="@style/WidgetRow" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" />
                     </LinearLayout>
                     <ImageView android:id="@+id/widget_cell_1_2_bar" android:layout_width="match_parent" android:layout_height="4dp" android:layout_marginTop="2dp" android:scaleType="fitXY" android:importantForAccessibility="no" />
-                    <TextView android:id="@+id/widget_cell_1_2_reset" style="@style/WidgetLabel" android:layout_width="match_parent" android:layout_height="13dp" android:layout_marginTop="2dp" android:gravity="center_vertical" android:textSize="10sp" />
+                    <TextView android:id="@+id/widget_cell_1_2_reset" style="@style/WidgetQuotaBoundary" android:layout_width="match_parent" android:layout_height="13dp" android:layout_marginTop="2dp" android:gravity="center_vertical" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
@@ -51,7 +51,7 @@
                         <TextView android:id="@+id/widget_cell_2_1_pct" style="@style/WidgetRow" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" />
                     </LinearLayout>
                     <ImageView android:id="@+id/widget_cell_2_1_bar" android:layout_width="match_parent" android:layout_height="4dp" android:layout_marginTop="2dp" android:scaleType="fitXY" android:importantForAccessibility="no" />
-                    <TextView android:id="@+id/widget_cell_2_1_reset" style="@style/WidgetLabel" android:layout_width="match_parent" android:layout_height="13dp" android:layout_marginTop="2dp" android:gravity="center_vertical" android:textSize="10sp" />
+                    <TextView android:id="@+id/widget_cell_2_1_reset" style="@style/WidgetQuotaBoundary" android:layout_width="match_parent" android:layout_height="13dp" android:layout_marginTop="2dp" android:gravity="center_vertical" />
                 </LinearLayout>
                 <LinearLayout android:id="@+id/widget_cell_2_2" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginStart="14dp">
                     <LinearLayout android:layout_width="match_parent" android:layout_height="15dp" android:gravity="center_vertical" android:baselineAligned="false">
@@ -59,7 +59,7 @@
                         <TextView android:id="@+id/widget_cell_2_2_pct" style="@style/WidgetRow" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" />
                     </LinearLayout>
                     <ImageView android:id="@+id/widget_cell_2_2_bar" android:layout_width="match_parent" android:layout_height="4dp" android:layout_marginTop="2dp" android:scaleType="fitXY" android:importantForAccessibility="no" />
-                    <TextView android:id="@+id/widget_cell_2_2_reset" style="@style/WidgetLabel" android:layout_width="match_parent" android:layout_height="13dp" android:layout_marginTop="2dp" android:gravity="center_vertical" android:textSize="10sp" />
+                    <TextView android:id="@+id/widget_cell_2_2_reset" style="@style/WidgetQuotaBoundary" android:layout_width="match_parent" android:layout_height="13dp" android:layout_marginTop="2dp" android:gravity="center_vertical" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>

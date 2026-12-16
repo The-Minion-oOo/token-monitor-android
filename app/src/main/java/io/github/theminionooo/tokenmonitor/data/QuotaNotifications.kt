@@ -11,6 +11,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
+import io.github.theminionooo.tokenmonitor.data.storage.validHubProfileId
 import io.github.theminionooo.tokenmonitor.MainActivity
 import io.github.theminionooo.tokenmonitor.R
 import io.github.theminionooo.tokenmonitor.domain.HubLimits
@@ -18,6 +19,7 @@ import io.github.theminionooo.tokenmonitor.domain.QuotaAlert
 import io.github.theminionooo.tokenmonitor.domain.QuotaAlertDetector
 import io.github.theminionooo.tokenmonitor.domain.QuotaReading
 import io.github.theminionooo.tokenmonitor.ui.appText
+import java.io.IOException
 import java.time.Instant
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -28,7 +30,7 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.put
 
-internal class QuotaNotifications(private val context: Context) {
+internal class QuotaNotifications(private val context: Context, private val channelId: String = CHANNEL) {
     private val preferences = context.getSharedPreferences("quota_alerts", Context.MODE_PRIVATE)
     private val manager = context.getSystemService(NotificationManager::class.java)
     private var detector = QuotaAlertDetector()
@@ -38,6 +40,9 @@ internal class QuotaNotifications(private val context: Context) {
 
     fun hasPermission(): Boolean = Build.VERSION.SDK_INT < 33 ||
         ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+
+    fun canDeliver(): Boolean = hasPermission() && manager.areNotificationsEnabled() &&
+        manager.getNotificationChannel(channelId)?.importance != NotificationManager.IMPORTANCE_NONE
 
     fun setEnabled(alert: QuotaAlert, enabled: Boolean) {
         if (isEnabled(alert) == enabled) return
@@ -60,11 +65,18 @@ internal class QuotaNotifications(private val context: Context) {
         preferences.edit { remove(BASELINE_PREFIX + id) }
     }
 
+    fun forgetSavedHubs() {
+        val keys = preferences.all.keys.filter { it.startsWith(BASELINE_PREFIX) && validHubProfileId(it.removePrefix(BASELINE_PREFIX)) }
+        val editor = preferences.edit()
+        keys.forEach(editor::remove)
+        if (!editor.commit()) throw IOException("Could not clear saved quota readings.")
+    }
+
     fun observe(profileId: String, limits: HubLimits) {
         val enabled = QuotaAlert.entries.filterTo(mutableSetOf(), ::isEnabled)
         if (enabled.isEmpty()) return
         val key = BASELINE_PREFIX + profileId
-        if (!hasPermission() || !manager.areNotificationsEnabled()) {
+        if (!canDeliver()) {
             baselineScope = null
             if (preferences.contains(key)) preferences.edit { remove(key) }
             return
@@ -81,7 +93,7 @@ internal class QuotaNotifications(private val context: Context) {
         }
         if (changes.isEmpty()) return
         val title = appText(R.string.quota_alert_title, "Quota alerts")
-        manager.createNotificationChannel(NotificationChannel(CHANNEL, title, NotificationManager.IMPORTANCE_DEFAULT))
+        manager.createNotificationChannel(NotificationChannel(channelId, title, NotificationManager.IMPORTANCE_DEFAULT))
         val open = PendingIntent.getActivity(context, 23,
             Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
@@ -90,7 +102,7 @@ internal class QuotaNotifications(private val context: Context) {
                 QuotaAlert.Low -> appText(R.string.quota_alert_low_notice, "A usage quota is nearly full.")
                 QuotaAlert.Reset -> appText(R.string.quota_alert_reset_notice, "A usage quota has reset.")
             }
-            val notification = Notification.Builder(context, CHANNEL)
+            val notification = Notification.Builder(context, channelId)
                 .setSmallIcon(R.drawable.ic_widget_notification)
                 .setContentTitle(title)
                 .setContentText(message)

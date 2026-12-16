@@ -114,12 +114,20 @@ The toggle track is accent at 18 percent over the shell with an accent stroke
 when Live; otherwise the overlay color with a strong line stroke and a muted
 knob.
 
-LIVE, SAVED and STALE leave the refresh icon at x 238. OFFLINE, NO DATA, UPDATING
-and CONNECTING are wider, so the icon moves left (to about x 207 for
-CONNECTING) and the brand and page lines end 8 units before it. When Live ends,
-the widget shows the saved reading with its current status. OFFLINE means a
-connection failure. The accessible saved time includes the date. Widget redraws
-continue to use the existing refresh triggers.
+LIVE, SAVED and STALE leave the refresh icon at x 238. A confirmed LIVE reading
+shows its local clock time below the status, aligned to x 296 on the page
+label's baseline. The page label leaves 8 units clear of both the refresh icon
+and the reading time. Longer status labels move the refresh icon left. When
+Live ends, the widget shows the saved reading with its current status.
+OFFLINE means a connection failure. The accessible reading time includes the
+date. A one-time, non-wakeup redraw at the Live deadline can clear an expired
+frame if the service process was killed. It renders saved data without reading
+the Hub. A normal Stop or expiry cancels that pending redraw.
+
+The responsive Usage widget shows the last reading's clock time in its
+existing metadata or footer while connected. The smallest compact shape uses
+the header date slot for the time while Live. The Live status and the full
+brand stay in their existing header slots on wider shapes.
 
 Touch targets are separate transparent views in `usage_widget_deck.xml` and are
 not drawn. The widget root is padded to the fitted card, so every target is
@@ -179,9 +187,14 @@ left. At most two providers.
 The title is "Provider · Window" when that fits the cell, otherwise the window
 name alone. The percent takes the ink color above 35 percent remaining and the
 risk tone below. One provider draws one row. No limits draws the "no limits"
-empty state. Show the reported boundary as an absolute local date and time,
-such as `Reset Dec 14 16:05`. Keep the distinction between reset, expiry, and a
-combined boundary. The same saved reading remains legible after midnight.
+empty state. Show the reported boundary as an absolute local date and time.
+The reset, expiry and saved reading timestamps use the app language's date order
+and the phone's 12- or 24-hour setting, with Western digits. If the full label
+doesn't fit, use a shorter label and the locale's compact numeric date with the
+same time. A compact label can go from 9 to 8 reference units if needed to
+keep the date, time, and AM or PM marker visible.
+Keep the distinction between reset, expiry, and a combined boundary. Keep the
+text legible at the minimum widget size and after midnight.
 Relative countdowns remain in the open app and the active Live notification.
 
 ## Breakdown

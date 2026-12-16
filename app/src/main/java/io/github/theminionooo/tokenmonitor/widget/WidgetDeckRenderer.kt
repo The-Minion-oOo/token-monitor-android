@@ -206,12 +206,16 @@ private class DeckCanvas(
     private fun drawHeader(page: WidgetDeckPage, data: WidgetDeckData) {
         val h = WidgetDeckGrid.Header
         drawDrawable(R.drawable.token_monitor_icon, h.ICON_X, h.ICON_Y, h.ICON_SIZE, h.ICON_SIZE)
-        val refreshX = h.refreshX(measure(displayLabel(data.status), status))
+        val statusLabel = displayLabel(data.status)
+        val refreshX = h.refreshX(measure(statusLabel, status))
+        val timeLeft = data.liveReadingTime?.let { h.STATUS_RIGHT - measure(it, pageType) } ?: h.STATUS_RIGHT
         text("Token Monitor", h.TEXT_X, h.BRAND_BASELINE, brand, ink, maxWidth = refreshX - h.TEXT_X - 8f)
-        text(AppLanguage.wrap(context).getString(page.subtitle), h.TEXT_X, h.PAGE_BASELINE, pageType, muted, maxWidth = refreshX - h.TEXT_X - 8f)
+        text(AppLanguage.wrap(context).getString(page.subtitle), h.TEXT_X, h.PAGE_BASELINE, pageType, muted,
+            maxWidth = minOf(refreshX, timeLeft) - h.TEXT_X - 8f)
         drawDrawable(R.drawable.ic_widget_refresh, refreshX, h.REFRESH_Y, h.REFRESH_SIZE, h.REFRESH_SIZE, ink)
         val live = data.liveEnabled && data.status == "LIVE"
-        text(displayLabel(data.status), h.STATUS_RIGHT, h.STATUS_BASELINE, status, if (live) accent else muted, Paint.Align.RIGHT)
+        text(statusLabel, h.STATUS_RIGHT, h.STATUS_BASELINE, status, if (live) accent else muted, Paint.Align.RIGHT)
+        data.liveReadingTime?.let { text(it, h.STATUS_RIGHT, h.PAGE_BASELINE, pageType, muted, Paint.Align.RIGHT) }
         val toggle = RectF(h.TOGGLE_LEFT, h.TOGGLE_TOP, h.TOGGLE_LEFT + h.TOGGLE_WIDTH, h.TOGGLE_TOP + h.TOGGLE_HEIGHT)
         val trackRadius = h.TOGGLE_HEIGHT / 2f
         val track = if (data.liveEnabled) palette.accent.copy(alpha = 0.18f).compositeOver(palette.shell) else palette.overlay.compositeOver(palette.shell)
@@ -306,7 +310,9 @@ private class DeckCanvas(
                 val percent = text("${window.remainingPercent.roundToInt()}%", cellLeft, top + g.VALUE_OFFSET, figure, if (window.remainingPercent > 35) ink else WidgetDeckDrawing.textTone(palette, window.remainingPercent).toArgb())
                 text(appText(R.string.label_left, "left"), cellLeft + percent + 6f, top + g.VALUE_OFFSET, DeckType(mono, g.LEFT_LABEL_SIZE), ink, maxWidth = cellWidth - percent - 6f)
                 drawBar(RectF(cellLeft, top + g.BAR_TOP_OFFSET, cellRight, top + g.BAR_BOTTOM_OFFSET), window.remainingPercent / 100.0, tone)
-                text(window.reset.ifBlank { appText(R.string.ui_reset_not_reported_13aea, "Reset not reported") }, cellLeft, top + g.RESET_OFFSET, secondary, muted, maxWidth = cellWidth)
+                val reset = window.reset.fitting { measure(it, secondary) <= cellWidth }
+                fitText(reset.ifBlank { appText(R.string.ui_reset_not_reported_13aea, "Reset not reported") },
+                    cellLeft, top + g.RESET_OFFSET, secondary, g.MIN_RESET_SIZE, muted, cellWidth)
             }
         }
     }

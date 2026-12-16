@@ -23,6 +23,32 @@ class DashboardOwnershipTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context = instrumentation.targetContext
 
+    @Test fun briefActivityRecreationKeepsTheSameSnapshotAndStream() = withHub { server ->
+        val store = ViewModelStore()
+        lateinit var viewModel: DashboardViewModel
+        try {
+            instrumentation.runOnMainSync {
+                viewModel = DashboardViewModel(context.applicationContext as Application)
+                store.put("dashboard", viewModel)
+                viewModel.onResume()
+            }
+            await { viewModel.hubState.value.streamActive && server.streams.get() == 1 }
+            val snapshotReads = server.statsReads.get()
+            instrumentation.runOnMainSync {
+                viewModel.onPause()
+                assertTrue(viewModel.hubState.value.streamActive)
+                viewModel.onResume()
+            }
+            Thread.sleep(850)
+            assertEquals(1, server.opened.get())
+            assertEquals(snapshotReads, server.statsReads.get())
+            instrumentation.runOnMainSync { viewModel.onPause() }
+            await { server.streams.get() == 0 }
+        } finally {
+            instrumentation.runOnMainSync { store.clear() }
+        }
+    }
+
     @Test fun clearingOldDashboardKeepsReplacementLiveUntilItsLastPause() = withHub { server ->
         val oldStore = ViewModelStore()
         val newStore = ViewModelStore()

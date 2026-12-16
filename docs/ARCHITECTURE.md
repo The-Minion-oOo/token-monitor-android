@@ -120,7 +120,9 @@ requires preview followed by an explicit copy/share action.
 `MainActivity` forwards resume and pause to `DashboardViewModel`, which tells
 `HubRepository` whether that dashboard is visible, using a token unique to each
 ViewModel. Pausing or clearing an older screen releases only its own token, so it
-cannot stop a replacement screen's stream. Settings does not count as a
+cannot stop a replacement screen's stream. After an Activity pauses, the
+ViewModel holds its existing dashboard ownership for up to 750 ms so a
+configuration change can resume the same connection. Settings does not count as a
 dashboard. Opening it releases that screen's ownership; an explicit widget session
 can keep the same shared repository active on its lighter polling mode.
 
@@ -273,6 +275,15 @@ the old clients, ends Widget Live, clears the displayed snapshot and gives the
 existing dashboard owner the new connection. Queued writes keep the cache
 that belonged to the Hub when the write was enqueued.
 
+An unreadable registry pauses Hub work and opens Saved Hubs recovery. Retry
+reloads the registry and reports a repeated read failure. Provider errors keep
+the saved pairings available for retry. A missing or invalidated key or a
+damaged record also offers a confirmed reset. Reset runs behind queued snapshot
+writes and rechecks the record under the store lock. It commits a new key
+generation and records pending cleanup before removing old readings and
+retiring the previous alias. A later reset can finish interrupted cleanup.
+The app keeps display settings and quota alert preferences.
+
 Cache writes during foreground updates are coalesced to at most one per minute,
 plus one when the app pauses. `SerialDiskQueue` preserves their order and keeps
 repository shutdown behind the final save or clear operation.
@@ -308,7 +319,9 @@ requires a crossing of 85 percent, and a reset requires a newer provider
 measurement with lower usage and a new reset time. App-private preferences keep
 each Hub's baseline across process restarts, using hashed window keys, dates
 and percentages. Android notification permission and the app's notification
-setting both apply. Alert text contains the alert type only.
+settings and quota notification channel all apply. Settings shows when Android
+blocks delivery while keeping the saved alert choices. Hiding a provider on the
+dashboard is a display preference. Alert text contains the alert type only.
 
 `DashboardViewModel` owns the current destination, the return destination for
 Settings, the connection form state, the display preferences, provider status

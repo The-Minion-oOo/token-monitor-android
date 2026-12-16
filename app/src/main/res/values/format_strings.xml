@@ -6,6 +6,9 @@
     <string name="format_now">now</string>
     <string name="format_expires">Expires %1$s</string>
     <string name="format_widget_changes_at">Changes %1$s</string>
+    <string name="format_widget_reset_compact">Reset %1$s</string>
+    <string name="format_widget_expiry_compact">Ends %1$s</string>
+    <string name="format_widget_change_compact">Change %1$s</string>
     <string name="format_changes">Changes in %1$s</string>
     <string name="format_changes_now">Changes now</string>
     <string name="format_just_now">just now</string>

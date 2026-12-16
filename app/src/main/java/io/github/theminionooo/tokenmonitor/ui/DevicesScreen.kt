@@ -33,18 +33,20 @@ import androidx.compose.ui.unit.dp
 import io.github.theminionooo.tokenmonitor.R
 import io.github.theminionooo.tokenmonitor.domain.DeviceUsage
 import io.github.theminionooo.tokenmonitor.domain.UsagePeriod
+import java.time.LocalDate
 
 /*
  * Devices list with expandable per-device detail.
  */
-internal fun LazyListScope.deviceItems(devices: List<DeviceUsage>, period: DashboardPeriod) {
+internal fun LazyListScope.deviceItems(devices: List<DeviceUsage>, period: DashboardPeriod, date: LocalDate? = null) {
     if (devices.isEmpty()) item { MutedCopy(appText(R.string.ui_no_devices_have_checked_in_to_this_hub_e461f, "No devices have checked in to this Hub."), modifier = Modifier.padding(vertical = 12.dp)) }
     else {
-        val values = devices.associateWith { device -> period.usage(device).totalTokens }
-        val maximum = values.values.maxOrNull()?.coerceAtLeast(1L) ?: 1L
+        val today = date ?: LocalDate.now()
+        val usages = devices.map { period.usage(it, today) }
+        val maximum = usages.maxOf { it.totalTokens }.coerceAtLeast(1L)
         val keys = uniqueKeys(devices) { it.id }
-        itemsIndexed(devices, key = { index, _ -> keys[index] }) { _, device ->
-            val usage = LocalModelNames.current.usage(period.usage(device))
+        itemsIndexed(devices, key = { index, _ -> keys[index] }) { index, device ->
+            val usage = LocalModelNames.current.usage(usages[index])
             val operatingSystem = listOf(device.osName.ifBlank { device.platform.displayName() }, device.osVersion)
                 .filter { it.isNotBlank() }
                 .joinToString(" ")

@@ -20,6 +20,7 @@ import io.github.theminionooo.tokenmonitor.data.storage.TextScale
 import io.github.theminionooo.tokenmonitor.data.storage.TokenNumberAnimation
 import io.github.theminionooo.tokenmonitor.domain.ServiceStatusSnapshot
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -83,10 +84,14 @@ internal class DashboardViewModel(application: Application) : AndroidViewModel(a
     private var discoveryJob: Job? = null
 
     private var resumed = false
+    private var pausedDashboardRelease: Job? = null
+    private var connectionCheck: Job? = null
     private var serviceStatusJob: Job? = null
     private var settingsReturnTo = DashboardDestination.Home
 
     fun onResume() {
+        pausedDashboardRelease?.cancel()
+        pausedDashboardRelease = null
         resumed = true
         if (LocalNetworkAccess.granted(getApplication())) {
             if (_connectionForm.value.result == LocalNetworkAccess.deniedMessage) {
@@ -100,8 +105,19 @@ internal class DashboardViewModel(application: Application) : AndroidViewModel(a
     }
 
     fun onPause() {
+        val hadDashboard = dashboardVisible
+        val check = connectionCheck
         resumed = false
-        updateForegroundWork()
+        updateServiceStatus()
+        if (hadDashboard || check?.isActive == true) {
+            // The ViewModel survives rotation, folding and night-mode recreation.
+            pausedDashboardRelease = viewModelScope.launch {
+                delay(750L)
+                pausedDashboardRelease = null
+                check?.cancel()
+                if (hadDashboard) repository.setDashboardVisible(dashboardOwner, false)
+            }
+        }
     }
 
     fun choose(destination: DashboardDestination) {
@@ -205,7 +221,37 @@ internal class DashboardViewModel(application: Application) : AndroidViewModel(a
         if (_connectionForm.value.saving) return
         _connectionForm.value = ConnectionFormState()
         runCatching(operation).onFailure {
+            if (it is io.github.theminionooo.tokenmonitor.data.storage.UnreadableSavedHubs) repository.retrySavedHubs()
             _connectionForm.value = ConnectionFormState(profileUpdateFailed = true)
+        }
+    }
+
+    fun retrySavedHubs() = changeProfile {
+        if (!repository.retrySavedHubs()) {
+            _connectionForm.value = ConnectionFormState(
+                result = appText(R.string.hub_profiles_retry_failed, "Android still couldn't read your saved Hubs. Try again after restarting the app."),
+                profileUpdateFailed = true,
+            )
+        }
+    }
+
+    fun resetSavedHubs() {
+        if (_connectionForm.value.saving) return
+        viewModelScope.launch {
+            _connectionForm.value = ConnectionFormState(saving = true)
+            try {
+                repository.resetUnreadableSavedHubs()
+                resetConnectionEditor()
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                _connectionForm.value = ConnectionFormState(
+                    result = appText(R.string.hub_profiles_reset_failed, "Saved Hubs couldn't be reset. Try again."),
+                    profileUpdateFailed = true,
+                )
+            } finally {
+                _connectionForm.value = _connectionForm.value.copy(saving = false)
+            }
         }
     }
 
@@ -226,7 +272,7 @@ internal class DashboardViewModel(application: Application) : AndroidViewModel(a
 
     private fun checkConnection(returnHome: Boolean, operation: suspend () -> String?) {
         if (_connectionForm.value.saving) return
-        viewModelScope.launch {
+        connectionCheck = viewModelScope.launch {
             _connectionForm.value = ConnectionFormState(saving = true)
             try {
                 WidgetLiveService.stop(getApplication())
@@ -288,6 +334,10 @@ internal class DashboardViewModel(application: Application) : AndroidViewModel(a
 
     private fun updateForegroundWork() {
         repository.setDashboardVisible(dashboardOwner, dashboardVisible)
+        updateServiceStatus()
+    }
+
+    private fun updateServiceStatus() {
         if (resumed && _destination.value == DashboardDestination.Status) {
             refreshServiceStatus()
         } else {

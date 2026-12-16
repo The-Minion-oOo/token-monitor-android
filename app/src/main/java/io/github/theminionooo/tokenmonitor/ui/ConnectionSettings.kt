@@ -132,6 +132,16 @@ internal fun ConnectionScreen(
     onDisablePublicHttps: () -> Unit = {},
     profileActions: HubProfileActions? = null,
 ) {
+    if (state.savedHubsUnreadable && profileActions != null) {
+        Column(
+            modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding().padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            HubProfilesRecovery(form, profileActions, canReset = state.savedHubsResetAvailable)
+            LanguageSettings()
+        }
+        return
+    }
     val hasConnection = state.hasConnection
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current

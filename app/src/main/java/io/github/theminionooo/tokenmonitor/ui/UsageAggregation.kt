@@ -8,6 +8,7 @@ import io.github.theminionooo.tokenmonitor.domain.UsagePeriod
 import io.github.theminionooo.tokenmonitor.domain.UsageHistoryInput
 import io.github.theminionooo.tokenmonitor.domain.usageHistory
 import io.github.theminionooo.tokenmonitor.domain.historyInRange
+import io.github.theminionooo.tokenmonitor.domain.usageHistoryInput
 import java.time.LocalDate
 import java.time.temporal.WeekFields
 import java.util.Locale
@@ -15,6 +16,7 @@ import java.util.Locale
 internal enum class DashboardPeriod(private val englishLabel: String, val statsKey: String? = null) {
     Today("DAY", "today"),
     Month("MONTH", "month"),
+    Yesterday("YDAY"),
     Week("WEEK"),
     Last7("7 DAYS"),
     Last30("30 DAYS"),
@@ -25,69 +27,70 @@ internal enum class DashboardPeriod(private val englishLabel: String, val statsK
     fun usage(snapshot: HubSnapshot): UsagePeriod = when (this) {
         Today -> snapshot.today
         Month -> snapshot.month
-        Week -> aggregateHistory(snapshot, startOfCurrentWeek())
-        Last7 -> aggregateHistory(snapshot, LocalDate.now().minusDays(6))
-        Last30 -> aggregateHistory(snapshot, LocalDate.now().minusDays(29))
+        Yesterday, Week, Last7, Last30 -> rollingUsage(historyInput(snapshot), LocalDate.now())
         AllTime -> snapshot.allTime
     }
 
+    fun historyInput(snapshot: HubSnapshot): UsageHistoryInput =
+        usageHistoryInput(snapshot, includeLive = this != Yesterday)
+
     fun rollingUsage(input: UsageHistoryInput, date: LocalDate): UsagePeriod {
-        val start = when (this) {
-            Week -> startOfCurrentWeek(date)
-            Last7 -> date.minusDays(6)
-            Last30 -> date.minusDays(29)
-            else -> error("Only rolling periods use daily history")
-        }
-        return aggregateHistoryPoints(usageHistory(input), start, date)
+        // A cached or cross-zone snapshot can still report its previous "today".
+        val history = usageHistory(if (this == Yesterday && input.live != null) input.copy(live = null) else input)
+        return aggregateHistoryPoints(history, historyRange(date))
     }
 
-    fun usage(device: DeviceUsage): UsagePeriod = when (this) {
+    fun usage(device: DeviceUsage, date: LocalDate = LocalDate.now()): UsagePeriod = when (this) {
         Today -> device.periods["today"] ?: UsagePeriod()
         Month -> device.periods["month"] ?: UsagePeriod()
-        Week -> aggregateDeviceHistory(device, startOfCurrentWeek())
-        Last7 -> aggregateDeviceHistory(device, LocalDate.now().minusDays(6))
-        Last30 -> aggregateDeviceHistory(device, LocalDate.now().minusDays(29))
+        Yesterday -> aggregateHistoryPoints(device.history.daily, historyRange(date))
+        Week, Last7, Last30 -> aggregateDeviceHistory(device, historyRange(date))
         AllTime -> device.periods["allTime"] ?: UsagePeriod()
     }
 
+    private fun historyRange(date: LocalDate): ClosedRange<LocalDate> = when (this) {
+        Yesterday -> date.minusDays(1).let { it..it }
+        Week -> startOfCurrentWeek(date)..date
+        Last7 -> date.minusDays(6)..date
+        Last30 -> date.minusDays(29)..date
+        else -> error("Only rolling periods use daily history")
+    }
+
     companion object {
-        val rangeChoices = listOf(Month, Week, Last7, Last30)
+        val rangeChoices = listOf(Month, Yesterday, Week, Last7, Last30)
     }
 }
 
-private fun aggregateDeviceHistory(device: DeviceUsage, startDate: LocalDate): UsagePeriod {
+private fun aggregateDeviceHistory(device: DeviceUsage, range: ClosedRange<LocalDate>): UsagePeriod {
     val sourceDate = runCatching { java.time.Instant.parse(device.updatedAt).atZone(java.time.ZoneId.systemDefault()).toLocalDate() }.getOrNull()
     val current = device.periods["today"]
-    if (sourceDate == null || current == null || sourceDate.isBefore(startDate) || sourceDate.isAfter(LocalDate.now())) {
-        return aggregateHistoryPoints(device.history.daily, startDate)
+    if (sourceDate == null || current == null || sourceDate !in range) {
+        return aggregateHistoryPoints(device.history.daily, range)
     }
-    val retained = aggregateHistoryPoints(device.history.daily.filterNot { it.label.take(10) == sourceDate.toString() }, startDate)
+    val retained = aggregateHistoryPoints(device.history.daily.filterNot { it.label.take(10) == sourceDate.toString() }, range)
     return retained + current
 }
 
 internal fun periodRangeLabel(period: DashboardPeriod): String = when (period) {
     DashboardPeriod.Month -> displayLabel("This month")
+    DashboardPeriod.Yesterday -> displayLabel("Yesterday")
     DashboardPeriod.Week -> displayLabel("This week")
     DashboardPeriod.Last7 -> displayLabel("Last 7 days")
     DashboardPeriod.Last30 -> displayLabel("Last 30 days")
     else -> period.label
 }
 
-private fun startOfCurrentWeek(today: LocalDate = LocalDate.now()): LocalDate {
+private fun startOfCurrentWeek(today: LocalDate): LocalDate {
     val firstDay = WeekFields.of(Locale.getDefault()).firstDayOfWeek
     var cursor = today
     while (cursor.dayOfWeek != firstDay) cursor = cursor.minusDays(1)
     return cursor
 }
 
-internal fun aggregateHistory(snapshot: HubSnapshot, startDate: LocalDate): UsagePeriod {
-    return aggregateHistoryPoints(io.github.theminionooo.tokenmonitor.domain.usageHistory(snapshot), startDate)
-}
-
-private fun aggregateHistoryPoints(points: List<HistoryPoint>, startDate: LocalDate, endDate: LocalDate = LocalDate.now()): UsagePeriod {
+private fun aggregateHistoryPoints(points: List<HistoryPoint>, range: ClosedRange<LocalDate>): UsagePeriod {
     val selected = points.filter { point ->
         val date = point.label.take(10).let { runCatching { LocalDate.parse(it) }.getOrNull() }
-        date != null && !date.isBefore(startDate) && !date.isAfter(endDate)
+        date != null && date in range
     }
     val clientTotals = mutableMapOf<String, HistoryAttribution>()
     val modelTotals = mutableMapOf<String, HistoryAttribution>()

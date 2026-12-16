@@ -7,6 +7,9 @@ import androidx.test.platform.app.InstrumentationRegistry
 import io.github.theminionooo.tokenmonitor.data.HubRepository
 import io.github.theminionooo.tokenmonitor.data.network.WireHubSnapshot
 import io.github.theminionooo.tokenmonitor.data.storage.SecureConnectionStore
+import io.github.theminionooo.tokenmonitor.data.storage.WidgetRefreshInterval
+import io.github.theminionooo.tokenmonitor.data.storage.WidgetRefreshPreferences
+import io.github.theminionooo.tokenmonitor.data.storage.WidgetRefreshSettings
 import io.github.theminionooo.tokenmonitor.domain.HubConnection
 import java.io.File
 import java.net.Inet4Address
@@ -28,9 +31,7 @@ class HomeAddressRepairTest {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val target = instrumentation.targetContext
         check(target.packageName.endsWith(".preview"))
-        if (android.os.Build.VERSION.SDK_INT >= 37) {
-            instrumentation.uiAutomation.grantRuntimePermission(target.packageName, "android.permission.ACCESS_LOCAL_NETWORK")
-        }
+        grantFixtureNetworkAccess()
         val context = object : ContextWrapper(target) {
             override fun getApplicationContext(): Context = this
             override fun getFilesDir(): File = File(target.cacheDir, "repair-test").apply { mkdirs() }
@@ -94,6 +95,20 @@ class HomeAddressRepairTest {
                 reject.set(true)
                 assertNotNull(withContext(Dispatchers.Main) { repository.repairHomeAddress(newAddress) })
                 assertEquals(repaired, store.read())
+                val refresh = WidgetRefreshSettings(WidgetRefreshInterval.Thirty, wifiOnly = false)
+                WidgetRefreshPreferences(context).save(refresh)
+                val secret = "fixture-rotated-secret"
+                assertNotNull(withContext(Dispatchers.Main) {
+                    repository.validateAndSave(repaired.baseUrl, newAddress, secret, allowLocalNetwork = false)
+                })
+                assertEquals(refresh, WidgetRefreshPreferences(context).settings)
+                assertEquals(repaired, store.read())
+                reject.set(false)
+                assertNull(withContext(Dispatchers.Main) {
+                    repository.validateAndSave(repaired.baseUrl, newAddress, secret, allowLocalNetwork = false)
+                })
+                assertEquals(secret, store.read()?.secret)
+                assertEquals(refresh, WidgetRefreshPreferences(context).settings)
             } finally {
                 releaseCache.countDown()
                 withContext(Dispatchers.Main) { repository.close() }

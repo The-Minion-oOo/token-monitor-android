@@ -10,6 +10,7 @@ import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.io.File
 import java.io.FileNotFoundException
+import java.io.IOException
 import java.io.OutputStream
 import java.nio.charset.StandardCharsets
 import java.util.zip.GZIPInputStream
@@ -134,14 +135,28 @@ internal class SnapshotCache(context: Context, private val profileId: String = S
     private fun WireHubSnapshot.approximateBytes(): Int =
         health.length + stats.length + (devices?.length ?: 0) + (history?.length ?: 0) + (subscriptions?.length ?: 0)
 
-    private companion object {
+    companion object {
+        fun clearSavedHubs(context: Context): Unit = synchronized(ioLock) {
+            val directory = context.filesDir
+            val names = directory.list() ?: throw IOException("Could not list saved readings.")
+            for (name in names) {
+                if (name == fileName || name == "$fileName.bak" || name == "$fileName.new" || profileFile.matches(name)) {
+                    val file = directory.resolve(name)
+                    if (!file.delete() && file.exists()) throw IOException("Could not remove a saved reading.")
+                }
+            }
+            val preferences = context.getSharedPreferences(legacyPreferencesName, Context.MODE_PRIVATE)
+            if (!preferences.edit().clear().commit()) throw IOException("Could not clear legacy readings.")
+        }
+
         // Repository and widget use separate instances of AtomicFile in one process.
-        val ioLock = Any()
-        const val fileName = "last-snapshot.bin"
-        const val formatVersion = 2
+        private val ioLock = Any()
+        private val profileFile = Regex("hub-([a-f0-9]{32})\\.bin(?:\\.bak|\\.new)?")
+        private const val fileName = "last-snapshot.bin"
+        private const val formatVersion = 2
         // Generous: a year of per-model daily history is well under this, and it gzips to a tenth.
-        const val maxUncompressedBytes = 16 * 1024 * 1024
-        const val legacyPreferencesName = "snapshot_cache"
-        const val legacySnapshotKey = "last_success_v1"
+        private const val maxUncompressedBytes = 16 * 1024 * 1024
+        private const val legacyPreferencesName = "snapshot_cache"
+        private const val legacySnapshotKey = "last_success_v1"
     }
 }

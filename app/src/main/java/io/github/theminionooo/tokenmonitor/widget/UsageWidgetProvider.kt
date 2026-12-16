@@ -17,13 +17,16 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RadialGradient
 import android.graphics.Shader
+import android.graphics.Typeface
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.text.SpannableStringBuilder
 import android.text.Spanned
+import android.text.format.DateFormat
 import android.text.style.ForegroundColorSpan
 import android.util.SizeF
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import androidx.compose.ui.graphics.Color
@@ -53,6 +56,7 @@ import io.github.theminionooo.tokenmonitor.ui.providerLabel
 import io.github.theminionooo.tokenmonitor.ui.resolveInterfaceTheme
 import io.github.theminionooo.tokenmonitor.ui.upstreamToolAsset
 import io.github.theminionooo.tokenmonitor.ui.windowTitle
+import io.github.theminionooo.tokenmonitor.ui.widgetTimestampFormat
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -145,6 +149,18 @@ class UsageWidgetProvider : AppWidgetProvider() {
     override fun onDisabled(context: Context) = WidgetUpdateCoordinator.stopLiveIfUnused(context)
     override fun onDeleted(context: Context, ids: IntArray) { synchronized(frames) { ids.forEach { frames.remove(it) } } }
 
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action != WidgetLiveExpiry.ACTION) {
+            super.onReceive(context, intent)
+            return
+        }
+        val pending = goAsync()
+        val app = context.applicationContext
+        thread(name = "widget-live-expiry") {
+            try { WidgetUpdateCoordinator.refresh(app) } finally { pending?.finish() }
+        }
+    }
+
     private fun updateAsync(context: Context) {
         // Null when the provider is called directly rather than from a delivered broadcast.
         val result: PendingResult? = goAsync()
@@ -229,10 +245,11 @@ class UsageWidgetProvider : AppWidgetProvider() {
             displayOptions: io.github.theminionooo.tokenmonitor.data.storage.DisplayOptions = DisplayPreferences(context).options.value,
             /** Clock for reset countdowns; showcase captures pass their fixture time. */
             now: Long = System.currentTimeMillis(),
+            use24Hour: Boolean = DateFormat.is24HourFormat(context),
         ): RemoteViews {
             val currency = io.github.theminionooo.tokenmonitor.data.storage.usageCurrency(displayOptions)
             val palette = Palette.from(theme)
-            val enabled = session.enabled && session.expiresAt > System.currentTimeMillis()
+            val enabled = session.enabled && session.expiresAt > now
             if (snapshot == null) return empty(context, layout, session, palette, enabled)
             val density = context.resources.displayMetrics.density
             val contentWidth = ((size.width - 2 * layout.padding) * density).roundToInt().coerceAtLeast(1)
@@ -242,8 +259,10 @@ class UsageWidgetProvider : AppWidgetProvider() {
             val narrow = layout == WidgetLayout.Compact || layout == WidgetLayout.Portrait
             val heightDp = size.height
             val views = RemoteViews(context.packageName, layout.resource)
-            val clock = DateTimeFormatter.ofPattern("HH:mm", AppLanguage.locale()).withZone(ZoneId.systemDefault())
-            val stamp = DateTimeFormatter.ofPattern("MMM d, HH:mm", AppLanguage.locale()).withZone(ZoneId.systemDefault())
+            val locale = AppLanguage.locale()
+            val zone = ZoneId.systemDefault()
+            val clock = widgetTimestampFormat(locale, zone, use24Hour, dateSkeleton = null)
+            val stamp = widgetTimestampFormat(locale, zone, use24Hour)
             val savedAt = clock.format(Instant.ofEpochMilli(snapshot.capturedAt))
 
             // Figure
@@ -258,7 +277,9 @@ class UsageWidgetProvider : AppWidgetProvider() {
             val date = snapshotDate(snapshot)
             val shortDate = date?.format(DateTimeFormatter.ofPattern("MMM d", AppLanguage.locale()))?.uppercase(AppLanguage.locale()) ?: appText(R.string.widget_today, "TODAY")
             val longDate = date?.format(DateTimeFormatter.ofPattern("EEE, MMM d", AppLanguage.locale()))?.uppercase(AppLanguage.locale()) ?: appText(R.string.widget_today, "TODAY")
-            if (narrow) views.setTextViewText(R.id.widget_date, shortDate)
+            val liveReading = enabled && session.connected
+            if (narrow) views.setTextViewText(R.id.widget_date,
+                if (liveReading && layout == WidgetLayout.Compact && heightDp < 150) savedAt else shortDate)
             val history = usageHistory(snapshot)
             val today = history.firstOrNull { it.label.take(10) == date?.toString() }
             val cost = formatUsageCost(snapshot.today.costUsd, snapshot.today.unpricedTokens, compact = true, currency = currency)
@@ -267,6 +288,7 @@ class UsageWidgetProvider : AppWidgetProvider() {
             views.setTextViewText(R.id.widget_cost, when {
                 narrow -> if (today != null && today.messages > 0) appText(R.string.ui_1_s_2_s_msgs_db9eb, "%1\$s · %2\$s msgs", cost, formatCompactTokens(today.messages)) else appText(R.string.ui_1_s_est_cost_50933, "%1\$s est. cost", cost)
                 layout == WidgetLayout.Wide -> "$cost · $longDate · $savedAt"
+                liveReading -> "${appText(R.string.ui_1_s_est_cost_50933, "%1\$s est. cost", cost)} · $shortDate · $savedAt"
                 else -> appText(R.string.ui_1_s_estimated_cost_2_s_5c8d1, "%1\$s estimated cost · %2\$s", cost, longDate)
             })
 
@@ -322,7 +344,9 @@ class UsageWidgetProvider : AppWidgetProvider() {
             if (narrow) {
                 val footer = layout == WidgetLayout.Portrait || heightDp >= 150
                 views.setViewVisibility(R.id.widget_footer, if (footer) View.VISIBLE else View.GONE)
-                views.setTextViewText(R.id.widget_time, if (enabled) appText(R.string.ui_until_1_s_5ec80, "Until %1\$s", clock.format(Instant.ofEpochMilli(session.expiresAt))) else appText(R.string.ui_updated_1_s_62d23, "Updated %1\$s", savedAt))
+                views.setTextViewText(R.id.widget_time, if (enabled && !session.connected) {
+                    appText(R.string.ui_until_1_s_5ec80, "Until %1\$s", clock.format(Instant.ofEpochMilli(session.expiresAt)))
+                } else appText(R.string.ui_updated_1_s_62d23, "Updated %1\$s", savedAt))
             }
 
             // Tool split
@@ -355,6 +379,11 @@ class UsageWidgetProvider : AppWidgetProvider() {
 
             // Limits
             if (layout == WidgetLayout.Large) {
+                val compactStamp = widgetTimestampFormat(locale, zone, use24Hour, dateSkeleton = "Md")
+                val quotaLabelPaint = Paint().apply {
+                    typeface = Typeface.MONOSPACE
+                    textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 10f, context.resources.displayMetrics)
+                }
                 val quota = quotaBlocks(snapshot, displayOptions)
                 views.setViewVisibility(R.id.widget_no_limits, if (quota.isEmpty()) View.VISIBLE else View.GONE)
                 val blockIds = listOf(
@@ -387,10 +416,11 @@ class UsageWidgetProvider : AppWidgetProvider() {
                         views.setTextViewText(cell[2], appText(R.string.ui_1_s_left_e96f9, "%1\$s%% left", remaining.toInt()))
                         views.setTextColor(cell[2], if (tone == palette.success) ink else textTone(palette, tone).toArgb())
                         views.setImageViewBitmap(cell[3], quotaBar(palette, tone.toArgb(), remaining, if (windows.size == 1) contentWidth else cellWidth, (4 * density).roundToInt().coerceAtLeast(2)))
-                        val reset = formatWidgetBoundary(window.resetsAt, window.boundaryKind)
-                        views.setTextViewText(cell[4], reset)
+                        val reset = formatWidgetBoundary(window.resetsAt, window.boundaryKind, stamp, compactStamp)
+                        val labelWidth = if (windows.size == 1) contentWidth else cellWidth
+                        views.setTextViewText(cell[4], reset.fitting { quotaLabelPaint.measureText(it) <= labelWidth })
                         views.setTextColor(cell[4], muted)
-                        views.setContentDescription(cell[0], appText(R.string.ui_1_s_2_s_3_s_percent_remaining_4_s_64eec, "%1\$s, %2\$s, %3\$s percent remaining, %4\$s", label, title, remaining.toInt(), reset))
+                        views.setContentDescription(cell[0], appText(R.string.ui_1_s_2_s_3_s_percent_remaining_4_s_64eec, "%1\$s, %2\$s, %3\$s percent remaining, %4\$s", label, title, remaining.toInt(), reset.full))
                     }
                 }
             } else if (layout != WidgetLayout.Wide) {

@@ -40,9 +40,10 @@ class InternetHubUiTest {
 
     private var disabledCalls = 0
     private var savedPairing by mutableStateOf(HubRepositoryState())
+    private var connectionForm by mutableStateOf(ConnectionFormState())
     private val dialogTitle = "Turn off internet access?"
 
-    private fun screen(state: HubRepositoryState, theme: InterfaceTheme = InterfaceTheme.Default) {
+    private fun screen(state: HubRepositoryState, theme: InterfaceTheme = InterfaceTheme.Default, profileActions: HubProfileActions? = null) {
         savedPairing = state
         check(context.packageName.endsWith(".preview"))
         val palette = Palette.from(theme)
@@ -51,9 +52,10 @@ class InternetHubUiTest {
                 CompositionLocalProvider(LocalPalette provides palette, LocalInteractionMotion provides false) {
                     Box(Modifier.size(393.dp, 820.dp).background(palette.shell).testTag("https-screen")) {
                         DashboardScaffold(state = savedPairing, destination = DashboardDestination.Settings,
-                            form = ConnectionFormState(), displayOptions = DisplayOptions(), serviceStatus = ServiceStatusState(),
+                            form = connectionForm, displayOptions = DisplayOptions(), serviceStatus = ServiceStatusState(),
                             onChoose = {}, onRefresh = {}, onSaveConnection = { _, _, _, _, internet -> savedConsent = internet },
                             displayActions = noDisplaySettingsActions,
+                            profileActions = profileActions,
                             onDisablePublicHttps = {
                                 disabledCalls++
                                 savedPairing = savedPairing.copy(allowPublicHttps = false)
@@ -63,6 +65,43 @@ class InternetHubUiTest {
                 }
             }
         }
+    }
+
+    @Test fun recoveryRequiresConfirmationAndOffersRetry() {
+        var retries = 0
+        var resets = 0
+        screen(HubRepositoryState(savedHubsUnreadable = true, savedHubsResetAvailable = true), profileActions = HubProfileActions(
+            add = { _, _, _, _, _, _ -> },
+            select = {},
+            rename = { _, _ -> },
+            remove = {},
+            retryRead = { retries++ },
+            resetUnreadable = { resets++ },
+        ))
+        compose.onNodeWithText("Android couldn't read your saved Hubs.").assertIsDisplayed()
+        compose.onNodeWithText("PAIR WITH YOUR DESKTOP").assertDoesNotExist()
+        compose.onNodeWithText("Try again").performClick()
+        compose.runOnIdle { assertEquals(1, retries) }
+        compose.onNodeWithText("Reset saved Hubs").performClick()
+        compose.onNodeWithText("Cancel").assertIsDisplayed().performClick()
+        compose.runOnIdle { assertEquals(0, resets) }
+        compose.onNodeWithText("Reset saved Hubs").performClick()
+        compose.onNode(isDialog()).assertExists()
+        compose.onAllNodes(hasText("Reset saved Hubs") and hasClickAction()).onLast().performClick()
+        compose.runOnIdle { assertEquals(1, resets) }
+    }
+
+    @Test fun temporaryRecoveryShowsRetryFeedbackAndHidesReset() {
+        val message = "Android still couldn't read your saved Hubs. Try again after restarting the app."
+        screen(HubRepositoryState(savedHubsUnreadable = true), profileActions = HubProfileActions(
+            add = { _, _, _, _, _, _ -> }, select = {}, rename = { _, _ -> }, remove = {},
+            retryRead = { connectionForm = ConnectionFormState(result = message, profileUpdateFailed = true) },
+            resetUnreadable = { error("A temporary read failure must not offer reset") },
+        ))
+        compose.onNodeWithText("Reset saved Hubs").assertDoesNotExist()
+        compose.onNodeWithText(message).assertDoesNotExist()
+        compose.onNodeWithText("Try again").performClick()
+        compose.onNodeWithText(message).assertIsDisplayed()
     }
 
     private fun capture(name: String) {

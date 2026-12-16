@@ -6,6 +6,7 @@ import io.github.theminionooo.tokenmonitor.data.protocol.decodeModelAliases
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.res.Configuration
+import android.text.format.DateFormat
 import android.util.SizeF
 import io.github.theminionooo.tokenmonitor.data.protocol.HubProtocolParser
 import io.github.theminionooo.tokenmonitor.data.storage.DisplayPreferences
@@ -68,7 +69,8 @@ internal fun loadWidgetDeck(context: Context, widgetId: Int, source: WidgetSnaps
     val systemDark = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
     val theme = resolveInterfaceTheme(display.themeCode, display.followSystemTheme, systemDark)
     return WidgetDeckRenderState(
-        data = prepareWidgetDeck(source.snapshot, source.session, displayOptions = display, modelNames = source.modelNames),
+        data = prepareWidgetDeck(source.snapshot, source.session, displayOptions = display, modelNames = source.modelNames,
+            use24Hour = DateFormat.is24HourFormat(context)),
         theme = theme,
         size = widgetDeckSize(context, widgetId),
     )

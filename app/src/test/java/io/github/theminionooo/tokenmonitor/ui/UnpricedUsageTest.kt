@@ -81,7 +81,7 @@ class UnpricedUsageTest {
         val history = usageHistory(snapshot)
         assertEquals(40L, history.single().unpricedTokens)
         assertEquals(40L, history.single().perClient.getValue("codex").unpricedTokens)
-        val rolling = aggregateHistory(snapshot, today.minusDays(6))
+        val rolling = DashboardPeriod.Last7.rollingUsage(usageHistoryInput(snapshot), today)
         assertEquals(100L, rolling.totalTokens)
         assertEquals(40L, rolling.unpricedTokens)
         assertEquals(40L, rolling.modelUnpricedTokens["gpt-5"])
