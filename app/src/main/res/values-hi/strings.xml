@@ -524,10 +524,12 @@
     <string name="label_settings">सेटिंग्स</string>
     <string name="label_day">दिन</string>
     <string name="label_month">महीना</string>
+    <string name="label_yday">बीता कल</string>
     <string name="label_week">सप्ताह</string>
     <string name="label_total">कुल</string>
     <string name="label_today">आज</string>
     <string name="label_this_month">इस माह</string>
+    <string name="label_yesterday">बीता कल</string>
     <string name="label_this_week">इस सप्ताह</string>
     <string name="label_last_7_days">पिछले 7 दिन</string>
     <string name="label_last_30_days">पिछले 30 दिन</string>

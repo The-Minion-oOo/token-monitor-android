@@ -524,10 +524,12 @@
     <string name="label_settings">설정</string>
     <string name="label_day">일</string>
     <string name="label_month">이번 달</string>
+    <string name="label_yday">어제</string>
     <string name="label_week">이번 주</string>
     <string name="label_total">전체</string>
     <string name="label_today">오늘</string>
     <string name="label_this_month">이번 달</string>
+    <string name="label_yesterday">어제</string>
     <string name="label_this_week">이번 주</string>
     <string name="label_last_7_days">최근 7일</string>
     <string name="label_last_30_days">최근 30일</string>

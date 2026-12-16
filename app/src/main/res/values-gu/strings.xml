@@ -524,10 +524,12 @@
     <string name="label_settings">સેટિંગ્સ</string>
     <string name="label_day">દિવસ</string>
     <string name="label_month">મહિનો</string>
+    <string name="label_yday">ગઈકાલે</string>
     <string name="label_week">અઠવાડિયું</string>
     <string name="label_total">કુલ</string>
     <string name="label_today">આજે</string>
     <string name="label_this_month">આ મહિને</string>
+    <string name="label_yesterday">ગઈકાલે</string>
     <string name="label_this_week">આ અઠવાડિયે</string>
     <string name="label_last_7_days">છેલ્લા 7 દિવસ</string>
     <string name="label_last_30_days">છેલ્લા 30 દિવસ</string>

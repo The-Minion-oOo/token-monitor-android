@@ -524,10 +524,12 @@
     <string name="label_settings">設定</string>
     <string name="label_day">今日</string>
     <string name="label_month">本月</string>
+    <string name="label_yday">昨日</string>
     <string name="label_week">本週</string>
     <string name="label_total">累計</string>
     <string name="label_today">今天</string>
     <string name="label_this_month">本月</string>
+    <string name="label_yesterday">昨日</string>
     <string name="label_this_week">本週</string>
     <string name="label_last_7_days">最近 7 天</string>
     <string name="label_last_30_days">最近 30 天</string>

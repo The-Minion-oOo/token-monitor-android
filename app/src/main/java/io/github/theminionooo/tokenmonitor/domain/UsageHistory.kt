@@ -64,7 +64,9 @@ internal data class UsageHistoryInput(
     val live: HistoryPoint?,
 )
 
-internal fun usageHistoryInput(snapshot: HubSnapshot): UsageHistoryInput {
+internal fun usageHistoryInput(snapshot: HubSnapshot, includeLive: Boolean = true): UsageHistoryInput {
+    if (!includeLive) return UsageHistoryInput(snapshot.history.daily, snapshot.stats.historyPreview.daily, null, null)
+
     fun attribution(tokens: Map<String, Long>, costs: Map<String, Double>, reads: Map<String, Long>, outputs: Map<String, Long>, writes: Map<String, Long>, unknown: Map<String, Long>, unpriced: Map<String, Long>) =
         tokens.mapValues { (key, value) -> HistoryAttribution(value, costs[key] ?: 0.0, reads[key] ?: 0, writes[key] ?: 0, outputs[key] ?: 0, unknown[key] ?: 0, unpriced[key] ?: 0) }
     val live = snapshot.stats.periods["today"]?.let { period ->

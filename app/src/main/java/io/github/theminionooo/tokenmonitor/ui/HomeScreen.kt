@@ -69,7 +69,9 @@ internal fun LazyListScope.homeItems(
             "Tools" -> item { DesktopModule(appText(R.string.ui_tools_9d0e5, "TOOLS"), DashboardDestination.Tools, onChoose) { HomeBreakdown(usage.clients, usage.clientCosts, displayOptions.rankingMetric, unpriced = usage.clientUnpricedTokens, count = displayOptions.homeListCount("Tools")) } }
             "Devices" -> item { DesktopModule(appText(R.string.ui_devices_51f4a, "DEVICES"), DashboardDestination.Devices, onChoose) { HomeDevices(snapshot.stats.devices, period = period, aggregateUsage = usage, count = displayOptions.homeListCount("Devices")) } }
             "Models" -> item { DesktopModule(appText(R.string.ui_models_441ba, "MODELS"), DashboardDestination.Models, onChoose) { HomeBreakdown(usage.models, usage.modelCosts, displayOptions.rankingMetric, modelRows = true, unpriced = usage.modelUnpricedTokens, count = displayOptions.homeListCount("Models")) } }
-            "Sessions" -> item { HomeSessionsModule(HomeSessionInputs(snapshot.month.sessions, snapshot.today.sessions), displayOptions.homeListCount("Sessions"), onChoose) }
+            "Sessions" -> if (period != DashboardPeriod.Yesterday) {
+                item { HomeSessionsModule(HomeSessionInputs(snapshot.month.sessions, snapshot.today.sessions), displayOptions.homeListCount("Sessions"), onChoose) }
+            }
             "Activity" -> item {
                 val history = rememberUsageHistory(snapshot, LocalModelNames.current)
                 val date = currentPresentationDate()
@@ -219,11 +221,12 @@ internal fun HomeDevices(devices: List<DeviceUsage>, period: DashboardPeriod, ag
         MutedCopy(appText(R.string.ui_no_devices_have_checked_in_759b6, "No devices have checked in"))
         return
     }
+    val date = currentPresentationDate()
     Column(verticalArrangement = Arrangement.spacedBy(10.dp - TitleSubtitleGap)) {
         devices.take(count.coerceIn(1, 50)).forEach { device ->
-            val deviceUsage = period.usage(device)
+            val deviceUsage = period.usage(device, date)
             val deviceTokens = deviceUsage.totalTokens.takeIf { it > 0 }
-                ?: if (devices.size == 1) aggregateUsage.totalTokens else 0L
+                ?: if (devices.size == 1 && period != DashboardPeriod.Yesterday) aggregateUsage.totalTokens else 0L
             HomeListRow(
                 name = device.hostname.ifBlank { device.id },
                 primary = if (device.stale) appText(R.string.ui_stale_189cc, "Stale") else formatCompactTokens(deviceTokens),

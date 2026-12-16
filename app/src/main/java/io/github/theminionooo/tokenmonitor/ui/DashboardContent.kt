@@ -49,7 +49,6 @@ import io.github.theminionooo.tokenmonitor.data.HubRepositoryState
 import io.github.theminionooo.tokenmonitor.data.storage.DisplayOptions
 import io.github.theminionooo.tokenmonitor.data.storage.TokenNumberAnimation
 import io.github.theminionooo.tokenmonitor.domain.UsagePeriod
-import io.github.theminionooo.tokenmonitor.domain.usageHistoryInput
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToLong
@@ -84,9 +83,9 @@ internal fun DashboardContent(
         ?.takeIf { it.revision == snapshot.stats.limitAccountPresentationRevision }
     // Direct periods already have shared decoded data; no whole-snapshot comparison is needed.
     val names = LocalModelNames.current
-    val rawUsage = if (period.statsKey != null) period.usage(snapshot) else {
-        val date = currentPresentationDate()
-        val input = usageHistoryInput(snapshot)
+    val date = if (period.statsKey == null) currentPresentationDate() else null
+    val rawUsage = if (date == null) period.usage(snapshot) else {
+        val input = period.historyInput(snapshot)
         remember(input, period, date) { period.rollingUsage(input, date) }
     }
     val rawUsageKey = ReferenceKey(rawUsage)
@@ -237,7 +236,7 @@ internal fun DashboardContent(
                 rankingMetric = displayOptions.rankingMetric,
             )
             DashboardDestination.Status -> statusItems(snapshot, state, serviceStatus, onCheckNow = onRefresh, onOpenServicePage = onOpenServicePage)
-            DashboardDestination.Devices -> deviceItems(snapshot.stats.devices, period)
+            DashboardDestination.Devices -> deviceItems(snapshot.stats.devices, period, date)
             DashboardDestination.Models -> breakdownItems(
                 tokens = modelUsage.models,
                 costs = modelUsage.modelCosts,

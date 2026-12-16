@@ -524,10 +524,12 @@
     <string name="label_settings">அமைப்புகள்</string>
     <string name="label_day">நாள்</string>
     <string name="label_month">மாதம்</string>
+    <string name="label_yday">நேற்று</string>
     <string name="label_week">வாரம்</string>
     <string name="label_total">மொத்தம்</string>
     <string name="label_today">இன்று</string>
     <string name="label_this_month">இந்த மாதம்</string>
+    <string name="label_yesterday">நேற்று</string>
     <string name="label_this_week">இந்த வாரம்</string>
     <string name="label_last_7_days">கடந்த 7 நாட்கள்</string>
     <string name="label_last_30_days">கடந்த 30 நாட்கள்</string>

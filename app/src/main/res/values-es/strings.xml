@@ -524,10 +524,12 @@
     <string name="label_settings">Configuración</string>
     <string name="label_day">DÍA</string>
     <string name="label_month">MES</string>
+    <string name="label_yday">AYER</string>
     <string name="label_week">SEMANA</string>
     <string name="label_total">TOTAL</string>
     <string name="label_today">Hoy</string>
     <string name="label_this_month">Este mes</string>
+    <string name="label_yesterday">Ayer</string>
     <string name="label_this_week">Esta semana</string>
     <string name="label_last_7_days">Últimos 7 días</string>
     <string name="label_last_30_days">Últimos 30 días</string>
