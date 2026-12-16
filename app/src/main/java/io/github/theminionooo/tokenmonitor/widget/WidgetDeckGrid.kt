@@ -95,6 +95,7 @@ internal object WidgetDeckGrid {
         const val BAR_TOP_OFFSET = 42f
         const val BAR_BOTTOM_OFFSET = 46.5f
         const val RESET_OFFSET = 57f
+        const val MIN_RESET_SIZE = 8f
     }
 
     object Breakdown {

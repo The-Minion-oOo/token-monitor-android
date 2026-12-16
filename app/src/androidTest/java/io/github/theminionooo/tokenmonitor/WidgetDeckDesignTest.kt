@@ -64,10 +64,11 @@ class WidgetDeckDesignTest {
         val languageMarkers = mapOf("en" to "Dec", "ja" to "12月", "ko" to "12월", "zh-CN" to "12月", "zh-TW" to "12月")
         val grid = WidgetDeckGrid.Limits
         val widths = listOf(grid.LEFT_RIGHT_EDGE - grid.LEFT_TEXT_X, WidgetDeckGrid.RIGHT - grid.RIGHT_TEXT_X)
-        val paint = Paint().apply {
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
             typeface = ResourcesCompat.getFont(context, R.font.jetbrains_mono_regular)
             textSize = WidgetDeckGrid.Type.SECONDARY
         }
+        val compactPaint = Paint(paint).apply { textSize = grid.MIN_RESET_SIZE }
         try {
             for (language in AppLanguage.choices.keys.filter(String::isNotBlank)) {
                 val locale = Locale.forLanguageTag(language)
@@ -83,7 +84,7 @@ class WidgetDeckDesignTest {
                         for ((index, limit) in group.windows.withIndex()) {
                             val width = widths[index]
                             val label = limit.reset.fitting { paint.measureText(it) <= width }
-                            assertTrue("$language quota label clips: $label", label.isNotBlank() && paint.measureText(label) <= width)
+                            assertTrue("$language quota label clips: $label", label.isNotBlank() && compactPaint.measureText(label) <= width)
                         }
                     }
                     for (kind in listOf("reset", "expiry", "mixed")) {
@@ -91,7 +92,8 @@ class WidgetDeckDesignTest {
                             widgetTimestampFormat(locale, ZoneOffset.UTC, use24Hour),
                             widgetTimestampFormat(locale, ZoneOffset.UTC, use24Hour, "Md"))
                         val label = boundary.fitting { paint.measureText(it) <= widths.first() }
-                        assertTrue("$language $kind label clips: $label", paint.measureText(label) <= widths.first())
+                        val labelWidth = compactPaint.measureText(label)
+                        assertTrue("$language $kind label clips at $labelWidth units: $label", labelWidth <= widths.first())
                     }
                     val large = WidgetLayout.Large
                     val largeSize = SizeF(large.width.toFloat(), large.height.toFloat())
@@ -104,7 +106,7 @@ class WidgetDeckDesignTest {
                     for (line in labels) {
                         assertEquals("$language Usage widget label clips at ${line.width}px: ${line.text}", 0, line.layout.getEllipsisCount(0))
                     }
-                    if (language in languageMarkers) {
+                    if (language in languageMarkers || language == "es") {
                         val size = SizeF(250f, 110f)
                         val bitmap = WidgetDeckRenderer.renderBitmap(localized, WidgetDeckPage.Limits, data, Palette.from(InterfaceTheme.Default), size)
                         try {

@@ -578,9 +578,9 @@
     <string name="format_now">ahora</string>
     <string name="format_expires">Vence %1$s</string>
     <string name="format_widget_changes_at">Cambio: %1$s</string>
-    <string name="format_widget_reset_compact">Renov. %1$s</string>
+    <string name="format_widget_reset_compact">Rein. %1$s</string>
     <string name="format_widget_expiry_compact">Vence %1$s</string>
-    <string name="format_widget_change_compact">Cambio %1$s</string>
+    <string name="format_widget_change_compact">Camb. %1$s</string>
     <string name="format_changes">Cambia en %1$s</string>
     <string name="format_changes_now">Cambia ahora</string>
     <string name="format_just_now">ahora mismo</string>

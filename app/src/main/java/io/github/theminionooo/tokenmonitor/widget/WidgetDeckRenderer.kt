@@ -307,7 +307,8 @@ private class DeckCanvas(
                 text(appText(R.string.label_left, "left"), cellLeft + percent + 6f, top + g.VALUE_OFFSET, DeckType(mono, g.LEFT_LABEL_SIZE), ink, maxWidth = cellWidth - percent - 6f)
                 drawBar(RectF(cellLeft, top + g.BAR_TOP_OFFSET, cellRight, top + g.BAR_BOTTOM_OFFSET), window.remainingPercent / 100.0, tone)
                 val reset = window.reset.fitting { measure(it, secondary) <= cellWidth }
-                text(reset.ifBlank { appText(R.string.ui_reset_not_reported_13aea, "Reset not reported") }, cellLeft, top + g.RESET_OFFSET, secondary, muted, maxWidth = cellWidth)
+                fitText(reset.ifBlank { appText(R.string.ui_reset_not_reported_13aea, "Reset not reported") },
+                    cellLeft, top + g.RESET_OFFSET, secondary, g.MIN_RESET_SIZE, muted, cellWidth)
             }
         }
     }

@@ -183,7 +183,8 @@ empty state. Show the reported boundary as an absolute local date and time.
 The reset, expiry and saved reading timestamps use the app language's date order
 and the phone's 12- or 24-hour setting, with Western digits. If the full label
 doesn't fit, use a shorter label and the locale's compact numeric date with the
-same time.
+same time. A compact label can go from 9 to 8 reference units if needed to
+keep the date, time, and AM or PM marker visible.
 Keep the distinction between reset, expiry, and a combined boundary. Keep the
 text legible at the minimum widget size and after midnight.
 Relative countdowns remain in the open app and the active Live notification.
