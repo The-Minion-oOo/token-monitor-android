@@ -538,16 +538,11 @@
     <string name="hub_profile_save">Save</string>
     <string name="hub_profile_error">Could not update saved Hubs. Try again.</string>
     <string name="hub_profiles_unreadable">Android couldn\'t read your saved Hubs.</string>
+    <string name="hub_profiles_retry_failed">Android still couldn\'t read your saved Hubs. Try again after restarting the app.</string>
     <string name="hub_profiles_reset">Reset saved Hubs</string>
     <string name="hub_profiles_reset_confirm">This removes all saved pairings and readings from this phone. You can pair again with your Hub secret.</string>
     <string name="hub_profiles_reset_failed">Saved Hubs couldn\'t be reset. Try again.</string>
     <string name="quota_alert_title">Quota alerts</string>
-    <string name="home_network_trust_action">Trust this home network</string>
-    <string name="home_network_use_tailscale">Use Tailscale</string>
-    <string name="home_network_continue_without_trust">Continue without trusting this network</string>
-    <string name="home_network_trust_unavailable">Connect to your home network and try again.</string>
-    <string name="home_network_trust_description">Use this Wi-Fi or Ethernet connection only if you trust it. Confirm again after it disconnects or Android restarts the app.</string>
-    <string name="home_network_trust_required">Confirm this home network in Settings to use the saved LAN address.</string>
     <string name="quota_alert_blocked">Blocked in Android settings</string>
     <string name="quota_alert_description">Alerts use fresh readings while the app or widget is updating, including from providers hidden on the dashboard.</string>
     <string name="quota_alert_low">Low quota</string>

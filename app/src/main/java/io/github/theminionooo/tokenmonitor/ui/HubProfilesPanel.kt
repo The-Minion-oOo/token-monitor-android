@@ -35,20 +35,22 @@ internal class HubProfileActions(
 )
 
 @Composable
-internal fun HubProfilesRecovery(form: ConnectionFormState, actions: HubProfileActions) {
-    var confirmReset by rememberSaveable { mutableStateOf(false) }
+internal fun HubProfilesRecovery(form: ConnectionFormState, actions: HubProfileActions, canReset: Boolean) {
+    var confirmReset by rememberSaveable(canReset) { mutableStateOf(false) }
     val reset = appText(R.string.hub_profiles_reset, "Reset saved Hubs")
     SettingsGroup(appText(R.string.hub_profile_title, "Saved Hubs"), collapsible = false) {
         Text(appText(R.string.hub_profiles_unreadable, "Android couldn't read your saved Hubs."), color = Ink)
         OutlinedButton(onClick = actions.retryRead, enabled = !form.saving, modifier = Modifier.fillMaxWidth()) {
             Text(appText(R.string.ui_polish_try_again, "Try again"))
         }
-        TextButton(onClick = { confirmReset = true }, enabled = !form.saving, modifier = Modifier.fillMaxWidth()) {
-            Text(reset)
+        if (canReset) {
+            TextButton(onClick = { confirmReset = true }, enabled = !form.saving, modifier = Modifier.fillMaxWidth()) {
+                Text(reset)
+            }
         }
         if (form.profileUpdateFailed) form.result?.let { StatusMessage(it, stale = true) }
     }
-    if (confirmReset) {
+    if (canReset && confirmReset) {
         AlertDialog(
             onDismissRequest = { confirmReset = false },
             title = { Text(reset) },

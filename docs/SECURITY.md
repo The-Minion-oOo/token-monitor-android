@@ -65,13 +65,9 @@ Before any request, including the identity check, the app confirms the route
 fits the phone's current networks. A Tailscale address or MagicDNS name is
 tried only when a VPN's link addresses include `100.64.0.0/10` or
 `fd7a:115c:a1e0::/48`. A different VPN cannot authorize that route or unlock a
-home address on mobile data. Confirm the current home Wi-Fi or Ethernet
-connection before using a saved home address directly. The confirmation lasts
-until that Android network disconnects or the app process ends. It is held in
-memory and requests are bound to the approved network. A home address can
-also use the Tailscale VPN, including a subnet router, with requests bound to
-the VPN. Missing network information fails closed. `.ts.net` names must
-resolve to Tailscale addresses; `.local` names must
+home address on mobile data. Home routes require physical Wi-Fi/Ethernet or
+the Tailscale VPN, including a subnet router. Missing network information fails
+closed. `.ts.net` names must resolve to Tailscale addresses; `.local` names must
 resolve only to private IPv4 or ULA, link-local or site-local IPv6 addresses.
 Unresolved names, empty answers and mixed private/public answers are rejected.
 
@@ -120,10 +116,8 @@ It does not call ingest, subscription mutation, or device deletion routes.
 Two optional connection features operate only within private address ranges:
 
 - The **home Wi-Fi fallback** is a second saved address that must pass the
-  same private-network validation and network confirmation. Confirming a
-  network limits where Android sends the request. The plain HTTP Hub health
-  response is a protocol check. Tailscale and HTTPS provide encrypted
-  transport.
+  same private-network validation. The secret is sent only to whichever of the
+  two saved addresses identifies itself as a Hub.
 - **Find** searches the private `/24` network of the phone's current Wi-Fi or
   Ethernet connection (never mobile data or a VPN) for a Hub by reading the
   unauthenticated `/api/health` endpoint. It runs only when tapped, never sends

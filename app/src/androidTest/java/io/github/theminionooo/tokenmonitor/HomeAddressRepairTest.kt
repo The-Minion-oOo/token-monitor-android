@@ -6,7 +6,6 @@ import android.content.SharedPreferences
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.theminionooo.tokenmonitor.data.HubRepository
 import io.github.theminionooo.tokenmonitor.data.network.WireHubSnapshot
-import io.github.theminionooo.tokenmonitor.data.network.HubNetworkTrust
 import io.github.theminionooo.tokenmonitor.data.storage.SecureConnectionStore
 import io.github.theminionooo.tokenmonitor.data.storage.WidgetRefreshInterval
 import io.github.theminionooo.tokenmonitor.data.storage.WidgetRefreshPreferences
@@ -33,7 +32,6 @@ class HomeAddressRepairTest {
         val target = instrumentation.targetContext
         check(target.packageName.endsWith(".preview"))
         grantFixtureNetworkAccess()
-        HubNetworkTrust.forgetApproval()
         val context = object : ContextWrapper(target) {
             override fun getApplicationContext(): Context = this
             override fun getFilesDir(): File = File(target.cacheDir, "repair-test").apply { mkdirs() }
@@ -49,7 +47,6 @@ class HomeAddressRepairTest {
         ServerSocket(0).use { server ->
             server.soTimeout = 10_000
             val reject = AtomicBoolean(false)
-            val revokeAfterHealth = AtomicBoolean(false)
             val peer = thread(isDaemon = true) {
                 while (!server.isClosed) {
                     runCatching {
@@ -69,7 +66,6 @@ class HomeAddressRepairTest {
                                 "/api/stats" -> """{"periods":{"today":{"totalTokens":1234}}}"""
                                 else -> "{}"
                             }
-                            if (path == "/api/health" && revokeAfterHealth.compareAndSet(true, false)) HubNetworkTrust.forgetApproval()
                             socket.getOutputStream().write("HTTP/1.1 $status OK\r\nContent-Length: ${body.toByteArray().size}\r\nConnection: close\r\n\r\n$body".toByteArray())
                         }
                     }
@@ -85,15 +81,6 @@ class HomeAddressRepairTest {
             try {
                 assertTrue(cacheEntered.await(5, TimeUnit.SECONDS))
                 val newAddress = "http://$address:${server.localPort}"
-                assertNotNull(withContext(Dispatchers.Main) { repository.repairHomeAddress(newAddress) })
-                assertTrue(requests.isEmpty())
-                assertEquals(saved, store.read())
-                withContext(Dispatchers.Main) { assertTrue(repository.trustCurrentHomeNetwork(requireNotNull(HubNetworkTrust.read(target).lanCandidate))) }
-                revokeAfterHealth.set(true)
-                assertNotNull(withContext(Dispatchers.Main) { repository.repairHomeAddress(newAddress) })
-                assertEquals(listOf("/api/health" to null), requests.toList())
-                requests.clear()
-                withContext(Dispatchers.Main) { assertTrue(repository.trustCurrentHomeNetwork(requireNotNull(HubNetworkTrust.read(target).lanCandidate))) }
                 assertNull(withContext(Dispatchers.Main) { repository.repairHomeAddress(newAddress) })
                 releaseCache.countDown()
                 repository.cacheLoadJob?.join()
@@ -128,7 +115,6 @@ class HomeAddressRepairTest {
                 server.close()
                 peer.join(1000)
                 store.clear()
-                HubNetworkTrust.forgetApproval()
             }
         }
     }

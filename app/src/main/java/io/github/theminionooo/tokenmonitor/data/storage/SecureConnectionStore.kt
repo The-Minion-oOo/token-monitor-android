@@ -2,14 +2,17 @@ package io.github.theminionooo.tokenmonitor.data.storage
 
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyPermanentlyInvalidatedException
 import android.security.keystore.KeyProperties
 import android.util.Base64
 import androidx.core.content.edit
 import io.github.theminionooo.tokenmonitor.domain.HubConnection
 import java.io.IOException
 import java.nio.charset.StandardCharsets
+import java.security.Key
 import java.security.KeyStore
 import java.util.UUID
+import javax.crypto.AEADBadTagException
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
@@ -34,19 +37,30 @@ internal data class SavedHubProfiles(val activeId: String? = null, val entries: 
     fun summaries(): List<HubProfileSummary> = entries.map { HubProfileSummary(it.id, it.name, it.connection.baseUrl) }
 }
 
-internal class UnreadableSavedHubs(cause: Exception) : IllegalStateException("Saved Hubs could not be read.", cause)
+internal class UnreadableSavedHubs(cause: Exception, val canReset: Boolean) :
+    IllegalStateException("Saved Hubs could not be read.", cause)
+
+internal class SavedHubProfilesChanged : IllegalStateException("Saved Hubs changed during verification.")
+
+private fun pairingKeyStore(): KeyStore = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
 
 /**
  * Encrypts the pairing record with a non-exportable Android Keystore AES key.
  * The ciphertext in SharedPreferences is useless outside this app and device.
  */
-internal class SecureConnectionStore(context: Context, private val keyAlias: String = pairingKeyAlias) {
+internal class SecureConnectionStore(
+    context: Context,
+    private val keyAlias: String = pairingKeyAlias,
+    private val readKey: (String) -> Key? = { pairingKeyStore().getKey(it, null) },
+    private val deleteKey: (String) -> Unit = { pairingKeyStore().deleteEntry(it) },
+) {
     private val preferences = context.getSharedPreferences("secure_connection", Context.MODE_PRIVATE)
 
     fun read(): HubConnection? = profiles().active?.connection
 
     /** Selects local cache and job preferences without opening a credential. */
     fun localActiveId(): String? = synchronized(storeLock) {
+        if (preferences.contains(resetPendingKey)) return@synchronized null
         val marker = try { preferences.getString(activeIdKey, null) }
         catch (_: ClassCastException) { return@synchronized null }
         if (marker != null) return@synchronized marker.takeIf(::validHubProfileId)
@@ -55,40 +69,87 @@ internal class SecureConnectionStore(context: Context, private val keyAlias: Str
 
     fun profiles(): SavedHubProfiles = profilesOrNull() ?: SavedHubProfiles()
 
-    fun profilesOrNull(): SavedHubProfiles? = synchronized(storeLock) {
-        try { readProfiles() } catch (_: UnreadableSavedHubs) { null }
-    }
+    fun profilesOrNull(): SavedHubProfiles? = try { checkedProfiles() } catch (_: UnreadableSavedHubs) { null }
+
+    fun checkedProfiles(): SavedHubProfiles = synchronized(storeLock) { readProfiles() }
 
     // Only a genuinely empty store can seed a new registry. Mutations must preserve unreadable data.
     private fun readProfiles(): SavedHubProfiles = try {
         val values = preferences.all
+        if (values.containsKey(resetPendingKey)) {
+            throw UnreadableSavedHubs(IOException("Saved Hubs reset is incomplete."), canReset = true)
+        }
+        val alias = keyAliasFrom(values)
         if (!values.containsKey(ivKey) && !values.containsKey(ciphertextKey)) {
-            check(values[activeIdKey] == null || values[activeIdKey] == "")
+            readRecord { check(values[activeIdKey] == null || values[activeIdKey] == "") }
             SavedHubProfiles()
         } else {
-            val iv = checkNotNull(values[ivKey] as? String)
-            val ciphertext = checkNotNull(values[ciphertextKey] as? String)
-            decodeProfiles(decrypt(iv, ciphertext))
+            val iv = readRecord { Base64.decode(checkNotNull(values[ivKey] as? String), base64Flags) }
+            val ciphertext = readRecord { Base64.decode(checkNotNull(values[ciphertextKey] as? String), base64Flags) }
+            readRecord { require(iv.size == 12 && ciphertext.size >= 16) }
+            val payload = decrypt(iv, ciphertext, alias)
+            readRecord { decodeProfiles(payload) }
         }
+    } catch (error: UnreadableSavedHubs) {
+        throw error
     } catch (error: Exception) {
-        throw UnreadableSavedHubs(error)
+        throw UnreadableSavedHubs(error, canReset = error is AEADBadTagException || error is KeyPermanentlyInvalidatedException)
+    }
+
+    private inline fun <T> readRecord(block: () -> T): T = try {
+        block()
+    } catch (error: IllegalArgumentException) {
+        throw UnreadableSavedHubs(error, canReset = true)
+    } catch (error: IllegalStateException) {
+        throw UnreadableSavedHubs(error, canReset = true)
     }
 
     /** Returns the preserved registry if it can be read again, or null after clearing it. */
     fun resetUnreadableProfiles(clearProfileData: () -> Unit): SavedHubProfiles? = synchronized(storeLock) {
         try {
             return@synchronized readProfiles()
-        } catch (_: UnreadableSavedHubs) {
-            clearProfileData()
+        } catch (error: UnreadableSavedHubs) {
+            if (!error.canReset) throw error
         }
-        val keyStore = KeyStore.getInstance(keyStoreName).apply { load(null) }
-        keyStore.deleteEntry(keyAlias)
-        if (!preferences.edit().clear().commit()) {
-            // A failed commit can still empty the in-memory preferences. Keep recovery available.
-            preferences.edit(commit = true) { putString(activeIdKey, "reset-pending") }
-            throw IOException("Saved Hubs could not be reset.")
+        val before = preferences.all
+        if (!before.containsKey(resetPendingKey)) {
+            val editor = preferences.edit()
+            editor.clear()
+            editor.putString(keyGenerationKey, UUID.randomUUID().toString().replace("-", ""))
+            val oldGeneration = before[keyGenerationKey]
+            editor.putString(resetPendingKey, if (oldGeneration == null) "" else oldGeneration as? String ?: "unknown")
+            if (!editor.commit()) {
+                restorePreferences(before)
+                throw IOException("Saved Hubs could not be reset.")
+            }
+        }
+        // The committed marker blocks pairing until local cleanup finishes, including after a restart.
+        val oldGeneration = preferences.all[resetPendingKey] as? String
+        clearProfileData()
+        if (oldGeneration != null && (oldGeneration.isEmpty() || profileIdPattern.matches(oldGeneration))) {
+            try { deleteKey(keyAliasForGeneration(oldGeneration)) } catch (_: Exception) {
+                // Pairing uses the new alias even if Android cannot remove the retired key.
+            }
+        }
+        if (!preferences.edit().remove(resetPendingKey).commit()) {
+            preferences.edit(commit = true) { putString(resetPendingKey, oldGeneration.orEmpty()) }
+            throw IOException("Saved Hubs reset could not be completed.")
         }
         null
+    }
+
+    private fun restorePreferences(values: Map<String, *>) {
+        preferences.edit(commit = true) {
+            clear()
+            for ((name, value) in values) when (value) {
+                is String -> putString(name, value)
+                is Boolean -> putBoolean(name, value)
+                is Int -> putInt(name, value)
+                is Long -> putLong(name, value)
+                is Float -> putFloat(name, value)
+                is Set<*> -> putStringSet(name, value.filterIsInstance<String>().toSet())
+            }
+        }
     }
 
     fun save(
@@ -100,7 +161,9 @@ internal class SecureConnectionStore(context: Context, private val keyAlias: Str
     ): SavedHubProfiles = synchronized(storeLock) {
         val current = readProfiles()
         // A temporary read failure can make an existing registry look unpaired.
-        check(expectedProfiles == null || current == expectedProfiles)
+        if (expectedProfiles != null && current != expectedProfiles) {
+            throw SavedHubProfilesChanged()
+        }
 
         val previous = current.active
         val id = when {
@@ -198,7 +261,7 @@ internal class SecureConnectionStore(context: Context, private val keyAlias: Str
 
     private fun encrypt(value: String): EncryptedValue {
         val cipher = Cipher.getInstance(transformation)
-        cipher.init(Cipher.ENCRYPT_MODE, key(create = true))
+        cipher.init(Cipher.ENCRYPT_MODE, key(keyAliasFrom(preferences.all), create = true))
         return EncryptedValue(
             iv = Base64.encodeToString(cipher.iv, base64Flags),
             ciphertext = Base64.encodeToString(
@@ -208,24 +271,34 @@ internal class SecureConnectionStore(context: Context, private val keyAlias: Str
         )
     }
 
-    private fun decrypt(encodedIv: String, encodedCiphertext: String): String {
+    private fun decrypt(iv: ByteArray, ciphertext: ByteArray, alias: String): String {
         val cipher = Cipher.getInstance(transformation)
         cipher.init(
             Cipher.DECRYPT_MODE,
-            key(create = false),
-            GCMParameterSpec(128, Base64.decode(encodedIv, base64Flags)),
+            key(alias, create = false),
+            GCMParameterSpec(128, iv),
         )
-        return cipher.doFinal(Base64.decode(encodedCiphertext, base64Flags)).toString(StandardCharsets.UTF_8)
+        return cipher.doFinal(ciphertext).toString(StandardCharsets.UTF_8)
     }
 
-    private fun key(create: Boolean): SecretKey {
-        val store = KeyStore.getInstance(keyStoreName).apply { load(null) }
-        (store.getKey(keyAlias, null) as? SecretKey)?.let { return it }
-        check(create)
+    private fun keyAliasForGeneration(generation: String): String {
+        if (generation.isEmpty()) return keyAlias
+        require(profileIdPattern.matches(generation))
+        return "${keyAlias}_$generation"
+    }
+
+    private fun keyAliasFrom(values: Map<String, *>): String = readRecord {
+        val generation = values[keyGenerationKey]
+        keyAliasForGeneration(if (generation == null) "" else checkNotNull(generation as? String))
+    }
+
+    private fun key(alias: String, create: Boolean): SecretKey {
+        (readKey(alias) as? SecretKey)?.let { return it }
+        if (!create) throw UnreadableSavedHubs(IllegalStateException("Saved Hubs key is missing."), canReset = true)
         return KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, keyStoreName).apply {
             init(
                 KeyGenParameterSpec.Builder(
-                    keyAlias,
+                    alias,
                     KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT,
                 )
                     .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
@@ -277,6 +350,8 @@ internal class SecureConnectionStore(context: Context, private val keyAlias: Str
         const val transformation = "AES/GCM/NoPadding"
         const val ivKey = "iv"
         const val ciphertextKey = "ciphertext"
+        const val keyGenerationKey = "pairing_key_generation"
+        const val resetPendingKey = "pairing_reset_pending"
         const val base64Flags = Base64.NO_WRAP or Base64.URL_SAFE
     }
 }

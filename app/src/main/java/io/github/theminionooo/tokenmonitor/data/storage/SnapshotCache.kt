@@ -10,6 +10,7 @@ import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.io.File
 import java.io.FileNotFoundException
+import java.io.IOException
 import java.io.OutputStream
 import java.nio.charset.StandardCharsets
 import java.util.zip.GZIPInputStream
@@ -135,11 +136,17 @@ internal class SnapshotCache(context: Context, private val profileId: String = S
         health.length + stats.length + (devices?.length ?: 0) + (history?.length ?: 0) + (subscriptions?.length ?: 0)
 
     companion object {
-        fun clearSavedHubs(context: Context) {
-            val ids = context.filesDir.list().orEmpty().mapNotNull { name ->
-                profileFile.matchEntire(name)?.groupValues?.get(1)
-            }.toSet()
-            for (id in ids + LEGACY_HUB_PROFILE) SnapshotCache(context, id).clear()
+        fun clearSavedHubs(context: Context): Unit = synchronized(ioLock) {
+            val directory = context.filesDir
+            val names = directory.list() ?: throw IOException("Could not list saved readings.")
+            for (name in names) {
+                if (name == fileName || name == "$fileName.bak" || name == "$fileName.new" || profileFile.matches(name)) {
+                    val file = directory.resolve(name)
+                    if (!file.delete() && file.exists()) throw IOException("Could not remove a saved reading.")
+                }
+            }
+            val preferences = context.getSharedPreferences(legacyPreferencesName, Context.MODE_PRIVATE)
+            if (!preferences.edit().clear().commit()) throw IOException("Could not clear legacy readings.")
         }
 
         // Repository and widget use separate instances of AtomicFile in one process.

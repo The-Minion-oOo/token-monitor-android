@@ -19,6 +19,7 @@ import io.github.theminionooo.tokenmonitor.domain.QuotaAlert
 import io.github.theminionooo.tokenmonitor.domain.QuotaAlertDetector
 import io.github.theminionooo.tokenmonitor.domain.QuotaReading
 import io.github.theminionooo.tokenmonitor.ui.appText
+import java.io.IOException
 import java.time.Instant
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -66,7 +67,9 @@ internal class QuotaNotifications(private val context: Context, private val chan
 
     fun forgetSavedHubs() {
         val keys = preferences.all.keys.filter { it.startsWith(BASELINE_PREFIX) && validHubProfileId(it.removePrefix(BASELINE_PREFIX)) }
-        preferences.edit(commit = true) { keys.forEach { remove(it) } }
+        val editor = preferences.edit()
+        keys.forEach(editor::remove)
+        if (!editor.commit()) throw IOException("Could not clear saved quota readings.")
     }
 
     fun observe(profileId: String, limits: HubLimits) {

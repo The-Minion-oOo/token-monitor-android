@@ -6,9 +6,9 @@ import android.content.SharedPreferences
 import android.os.Build
 import android.util.Base64
 import androidx.test.platform.app.InstrumentationRegistry
-import io.github.theminionooo.tokenmonitor.data.network.HubNetworkTrust
 import io.github.theminionooo.tokenmonitor.data.HubRepository
 import io.github.theminionooo.tokenmonitor.data.storage.SecureConnectionStore
+import io.github.theminionooo.tokenmonitor.data.storage.UnreadableSavedHubs
 import io.github.theminionooo.tokenmonitor.data.storage.WidgetRefreshInterval
 import io.github.theminionooo.tokenmonitor.data.storage.WidgetRefreshPreferences
 import io.github.theminionooo.tokenmonitor.data.storage.WidgetRefreshSettings
@@ -18,6 +18,7 @@ import java.io.IOException
 import java.net.Inet4Address
 import java.net.NetworkInterface
 import java.security.KeyStore
+import java.security.ProviderException
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicBoolean
 import javax.crypto.Cipher
@@ -49,11 +50,21 @@ class SavedHubRecoveryTest {
         keys.deleteEntry(alias)
     }
 
-    private fun verifyRecovery(failFirstClear: Boolean = false, damage: (KeyStore, String, SharedPreferences) -> Unit) = runBlocking {
+    @Test fun resetRetiresTheOldAliasEvenWhenAndroidCannotDeleteIt() = verifyRecovery(failKeyDeletion = true) { _, _, prefs ->
+        assertTrue(prefs.edit().putString("ciphertext", "damaged").commit())
+    }
+
+    private fun verifyRecovery(
+        failFirstClear: Boolean = false,
+        failKeyDeletion: Boolean = false,
+        damage: (KeyStore, String, SharedPreferences) -> Unit,
+    ) = runBlocking {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val target = instrumentation.targetContext
         check(target.packageName.endsWith(".preview"))
-        grantFixtureNetworkAccess()
+        if (Build.VERSION.SDK_INT >= 37) {
+            instrumentation.uiAutomation.grantRuntimePermission(target.packageName, "android.permission.ACCESS_LOCAL_NETWORK")
+        }
         val testId = "saved-hub-recovery-${UUID.randomUUID()}"
         val directory = File(target.cacheDir, testId).apply { mkdirs() }
         val preferencesDirectory = directory.resolve("shared_prefs").apply { mkdirs() }
@@ -70,8 +81,15 @@ class SavedHubRecoveryTest {
                 return if (name == "secure_connection" && failFirstClear) preferencesWithFailingClear(preferences, failClear) else preferences
             }
         }
-        val store = SecureConnectionStore(context, keyAlias = testId)
         val keys = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        val keyUnavailable = AtomicBoolean(false)
+        val store = SecureConnectionStore(context, keyAlias = testId, readKey = { alias ->
+            if (keyUnavailable.get()) throw ProviderException("Fixture Keystore unavailable")
+            keys.getKey(alias, null)
+        }, deleteKey = { alias ->
+            if (failKeyDeletion) throw ProviderException("Fixture cannot delete retired alias")
+            keys.deleteEntry(alias)
+        })
         val preferences = context.getSharedPreferences("secure_connection", Context.MODE_PRIVATE)
         val quotaPreferences = context.getSharedPreferences("quota_alerts", Context.MODE_PRIVATE)
         val address = NetworkInterface.getNetworkInterfaces().toList().flatMap { it.inetAddresses.toList() }
@@ -91,30 +109,57 @@ class SavedHubRecoveryTest {
             }
             directory.resolve("unrelated.bin").writeText("Keep this")
             assertTrue(quotaPreferences.edit().putBoolean("low", true).putString("baseline_$orphanId", "{}").commit())
-            damage(keys, testId, preferences)
-            val before = preferences.all
             HubFailoverDeadlineTest.FixtureHub(address, secret = secret).use { hub ->
                 withContext(Dispatchers.Main) {
+                    val validRegistry = preferences.all
+                    keyUnavailable.set(true)
                     val opened = HubRepository(context, connectionStore = store, saveCache = { _, _ -> })
                     repository = opened
                     assertTrue(opened.state.value.savedHubsUnreadable)
+                    assertFalse(opened.state.value.savedHubsResetAvailable)
+                    assertFalse(opened.retrySavedHubs())
+                    opened.resetUnreadableSavedHubs()
+                    assertEquals(validRegistry, preferences.all)
+                    keyUnavailable.set(false)
+                    assertTrue(opened.retrySavedHubs())
+                    assertEquals(otherProfile, opened.state.value.activeProfileId)
+
+                    damage(keys, testId, preferences)
+                    val before = preferences.all
+                    assertFalse(opened.retrySavedHubs())
+                    assertTrue(opened.state.value.savedHubsResetAvailable)
                     assertNotNull(opened.validateAndSave(hub.url, "", secret, allowLocalNetwork = true))
                     assertTrue(hub.paths.isEmpty())
                     assertEquals(before, preferences.all)
                     if (failFirstClear) {
                         assertTrue(runCatching { opened.resetUnreadableSavedHubs() }.exceptionOrNull() is IOException)
+                        assertEquals(before, preferences.all)
+                        assertTrue(directory.resolve("hub-$orphanId.bin.bak").exists())
                         assertNull(store.profilesOrNull())
                         opened.retrySavedHubs()
                         assertTrue(opened.state.value.savedHubsUnreadable)
                     }
+                    if (failKeyDeletion) {
+                        assertThrows(IOException::class.java) {
+                            store.resetUnreadableProfiles { throw IOException("Interrupted fixture cleanup") }
+                        }
+                        val reopened = SecureConnectionStore(context, keyAlias = testId)
+                        assertNull(reopened.localActiveId())
+                        assertTrue(assertThrows(UnreadableSavedHubs::class.java) { reopened.checkedProfiles() }.canReset)
+                    }
                     opened.resetUnreadableSavedHubs()
                     assertFalse(opened.state.value.savedHubsUnreadable)
-                    assertTrue(preferences.all.isEmpty())
+                    assertEquals(setOf("pairing_key_generation"), preferences.all.keys)
                     assertTrue(store.profiles().entries.isEmpty())
-                    assertFalse(keys.containsAlias(testId))
-                    assertTrue(opened.trustCurrentHomeNetwork(requireNotNull(HubNetworkTrust.read(target).lanCandidate)))
+                    assertEquals(failKeyDeletion, keys.containsAlias(testId))
+                    keyUnavailable.set(true)
+                    assertEquals("Could not update saved Hubs. Try again.",
+                        opened.validateAndSave(hub.url, "", secret, allowLocalNetwork = true))
+                    assertTrue(store.profiles().entries.isEmpty())
+                    keyUnavailable.set(false)
                     assertNull(opened.validateAndSave(hub.url, "", secret, allowLocalNetwork = true))
                     assertEquals(hub.url, store.read()?.baseUrl)
+                    assertTrue(keys.containsAlias("${testId}_${preferences.getString("pairing_key_generation", null)}"))
                     assertEquals(1234L, opened.state.value.snapshot?.today?.totalTokens)
                 }
                 assertTrue(hub.authCorrect)
@@ -128,7 +173,7 @@ class SavedHubRecoveryTest {
             assertEquals("Keep this", directory.resolve("unrelated.bin").readText())
         } finally {
             withContext(Dispatchers.Main) { repository?.close() }
-            keys.deleteEntry(testId)
+            keys.aliases().toList().filter { it == testId || it.startsWith("${testId}_") }.forEach(keys::deleteEntry)
             synchronized(preferencesNames) { preferencesNames.toList() }.forEach(target::deleteSharedPreferences)
             directory.deleteRecursively()
         }

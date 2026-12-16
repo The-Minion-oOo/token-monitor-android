@@ -1,8 +1,5 @@
 package io.github.theminionooo.tokenmonitor.data.network
 
-import android.net.Network
-import java.util.concurrent.ConcurrentHashMap
-
 import io.github.theminionooo.tokenmonitor.R
 import io.github.theminionooo.tokenmonitor.ui.appText
 import io.github.theminionooo.tokenmonitor.BuildConfig
@@ -67,11 +64,9 @@ internal class HubResponseTooLargeException : HubApiException(200, appText(R.str
 internal class HubApiClient(
     private val timing: HubTimingRecorder = HubTimings.recorder,
     private val timingRun: Int = 0,
-    private val networkForRequest: (HubConnection, Network?, Boolean) -> Network? = { _, _, _ -> null },
     private val beforeRequest: (HubConnection) -> Unit = {},
 ) : Closeable {
     private val requests = mutableSetOf<HttpURLConnection>()
-    private val verifiedNetworks = ConcurrentHashMap<String, Network>()
     private var closed = false
     private val received = AtomicLong()
     private val liveStream = AtomicReference<SseSession?>()
@@ -99,7 +94,11 @@ internal class HubApiClient(
         http.disconnect()
     }
     suspend fun loadSnapshot(connection: HubConnection, healthBudget: HubHealthConnectBudget = HubHealthConnectBudget.Normal): WireHubSnapshot {
-        val health = verifyHealth(connection, healthBudget.timeoutMs)
+        val health = get(connection, "/api/health", authenticated = false, connectTimeoutMs = healthBudget.timeoutMs)
+        val identity = runCatching { HubProtocolParser.decodeHealth(health) }.getOrNull()
+        if (identity?.ok != true || identity.role != "hub") {
+            throw HubApiException(200, appText(R.string.ui_r2_not_a_hub, "The address is not a Token Monitor Hub."))
+        }
         // Identity must be verified first. The four independent reads then share
         // a two-request budget and are all complete before publishing a snapshot.
         val bodies = coroutineScope {
@@ -133,22 +132,11 @@ internal class HubApiClient(
 
     /** Widgets use aggregate limits and history, not device details or subscriptions. */
     fun loadWidgetSnapshot(connection: HubConnection, previous: WireHubSnapshot?): WireHubSnapshot {
-        val health = verifyHealth(connection, HubHealthConnectBudget.Normal.timeoutMs)
+        val health = get(connection, "/api/health", authenticated = false)
+        val identity = HubProtocolParser.decodeHealth(health)
+        if (!identity.ok || identity.role != "hub") throw HubApiException(200, appText(R.string.ui_r2_not_a_hub, "The address is not a Token Monitor Hub."))
         return WireHubSnapshot(health, get(connection, "/api/stats"), previous?.devices,
             getOptional(connection, "/api/history"), previous?.subscriptions, System.currentTimeMillis())
-    }
-
-    private fun verifyHealth(connection: HubConnection, timeoutMs: Int): String {
-        verifiedNetworks.remove(connection.baseUrl)
-        var network: Network? = null
-        val health = get(connection, "/api/health", authenticated = false, connectTimeoutMs = timeoutMs,
-            onNetwork = { network = it })
-        val identity = runCatching { HubProtocolParser.decodeHealth(health) }.getOrNull()
-        if (identity?.ok != true || identity.role != "hub") {
-            throw HubApiException(200, appText(R.string.ui_r2_not_a_hub, "The address is not a Token Monitor Hub."))
-        }
-        network?.let { verifiedNetworks[connection.baseUrl] = it }
-        return health
     }
 
     fun getSubscriptions(connection: HubConnection): String = get(connection, "/api/subscriptions")
@@ -227,13 +215,13 @@ internal class HubApiClient(
     }
 
     private fun get(connection: HubConnection, path: String, authenticated: Boolean = true, group: RequestGroup? = null,
-                    connectTimeoutMs: Int = HubHealthConnectBudget.Normal.timeoutMs, onNetwork: ((Network?) -> Unit)? = null): String {
+                    connectTimeoutMs: Int = HubHealthConnectBudget.Normal.timeoutMs): String {
         val endpoint = HubTimingEndpoint.fromPath(path)
         val request = timing.nextRequest()
         val bodyBytes = BodyBytes()
         var status = 0
         return timing.measure(HubTimingStage.REQUEST, endpoint, request, { status }, { bodyBytes.value }, run = timingRun) {
-            val http = open(connection, path, authenticated, request = request, group = group, connectTimeoutMs = connectTimeoutMs, onNetwork = onNetwork)
+            val http = open(connection, path, authenticated, request = request, group = group, connectTimeoutMs = connectTimeoutMs)
             try {
                 finiteRead(http, responseDeadlineMs) { deadline ->
                     timing.measure(HubTimingStage.HEADERS, endpoint, request, status = { status }, run = timingRun) { status = http.responseCode }
@@ -266,16 +254,12 @@ internal class HubApiClient(
         request: Int = 0,
         group: RequestGroup? = null,
         connectTimeoutMs: Int = HubHealthConnectBudget.Normal.timeoutMs,
-        onNetwork: ((Network?) -> Unit)? = null,
     ): HttpURLConnection {
-        val http = timing.measure(HubTimingStage.ROUTE, HubTimingEndpoint.fromPath(path), request, run = timingRun) {
+        timing.measure(HubTimingStage.ROUTE, HubTimingEndpoint.fromPath(path), request, run = timingRun) {
             HubAddressValidator.requireAllowed(connection)
             beforeRequest(connection)
-            val verified = if (authenticated) verifiedNetworks[connection.baseUrl] else null
-            val network = networkForRequest(connection, verified, authenticated)
-            onNetwork?.invoke(network)
-            openHubConnection(URL(connection.baseUrl + path), network)
-        }.apply {
+        }
+        val http = openHubConnection(URL(connection.baseUrl + path)).apply {
             requestMethod = "GET"
             connectTimeout = connectTimeoutMs
             readTimeout = 35_000
@@ -427,12 +411,6 @@ internal class HubApiClient(
 }
 
 /** Cleartext private routes must never disclose their bearer secret to the system HTTP proxy. */
-internal fun openHubConnection(url: URL, network: Network? = null): HttpURLConnection {
-    val cleartext = url.protocol.equals("http", ignoreCase = true)
-    return when {
-        network != null && cleartext -> network.openConnection(url, Proxy.NO_PROXY)
-        network != null -> network.openConnection(url)
-        cleartext -> url.openConnection(Proxy.NO_PROXY)
-        else -> url.openConnection()
-    } as HttpURLConnection
-}
+internal fun openHubConnection(url: URL): HttpURLConnection =
+    (if (url.protocol.equals("http", ignoreCase = true)) url.openConnection(Proxy.NO_PROXY)
+    else url.openConnection()) as HttpURLConnection

@@ -221,13 +221,8 @@ Single-route, mobile-only, HTTPS, pairing and widget reads retain their budgets.
 Later snapshots/reconnects in the same foreground run use the normal budget,
 independently of whether the backoff attempt counter was reset by a healthy stream.
 `HubRouteGuard` admits Tailscale routes only when a VPN's link addresses include
-`100.64.0.0/10` or `fd7a:115c:a1e0::/48`. Home routes require explicit
-confirmation of the current Android Wi-Fi or Ethernet connection, or that
-Tailscale VPN. Direct home-network confirmation is process-local and
-disconnecting revokes it. Private requests resolve and open on their selected
-Android network. Authenticated requests use the network that passed the health
-check. Changing networks requires a new health check. Missing network
-information fails closed.
+`100.64.0.0/10` or `fd7a:115c:a1e0::/48`. Home routes require physical Wi-Fi or
+Ethernet, or that Tailscale VPN. Missing network information fails closed.
 Private names must resolve inside their range; failed/empty resolution and
 public IPv6 answers are rejected. HTTP Hub reads and discovery probes bypass
 the system proxy; HTTPS retains normal system proxy support.
@@ -281,10 +276,13 @@ existing dashboard owner the new connection. Queued writes keep the cache
 that belonged to the Hub when the write was enqueued.
 
 An unreadable registry pauses Hub work and opens Saved Hubs recovery. Retry
-reloads the registry. A confirmed reset runs behind queued snapshot writes and
-rechecks the encrypted record under the store lock before clearing the pairing
-key, saved profiles and their local data. The app keeps display settings and
-quota alert preferences.
+reloads the registry and reports a repeated read failure. Provider errors keep
+the saved pairings available for retry. A missing or invalidated key or a
+damaged record also offers a confirmed reset. Reset runs behind queued snapshot
+writes and rechecks the record under the store lock. It commits a new key
+generation and records pending cleanup before removing old readings and
+retiring the previous alias. A later reset can finish interrupted cleanup.
+The app keeps display settings and quota alert preferences.
 
 Cache writes during foreground updates are coalesced to at most one per minute,
 plus one when the app pauses. `SerialDiskQueue` preserves their order and keeps

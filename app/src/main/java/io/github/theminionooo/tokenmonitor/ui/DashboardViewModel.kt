@@ -226,7 +226,14 @@ internal class DashboardViewModel(application: Application) : AndroidViewModel(a
         }
     }
 
-    fun retrySavedHubs() = changeProfile { repository.retrySavedHubs() }
+    fun retrySavedHubs() = changeProfile {
+        if (!repository.retrySavedHubs()) {
+            _connectionForm.value = ConnectionFormState(
+                result = appText(R.string.hub_profiles_retry_failed, "Android still couldn't read your saved Hubs. Try again after restarting the app."),
+                profileUpdateFailed = true,
+            )
+        }
+    }
 
     fun resetSavedHubs() {
         if (_connectionForm.value.saving) return
@@ -261,19 +268,6 @@ internal class DashboardViewModel(application: Application) : AndroidViewModel(a
     fun localNetworkPermissionDenied() {
         _connectionForm.value = ConnectionFormState(result = LocalNetworkAccess.deniedMessage)
         _discovery.value = HubDiscoveryState(message = LocalNetworkAccess.deniedMessage)
-    }
-
-    fun trustCurrentHomeNetwork(expected: android.net.Network): Boolean {
-        val trusted = repository.trustCurrentHomeNetwork(expected)
-        if (!trusted) homeNetworkUnavailable()
-        return trusted
-    }
-
-    fun homeNetworkUnavailable() {
-        _connectionForm.value = _connectionForm.value.copy(
-            result = appText(R.string.home_network_trust_unavailable, "Connect to your home network and try again."),
-            successful = false,
-        )
     }
 
     private fun checkConnection(returnHome: Boolean, operation: suspend () -> String?) {

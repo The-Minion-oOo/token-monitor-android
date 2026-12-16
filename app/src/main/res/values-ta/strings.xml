@@ -622,16 +622,11 @@
     <string name="hub_profile_save">சேமி</string>
     <string name="hub_profile_error">சேமித்த Hub-களைப் புதுப்பிக்க முடியவில்லை. மீண்டும் முயலவும்.</string>
     <string name="hub_profiles_unreadable">சேமித்த Hub இணைப்புகளை Android ஆல் படிக்க முடியவில்லை.</string>
+    <string name="hub_profiles_retry_failed">உங்கள் சேமித்த Hub-களை Android ஆல் இன்னும் படிக்க முடியவில்லை. செயலியை மீண்டும் தொடங்கிய பிறகு முயலவும்.</string>
     <string name="hub_profiles_reset">சேமித்த Hub இணைப்புகளை மீட்டமை</string>
     <string name="hub_profiles_reset_confirm">இந்த மொபைலில் சேமித்த எல்லா இணைப்புகளும் பயன்பாட்டுத் தரவும் நீக்கப்படும். Hub ரகசியத்தைப் பயன்படுத்தி மீண்டும் இணைக்கலாம்.</string>
     <string name="hub_profiles_reset_failed">சேமித்த Hub இணைப்புகளை மீட்டமைக்க முடியவில்லை. மீண்டும் முயலவும்.</string>
     <string name="quota_alert_title">ஒதுக்கீட்டு விழிப்பூட்டல்கள்</string>
-    <string name="home_network_trust_action">இந்த வீட்டு நெட்வொர்க்கை நம்பு</string>
-    <string name="home_network_use_tailscale">Tailscale பயன்படுத்து</string>
-    <string name="home_network_continue_without_trust">இந்த நெட்வொர்க்கை நம்பாமல் தொடரவும்</string>
-    <string name="home_network_trust_unavailable">உங்கள் வீட்டு நெட்வொர்க்குடன் இணைத்து மீண்டும் முயலவும்.</string>
-    <string name="home_network_trust_description">இந்த Wi-Fi அல்லது ஈதர்நெட் இணைப்பை நம்பினால் மட்டுமே பயன்படுத்தவும். இணைப்பு துண்டிக்கப்பட்டாலோ Android செயலியை மீண்டும் தொடங்கினாலோ மீண்டும் உறுதிப்படுத்தவும்.</string>
-    <string name="home_network_trust_required">சேமித்த LAN முகவரியைப் பயன்படுத்த, அமைப்புகளில் இந்த வீட்டு நெட்வொர்க்கை உறுதிப்படுத்தவும்.</string>
     <string name="quota_alert_blocked">Android அமைப்புகளில் தடுக்கப்பட்டுள்ளது</string>
     <string name="quota_alert_description">செயலி அல்லது விட்ஜெட் புதுப்பிக்கும்போது கிடைக்கும் அண்மைத் தரவை விழிப்பூட்டல்கள் பயன்படுத்துகின்றன. டாஷ்போர்டில் மறைக்கப்பட்ட வழங்குநர்களும் இதில் அடங்குவர்.</string>
     <string name="quota_alert_low">ஒதுக்கீடு குறைவு</string>

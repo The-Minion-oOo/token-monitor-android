@@ -31,9 +31,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -52,10 +49,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalContext
 import io.github.theminionooo.tokenmonitor.data.HubRepositoryState
-import io.github.theminionooo.tokenmonitor.R
 import io.github.theminionooo.tokenmonitor.data.network.HubAddressValidator
-import io.github.theminionooo.tokenmonitor.data.network.HubNetworkTrust
-import io.github.theminionooo.tokenmonitor.data.network.HubRouteGuard
 import io.github.theminionooo.tokenmonitor.data.storage.DisplayOptions
 
 internal fun android.content.Context.findActivity(): Activity? = when (this) {
@@ -78,23 +72,6 @@ internal fun TokenMonitorApp(viewModel: DashboardViewModel) {
     val uriHandler = LocalUriHandler.current
     val context = LocalContext.current
     val withLocalNetworkAccess = rememberLocalNetworkAction(viewModel::localNetworkPermissionDenied)
-    var lanConfirmation by remember { mutableStateOf<HomeNetworkConfirmation?>(null) }
-    fun gatePairing(primary: String, fallback: String, action: () -> Unit) {
-        val needsLan = HubAddressValidator.isLocalAddress(primary) || HubAddressValidator.isLocalAddress(fallback)
-        withLocalNetworkAccess(needsLan) {
-            val routes = HubNetworkTrust.read(context)
-            val lan = routes.lanCandidate
-            if (lan != null && HubRouteGuard.needsPairingLanConfirmation(primary, fallback, routes.phoneNetworks, lanAvailable = true)) {
-                val alternative = when {
-                    HubAddressValidator.isLocalAddress(primary) || HubAddressValidator.isTailscaleRoute(primary) ->
-                        R.string.home_network_use_tailscale.takeIf { routes.tailscale != null }
-                    else -> R.string.home_network_continue_without_trust
-                }
-                lanConfirmation = HomeNetworkConfirmation(lan, alternative, action)
-            }
-            else action()
-        }
-    }
     val systemAnimationsEnabled = Settings.Global.getFloat(
         context.contentResolver,
         Settings.Global.ANIMATOR_DURATION_SCALE,
@@ -137,29 +114,6 @@ internal fun TokenMonitorApp(viewModel: DashboardViewModel) {
             LocalNow provides rememberNow(),
             LocalSessionTitles provides displayOptions.showSessionTitles,
         ) {
-            lanConfirmation?.let { (network, withoutTrust, action) ->
-                val trust = {
-                    lanConfirmation = null
-                    if (viewModel.trustCurrentHomeNetwork(network)) action()
-                }
-                AlertDialog(
-                    onDismissRequest = { lanConfirmation = null },
-                    title = { Text(appText(R.string.home_network_trust_action, "Trust this home network")) },
-                    text = { Text(appText(R.string.home_network_trust_description, "Use this Wi-Fi or Ethernet connection only if you trust it. Confirm again after it disconnects or Android restarts the app.")) },
-                    confirmButton = {
-                        if (withoutTrust != null) {
-                            TextButton(onClick = { lanConfirmation = null; action() }) {
-                                Text(appText(withoutTrust, if (withoutTrust == R.string.home_network_use_tailscale)
-                                    "Use Tailscale" else "Continue without trusting this network"))
-                            }
-                        } else TextButton(onClick = trust) { Text(appText(R.string.home_network_trust_action, "Trust this home network")) }
-                    },
-                    dismissButton = {
-                        if (withoutTrust != null) TextButton(onClick = trust) { Text(appText(R.string.home_network_trust_action, "Trust this home network")) }
-                        else TextButton(onClick = { lanConfirmation = null }) { Text(appText(R.string.ui_cancel_77dfd, "Cancel")) }
-                    },
-                )
-            }
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -182,7 +136,7 @@ internal fun TokenMonitorApp(viewModel: DashboardViewModel) {
                     onChoose = viewModel::choose,
                     onRefresh = viewModel::refresh,
                     onSaveConnection = { url, fallback, secret, allowLocal, allowInternet ->
-                        gatePairing(url, fallback) {
+                        withLocalNetworkAccess(HubAddressValidator.isLocalAddress(url) || HubAddressValidator.isLocalAddress(fallback)) {
                             viewModel.saveConnection(url, fallback, secret, allowLocal, allowInternet)
                         }
                     },
@@ -216,19 +170,12 @@ internal fun TokenMonitorApp(viewModel: DashboardViewModel) {
                     onOpenReleasePage = { runCatching { uriHandler.openUri(androidReleasesUrl) } },
                     discovery = discovery,
                     onFindHomeHub = { withLocalNetworkAccess(true, viewModel::findHomeHub) },
-                    onRepairHomeAddress = { address -> gatePairing(address, "") { viewModel.repairHomeAddress(address) } },
+                    onRepairHomeAddress = { address -> withLocalNetworkAccess(true) { viewModel.repairHomeAddress(address) } },
                     onAllowLocalNetwork = { withLocalNetworkAccess(true, viewModel::onResume) },
-                    onTrustHomeNetwork = {
-                        withLocalNetworkAccess(true) {
-                            val network = HubNetworkTrust.read(context).lanCandidate
-                            if (network == null) viewModel.homeNetworkUnavailable()
-                            else lanConfirmation = HomeNetworkConfirmation(network, withoutTrust = null) {}
-                        }
-                    },
                     onDisablePublicHttps = viewModel::disablePublicHttps,
                     profileActions = HubProfileActions(
                         add = { url, fallback, secret, local, internet, name ->
-                            gatePairing(url, fallback) {
+                            withLocalNetworkAccess(HubAddressValidator.isLocalAddress(url) || HubAddressValidator.isLocalAddress(fallback)) {
                                 viewModel.saveConnection(url, fallback, secret, local, internet, addedName = name)
                             }
                         },
@@ -245,12 +192,6 @@ internal fun TokenMonitorApp(viewModel: DashboardViewModel) {
     }
     }
 }
-
-private data class HomeNetworkConfirmation(
-    val network: android.net.Network,
-    val withoutTrust: Int?,
-    val continuePairing: () -> Unit,
-)
 
 @Composable
 internal fun DashboardScaffold(
@@ -272,7 +213,6 @@ internal fun DashboardScaffold(
     onAllowLocalNetwork: () -> Unit = {},
     onDisablePublicHttps: () -> Unit = {},
     profileActions: HubProfileActions? = null,
-    onTrustHomeNetwork: () -> Unit = {},
 ) {
     var periodName by rememberSaveable { mutableStateOf(displayOptions.defaultPeriod) }
     // The default steers the period only when the setting changes; a rotation or theme switch must keep the period picked in the header.
@@ -376,7 +316,6 @@ internal fun DashboardScaffold(
                 onFindHomeHub = onFindHomeHub,
                 onRepairHomeAddress = onRepairHomeAddress,
                 onAllowLocalNetwork = onAllowLocalNetwork,
-                onTrustHomeNetwork = onTrustHomeNetwork,
             )
         } else {
             // A period switch replaces every reading at once, so rolling totals sweep instead of ticking.
