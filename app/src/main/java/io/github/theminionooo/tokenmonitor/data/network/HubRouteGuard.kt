@@ -4,6 +4,7 @@ import io.github.theminionooo.tokenmonitor.R
 import io.github.theminionooo.tokenmonitor.ui.appText
 import android.content.Context
 import android.net.ConnectivityManager
+import android.net.Network
 import android.net.NetworkCapabilities
 import java.net.Inet4Address
 import java.net.Inet6Address
@@ -16,24 +17,11 @@ import java.net.URI
  */
 internal data class PhoneNetworks(val lan: Boolean, val tailscaleVpn: Boolean) {
     companion object {
-        private val unknown = PhoneNetworks(lan = false, tailscaleVpn = false)
 
         internal fun from(facts: List<PhoneNetworkFacts>?): PhoneNetworks = PhoneNetworks(
             lan = facts.orEmpty().any { it.lan && !it.vpn },
             tailscaleVpn = facts.orEmpty().any { it.vpn && it.addresses.any(HubRouteGuard::isTailscale) },
         )
-
-        fun read(context: Context): PhoneNetworks {
-            val manager = context.getSystemService(ConnectivityManager::class.java) ?: return unknown
-            return from(runCatching {
-                @Suppress("DEPRECATION") manager.allNetworks.mapNotNull { network ->
-                    manager.getNetworkCapabilities(network)?.let { caps ->
-                        PhoneNetworkFacts(caps.isLan(), caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN),
-                            manager.getLinkProperties(network)?.linkAddresses.orEmpty().map { it.address })
-                    }
-                }
-            }.getOrNull())
-        }
 
         /** Private IPv4 addresses the phone holds on Wi-Fi or Ethernet, for Find. Mobile data and VPN tunnels are never searched. */
         fun lanAddresses(context: Context): List<String> {
@@ -48,17 +36,87 @@ internal data class PhoneNetworks(val lan: Boolean, val tailscaleVpn: Boolean) {
             }.getOrDefault(emptyList())
         }
 
-        private fun NetworkCapabilities.isLan() =
-            hasTransport(NetworkCapabilities.TRANSPORT_WIFI) || hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)
     }
 }
 
 internal data class PhoneNetworkFacts(val lan: Boolean, val vpn: Boolean, val addresses: List<InetAddress>)
 
+private fun NetworkCapabilities.isLan() =
+    hasTransport(NetworkCapabilities.TRANSPORT_WIFI) || hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)
+
+/** LAN consent applies only to the Android network the user confirmed during this process. */
+internal object HubNetworkTrust {
+    @Volatile private var approvedLan: Network? = null
+    private var observingLoss = false
+
+    @Synchronized
+    fun forgetApproval() { approvedLan = null }
+
+    @Synchronized
+    fun approveCurrentLan(context: Context, expected: Network): Boolean {
+        val candidate = read(context).lanCandidate ?: return false
+        if (candidate != expected) return false
+        if (!observingLoss) {
+            val manager = context.getSystemService(ConnectivityManager::class.java) ?: return false
+            val request = android.net.NetworkRequest.Builder()
+                .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
+                .addTransportType(NetworkCapabilities.TRANSPORT_ETHERNET)
+                .addCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
+                .build()
+            val callback = object : ConnectivityManager.NetworkCallback() {
+                override fun onLost(network: Network) {
+                    synchronized(HubNetworkTrust) {
+                        if (approvedLan == network) approvedLan = null
+                    }
+                }
+            }
+            if (runCatching { manager.registerNetworkCallback(request, callback) }.isFailure) return false
+            observingLoss = true
+        }
+        approvedLan = candidate
+        return true
+    }
+
+    fun read(context: Context): HubRouteNetworks {
+        val manager = context.getSystemService(ConnectivityManager::class.java) ?: return HubRouteNetworks()
+        return runCatching {
+            @Suppress("DEPRECATION")
+            val networks = manager.allNetworks.mapNotNull { network ->
+                manager.getNetworkCapabilities(network)?.let { network to it }
+            }
+            val lan = networks.filter { (_, caps) -> caps.isLan() && !caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN) }
+                .map { it.first }
+            val candidate = manager.activeNetwork?.takeIf { it in lan } ?: lan.singleOrNull()
+            val vpn = networks.firstOrNull { (network, caps) ->
+                caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN) &&
+                    manager.getLinkProperties(network)?.linkAddresses.orEmpty().any { HubRouteGuard.isTailscale(it.address) }
+            }?.first
+            HubRouteNetworks(candidate, approvedLan?.takeIf { it in lan }, vpn)
+        }.getOrDefault(HubRouteNetworks())
+    }
+}
+
+internal data class HubRouteNetworks(
+    val lanCandidate: Network? = null,
+    val trustedLan: Network? = null,
+    val tailscale: Network? = null,
+) {
+    val phoneNetworks get() = PhoneNetworks(lan = trustedLan != null, tailscaleVpn = tailscale != null)
+
+    fun forPrivateRoute(url: String): Network? =
+        if (HubAddressValidator.isTailscaleRoute(url)) tailscale else trustedLan ?: tailscale
+
+    fun permitsVerifiedRoute(url: String, verified: Network): Boolean =
+        verified == tailscale || (!HubAddressValidator.isTailscaleRoute(url) && verified == trustedLan)
+
+    fun needsLanTrust(url: String): Boolean =
+        lanCandidate != null && trustedLan == null && HubAddressValidator.isLocalAddress(url)
+}
+
 /**
  * Keeps the Hub secret on the network a saved route belongs to. A Tailscale address is tried only while a
  * Tailscale VPN holds a Tailscale address; an unrelated VPN cannot authorize carrier-grade NAT routes.
- * A home address is tried on physical Wi-Fi/Ethernet or through Tailscale, including a subnet router.
+ * A home address is tried on an approved physical network or through Tailscale, including a subnet router.
  * Names are resolved first so a hostile DNS answer cannot point a private name at a public host.
  */
 internal object HubRouteGuard {
@@ -68,6 +126,11 @@ internal object HubRouteGuard {
         HubAddressValidator.isTailscaleRoute(url) -> networks.tailscaleVpn
         HubAddressValidator.isLocalAddress(url) -> networks.lan || networks.tailscaleVpn
         else -> true
+    }
+
+    fun needsPairingLanConfirmation(primary: String, fallback: String, networks: PhoneNetworks, lanAvailable: Boolean): Boolean {
+        if (!lanAvailable || networks.lan) return false
+        return HubAddressValidator.isLocalAddress(primary) || HubAddressValidator.isLocalAddress(fallback)
     }
 
     /** Why none of [routes] can be tried on [networks]. */

@@ -626,7 +626,14 @@
     <string name="hub_profiles_reset_confirm">આ ફોનમાંથી સાચવેલી બધી જોડીઓ અને વપરાશના આંકડા દૂર થશે. તમે Hub સિક્રેટ વડે ફરીથી જોડી શકો છો.</string>
     <string name="hub_profiles_reset_failed">સાચવેલા Hub રીસેટ થઈ શક્યા નહીં. ફરી પ્રયાસ કરો.</string>
     <string name="quota_alert_title">ક્વોટા સૂચનાઓ</string>
-    <string name="quota_alert_description">ઍપ અથવા વિજેટ અપડેટ થાય ત્યારે સક્રિય Hubના તાજા ડેટા પરથી સૂચનાઓ મળે છે.</string>
+    <string name="home_network_trust_action">આ ઘરના નેટવર્ક પર વિશ્વાસ કરો</string>
+    <string name="home_network_use_tailscale">Tailscale વાપરો</string>
+    <string name="home_network_continue_without_trust">આ નેટવર્ક પર વિશ્વાસ કર્યા વગર આગળ વધો</string>
+    <string name="home_network_trust_unavailable">તમારા ઘરના નેટવર્ક સાથે જોડાઈને ફરી પ્રયત્ન કરો.</string>
+    <string name="home_network_trust_description">આ Wi-Fi કે ઇથરનેટ કનેક્શન પર વિશ્વાસ હોય તો જ તેનો ઉપયોગ કરો. કનેક્શન તૂટે અથવા Android ઍપને ફરી શરૂ કરે ત્યારે ફરી પુષ્ટિ કરો.</string>
+    <string name="home_network_trust_required">સાચવેલું LAN સરનામું વાપરવા માટે સેટિંગ્સમાં આ ઘરના નેટવર્કની પુષ્ટિ કરો.</string>
+    <string name="quota_alert_blocked">Android સેટિંગ્સમાં અવરોધિત</string>
+    <string name="quota_alert_description">ઍપ કે વિજેટ અપડેટ થતું હોય ત્યારે ચેતવણીઓ તાજા આંકડા વાપરે છે, જેમાં ડૅશબોર્ડમાં છુપાવેલા પ્રદાતાઓ પણ સામેલ છે.</string>
     <string name="quota_alert_low">ક્વોટા ઓછો છે</string>
     <string name="quota_alert_low_description">વપરાશ %1$d%% સુધી પહોંચે ત્યારે સૂચના મેળવો.</string>
     <string name="quota_alert_reset">ક્વોટા રીસેટ</string>

@@ -59,6 +59,7 @@ class WidgetDeckDataTest {
             Locale.US,
         )
         assertEquals("LIVE", live.status)
+        assertEquals("15:35", live.liveReadingTime)
         assertTrue(live.liveEnabled)
 
         val stale = prepareWidgetDeck(snapshot, WidgetSession(), capturedAt + 600_000, ZoneOffset.UTC, Locale.US)
@@ -78,6 +79,7 @@ class WidgetDeckDataTest {
         val expires = WidgetSession(snapshot = snapshot, note = "Live session ended")
         val data = prepareWidgetDeck(snapshot, expires, capturedAt + 1_000, ZoneOffset.UTC, Locale.US)
         assertEquals("SAVED", data.status)
+        assertEquals(null, data.liveReadingTime)
         assertTrue(data.statusDescription.contains("Live session ended"))
         assertFalse(data.liveEnabled)
     }

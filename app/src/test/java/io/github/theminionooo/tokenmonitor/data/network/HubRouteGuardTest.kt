@@ -15,6 +15,17 @@ class HubRouteGuardTest {
     private fun ip(vararg bytes: Int) = InetAddress.getByAddress(bytes.map { it.toByte() }.toByteArray())
 
     @Test
+    fun `first pairing can confirm a home fallback with Tailscale disconnected`() {
+        val untrusted = PhoneNetworks(lan = false, tailscaleVpn = false)
+        assertTrue(HubRouteGuard.needsPairingLanConfirmation(tailscale, home, untrusted, lanAvailable = true))
+        assertTrue(HubRouteGuard.needsPairingLanConfirmation(home, "", untrusted, lanAvailable = true))
+        assertFalse(HubRouteGuard.needsPairingLanConfirmation(tailscale, home, untrusted, lanAvailable = false))
+        assertTrue(HubRouteGuard.needsPairingLanConfirmation(tailscale, home, untrusted.copy(tailscaleVpn = true), lanAvailable = true))
+        assertTrue(HubRouteGuard.needsPairingLanConfirmation("https://hub.example.com", home, untrusted, lanAvailable = true))
+        assertFalse(HubRouteGuard.needsPairingLanConfirmation(tailscale, home, untrusted.copy(lan = true), lanAvailable = true))
+    }
+
+    @Test
     fun `tailscale routes need a VPN and home routes need Wi-Fi, Ethernet or a VPN`() {
         val mobileOnly = PhoneNetworks(lan = false, tailscaleVpn = false)
         val homeWifi = PhoneNetworks(lan = true, tailscaleVpn = false)

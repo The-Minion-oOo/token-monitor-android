@@ -64,6 +64,7 @@ internal data class WidgetDeckData(
     val activeDays: Int,
     val messagesToday: Long,
     val currency: io.github.theminionooo.tokenmonitor.data.storage.UsageCurrency = io.github.theminionooo.tokenmonitor.data.storage.UsageCurrency(),
+    val liveReadingTime: String? = null,
 ) {
     val hasData: Boolean get() = snapshot != null
 }
@@ -94,6 +95,9 @@ internal fun prepareWidgetDeck(
     val clock = widgetTimestampFormat(locale, zoneId, use24Hour)
     val compactClock = widgetTimestampFormat(locale, zoneId, use24Hour, dateSkeleton = "Md")
     val saved = snapshot?.capturedAt?.takeIf { it > 0 }?.let { clock.format(Instant.ofEpochMilli(it)) }
+    val liveReadingTime = snapshot?.capturedAt?.takeIf { it > 0 && status == "LIVE" }?.let {
+        widgetTimestampFormat(locale, zoneId, use24Hour, dateSkeleton = null).format(Instant.ofEpochMilli(it))
+    }
     val statusDescription = buildString {
         append(io.github.theminionooo.tokenmonitor.ui.displayLabel(status).lowercase(locale).replaceFirstChar { it.titlecase(locale) })
         saved?.let { append(appText(R.string.ui_snapshot_saved_at_1_s_bb686, ". Snapshot saved at %1\$s", it)) }
@@ -143,6 +147,7 @@ internal fun prepareWidgetDeck(
         snapshot = snapshot,
         liveEnabled = liveEnabled,
         status = status,
+        liveReadingTime = liveReadingTime,
         statusDescription = statusDescription,
         emptyMessage = emptyMessage,
         date = date,

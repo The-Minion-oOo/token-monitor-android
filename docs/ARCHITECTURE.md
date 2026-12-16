@@ -120,7 +120,9 @@ requires preview followed by an explicit copy/share action.
 `MainActivity` forwards resume and pause to `DashboardViewModel`, which tells
 `HubRepository` whether that dashboard is visible, using a token unique to each
 ViewModel. Pausing or clearing an older screen releases only its own token, so it
-cannot stop a replacement screen's stream. Settings does not count as a
+cannot stop a replacement screen's stream. After an Activity pauses, the
+ViewModel holds its existing dashboard ownership for up to 750 ms so a
+configuration change can resume the same connection. Settings does not count as a
 dashboard. Opening it releases that screen's ownership; an explicit widget session
 can keep the same shared repository active on its lighter polling mode.
 
@@ -219,8 +221,13 @@ Single-route, mobile-only, HTTPS, pairing and widget reads retain their budgets.
 Later snapshots/reconnects in the same foreground run use the normal budget,
 independently of whether the backoff attempt counter was reset by a healthy stream.
 `HubRouteGuard` admits Tailscale routes only when a VPN's link addresses include
-`100.64.0.0/10` or `fd7a:115c:a1e0::/48`. Home routes require physical Wi-Fi or
-Ethernet, or that Tailscale VPN. Missing network information fails closed.
+`100.64.0.0/10` or `fd7a:115c:a1e0::/48`. Home routes require explicit
+confirmation of the current Android Wi-Fi or Ethernet connection, or that
+Tailscale VPN. Direct home-network confirmation is process-local and
+disconnecting revokes it. Private requests resolve and open on their selected
+Android network. Authenticated requests use the network that passed the health
+check. Changing networks requires a new health check. Missing network
+information fails closed.
 Private names must resolve inside their range; failed/empty resolution and
 public IPv6 answers are rejected. HTTP Hub reads and discovery probes bypass
 the system proxy; HTTPS retains normal system proxy support.
@@ -314,7 +321,9 @@ requires a crossing of 85 percent, and a reset requires a newer provider
 measurement with lower usage and a new reset time. App-private preferences keep
 each Hub's baseline across process restarts, using hashed window keys, dates
 and percentages. Android notification permission and the app's notification
-setting both apply. Alert text contains the alert type only.
+settings and quota notification channel all apply. Settings shows when Android
+blocks delivery while keeping the saved alert choices. Hiding a provider on the
+dashboard is a display preference. Alert text contains the alert type only.
 
 `DashboardViewModel` owns the current destination, the return destination for
 Settings, the connection form state, the display preferences, provider status

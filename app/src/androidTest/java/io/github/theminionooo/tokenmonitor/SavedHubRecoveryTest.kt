@@ -6,6 +6,7 @@ import android.content.SharedPreferences
 import android.os.Build
 import android.util.Base64
 import androidx.test.platform.app.InstrumentationRegistry
+import io.github.theminionooo.tokenmonitor.data.network.HubNetworkTrust
 import io.github.theminionooo.tokenmonitor.data.HubRepository
 import io.github.theminionooo.tokenmonitor.data.storage.SecureConnectionStore
 import io.github.theminionooo.tokenmonitor.data.storage.WidgetRefreshInterval
@@ -52,9 +53,7 @@ class SavedHubRecoveryTest {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val target = instrumentation.targetContext
         check(target.packageName.endsWith(".preview"))
-        if (Build.VERSION.SDK_INT >= 37) {
-            instrumentation.uiAutomation.grantRuntimePermission(target.packageName, "android.permission.ACCESS_LOCAL_NETWORK")
-        }
+        grantFixtureNetworkAccess()
         val testId = "saved-hub-recovery-${UUID.randomUUID()}"
         val directory = File(target.cacheDir, testId).apply { mkdirs() }
         val preferencesDirectory = directory.resolve("shared_prefs").apply { mkdirs() }
@@ -113,6 +112,7 @@ class SavedHubRecoveryTest {
                     assertTrue(preferences.all.isEmpty())
                     assertTrue(store.profiles().entries.isEmpty())
                     assertFalse(keys.containsAlias(testId))
+                    assertTrue(opened.trustCurrentHomeNetwork(requireNotNull(HubNetworkTrust.read(target).lanCandidate)))
                     assertNull(opened.validateAndSave(hub.url, "", secret, allowLocalNetwork = true))
                     assertEquals(hub.url, store.read()?.baseUrl)
                     assertEquals(1234L, opened.state.value.snapshot?.today?.totalTokens)

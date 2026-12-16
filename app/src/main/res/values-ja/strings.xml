@@ -626,7 +626,14 @@
     <string name="hub_profiles_reset_confirm">この端末に保存されたすべてのペアリングと使用量データが削除されます。Hub のシークレットを使ってもう一度ペアリングできます。</string>
     <string name="hub_profiles_reset_failed">保存済みの Hub をリセットできませんでした。もう一度お試しください。</string>
     <string name="quota_alert_title">クォータ通知</string>
-    <string name="quota_alert_description">アプリやウィジェットの更新中に、使用中の Hub の最新データを使って通知します。</string>
+    <string name="home_network_trust_action">この自宅ネットワークを信頼</string>
+    <string name="home_network_use_tailscale">Tailscale を使う</string>
+    <string name="home_network_continue_without_trust">このネットワークを信頼せずに続行</string>
+    <string name="home_network_trust_unavailable">自宅のネットワークに接続してから、もう一度お試しください。</string>
+    <string name="home_network_trust_description">信頼できる Wi-Fi またはイーサネット接続でのみ使用してください。接続が切れた後や Android がアプリを再起動した後は、再度確認してください。</string>
+    <string name="home_network_trust_required">保存済みの LAN アドレスを使うには、設定でこの自宅ネットワークを確認してください。</string>
+    <string name="quota_alert_blocked">Android の設定でブロック中</string>
+    <string name="quota_alert_description">アプリやウィジェットの更新時に取得した最新データがアラートに使われます。ダッシュボードで非表示のプロバイダーも対象です。</string>
     <string name="quota_alert_low">クォータ残りわずか</string>
     <string name="quota_alert_low_description">使用量が上限の %1$d%% に達したときに通知します。</string>
     <string name="quota_alert_reset">クォータのリセット</string>

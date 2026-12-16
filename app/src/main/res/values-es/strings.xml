@@ -626,7 +626,14 @@
     <string name="hub_profiles_reset_confirm">Se eliminarán todos los emparejamientos y datos de uso guardados en este teléfono. Puedes volver a emparejar con el secreto del Hub.</string>
     <string name="hub_profiles_reset_failed">No se pudieron restablecer los Hubs guardados. Inténtalo de nuevo.</string>
     <string name="quota_alert_title">Alertas de cuota</string>
-    <string name="quota_alert_description">Las alertas usan datos recientes del Hub activo mientras se actualiza la aplicación o el widget.</string>
+    <string name="home_network_trust_action">Confiar en esta red doméstica</string>
+    <string name="home_network_use_tailscale">Usar Tailscale</string>
+    <string name="home_network_continue_without_trust">Continuar sin confiar en esta red</string>
+    <string name="home_network_trust_unavailable">Conéctate a tu red doméstica y vuelve a intentarlo.</string>
+    <string name="home_network_trust_description">Usa esta conexión Wi-Fi o Ethernet solo si confías en ella. Confírmala de nuevo si se desconecta o Android reinicia la aplicación.</string>
+    <string name="home_network_trust_required">Confirma esta red doméstica en Ajustes para usar la dirección local guardada.</string>
+    <string name="quota_alert_blocked">Bloqueadas en los ajustes de Android</string>
+    <string name="quota_alert_description">Las alertas usan datos recientes mientras se actualiza la aplicación o el widget, incluidos los de proveedores ocultos en el panel.</string>
     <string name="quota_alert_low">Cuota casi agotada</string>
     <string name="quota_alert_low_description">Avisa cuando el consumo alcanza el %1$d%% de una cuota.</string>
     <string name="quota_alert_reset">Renovación de cuota</string>

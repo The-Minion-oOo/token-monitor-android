@@ -131,6 +131,7 @@ internal fun ConnectionScreen(
     onAllowLocalNetwork: () -> Unit = {},
     onDisablePublicHttps: () -> Unit = {},
     profileActions: HubProfileActions? = null,
+    onTrustHomeNetwork: () -> Unit = {},
 ) {
     if (state.savedHubsUnreadable && profileActions != null) {
         Column(
@@ -190,6 +191,16 @@ internal fun ConnectionScreen(
                 permissionContext.startActivity(android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                     android.net.Uri.parse("package:${permissionContext.packageName}")))
             }) { Text(appText(R.string.ui_open_android_permissions_49652, "Open Android permissions")) }
+        }
+        val hasHomeAddress = listOfNotNull(state.connectionUrl, state.fallbackUrl).any(HubAddressValidator::isLocalAddress)
+        if (hasHomeAddress && !addingProfile && !state.localNetworkPermissionRequired) {
+            if (state.homeNetworkTrustRequired) {
+                Text(appText(R.string.home_network_trust_required, "Confirm this home network in Settings to use the saved LAN address."),
+                    color = Muted, style = MaterialTheme.typography.bodySmall)
+            }
+            OutlinedButton(onClick = onTrustHomeNetwork, enabled = !form.saving, modifier = Modifier.fillMaxWidth()) {
+                Text(appText(R.string.home_network_trust_action, "Trust this home network"))
+            }
         }
         ConnectionFields(
             hubUrl = hubUrl,

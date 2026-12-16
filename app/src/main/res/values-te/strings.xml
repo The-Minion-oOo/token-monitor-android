@@ -626,7 +626,14 @@
     <string name="hub_profiles_reset_confirm">ఈ ఫోన్‌లో సేవ్ చేసిన అన్ని జతలు, వినియోగ డేటా తొలగిపోతాయి. Hub సీక్రెట్‌తో మళ్లీ జత చేయవచ్చు.</string>
     <string name="hub_profiles_reset_failed">సేవ్ చేసిన Hubలను రీసెట్ చేయలేకపోయాము. మళ్లీ ప్రయత్నించండి.</string>
     <string name="quota_alert_title">కోటా హెచ్చరికలు</string>
-    <string name="quota_alert_description">యాప్ లేదా విడ్జెట్ అప్‌డేట్ అవుతున్నప్పుడు యాక్టివ్ Hub తాజా డేటాతో హెచ్చరికలు వస్తాయి.</string>
+    <string name="home_network_trust_action">ఈ ఇంటి నెట్‌వర్క్‌ను విశ్వసించండి</string>
+    <string name="home_network_use_tailscale">Tailscale వాడండి</string>
+    <string name="home_network_continue_without_trust">ఈ నెట్‌వర్క్‌ను విశ్వసించకుండా కొనసాగించండి</string>
+    <string name="home_network_trust_unavailable">మీ ఇంటి నెట్‌వర్క్‌కు కనెక్ట్ చేసి మళ్లీ ప్రయత్నించండి.</string>
+    <string name="home_network_trust_description">ఈ Wi-Fi లేదా ఈథర్నెట్ కనెక్షన్‌పై నమ్మకం ఉంటేనే ఉపయోగించండి. కనెక్షన్ తెగిపోయినా లేదా Android యాప్‌ను మళ్లీ ప్రారంభించినా తిరిగి నిర్ధారించండి.</string>
+    <string name="home_network_trust_required">సేవ్ చేసిన LAN చిరునామాను వాడటానికి సెట్టింగ్‌లలో ఈ ఇంటి నెట్‌వర్క్‌ను నిర్ధారించండి.</string>
+    <string name="quota_alert_blocked">Android సెట్టింగ్‌లలో బ్లాక్ చేయబడింది</string>
+    <string name="quota_alert_description">యాప్ లేదా విడ్జెట్ అప్‌డేట్ అవుతున్నప్పుడు వచ్చే తాజా డేటాను అలర్ట్‌లు ఉపయోగిస్తాయి. డ్యాష్‌బోర్డ్‌లో దాచిన ప్రొవైడర్లు కూడా ఇందులో ఉంటారు.</string>
     <string name="quota_alert_low">కోటా తక్కువగా ఉంది</string>
     <string name="quota_alert_low_description">వినియోగం %1$d%% చేరినప్పుడు హెచ్చరికను పొందండి.</string>
     <string name="quota_alert_reset">కోటా రీసెట్</string>

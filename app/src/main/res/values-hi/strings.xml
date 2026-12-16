@@ -626,7 +626,14 @@
     <string name="hub_profiles_reset_confirm">इस फ़ोन से सभी सहेजी गई पेयरिंग और उपयोग के आँकड़े हट जाएँगे। आप Hub सीक्रेट से फिर पेयर कर सकते हैं।</string>
     <string name="hub_profiles_reset_failed">सहेजे गए Hub रीसेट नहीं हो सके। फिर से कोशिश करें।</string>
     <string name="quota_alert_title">कोटा अलर्ट</string>
-    <string name="quota_alert_description">ऐप या विजेट अपडेट होने के दौरान सक्रिय Hub के नए डेटा से अलर्ट भेजे जाते हैं।</string>
+    <string name="home_network_trust_action">इस घरेलू नेटवर्क पर भरोसा करें</string>
+    <string name="home_network_use_tailscale">Tailscale का उपयोग करें</string>
+    <string name="home_network_continue_without_trust">इस नेटवर्क पर भरोसा किए बिना जारी रखें</string>
+    <string name="home_network_trust_unavailable">अपने घरेलू नेटवर्क से कनेक्ट करें और फिर कोशिश करें।</string>
+    <string name="home_network_trust_description">इस Wi-Fi या ईथरनेट कनेक्शन का उपयोग तभी करें जब आपको इस पर भरोसा हो। कनेक्शन टूटने या Android के ऐप को फिर से शुरू करने पर दोबारा पुष्टि करें।</string>
+    <string name="home_network_trust_required">सहेजे गए LAN पते के लिए सेटिंग में इस घरेलू नेटवर्क की पुष्टि करें।</string>
+    <string name="quota_alert_blocked">Android सेटिंग में अवरुद्ध</string>
+    <string name="quota_alert_description">ऐप या विजेट के अपडेट होने के दौरान अलर्ट ताज़ा आँकड़ों का उपयोग करते हैं, जिनमें डैशबोर्ड से छिपाए गए प्रदाता भी शामिल हैं।</string>
     <string name="quota_alert_low">कोटा कम है</string>
     <string name="quota_alert_low_description">इस्तेमाल %1$d%% तक पहुँचने पर अलर्ट पाएँ।</string>
     <string name="quota_alert_reset">कोटा रीसेट</string>

@@ -2,6 +2,7 @@ package io.github.theminionooo.tokenmonitor
 
 import android.Manifest
 import android.app.Notification
+import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
 import android.content.ContextWrapper
@@ -20,6 +21,32 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class QuotaNotificationsTest {
+    @Test fun blockedQuotaChannelKeepsThePreferenceAndReportsDeliveryUnavailable() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val target = instrumentation.targetContext
+        check(target.packageName.endsWith(".preview"))
+        val channel = "blocked_quota_${UUID.randomUUID()}"
+        val context = object : ContextWrapper(target) {
+            override fun getSharedPreferences(name: String, mode: Int): SharedPreferences =
+                super.getSharedPreferences(channel, mode)
+        }
+        val manager = target.getSystemService(NotificationManager::class.java)
+        val notifications = QuotaNotifications(context, channel)
+        if (Build.VERSION.SDK_INT >= 33 && !notifications.hasPermission()) {
+            instrumentation.uiAutomation.grantRuntimePermission(target.packageName, Manifest.permission.POST_NOTIFICATIONS)
+        }
+        try {
+            assertTrue(notifications.canDeliver())
+            manager.createNotificationChannel(NotificationChannel(channel, "Blocked quota fixture", NotificationManager.IMPORTANCE_NONE))
+            notifications.setEnabled(QuotaAlert.Low, true)
+            assertTrue(notifications.isEnabled(QuotaAlert.Low))
+            assertFalse(notifications.canDeliver())
+        } finally {
+            manager.deleteNotificationChannel(channel)
+            target.deleteSharedPreferences(channel)
+        }
+    }
+
     @Test fun androidReceivesAnOptInQuotaAlertAndClearsItOnHubSwitch() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val target = instrumentation.targetContext

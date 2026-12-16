@@ -626,7 +626,14 @@
     <string name="hub_profiles_reset_confirm">이 휴대전화에 저장된 모든 페어링과 사용량 데이터가 삭제됩니다. Hub 비밀 키로 다시 페어링할 수 있습니다.</string>
     <string name="hub_profiles_reset_failed">저장된 Hub를 초기화할 수 없습니다. 다시 시도하세요.</string>
     <string name="quota_alert_title">한도 알림</string>
-    <string name="quota_alert_description">앱이나 위젯이 업데이트될 때 현재 Hub의 최신 정보로 알림을 보냅니다.</string>
+    <string name="home_network_trust_action">이 홈 네트워크 신뢰</string>
+    <string name="home_network_use_tailscale">Tailscale 사용</string>
+    <string name="home_network_continue_without_trust">이 네트워크를 신뢰하지 않고 계속</string>
+    <string name="home_network_trust_unavailable">홈 네트워크에 연결한 후 다시 시도하세요.</string>
+    <string name="home_network_trust_description">신뢰할 수 있는 Wi-Fi 또는 이더넷 연결에서만 사용하세요. 연결이 끊기거나 Android가 앱을 다시 시작하면 다시 확인하세요.</string>
+    <string name="home_network_trust_required">저장된 LAN 주소를 사용하려면 설정에서 이 홈 네트워크를 확인하세요.</string>
+    <string name="quota_alert_blocked">Android 설정에서 차단됨</string>
+    <string name="quota_alert_description">알림은 앱이나 위젯이 업데이트하는 동안 받은 최신 데이터를 사용하며, 대시보드에서 숨긴 제공업체도 포함합니다.</string>
     <string name="quota_alert_low">한도 임박</string>
     <string name="quota_alert_low_description">사용량이 한도의 %1$d%%에 도달하면 알림을 보냅니다.</string>
     <string name="quota_alert_reset">한도 재설정</string>

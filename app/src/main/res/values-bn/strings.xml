@@ -626,7 +626,14 @@
     <string name="hub_profiles_reset_confirm">এতে এই ফোন থেকে সব সংরক্ষিত পেয়ারিং ও ব্যবহার-তথ্য মুছে যাবে। Hub সিক্রেট দিয়ে আবার পেয়ার করতে পারবেন।</string>
     <string name="hub_profiles_reset_failed">সংরক্ষিত Hub রিসেট করা যায়নি। আবার চেষ্টা করুন।</string>
     <string name="quota_alert_title">কোটা সতর্কতা</string>
-    <string name="quota_alert_description">অ্যাপ বা উইজেট আপডেট হওয়ার সময় সক্রিয় Hub-এর নতুন তথ্য থেকে সতর্কতা আসে।</string>
+    <string name="home_network_trust_action">এই বাড়ির নেটওয়ার্ককে বিশ্বাস করুন</string>
+    <string name="home_network_use_tailscale">Tailscale ব্যবহার করুন</string>
+    <string name="home_network_continue_without_trust">এই নেটওয়ার্ককে বিশ্বাস না করে চালিয়ে যান</string>
+    <string name="home_network_trust_unavailable">আপনার বাড়ির নেটওয়ার্কে সংযোগ করে আবার চেষ্টা করুন।</string>
+    <string name="home_network_trust_description">এই Wi-Fi বা ইথারনেট সংযোগটি বিশ্বস্ত হলেই ব্যবহার করুন। সংযোগ বিচ্ছিন্ন হলে বা Android অ্যাপটি আবার চালু করলে পুনরায় নিশ্চিত করুন।</string>
+    <string name="home_network_trust_required">সংরক্ষিত LAN ঠিকানা ব্যবহার করতে সেটিংসে এই বাড়ির নেটওয়ার্কটি নিশ্চিত করুন।</string>
+    <string name="quota_alert_blocked">Android সেটিংসে বন্ধ</string>
+    <string name="quota_alert_description">অ্যাপ বা উইজেট আপডেট হওয়ার সময় সতর্কতাগুলি সাম্প্রতিক তথ্য ব্যবহার করে, যার মধ্যে ড্যাশবোর্ডে লুকানো প্রদানকারীরাও রয়েছে।</string>
     <string name="quota_alert_low">কোটা প্রায় শেষ</string>
     <string name="quota_alert_low_description">ব্যবহার %1$d%%-এ পৌঁছালে সতর্কতা পান।</string>
     <string name="quota_alert_reset">কোটা রিসেট</string>

@@ -149,6 +149,18 @@ class UsageWidgetProvider : AppWidgetProvider() {
     override fun onDisabled(context: Context) = WidgetUpdateCoordinator.stopLiveIfUnused(context)
     override fun onDeleted(context: Context, ids: IntArray) { synchronized(frames) { ids.forEach { frames.remove(it) } } }
 
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action != WidgetLiveExpiry.ACTION) {
+            super.onReceive(context, intent)
+            return
+        }
+        val pending = goAsync()
+        val app = context.applicationContext
+        thread(name = "widget-live-expiry") {
+            try { WidgetUpdateCoordinator.refresh(app) } finally { pending?.finish() }
+        }
+    }
+
     private fun updateAsync(context: Context) {
         // Null when the provider is called directly rather than from a delivered broadcast.
         val result: PendingResult? = goAsync()
@@ -237,7 +249,7 @@ class UsageWidgetProvider : AppWidgetProvider() {
         ): RemoteViews {
             val currency = io.github.theminionooo.tokenmonitor.data.storage.usageCurrency(displayOptions)
             val palette = Palette.from(theme)
-            val enabled = session.enabled && session.expiresAt > System.currentTimeMillis()
+            val enabled = session.enabled && session.expiresAt > now
             if (snapshot == null) return empty(context, layout, session, palette, enabled)
             val density = context.resources.displayMetrics.density
             val contentWidth = ((size.width - 2 * layout.padding) * density).roundToInt().coerceAtLeast(1)
@@ -265,7 +277,9 @@ class UsageWidgetProvider : AppWidgetProvider() {
             val date = snapshotDate(snapshot)
             val shortDate = date?.format(DateTimeFormatter.ofPattern("MMM d", AppLanguage.locale()))?.uppercase(AppLanguage.locale()) ?: appText(R.string.widget_today, "TODAY")
             val longDate = date?.format(DateTimeFormatter.ofPattern("EEE, MMM d", AppLanguage.locale()))?.uppercase(AppLanguage.locale()) ?: appText(R.string.widget_today, "TODAY")
-            if (narrow) views.setTextViewText(R.id.widget_date, shortDate)
+            val liveReading = enabled && session.connected
+            if (narrow) views.setTextViewText(R.id.widget_date,
+                if (liveReading && layout == WidgetLayout.Compact && heightDp < 150) savedAt else shortDate)
             val history = usageHistory(snapshot)
             val today = history.firstOrNull { it.label.take(10) == date?.toString() }
             val cost = formatUsageCost(snapshot.today.costUsd, snapshot.today.unpricedTokens, compact = true, currency = currency)
@@ -274,6 +288,7 @@ class UsageWidgetProvider : AppWidgetProvider() {
             views.setTextViewText(R.id.widget_cost, when {
                 narrow -> if (today != null && today.messages > 0) appText(R.string.ui_1_s_2_s_msgs_db9eb, "%1\$s · %2\$s msgs", cost, formatCompactTokens(today.messages)) else appText(R.string.ui_1_s_est_cost_50933, "%1\$s est. cost", cost)
                 layout == WidgetLayout.Wide -> "$cost · $longDate · $savedAt"
+                liveReading -> "${appText(R.string.ui_1_s_est_cost_50933, "%1\$s est. cost", cost)} · $shortDate · $savedAt"
                 else -> appText(R.string.ui_1_s_estimated_cost_2_s_5c8d1, "%1\$s estimated cost · %2\$s", cost, longDate)
             })
 
@@ -329,7 +344,9 @@ class UsageWidgetProvider : AppWidgetProvider() {
             if (narrow) {
                 val footer = layout == WidgetLayout.Portrait || heightDp >= 150
                 views.setViewVisibility(R.id.widget_footer, if (footer) View.VISIBLE else View.GONE)
-                views.setTextViewText(R.id.widget_time, if (enabled) appText(R.string.ui_until_1_s_5ec80, "Until %1\$s", clock.format(Instant.ofEpochMilli(session.expiresAt))) else appText(R.string.ui_updated_1_s_62d23, "Updated %1\$s", savedAt))
+                views.setTextViewText(R.id.widget_time, if (enabled && !session.connected) {
+                    appText(R.string.ui_until_1_s_5ec80, "Until %1\$s", clock.format(Instant.ofEpochMilli(session.expiresAt)))
+                } else appText(R.string.ui_updated_1_s_62d23, "Updated %1\$s", savedAt))
             }
 
             // Tool split
