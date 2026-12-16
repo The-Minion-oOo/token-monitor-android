@@ -63,4 +63,15 @@ internal class WidgetRefreshPreferences(
         remove("success_at"); remove("failure_at"); remove("rejected"); remove("received_bytes"); remove("completed")
     }
     fun clear() = preferences.edit(commit = true) { clear() }
+
+    companion object {
+        private val profileFile = Regex("widget_refresh_([a-f0-9]{32})\\.xml(?:\\.bak)?")
+
+        fun clearSavedHubs(context: Context) {
+            val ids = context.dataDir.resolve("shared_prefs").list().orEmpty().mapNotNull { name ->
+                profileFile.matchEntire(name)?.groupValues?.get(1)
+            }.toSet()
+            for (id in ids + LEGACY_HUB_PROFILE) WidgetRefreshPreferences(context, id).clear()
+        }
+    }
 }

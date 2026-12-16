@@ -11,10 +11,12 @@ import io.github.theminionooo.tokenmonitor.domain.HubSnapshot
 import io.github.theminionooo.tokenmonitor.domain.snapshotDate
 import io.github.theminionooo.tokenmonitor.domain.usageHistory
 import io.github.theminionooo.tokenmonitor.ui.buildActivityHeatmap
+import io.github.theminionooo.tokenmonitor.ui.WidgetBoundaryLabel
+import io.github.theminionooo.tokenmonitor.ui.formatWidgetBoundary
+import io.github.theminionooo.tokenmonitor.ui.widgetTimestampFormat
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 internal enum class WidgetDeckPage(val subtitle: Int) {
@@ -37,7 +39,7 @@ internal data class WidgetDeckLimitRow(
     val provider: String,
     val title: String,
     val remainingPercent: Double,
-    val reset: String,
+    val reset: WidgetBoundaryLabel,
 )
 
 /** One provider and its two tightest windows, tightest first; a Limits row. */
@@ -74,6 +76,7 @@ internal fun prepareWidgetDeck(
     locale: Locale = io.github.theminionooo.tokenmonitor.ui.AppLanguage.locale(),
     displayOptions: io.github.theminionooo.tokenmonitor.data.storage.DisplayOptions = io.github.theminionooo.tokenmonitor.data.storage.DisplayOptions(),
     modelNames: ModelNames = ModelNames(),
+    use24Hour: Boolean = true,
 ): WidgetDeckData {
     val liveEnabled = session.enabled && session.expiresAt > now
     val age = snapshot?.capturedAt?.takeIf { it > 0 }?.let { (now - it).coerceAtLeast(0) }
@@ -88,7 +91,8 @@ internal fun prepareWidgetDeck(
         snapshot == null -> "NO DATA"
         else -> "SAVED"
     }
-    val clock = DateTimeFormatter.ofPattern("MMM d HH:mm", locale).withZone(zoneId)
+    val clock = widgetTimestampFormat(locale, zoneId, use24Hour)
+    val compactClock = widgetTimestampFormat(locale, zoneId, use24Hour, dateSkeleton = "Md")
     val saved = snapshot?.capturedAt?.takeIf { it > 0 }?.let { clock.format(Instant.ofEpochMilli(it)) }
     val statusDescription = buildString {
         append(io.github.theminionooo.tokenmonitor.ui.displayLabel(status).lowercase(locale).replaceFirstChar { it.titlecase(locale) })
@@ -125,7 +129,7 @@ internal fun prepareWidgetDeck(
                     provider = io.github.theminionooo.tokenmonitor.ui.limitDisplayProvider(account),
                     title = io.github.theminionooo.tokenmonitor.ui.windowTitle(window, account.windows),
                     remainingPercent = remaining,
-                    reset = io.github.theminionooo.tokenmonitor.ui.formatWidgetBoundary(window.resetsAt, window.boundaryKind, zoneId, locale),
+                    reset = formatWidgetBoundary(window.resetsAt, window.boundaryKind, clock, compactClock),
                 )
             }
         }.sortedBy { it.remainingPercent }

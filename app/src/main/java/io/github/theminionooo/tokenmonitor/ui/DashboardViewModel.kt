@@ -205,7 +205,30 @@ internal class DashboardViewModel(application: Application) : AndroidViewModel(a
         if (_connectionForm.value.saving) return
         _connectionForm.value = ConnectionFormState()
         runCatching(operation).onFailure {
+            if (it is io.github.theminionooo.tokenmonitor.data.storage.UnreadableSavedHubs) repository.retrySavedHubs()
             _connectionForm.value = ConnectionFormState(profileUpdateFailed = true)
+        }
+    }
+
+    fun retrySavedHubs() = changeProfile { repository.retrySavedHubs() }
+
+    fun resetSavedHubs() {
+        if (_connectionForm.value.saving) return
+        viewModelScope.launch {
+            _connectionForm.value = ConnectionFormState(saving = true)
+            try {
+                repository.resetUnreadableSavedHubs()
+                resetConnectionEditor()
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                _connectionForm.value = ConnectionFormState(
+                    result = appText(R.string.hub_profiles_reset_failed, "Saved Hubs couldn't be reset. Try again."),
+                    profileUpdateFailed = true,
+                )
+            } finally {
+                _connectionForm.value = _connectionForm.value.copy(saving = false)
+            }
         }
     }
 

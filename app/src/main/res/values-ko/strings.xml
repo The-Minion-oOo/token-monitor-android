@@ -578,6 +578,9 @@
     <string name="format_now">지금</string>
     <string name="format_expires">만료: %1$s</string>
     <string name="format_widget_changes_at">변경: %1$s</string>
+    <string name="format_widget_reset_compact">리셋 %1$s</string>
+    <string name="format_widget_expiry_compact">만료 %1$s</string>
+    <string name="format_widget_change_compact">변경 %1$s</string>
     <string name="format_changes">%1$s 후 변경</string>
     <string name="format_changes_now">곧 변경</string>
     <string name="format_just_now">방금</string>
@@ -616,6 +619,10 @@
     <string name="hub_profile_remove_confirm">%1$s의 저장된 연결을 삭제할까요?</string>
     <string name="hub_profile_save">저장</string>
     <string name="hub_profile_error">저장된 Hub를 업데이트할 수 없습니다. 다시 시도하세요.</string>
+    <string name="hub_profiles_unreadable">Android에서 저장된 Hub를 읽을 수 없습니다.</string>
+    <string name="hub_profiles_reset">저장된 Hub 초기화</string>
+    <string name="hub_profiles_reset_confirm">이 휴대전화에 저장된 모든 페어링과 사용량 데이터가 삭제됩니다. Hub 비밀 키로 다시 페어링할 수 있습니다.</string>
+    <string name="hub_profiles_reset_failed">저장된 Hub를 초기화할 수 없습니다. 다시 시도하세요.</string>
     <string name="quota_alert_title">한도 알림</string>
     <string name="quota_alert_description">앱이나 위젯이 업데이트될 때 현재 Hub의 최신 정보로 알림을 보냅니다.</string>
     <string name="quota_alert_low">한도 임박</string>

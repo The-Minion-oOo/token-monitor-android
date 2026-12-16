@@ -75,9 +75,13 @@ class InternetPairingStorageTest {
                 assertTrue(prefs.edit().putString("ciphertext", ciphertext).commit())
                 val restored = prefs.all
                 assertThrows(IllegalStateException::class.java) { store.save(first, expectedProfiles = unreadable) }
+                assertEquals(registry, store.resetUnreadableProfiles { fail("A readable registry must be preserved") })
                 assertEquals(restored, prefs.all)
                 assertEquals(registry, store.profiles())
             }
+            assertTrue(prefs.edit().clear().putInt("active_profile_id", 1).commit())
+            assertNull(store.localActiveId())
+            assertNull(store.profilesOrNull())
         } finally {
             store.clear()
         }

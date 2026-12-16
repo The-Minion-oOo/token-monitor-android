@@ -150,6 +150,11 @@ enter its address and secret, and connect. A name is optional.
 - **Edit** renames or removes a Hub. Removing the active Hub takes you back to
   setup.
 
+If Android can't read Saved Hubs, tap **Try again** first. If the message
+persists, tap **Reset saved Hubs** and confirm. This removes your saved pairings
+and cached readings from the phone while keeping your display preferences.
+Use the address and secret from the desktop to pair again.
+
 ## Troubleshooting
 
 | What you see | What to check |

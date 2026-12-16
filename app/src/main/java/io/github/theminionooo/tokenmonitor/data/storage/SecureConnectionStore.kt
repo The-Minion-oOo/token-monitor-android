@@ -34,36 +34,61 @@ internal data class SavedHubProfiles(val activeId: String? = null, val entries: 
     fun summaries(): List<HubProfileSummary> = entries.map { HubProfileSummary(it.id, it.name, it.connection.baseUrl) }
 }
 
+internal class UnreadableSavedHubs(cause: Exception) : IllegalStateException("Saved Hubs could not be read.", cause)
+
 /**
  * Encrypts the pairing record with a non-exportable Android Keystore AES key.
  * The ciphertext in SharedPreferences is useless outside this app and device.
  */
-internal class SecureConnectionStore(context: Context) {
+internal class SecureConnectionStore(context: Context, private val keyAlias: String = pairingKeyAlias) {
     private val preferences = context.getSharedPreferences("secure_connection", Context.MODE_PRIVATE)
 
     fun read(): HubConnection? = profiles().active?.connection
 
     /** Selects local cache and job preferences without opening a credential. */
     fun localActiveId(): String? = synchronized(storeLock) {
-        val marker = preferences.getString(activeIdKey, null)
+        val marker = try { preferences.getString(activeIdKey, null) }
+        catch (_: ClassCastException) { return@synchronized null }
         if (marker != null) return@synchronized marker.takeIf(::validHubProfileId)
         LEGACY_HUB_PROFILE.takeIf { preferences.contains(ivKey) && preferences.contains(ciphertextKey) }
     }
 
-    fun profiles(): SavedHubProfiles = synchronized(storeLock) {
-        try { readProfiles() } catch (_: Exception) { SavedHubProfiles() }
+    fun profiles(): SavedHubProfiles = profilesOrNull() ?: SavedHubProfiles()
+
+    fun profilesOrNull(): SavedHubProfiles? = synchronized(storeLock) {
+        try { readProfiles() } catch (_: UnreadableSavedHubs) { null }
     }
 
     // Only a genuinely empty store can seed a new registry. Mutations must preserve unreadable data.
-    private fun readProfiles(): SavedHubProfiles {
+    private fun readProfiles(): SavedHubProfiles = try {
         val values = preferences.all
         if (!values.containsKey(ivKey) && !values.containsKey(ciphertextKey)) {
             check(values[activeIdKey] == null || values[activeIdKey] == "")
-            return SavedHubProfiles()
+            SavedHubProfiles()
+        } else {
+            val iv = checkNotNull(values[ivKey] as? String)
+            val ciphertext = checkNotNull(values[ciphertextKey] as? String)
+            decodeProfiles(decrypt(iv, ciphertext))
         }
-        val iv = checkNotNull(values[ivKey] as? String)
-        val ciphertext = checkNotNull(values[ciphertextKey] as? String)
-        return decodeProfiles(decrypt(iv, ciphertext))
+    } catch (error: Exception) {
+        throw UnreadableSavedHubs(error)
+    }
+
+    /** Returns the preserved registry if it can be read again, or null after clearing it. */
+    fun resetUnreadableProfiles(clearProfileData: () -> Unit): SavedHubProfiles? = synchronized(storeLock) {
+        try {
+            return@synchronized readProfiles()
+        } catch (_: UnreadableSavedHubs) {
+            clearProfileData()
+        }
+        val keyStore = KeyStore.getInstance(keyStoreName).apply { load(null) }
+        keyStore.deleteEntry(keyAlias)
+        if (!preferences.edit().clear().commit()) {
+            // A failed commit can still empty the in-memory preferences. Keep recovery available.
+            preferences.edit(commit = true) { putString(activeIdKey, "reset-pending") }
+            throw IOException("Saved Hubs could not be reset.")
+        }
+        null
     }
 
     fun save(
@@ -248,7 +273,7 @@ internal class SecureConnectionStore(context: Context) {
         const val profilePrefix = "profiles-v1:"
         const val activeIdKey = "active_profile_id"
         const val keyStoreName = "AndroidKeyStore"
-        const val keyAlias = "token_monitor_hub_connection_v1"
+        const val pairingKeyAlias = "token_monitor_hub_connection_v1"
         const val transformation = "AES/GCM/NoPadding"
         const val ivKey = "iv"
         const val ciphertextKey = "ciphertext"

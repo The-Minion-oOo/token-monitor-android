@@ -306,7 +306,8 @@ private class DeckCanvas(
                 val percent = text("${window.remainingPercent.roundToInt()}%", cellLeft, top + g.VALUE_OFFSET, figure, if (window.remainingPercent > 35) ink else WidgetDeckDrawing.textTone(palette, window.remainingPercent).toArgb())
                 text(appText(R.string.label_left, "left"), cellLeft + percent + 6f, top + g.VALUE_OFFSET, DeckType(mono, g.LEFT_LABEL_SIZE), ink, maxWidth = cellWidth - percent - 6f)
                 drawBar(RectF(cellLeft, top + g.BAR_TOP_OFFSET, cellRight, top + g.BAR_BOTTOM_OFFSET), window.remainingPercent / 100.0, tone)
-                text(window.reset.ifBlank { appText(R.string.ui_reset_not_reported_13aea, "Reset not reported") }, cellLeft, top + g.RESET_OFFSET, secondary, muted, maxWidth = cellWidth)
+                val reset = window.reset.fitting { measure(it, secondary) <= cellWidth }
+                text(reset.ifBlank { appText(R.string.ui_reset_not_reported_13aea, "Reset not reported") }, cellLeft, top + g.RESET_OFFSET, secondary, muted, maxWidth = cellWidth)
             }
         }
     }

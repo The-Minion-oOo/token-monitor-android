@@ -578,6 +578,9 @@
     <string name="format_now">अभी</string>
     <string name="format_expires">समाप्ति: %1$s</string>
     <string name="format_widget_changes_at">बदलाव: %1$s</string>
+    <string name="format_widget_reset_compact">रीसेट %1$s</string>
+    <string name="format_widget_expiry_compact">समाप्ति %1$s</string>
+    <string name="format_widget_change_compact">बदलाव %1$s</string>
     <string name="format_changes">%1$s में बदलेगा</string>
     <string name="format_changes_now">अभी बदल रहा है</string>
     <string name="format_just_now">अभी-अभी</string>
@@ -616,6 +619,10 @@
     <string name="hub_profile_remove_confirm">%1$s का सहेजा गया कनेक्शन हटाएँ?</string>
     <string name="hub_profile_save">सहेजें</string>
     <string name="hub_profile_error">सहेजे गए Hub अपडेट नहीं हो सके। फिर से कोशिश करें।</string>
+    <string name="hub_profiles_unreadable">Android आपके सहेजे गए Hub पढ़ नहीं सका।</string>
+    <string name="hub_profiles_reset">सहेजे गए Hub रीसेट करें</string>
+    <string name="hub_profiles_reset_confirm">इस फ़ोन से सभी सहेजी गई पेयरिंग और उपयोग के आँकड़े हट जाएँगे। आप Hub सीक्रेट से फिर पेयर कर सकते हैं।</string>
+    <string name="hub_profiles_reset_failed">सहेजे गए Hub रीसेट नहीं हो सके। फिर से कोशिश करें।</string>
     <string name="quota_alert_title">कोटा अलर्ट</string>
     <string name="quota_alert_description">ऐप या विजेट अपडेट होने के दौरान सक्रिय Hub के नए डेटा से अलर्ट भेजे जाते हैं।</string>
     <string name="quota_alert_low">कोटा कम है</string>

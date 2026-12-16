@@ -134,14 +134,22 @@ internal class SnapshotCache(context: Context, private val profileId: String = S
     private fun WireHubSnapshot.approximateBytes(): Int =
         health.length + stats.length + (devices?.length ?: 0) + (history?.length ?: 0) + (subscriptions?.length ?: 0)
 
-    private companion object {
+    companion object {
+        fun clearSavedHubs(context: Context) {
+            val ids = context.filesDir.list().orEmpty().mapNotNull { name ->
+                profileFile.matchEntire(name)?.groupValues?.get(1)
+            }.toSet()
+            for (id in ids + LEGACY_HUB_PROFILE) SnapshotCache(context, id).clear()
+        }
+
         // Repository and widget use separate instances of AtomicFile in one process.
-        val ioLock = Any()
-        const val fileName = "last-snapshot.bin"
-        const val formatVersion = 2
+        private val ioLock = Any()
+        private val profileFile = Regex("hub-([a-f0-9]{32})\\.bin(?:\\.bak|\\.new)?")
+        private const val fileName = "last-snapshot.bin"
+        private const val formatVersion = 2
         // Generous: a year of per-model daily history is well under this, and it gzips to a tenth.
-        const val maxUncompressedBytes = 16 * 1024 * 1024
-        const val legacyPreferencesName = "snapshot_cache"
-        const val legacySnapshotKey = "last_success_v1"
+        private const val maxUncompressedBytes = 16 * 1024 * 1024
+        private const val legacyPreferencesName = "snapshot_cache"
+        private const val legacySnapshotKey = "last_success_v1"
     }
 }

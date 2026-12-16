@@ -11,6 +11,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
+import io.github.theminionooo.tokenmonitor.data.storage.validHubProfileId
 import io.github.theminionooo.tokenmonitor.MainActivity
 import io.github.theminionooo.tokenmonitor.R
 import io.github.theminionooo.tokenmonitor.domain.HubLimits
@@ -58,6 +59,11 @@ internal class QuotaNotifications(private val context: Context) {
 
     fun forgetProfile(id: String) {
         preferences.edit { remove(BASELINE_PREFIX + id) }
+    }
+
+    fun forgetSavedHubs() {
+        val keys = preferences.all.keys.filter { it.startsWith(BASELINE_PREFIX) && validHubProfileId(it.removePrefix(BASELINE_PREFIX)) }
+        preferences.edit(commit = true) { keys.forEach { remove(it) } }
     }
 
     fun observe(profileId: String, limits: HubLimits) {

@@ -9,6 +9,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.time.format.DecimalStyle
 import java.util.Locale
 
 // Formatters are built once; they are used on every frame while a total rolls.
@@ -24,9 +25,9 @@ private val shortDateFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("M/
 internal val dayFormat: DateTimeFormatter get() = DateTimeFormatter.ofPattern("EEE, MMM d", AppLanguage.locale())
 
 /** A date pattern in the app language's own order and words ("Sep 7", "9月7日"), from Android's skeletons; plain English order off-device. */
-private fun skeletonFormat(skeleton: String, fallback: String): DateTimeFormatter {
-    val locale = AppLanguage.locale()
-    val pattern = runCatching { android.text.format.DateFormat.getBestDateTimePattern(locale, skeleton) }.getOrNull() ?: fallback
+private fun skeletonFormat(skeleton: String, fallback: String, locale: Locale = AppLanguage.locale(), compact: Boolean = false): DateTimeFormatter {
+    val localized = runCatching { android.text.format.DateFormat.getBestDateTimePattern(locale, skeleton) }.getOrNull() ?: fallback
+    val pattern = if (compact) localized.replace(", ", " ") else localized
     return runCatching { DateTimeFormatter.ofPattern(pattern, locale) }.getOrElse { DateTimeFormatter.ofPattern(fallback, locale) }
 }
 internal val monthDayFormat: DateTimeFormatter get() = skeletonFormat("MMMd", "MMM d")
@@ -143,19 +144,48 @@ internal fun formatBoundary(resetsAt: String, boundaryKind: String, now: Long): 
     }
 }
 
+internal data class WidgetBoundaryLabel(val full: String, val compact: String) {
+    fun fitting(fits: (String) -> Boolean): String = if (fits(full)) full else compact
+}
+
 internal fun formatWidgetBoundary(
     resetsAt: String,
     boundaryKind: String,
-    zoneId: ZoneId = ZoneId.systemDefault(),
-    locale: Locale = AppLanguage.locale(),
-): String {
-    val instant = runCatching { Instant.parse(resetsAt) }.getOrNull() ?: return ""
-    val date = DateTimeFormatter.ofPattern("MMM d HH:mm", locale).withZone(zoneId).format(instant)
-    return when (boundaryKind.lowercase(Locale.ROOT)) {
+    formatter: DateTimeFormatter,
+    compactFormatter: DateTimeFormatter,
+): WidgetBoundaryLabel {
+    val instant = runCatching { Instant.parse(resetsAt) }.getOrNull() ?: return WidgetBoundaryLabel("", "")
+    val kind = boundaryKind.lowercase(Locale.ROOT)
+    fun label(date: String): String = when (kind) {
         "expiry" -> appText(R.string.format_expires, "Expires %1\$s", date)
         "mixed" -> appText(R.string.format_widget_changes_at, "Changes %1\$s", date)
         else -> appText(R.string.format_reset, "Reset %1\$s", date)
     }
+    val compactDate = compactFormatter.format(instant)
+    val compact = when (kind) {
+        "expiry" -> appText(R.string.format_widget_expiry_compact, "Ends %1\$s", compactDate)
+        "mixed" -> appText(R.string.format_widget_change_compact, "Change %1\$s", compactDate)
+        else -> appText(R.string.format_widget_reset_compact, "Reset %1\$s", compactDate)
+    }
+    return WidgetBoundaryLabel(label(formatter.format(instant)), compact)
+}
+
+internal fun widgetTimestampFormat(
+    locale: Locale,
+    zoneId: ZoneId,
+    use24Hour: Boolean,
+    dateSkeleton: String? = "MMMd",
+): DateTimeFormatter {
+    val time = if (use24Hour) "Hm" else "hm"
+    val fallbackDate = when (dateSkeleton) {
+        null -> ""
+        "Md" -> "M/d "
+        else -> "MMM d "
+    }
+    val fallbackTime = if (use24Hour) "HH:mm" else "h:mm a"
+    return skeletonFormat(dateSkeleton.orEmpty() + time, fallbackDate + fallbackTime, locale, compact = dateSkeleton == "Md")
+        .withDecimalStyle(DecimalStyle.STANDARD)
+        .withZone(zoneId)
 }
 
 /** Desktop-style age such as `38s ago`, `5m ago`, `2h 10m ago`, or `3d 4h ago`. */

@@ -578,6 +578,9 @@
     <string name="format_now">এখন</string>
     <string name="format_expires">মেয়াদ শেষ হবে %1$s</string>
     <string name="format_widget_changes_at">বদল: %1$s</string>
+    <string name="format_widget_reset_compact">রিসেট %1$s</string>
+    <string name="format_widget_expiry_compact">মেয়াদ %1$s</string>
+    <string name="format_widget_change_compact">বদল %1$s</string>
     <string name="format_changes">%1$s-এ বদলাবে</string>
     <string name="format_changes_now">এখনই বদলাবে</string>
     <string name="format_just_now">এইমাত্র</string>
@@ -616,6 +619,10 @@
     <string name="hub_profile_remove_confirm">%1$s-এর সংরক্ষিত সংযোগ সরাবেন?</string>
     <string name="hub_profile_save">সংরক্ষণ করুন</string>
     <string name="hub_profile_error">সংরক্ষিত Hub আপডেট করা যায়নি। আবার চেষ্টা করুন।</string>
+    <string name="hub_profiles_unreadable">Android আপনার সংরক্ষিত Hub পড়তে পারেনি।</string>
+    <string name="hub_profiles_reset">সংরক্ষিত Hub রিসেট করুন</string>
+    <string name="hub_profiles_reset_confirm">এতে এই ফোন থেকে সব সংরক্ষিত পেয়ারিং ও ব্যবহার-তথ্য মুছে যাবে। Hub সিক্রেট দিয়ে আবার পেয়ার করতে পারবেন।</string>
+    <string name="hub_profiles_reset_failed">সংরক্ষিত Hub রিসেট করা যায়নি। আবার চেষ্টা করুন।</string>
     <string name="quota_alert_title">কোটা সতর্কতা</string>
     <string name="quota_alert_description">অ্যাপ বা উইজেট আপডেট হওয়ার সময় সক্রিয় Hub-এর নতুন তথ্য থেকে সতর্কতা আসে।</string>
     <string name="quota_alert_low">কোটা প্রায় শেষ</string>

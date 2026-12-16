@@ -578,6 +578,9 @@
     <string name="format_now">ఇప్పుడు</string>
     <string name="format_expires">గడువు: %1$s</string>
     <string name="format_widget_changes_at">మార్పు: %1$s</string>
+    <string name="format_widget_reset_compact">రీసెట్ %1$s</string>
+    <string name="format_widget_expiry_compact">గడువు %1$s</string>
+    <string name="format_widget_change_compact">మార్పు %1$s</string>
     <string name="format_changes">%1$sలో మారుతుంది</string>
     <string name="format_changes_now">ఇప్పుడే మారుతుంది</string>
     <string name="format_just_now">ఇప్పుడే</string>
@@ -616,6 +619,10 @@
     <string name="hub_profile_remove_confirm">%1$s కోసం సేవ్ చేసిన కనెక్షన్‌ను తీసివేయాలా?</string>
     <string name="hub_profile_save">సేవ్ చేయండి</string>
     <string name="hub_profile_error">సేవ్ చేసిన Hubలను అప్‌డేట్ చేయలేకపోయాము. మళ్లీ ప్రయత్నించండి.</string>
+    <string name="hub_profiles_unreadable">మీరు సేవ్ చేసిన Hubలను Android చదవలేకపోయింది.</string>
+    <string name="hub_profiles_reset">సేవ్ చేసిన Hubలను రీసెట్ చేయండి</string>
+    <string name="hub_profiles_reset_confirm">ఈ ఫోన్‌లో సేవ్ చేసిన అన్ని జతలు, వినియోగ డేటా తొలగిపోతాయి. Hub సీక్రెట్‌తో మళ్లీ జత చేయవచ్చు.</string>
+    <string name="hub_profiles_reset_failed">సేవ్ చేసిన Hubలను రీసెట్ చేయలేకపోయాము. మళ్లీ ప్రయత్నించండి.</string>
     <string name="quota_alert_title">కోటా హెచ్చరికలు</string>
     <string name="quota_alert_description">యాప్ లేదా విడ్జెట్ అప్‌డేట్ అవుతున్నప్పుడు యాక్టివ్ Hub తాజా డేటాతో హెచ్చరికలు వస్తాయి.</string>
     <string name="quota_alert_low">కోటా తక్కువగా ఉంది</string>

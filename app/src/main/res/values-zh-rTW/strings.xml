@@ -578,6 +578,9 @@
     <string name="format_now">現在</string>
     <string name="format_expires">到期：%1$s</string>
     <string name="format_widget_changes_at">變更：%1$s</string>
+    <string name="format_widget_reset_compact">重設 %1$s</string>
+    <string name="format_widget_expiry_compact">到期 %1$s</string>
+    <string name="format_widget_change_compact">變更 %1$s</string>
     <string name="format_changes">%1$s後變更</string>
     <string name="format_changes_now">即將變更</string>
     <string name="format_just_now">剛剛</string>
@@ -616,6 +619,10 @@
     <string name="hub_profile_remove_confirm">移除 %1$s 的已儲存連線？</string>
     <string name="hub_profile_save">儲存</string>
     <string name="hub_profile_error">無法更新已儲存的 Hub。請再試一次。</string>
+    <string name="hub_profiles_unreadable">Android 無法讀取已儲存的 Hub。</string>
+    <string name="hub_profiles_reset">重設已儲存的 Hub</string>
+    <string name="hub_profiles_reset_confirm">這會移除此手機上儲存的所有配對和用量記錄。你可以使用 Hub 密鑰重新配對。</string>
+    <string name="hub_profiles_reset_failed">無法重設已儲存的 Hub。請再試一次。</string>
     <string name="quota_alert_title">額度提醒</string>
     <string name="quota_alert_description">應用程式或小工具更新時，使用目前 Hub 的最新資料發出提醒。</string>
     <string name="quota_alert_low">額度不足</string>

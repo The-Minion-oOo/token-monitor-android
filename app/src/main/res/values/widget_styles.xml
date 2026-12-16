@@ -13,6 +13,13 @@
         <item name="android:textColor">#EEF5FB</item>
         <item name="android:textSize">12sp</item>
     </style>
+    <style name="WidgetQuotaBoundary" parent="WidgetLabel">
+        <item name="android:textSize">10sp</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">8sp</item>
+        <item name="android:autoSizeMaxTextSize">10sp</item>
+        <item name="android:autoSizeStepGranularity">1sp</item>
+    </style>
     <style name="WidgetSection" parent="WidgetLabel">
         <item name="android:textColor">#EEF5FB</item>
         <item name="android:textSize">12sp</item>

@@ -179,9 +179,13 @@ left. At most two providers.
 The title is "Provider · Window" when that fits the cell, otherwise the window
 name alone. The percent takes the ink color above 35 percent remaining and the
 risk tone below. One provider draws one row. No limits draws the "no limits"
-empty state. Show the reported boundary as an absolute local date and time,
-such as `Reset Dec 14 16:05`. Keep the distinction between reset, expiry, and a
-combined boundary. The same saved reading remains legible after midnight.
+empty state. Show the reported boundary as an absolute local date and time.
+The reset, expiry and saved reading timestamps use the app language's date order
+and the phone's 12- or 24-hour setting, with Western digits. If the full label
+doesn't fit, use a shorter label and the locale's compact numeric date with the
+same time.
+Keep the distinction between reset, expiry, and a combined boundary. Keep the
+text legible at the minimum widget size and after midnight.
 Relative countdowns remain in the open app and the active Live notification.
 
 ## Breakdown

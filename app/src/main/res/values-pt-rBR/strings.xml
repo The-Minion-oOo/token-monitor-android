@@ -578,6 +578,9 @@
     <string name="format_now">agora</string>
     <string name="format_expires">Expira %1$s</string>
     <string name="format_widget_changes_at">Mudança: %1$s</string>
+    <string name="format_widget_reset_compact">Renova %1$s</string>
+    <string name="format_widget_expiry_compact">Expira %1$s</string>
+    <string name="format_widget_change_compact">Muda %1$s</string>
     <string name="format_changes">Muda em %1$s</string>
     <string name="format_changes_now">Muda agora</string>
     <string name="format_just_now">agora mesmo</string>
@@ -616,6 +619,10 @@
     <string name="hub_profile_remove_confirm">Remover a conexão salva de %1$s?</string>
     <string name="hub_profile_save">Salvar</string>
     <string name="hub_profile_error">Não foi possível atualizar os Hubs salvos. Tente novamente.</string>
+    <string name="hub_profiles_unreadable">O Android não conseguiu ler seus Hubs salvos.</string>
+    <string name="hub_profiles_reset">Redefinir Hubs salvos</string>
+    <string name="hub_profiles_reset_confirm">Todos os pareamentos e dados de uso salvos neste celular serão apagados. Você pode parear novamente usando o segredo do Hub.</string>
+    <string name="hub_profiles_reset_failed">Não foi possível redefinir os Hubs salvos. Tente novamente.</string>
     <string name="quota_alert_title">Alertas de cota</string>
     <string name="quota_alert_description">Os alertas usam dados recentes do Hub ativo enquanto o aplicativo ou o widget está sendo atualizado.</string>
     <string name="quota_alert_low">Cota quase esgotada</string>

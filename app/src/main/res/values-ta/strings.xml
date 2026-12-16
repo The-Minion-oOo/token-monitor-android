@@ -578,6 +578,9 @@
     <string name="format_now">இப்போது</string>
     <string name="format_expires">காலாவதி: %1$s</string>
     <string name="format_widget_changes_at">மாற்றம்: %1$s</string>
+    <string name="format_widget_reset_compact">ரீசெட் %1$s</string>
+    <string name="format_widget_expiry_compact">முடிவு %1$s</string>
+    <string name="format_widget_change_compact">மாற்றம் %1$s</string>
     <string name="format_changes">%1$s இல் மாறும்</string>
     <string name="format_changes_now">இப்போது மாறும்</string>
     <string name="format_just_now">இப்போதுதான்</string>
@@ -616,6 +619,10 @@
     <string name="hub_profile_remove_confirm">%1$s-க்காகச் சேமித்த இணைப்பை அகற்றவா?</string>
     <string name="hub_profile_save">சேமி</string>
     <string name="hub_profile_error">சேமித்த Hub-களைப் புதுப்பிக்க முடியவில்லை. மீண்டும் முயலவும்.</string>
+    <string name="hub_profiles_unreadable">சேமித்த Hub இணைப்புகளை Android ஆல் படிக்க முடியவில்லை.</string>
+    <string name="hub_profiles_reset">சேமித்த Hub இணைப்புகளை மீட்டமை</string>
+    <string name="hub_profiles_reset_confirm">இந்த மொபைலில் சேமித்த எல்லா இணைப்புகளும் பயன்பாட்டுத் தரவும் நீக்கப்படும். Hub ரகசியத்தைப் பயன்படுத்தி மீண்டும் இணைக்கலாம்.</string>
+    <string name="hub_profiles_reset_failed">சேமித்த Hub இணைப்புகளை மீட்டமைக்க முடியவில்லை. மீண்டும் முயலவும்.</string>
     <string name="quota_alert_title">ஒதுக்கீட்டு விழிப்பூட்டல்கள்</string>
     <string name="quota_alert_description">பயன்பாடு அல்லது விட்ஜெட் புதுப்பிக்கப்படும்போது, செயலில் உள்ள Hub-இன் புதிய தரவின் அடிப்படையில் விழிப்பூட்டல்கள் வரும்.</string>
     <string name="quota_alert_low">ஒதுக்கீடு குறைவு</string>

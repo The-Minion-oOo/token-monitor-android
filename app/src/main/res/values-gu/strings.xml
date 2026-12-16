@@ -578,6 +578,9 @@
     <string name="format_now">હવે</string>
     <string name="format_expires">સમાપ્તિ: %1$s</string>
     <string name="format_widget_changes_at">ફેરફાર: %1$s</string>
+    <string name="format_widget_reset_compact">રીસેટ %1$s</string>
+    <string name="format_widget_expiry_compact">સમાપ્તિ %1$s</string>
+    <string name="format_widget_change_compact">ફેરફાર %1$s</string>
     <string name="format_changes">%1$s માં બદલાશે</string>
     <string name="format_changes_now">હમણાં બદલાય છે</string>
     <string name="format_just_now">હમણાં જ</string>
@@ -616,6 +619,10 @@
     <string name="hub_profile_remove_confirm">%1$s માટે સાચવેલું કનેક્શન દૂર કરવું છે?</string>
     <string name="hub_profile_save">સાચવો</string>
     <string name="hub_profile_error">સાચવેલા Hub અપડેટ થઈ શક્યા નહીં. ફરી પ્રયાસ કરો.</string>
+    <string name="hub_profiles_unreadable">Android તમારા સાચવેલા Hub વાંચી શક્યું નહીં.</string>
+    <string name="hub_profiles_reset">સાચવેલા Hub રીસેટ કરો</string>
+    <string name="hub_profiles_reset_confirm">આ ફોનમાંથી સાચવેલી બધી જોડીઓ અને વપરાશના આંકડા દૂર થશે. તમે Hub સિક્રેટ વડે ફરીથી જોડી શકો છો.</string>
+    <string name="hub_profiles_reset_failed">સાચવેલા Hub રીસેટ થઈ શક્યા નહીં. ફરી પ્રયાસ કરો.</string>
     <string name="quota_alert_title">ક્વોટા સૂચનાઓ</string>
     <string name="quota_alert_description">ઍપ અથવા વિજેટ અપડેટ થાય ત્યારે સક્રિય Hubના તાજા ડેટા પરથી સૂચનાઓ મળે છે.</string>
     <string name="quota_alert_low">ક્વોટા ઓછો છે</string>

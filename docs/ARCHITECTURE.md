@@ -273,6 +273,12 @@ the old clients, ends Widget Live, clears the displayed snapshot and gives the
 existing dashboard owner the new connection. Queued writes keep the cache
 that belonged to the Hub when the write was enqueued.
 
+An unreadable registry pauses Hub work and opens Saved Hubs recovery. Retry
+reloads the registry. A confirmed reset runs behind queued snapshot writes and
+rechecks the encrypted record under the store lock before clearing the pairing
+key, saved profiles and their local data. The app keeps display settings and
+quota alert preferences.
+
 Cache writes during foreground updates are coalesced to at most one per minute,
 plus one when the app pauses. `SerialDiskQueue` preserves their order and keeps
 repository shutdown behind the final save or clear operation.

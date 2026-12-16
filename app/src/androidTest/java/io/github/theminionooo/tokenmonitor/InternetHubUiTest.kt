@@ -42,7 +42,7 @@ class InternetHubUiTest {
     private var savedPairing by mutableStateOf(HubRepositoryState())
     private val dialogTitle = "Turn off internet access?"
 
-    private fun screen(state: HubRepositoryState, theme: InterfaceTheme = InterfaceTheme.Default) {
+    private fun screen(state: HubRepositoryState, theme: InterfaceTheme = InterfaceTheme.Default, profileActions: HubProfileActions? = null) {
         savedPairing = state
         check(context.packageName.endsWith(".preview"))
         val palette = Palette.from(theme)
@@ -54,6 +54,7 @@ class InternetHubUiTest {
                             form = ConnectionFormState(), displayOptions = DisplayOptions(), serviceStatus = ServiceStatusState(),
                             onChoose = {}, onRefresh = {}, onSaveConnection = { _, _, _, _, internet -> savedConsent = internet },
                             displayActions = noDisplaySettingsActions,
+                            profileActions = profileActions,
                             onDisablePublicHttps = {
                                 disabledCalls++
                                 savedPairing = savedPairing.copy(allowPublicHttps = false)
@@ -63,6 +64,30 @@ class InternetHubUiTest {
                 }
             }
         }
+    }
+
+    @Test fun recoveryRequiresConfirmationAndOffersRetry() {
+        var retries = 0
+        var resets = 0
+        screen(HubRepositoryState(savedHubsUnreadable = true), profileActions = HubProfileActions(
+            add = { _, _, _, _, _, _ -> },
+            select = {},
+            rename = { _, _ -> },
+            remove = {},
+            retryRead = { retries++ },
+            resetUnreadable = { resets++ },
+        ))
+        compose.onNodeWithText("Android couldn't read your saved Hubs.").assertIsDisplayed()
+        compose.onNodeWithText("PAIR WITH YOUR DESKTOP").assertDoesNotExist()
+        compose.onNodeWithText("Try again").performClick()
+        compose.runOnIdle { assertEquals(1, retries) }
+        compose.onNodeWithText("Reset saved Hubs").performClick()
+        compose.onNodeWithText("Cancel").assertIsDisplayed().performClick()
+        compose.runOnIdle { assertEquals(0, resets) }
+        compose.onNodeWithText("Reset saved Hubs").performClick()
+        compose.onNode(isDialog()).assertExists()
+        compose.onAllNodes(hasText("Reset saved Hubs") and hasClickAction()).onLast().performClick()
+        compose.runOnIdle { assertEquals(1, resets) }
     }
 
     private fun capture(name: String) {
