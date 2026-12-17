@@ -62,10 +62,12 @@ encrypted, so other devices on the same Wi-Fi could observe the Hub secret and
 usage data. Use the LAN route only on a network you trust, and prefer Tailscale.
 
 Home-network approval is saved with the specific Hub and address in encrypted
-storage. The app compares the active connection's IP network, gateway, DNS and
-transport with the configuration you confirmed. An unrelated network can have
-the same settings. This check reduces accidental use of a private HTTP address
-away from home. HTTP still exposes the bearer and usage data on that connection.
+storage. The app compares the active connection's IP network, gateway, DNS,
+search domains and transport with the configuration you confirmed. This check
+reduces accidental use of a private HTTP address away from home. An unrelated
+network can have the same settings, and a network that deliberately copies
+them can pass the check. HTTP still exposes the bearer and usage data on that
+connection.
 The app rechecks the match and binds the protected reads to the same Android
 network used for the Hub health check. A physical network that needs confirmation
 does not gain approval from another saved Hub.
