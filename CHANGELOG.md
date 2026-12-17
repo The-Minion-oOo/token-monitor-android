@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## v0.109.0 r4 — 2026-12-17
+
+- Add Yesterday to the dashboard and the default range choices.
+- Give saved-Hub reads a retry and offer a confirmed recovery when the local key or registry is damaged. Keep widget refresh preferences when only a verified Hub secret changes.
+- Remember home-network approval per Hub and address so scheduled Wi-Fi widgets can refresh after reboot and first unlock.
+- Show the last confirmed Live reading time, clear expired widget frames when the Live service process dies, and keep the stream through brief dashboard recreation.
+- Format widget timestamps in the app's language and the phone's clock format. Explain when Android blocks quota alerts.
+- Update the Gradle wrapper to 9.9.4 and the Gradle setup action to 6.5.0.
+
 ## v0.109.0 r3 — 2026-12-15
 
 - Swipe between dashboard views and see the compact total after scrolling. Dates and the 360 dp layouts are easier to read.
