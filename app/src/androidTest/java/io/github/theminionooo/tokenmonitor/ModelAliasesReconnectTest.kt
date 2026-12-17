@@ -231,7 +231,7 @@ class ModelAliasesReconnectTest {
             val address = NetworkInterface.getNetworkInterfaces().toList().flatMap { it.inetAddresses.toList() }
                 .filterIsInstance<Inet4Address>().first { it.isSiteLocalAddress }.hostAddress
             SnapshotCache(context).clear()
-            SecureConnectionStore(context).save(HubConnection("http://$address:${server.port}", "synthetic-test", true))
+            SecureConnectionStore(context).save(confirmedFixtureHub(context, "http://$address:${server.port}", "synthetic-test"))
             if (cachedAliases) SecureConnectionStore(context).saveModelAliases(
                 """{"ok":true,"version":1,"revision":1,"value":{"modelAliases":{},"modelAliasGrouping":"off"}}""")
             lateinit var hub: HubRepository

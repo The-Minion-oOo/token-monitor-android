@@ -154,10 +154,10 @@ class SavedHubRecoveryTest {
                     assertEquals(failKeyDeletion, keys.containsAlias(testId))
                     keyUnavailable.set(true)
                     assertEquals("Could not update saved Hubs. Try again.",
-                        opened.validateAndSave(hub.url, "", secret, allowLocalNetwork = true))
+                        opened.validateAndSave(hub.url, "", secret, allowLocalNetwork = true) { it == listOf(hub.url) })
                     assertTrue(store.profiles().entries.isEmpty())
                     keyUnavailable.set(false)
-                    assertNull(opened.validateAndSave(hub.url, "", secret, allowLocalNetwork = true))
+                    assertNull(opened.validateAndSave(hub.url, "", secret, allowLocalNetwork = true) { it == listOf(hub.url) })
                     assertEquals(hub.url, store.read()?.baseUrl)
                     assertTrue(keys.containsAlias("${testId}_${preferences.getString("pairing_key_generation", null)}"))
                     assertEquals(1234L, opened.state.value.snapshot?.today?.totalTokens)

@@ -6,7 +6,6 @@ import io.github.theminionooo.tokenmonitor.data.HubRepository
 import io.github.theminionooo.tokenmonitor.data.network.*
 import io.github.theminionooo.tokenmonitor.data.storage.SecureConnectionStore
 import io.github.theminionooo.tokenmonitor.data.storage.WidgetRefreshPreferences
-import io.github.theminionooo.tokenmonitor.domain.HubConnection
 import java.net.Inet4Address
 import java.net.NetworkInterface
 import java.net.ServerSocket
@@ -226,7 +225,7 @@ class HubStartupTimingTest {
             val address = NetworkInterface.getNetworkInterfaces().toList().flatMap { it.inetAddresses.toList() }
                 .filterIsInstance<Inet4Address>().first { it.isSiteLocalAddress }.hostAddress
             server.baseUrl = "http://$address:${server.port}"
-            SecureConnectionStore(context).save(HubConnection(server.baseUrl, SECRET, true))
+            SecureConnectionStore(context).save(confirmedFixtureHub(context, server.baseUrl, SECRET))
             val samples = CopyOnWriteArrayList<HubTimingSample>()
             val timing = HubTimingRecorder(true, sink = samples::add)
             lateinit var hub: HubRepository

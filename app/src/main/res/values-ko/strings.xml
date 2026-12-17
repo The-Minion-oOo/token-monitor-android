@@ -793,4 +793,11 @@
     <string name="ui_r2_day_unit">일</string>
     <string name="ui_r2_days_unit">일</string>
     <string name="ui_r2_share_column">비중</string>
+    <string name="home_network_approval_required">Token Monitor를 열고 이 홈 네트워크를 확인하세요.</string>
+    <string name="home_network_approval_settings">설정에서 이 홈 네트워크를 확인하세요.</string>
+    <string name="home_network_confirm">홈 네트워크 확인</string>
+    <string name="home_network_confirm_detail">이 Hub 주소에 이 Wi-Fi 또는 이더넷 네트워크를 기억할까요? 네트워크 설정이 일치하면 재시작 후에도 위젯을 새로 고칠 수 있습니다. 신뢰하는 네트워크에서만 사용하세요.\n\n%1$s</string>
+    <string name="home_network_unavailable">홈 네트워크에 연결한 후 다시 시도하세요.</string>
+    <string name="home_network_not_confirmed">홈 네트워크 승인이 취소되었습니다.</string>
+    <string name="home_network_changed">네트워크가 변경되었습니다. 다시 시도하세요.</string>
 </resources>

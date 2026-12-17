@@ -793,4 +793,11 @@
     <string name="ui_r2_day_unit">দিন</string>
     <string name="ui_r2_days_unit">দিন</string>
     <string name="ui_r2_share_column">অংশ</string>
+    <string name="home_network_approval_required">Token Monitor খুলে এই হোম নেটওয়ার্কটি নিশ্চিত করুন।</string>
+    <string name="home_network_approval_settings">সেটিংসে এই হোম নেটওয়ার্কটি নিশ্চিত করুন।</string>
+    <string name="home_network_confirm">হোম নেটওয়ার্ক নিশ্চিত করুন</string>
+    <string name="home_network_confirm_detail">এই Hub ঠিকানাগুলোর জন্য এই Wi-Fi বা ইথারনেট নেটওয়ার্কটি মনে রাখা হবে? রিস্টার্টের পর নেটওয়ার্ক মিলে গেলে উইজেট রিফ্রেশ হতে পারে। কেবল বিশ্বস্ত নেটওয়ার্কেই এটি করুন।\n\n%1$s</string>
+    <string name="home_network_unavailable">আপনার হোম নেটওয়ার্কে সংযোগ করে আবার চেষ্টা করুন।</string>
+    <string name="home_network_not_confirmed">হোম নেটওয়ার্কের অনুমোদন বাতিল হয়েছে।</string>
+    <string name="home_network_changed">নেটওয়ার্ক বদলে গেছে। আবার চেষ্টা করুন।</string>
 </resources>

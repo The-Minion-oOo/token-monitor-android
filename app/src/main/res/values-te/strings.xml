@@ -793,4 +793,11 @@
     <string name="ui_r2_day_unit">రోజు</string>
     <string name="ui_r2_days_unit">రోజులు</string>
     <string name="ui_r2_share_column">వాటా</string>
+    <string name="home_network_approval_required">Token Monitor తెరిచి ఈ హోమ్ నెట్‌వర్క్‌ను నిర్ధారించండి.</string>
+    <string name="home_network_approval_settings">సెట్టింగ్‌లలో ఈ హోమ్ నెట్‌వర్క్‌ను నిర్ధారించండి.</string>
+    <string name="home_network_confirm">హోమ్ నెట్‌వర్క్‌ను నిర్ధారించండి</string>
+    <string name="home_network_confirm_detail">ఈ Hub చిరునామాల కోసం ఈ Wi-Fi లేదా ఈథర్‌నెట్ నెట్‌వర్క్‌ను గుర్తుంచుకోవాలా? తిరిగి ప్రారంభించిన తర్వాత నెట్‌వర్క్ సరిపోతే విడ్జెట్‌లు రిఫ్రెష్ అవుతాయి. మీరు నమ్మే నెట్‌వర్క్‌లో మాత్రమే ఇలా చేయండి.\n\n%1$s</string>
+    <string name="home_network_unavailable">మీ హోమ్ నెట్‌వర్క్‌కు కనెక్ట్ చేసి మళ్లీ ప్రయత్నించండి.</string>
+    <string name="home_network_not_confirmed">హోమ్ నెట్‌వర్క్ ఆమోదం రద్దయింది.</string>
+    <string name="home_network_changed">నెట్‌వర్క్ మారింది. మళ్లీ ప్రయత్నించండి.</string>
 </resources>

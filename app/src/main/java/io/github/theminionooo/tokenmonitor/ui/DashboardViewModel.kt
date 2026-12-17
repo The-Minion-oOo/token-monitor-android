@@ -19,6 +19,7 @@ import io.github.theminionooo.tokenmonitor.data.storage.ReduceMotionMode
 import io.github.theminionooo.tokenmonitor.data.storage.TextScale
 import io.github.theminionooo.tokenmonitor.data.storage.TokenNumberAnimation
 import io.github.theminionooo.tokenmonitor.domain.ServiceStatusSnapshot
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
@@ -190,8 +191,33 @@ internal class DashboardViewModel(application: Application) : AndroidViewModel(a
     fun moveHomeModule(module: String, offset: Int) = displayPreferences.moveHomeModule(module, offset)
     fun setHomeListCount(module: String, count: Int) = displayPreferences.setHomeListCount(module, count)
 
+    private val _homeNetworkConfirmation = MutableStateFlow<List<String>>(emptyList())
+    val homeNetworkConfirmation = _homeNetworkConfirmation.asStateFlow()
+    private var homeNetworkDecision: CompletableDeferred<Boolean>? = null
+
+    private suspend fun requestHomeNetworkConfirmation(addresses: List<String>): Boolean {
+        val decision = CompletableDeferred<Boolean>()
+        homeNetworkDecision = decision
+        _homeNetworkConfirmation.value = addresses
+        return try {
+            decision.await()
+        } finally {
+            homeNetworkDecision = null
+            _homeNetworkConfirmation.value = emptyList()
+        }
+    }
+
+    fun answerHomeNetworkConfirmation(confirmed: Boolean) {
+        homeNetworkDecision?.complete(confirmed)
+    }
+
+    fun confirmSavedHomeNetwork() {
+        checkConnection(returnHome = false) { repository.confirmSavedHomeNetworks(::requestHomeNetworkConfirmation) }
+    }
+
     fun saveConnection(url: String, fallbackUrl: String, secret: String, allowLocalNetwork: Boolean, allowPublicHttps: Boolean = false, addedName: String? = null) {
-        checkConnection(returnHome = true) { repository.validateAndSave(url, fallbackUrl, secret, allowLocalNetwork, allowPublicHttps, addedName) }
+        checkConnection(returnHome = true) { repository.validateAndSave(url, fallbackUrl, secret, allowLocalNetwork, allowPublicHttps, addedName,
+            confirmHomeNetworks = ::requestHomeNetworkConfirmation) }
     }
 
     fun switchHubProfile(id: String) = changeProfile {
@@ -262,7 +288,7 @@ internal class DashboardViewModel(application: Application) : AndroidViewModel(a
     }
 
     fun repairHomeAddress(address: String) {
-        checkConnection(returnHome = false) { repository.repairHomeAddress(address) }
+        checkConnection(returnHome = false) { repository.repairHomeAddress(address, ::requestHomeNetworkConfirmation) }
     }
 
     fun localNetworkPermissionDenied() {

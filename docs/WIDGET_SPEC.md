@@ -279,6 +279,9 @@ drawn only at columns that contain the first day of a month.
 - A failed scheduled background refresh keeps every figure and its saved timestamp.
   It uses the existing STALE status until a newer successful snapshot arrives,
   including after process restart. It does not enable Live or show UPDATING.
+  When home-network approval is needed, the status description tells the
+  reader to open Token Monitor and confirm the network. With no saved reading,
+  the centered empty message gives the same instruction.
   The status positions, colours, type sizes and touch targets stay the same.
 
 - No snapshot: header plus the centered empty message in body muted text,

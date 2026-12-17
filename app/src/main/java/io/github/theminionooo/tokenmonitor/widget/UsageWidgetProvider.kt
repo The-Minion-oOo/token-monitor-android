@@ -546,7 +546,9 @@ class UsageWidgetProvider : AppWidgetProvider() {
             val waiting = enabled || session.refreshing
             views.setTextViewText(R.id.widget_empty_title, if (waiting) { if (small) appText(R.string.ui_connecting_c1f3b, "Connecting") else appText(R.string.ui_waiting_for_usage_f46e7, "Waiting for usage") } else if (small) appText(R.string.ui_no_data_yet_8c48f, "No data yet") else appText(R.string.ui_no_saved_usage_e6df3, "No saved usage"))
             views.setViewVisibility(R.id.widget_empty_detail, if (small) View.GONE else View.VISIBLE)
-            views.setTextViewText(R.id.widget_empty_detail, if (enabled) appText(R.string.ui_live_is_connecting_to_your_hub_b313a, "Live is connecting to your Hub.") else if (narrow) appText(R.string.ui_check_your_hub_in_the_app_f4f26, "Check your Hub in the app.") else appText(R.string.ui_open_the_app_to_connect_or_check_your_hub_f6319, "Open the app to connect or check your Hub."))
+            views.setTextViewText(R.id.widget_empty_detail, if (session.homeNetworkApprovalRequired) {
+                io.github.theminionooo.tokenmonitor.data.network.homeNetworkApprovalMessage
+            } else if (enabled) appText(R.string.ui_live_is_connecting_to_your_hub_b313a, "Live is connecting to your Hub.") else if (narrow) appText(R.string.ui_check_your_hub_in_the_app_f4f26, "Check your Hub in the app.") else appText(R.string.ui_open_the_app_to_connect_or_check_your_hub_f6319, "Open the app to connect or check your Hub."))
             views.setTextViewText(R.id.widget_refresh, if (narrow || small) appText(R.string.ui_open_33906, "OPEN") else appText(R.string.ui_open_app_46274, "OPEN APP"))
             views.setContentDescription(R.id.widget_refresh, appText(R.string.ui_open_app_b329e, "Open app"))
             views.setContentDescription(R.id.widget_live, appText(R.string.ui_turn_widget_live_off_771bc, "Turn widget Live off"))

@@ -793,4 +793,11 @@
     <string name="ui_r2_day_unit">dia</string>
     <string name="ui_r2_days_unit">dias</string>
     <string name="ui_r2_share_column">Parte</string>
+    <string name="home_network_approval_required">Abra o Token Monitor e confirme esta rede doméstica.</string>
+    <string name="home_network_approval_settings">Confirme esta rede doméstica em Configurações.</string>
+    <string name="home_network_confirm">Confirmar rede doméstica</string>
+    <string name="home_network_confirm_detail">Salvar esta rede Wi-Fi ou Ethernet para estes endereços do Hub? Se a rede corresponder, os widgets poderão ser atualizados após reiniciar. Faça isso apenas em uma rede confiável.\n\n%1$s</string>
+    <string name="home_network_unavailable">Conecte-se à sua rede doméstica e tente novamente.</string>
+    <string name="home_network_not_confirmed">A aprovação da rede doméstica foi cancelada.</string>
+    <string name="home_network_changed">A rede mudou. Tente novamente.</string>
 </resources>

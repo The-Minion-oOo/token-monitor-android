@@ -793,4 +793,11 @@
     <string name="ui_r2_day_unit">天</string>
     <string name="ui_r2_days_unit">天</string>
     <string name="ui_r2_share_column">占比</string>
+    <string name="home_network_approval_required">開啟 Token Monitor 並確認此家庭網路。</string>
+    <string name="home_network_approval_settings">請在設定中確認此家庭網路。</string>
+    <string name="home_network_confirm">確認家庭網路</string>
+    <string name="home_network_confirm_detail">要為這些 Hub 位址記住此 Wi-Fi 或乙太網路嗎？重新啟動後，網路設定相符時即可重新整理小工具。請只在信任的網路上使用。\n\n%1$s</string>
+    <string name="home_network_unavailable">請連線至家庭網路後再試一次。</string>
+    <string name="home_network_not_confirmed">已取消家庭網路授權。</string>
+    <string name="home_network_changed">網路已變更，請再試一次。</string>
 </resources>

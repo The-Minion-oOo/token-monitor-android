@@ -10,6 +10,7 @@ data class HubConnection(
     val allowLocalNetwork: Boolean,
     val fallbackUrl: String? = null,
     val allowPublicHttps: Boolean = false,
+    val approvedHomeNetworks: Map<String, String> = emptyMap(),
 ) {
     // The generated data-class text would print the secret into logs and crash reports.
     override fun toString() = "HubConnection(baseUrl=$baseUrl, secret=<redacted>, allowLocalNetwork=$allowLocalNetwork, fallbackUrl=$fallbackUrl, allowPublicHttps=$allowPublicHttps)"

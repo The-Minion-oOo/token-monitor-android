@@ -193,7 +193,10 @@ Android restores an eligible persisted job after reboot; force-stopping the app
 can prevent work until it is opened again.
 
 A run lasts at most 45 seconds, yields to the dashboard and widget Live/Refresh,
-and never opens a stream or shows a notification. Wi-Fi only permits unmetered
+and never opens a stream or shows a notification. A LAN-only job can use a saved
+home-network approval after you unlock the phone following a restart. If that
+approval is missing, confirm the network in **Settings → Connection**. The
+widget keeps its last reading while it waits for a successful refresh. Wi-Fi only permits unmetered
 Wi-Fi. With Tailscale on, the check follows the network underneath the VPN,
 because a VPN can report itself as metered even over home Wi-Fi; it fails closed
 over cellular or when the Wi-Fi underneath cannot be confirmed. The job itself

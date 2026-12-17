@@ -21,15 +21,18 @@ internal object EndpointFailover {
      * Runs [block] against each candidate until one succeeds and returns that address with the
      * result. A rejected secret is reported immediately because trying another address cannot
      * fix it; any other failure moves on to the next address. The first failure is rethrown
-     * when every address fails.
+     * when every address fails. A skipped home route does not hide an attempted route's failure.
      */
     inline fun <T> run(candidates: List<String>, block: (String) -> T): Pair<String, T> {
         var firstFailure: Exception? = null
+        var unapprovedHome: HomeNetworkApprovalRequired? = null
         for (url in candidates) {
             try {
                 return url to block(url)
             } catch (cancelled: CancellationException) {
                 throw cancelled
+            } catch (error: HomeNetworkApprovalRequired) {
+                unapprovedHome = error
             } catch (error: HubApiException) {
                 if (error.statusCode == 401) throw error
                 if (firstFailure == null) firstFailure = error
@@ -37,6 +40,6 @@ internal object EndpointFailover {
                 if (firstFailure == null) firstFailure = error
             }
         }
-        throw firstFailure ?: IllegalStateException("No Hub address is configured.")
+        throw firstFailure ?: unapprovedHome ?: IllegalStateException("No Hub address is configured.")
     }
 }

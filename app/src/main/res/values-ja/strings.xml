@@ -793,4 +793,11 @@
     <string name="ui_r2_day_unit">日</string>
     <string name="ui_r2_days_unit">日</string>
     <string name="ui_r2_share_column">割合</string>
+    <string name="home_network_approval_required">Token Monitor を開いて、このホームネットワークを確認してください。</string>
+    <string name="home_network_approval_settings">設定でこのホームネットワークを確認してください。</string>
+    <string name="home_network_confirm">ホームネットワークを確認</string>
+    <string name="home_network_confirm_detail">これらの Hub アドレスにこの Wi-Fi またはイーサネット接続を記憶しますか？同じ設定のネットワークでは再起動後もウィジェットを更新できます。信頼できるネットワークでのみ使用してください。\n\n%1$s</string>
+    <string name="home_network_unavailable">ホームネットワークに接続して、もう一度お試しください。</string>
+    <string name="home_network_not_confirmed">ホームネットワークの承認をキャンセルしました。</string>
+    <string name="home_network_changed">ネットワークが変わりました。もう一度お試しください。</string>
 </resources>

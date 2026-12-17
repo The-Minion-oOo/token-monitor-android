@@ -61,6 +61,15 @@ Tailscale's WireGuard tunnel. On the optional home-network (LAN) route it is not
 encrypted, so other devices on the same Wi-Fi could observe the Hub secret and
 usage data. Use the LAN route only on a network you trust, and prefer Tailscale.
 
+Home-network approval is saved with the specific Hub and address in encrypted
+storage. The app compares the active connection's IP network, gateway, DNS and
+transport with the configuration you confirmed. An unrelated network can have
+the same settings. This check reduces accidental use of a private HTTP address
+away from home. HTTP still exposes the bearer and usage data on that connection.
+The app rechecks the match and binds the protected reads to the same Android
+network used for the Hub health check. A physical network that needs confirmation
+does not gain approval from another saved Hub.
+
 Before any request, including the identity check, the app confirms the route
 fits the phone's current networks. A Tailscale address or MagicDNS name is
 tried only when a VPN's link addresses include `100.64.0.0/10` or
