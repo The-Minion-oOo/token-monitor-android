@@ -49,6 +49,12 @@ and shows every computer.
 <details>
 <summary><b>Android 17 asks for local-network access</b></summary>
 
+When prompted, choose **Confirm home network** on your home Wi-Fi. Approval is
+specific to the Hub and its saved address. For a Hub saved before this change,
+open **Settings → Connection** once while at home and choose **Confirm home
+network**. Android can use the saved approval after you restart and unlock your
+phone.
+
 Android 17 asks for permission the first time you choose Home Wi-Fi or tap **Find**.
 If you say no, the saved pairing stays and a Tailscale route still works. Tap
 **Allow home Wi-Fi access** to ask again, or use the link to Android's app

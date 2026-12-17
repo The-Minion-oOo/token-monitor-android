@@ -43,6 +43,7 @@ internal data class WidgetSession(
     val note: String? = null,
     val profileId: String? = null,
     val connectionFailed: Boolean = false,
+    val homeNetworkApprovalRequired: Boolean = false,
 )
 
 /** Deliberately process-local: a killed process never advertises a surviving Live session. */
@@ -209,6 +210,10 @@ class WidgetLiveService : Service() {
                 if (expireIfNeeded()) return@collectLatest
                 if (!state.hasConnection) {
                     finishSession(appText(R.string.ui_connect_your_hub_in_the_app_9425c, "Connect your Hub in the app"))
+                    return@collectLatest
+                }
+                if (state.homeNetworkApprovalRequired) {
+                    finishSession(io.github.theminionooo.tokenmonitor.data.network.homeNetworkApprovalMessage)
                     return@collectLatest
                 }
                 // The repository has stopped retrying a rejected secret, so there is nothing left to wait for.

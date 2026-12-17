@@ -677,4 +677,11 @@
     <string name="ui_r2_day_unit">day</string>
     <string name="ui_r2_days_unit">days</string>
     <string name="ui_r2_share_column">Share</string>
+    <string name="home_network_approval_required">Open Token Monitor and confirm this home network.</string>
+    <string name="home_network_approval_settings">Confirm this home network in Settings.</string>
+    <string name="home_network_confirm">Confirm home network</string>
+    <string name="home_network_confirm_detail">Remember this Wi-Fi or Ethernet network for these Hub addresses? A matching network can refresh your widgets after restart. Use this only on a network you trust.\n\n%1$s</string>
+    <string name="home_network_unavailable">Connect to your home network and try again.</string>
+    <string name="home_network_not_confirmed">Home network approval was cancelled.</string>
+    <string name="home_network_changed">The network changed. Try again.</string>
 </resources>

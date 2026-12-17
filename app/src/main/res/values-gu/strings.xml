@@ -793,4 +793,11 @@
     <string name="ui_r2_day_unit">દિવસ</string>
     <string name="ui_r2_days_unit">દિવસો</string>
     <string name="ui_r2_share_column">હિસ્સો</string>
+    <string name="home_network_approval_required">Token Monitor ખોલો અને આ હોમ નેટવર્કની પુષ્ટિ કરો.</string>
+    <string name="home_network_approval_settings">સેટિંગ્સમાં આ હોમ નેટવર્કની પુષ્ટિ કરો.</string>
+    <string name="home_network_confirm">હોમ નેટવર્કની પુષ્ટિ કરો</string>
+    <string name="home_network_confirm_detail">આ Hub સરનામાં માટે આ Wi-Fi અથવા ઈથરનેટ નેટવર્ક યાદ રાખવું છે? નેટવર્ક મેળ ખાય તો ફરી શરૂ કર્યા પછી વિજેટ રિફ્રેશ થઈ શકે છે. માત્ર વિશ્વાસપાત્ર નેટવર્ક પર જ આ કરો.\n\n%1$s</string>
+    <string name="home_network_unavailable">તમારા હોમ નેટવર્ક સાથે કનેક્ટ કરીને ફરી પ્રયાસ કરો.</string>
+    <string name="home_network_not_confirmed">હોમ નેટવર્કની મંજૂરી રદ થઈ.</string>
+    <string name="home_network_changed">નેટવર્ક બદલાયું છે. ફરી પ્રયાસ કરો.</string>
 </resources>

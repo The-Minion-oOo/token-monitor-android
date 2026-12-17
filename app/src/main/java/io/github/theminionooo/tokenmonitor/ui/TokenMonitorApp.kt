@@ -30,6 +30,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -48,6 +51,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalContext
+import io.github.theminionooo.tokenmonitor.R
 import io.github.theminionooo.tokenmonitor.data.HubRepositoryState
 import io.github.theminionooo.tokenmonitor.data.network.HubAddressValidator
 import io.github.theminionooo.tokenmonitor.data.storage.DisplayOptions
@@ -69,6 +73,7 @@ internal fun TokenMonitorApp(viewModel: DashboardViewModel) {
     val displayOptions by viewModel.displayOptions.collectAsState()
     val serviceStatus by viewModel.serviceStatus.collectAsState()
     val discovery by viewModel.discovery.collectAsState()
+    val homeNetworks by viewModel.homeNetworkConfirmation.collectAsState()
     val uriHandler = LocalUriHandler.current
     val context = LocalContext.current
     val withLocalNetworkAccess = rememberLocalNetworkAction(viewModel::localNetworkPermissionDenied)
@@ -114,6 +119,25 @@ internal fun TokenMonitorApp(viewModel: DashboardViewModel) {
             LocalNow provides rememberNow(),
             LocalSessionTitles provides displayOptions.showSessionTitles,
         ) {
+            if (homeNetworks.isNotEmpty()) {
+                AlertDialog(
+                    onDismissRequest = { viewModel.answerHomeNetworkConfirmation(false) },
+                    title = { Text(appText(R.string.home_network_confirm, "Confirm home network")) },
+                    text = { Text(appText(R.string.home_network_confirm_detail,
+                        "Remember this Wi-Fi or Ethernet network for these Hub addresses? A matching network can refresh your widgets after restart. Use this only on a network you trust.\n\n%1\$s",
+                        homeNetworks.joinToString("\n"))) },
+                    confirmButton = {
+                        TextButton(onClick = { viewModel.answerHomeNetworkConfirmation(true) }) {
+                            Text(appText(R.string.home_network_confirm, "Confirm home network"))
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { viewModel.answerHomeNetworkConfirmation(false) }) {
+                            Text(appText(R.string.ui_cancel_77dfd, "Cancel"))
+                        }
+                    },
+                )
+            }
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -172,6 +196,7 @@ internal fun TokenMonitorApp(viewModel: DashboardViewModel) {
                     onFindHomeHub = { withLocalNetworkAccess(true, viewModel::findHomeHub) },
                     onRepairHomeAddress = { address -> withLocalNetworkAccess(true) { viewModel.repairHomeAddress(address) } },
                     onAllowLocalNetwork = { withLocalNetworkAccess(true, viewModel::onResume) },
+                    onConfirmHomeNetwork = { withLocalNetworkAccess(true, viewModel::confirmSavedHomeNetwork) },
                     onDisablePublicHttps = viewModel::disablePublicHttps,
                     profileActions = HubProfileActions(
                         add = { url, fallback, secret, local, internet, name ->
@@ -211,6 +236,7 @@ internal fun DashboardScaffold(
     onFindHomeHub: () -> Unit,
     onRepairHomeAddress: (String) -> Unit = {},
     onAllowLocalNetwork: () -> Unit = {},
+    onConfirmHomeNetwork: () -> Unit = {},
     onDisablePublicHttps: () -> Unit = {},
     profileActions: HubProfileActions? = null,
 ) {
@@ -316,6 +342,7 @@ internal fun DashboardScaffold(
                 onFindHomeHub = onFindHomeHub,
                 onRepairHomeAddress = onRepairHomeAddress,
                 onAllowLocalNetwork = onAllowLocalNetwork,
+                onConfirmHomeNetwork = onConfirmHomeNetwork,
             )
         } else {
             // A period switch replaces every reading at once, so rolling totals sweep instead of ticking.

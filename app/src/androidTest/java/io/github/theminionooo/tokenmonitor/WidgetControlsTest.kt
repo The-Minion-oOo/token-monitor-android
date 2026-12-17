@@ -12,7 +12,6 @@ import io.github.theminionooo.tokenmonitor.data.HubRepositoryPool
 import io.github.theminionooo.tokenmonitor.data.protocol.HubProtocolParser
 import io.github.theminionooo.tokenmonitor.data.storage.SecureConnectionStore
 import io.github.theminionooo.tokenmonitor.data.storage.SnapshotCache
-import io.github.theminionooo.tokenmonitor.domain.HubConnection
 import io.github.theminionooo.tokenmonitor.ui.InterfaceTheme
 import io.github.theminionooo.tokenmonitor.widget.*
 import org.junit.Assert.*
@@ -39,7 +38,7 @@ class WidgetControlsTest {
         ServerSocket(0).use { server ->
             server.soTimeout = 3_500
             try {
-                store.save(HubConnection("http://$address:${server.localPort}", "synthetic-test", true))
+                store.save(confirmedFixtureHub(context, "http://$address:${server.localPort}", "synthetic-test"))
                 instrumentation.runOnMainSync {
                     WidgetLiveService.start(context, WidgetLiveService.ACTION_LIVE)
                     WidgetLiveService.stop(context)
@@ -198,7 +197,7 @@ class WidgetControlsTest {
             }
         }
         try {
-            SecureConnectionStore(context).save(HubConnection("http://$address:${server.localPort}", "synthetic-test", true))
+            SecureConnectionStore(context).save(confirmedFixtureHub(context, "http://$address:${server.localPort}", "synthetic-test"))
             fun start(action: String) = WidgetLiveService.start(context, action)
             start(WidgetLiveService.ACTION_LIVE)
             await { WidgetRuntime.session.connected && WidgetRuntime.session.snapshot != null }

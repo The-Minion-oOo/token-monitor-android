@@ -22,6 +22,11 @@ import io.github.theminionooo.tokenmonitor.data.network.HubTimings
 import io.github.theminionooo.tokenmonitor.data.network.HubApiException
 import io.github.theminionooo.tokenmonitor.data.network.hubTlsMessage
 import io.github.theminionooo.tokenmonitor.data.network.HubRouteGuard
+import io.github.theminionooo.tokenmonitor.data.network.HomeLan
+import io.github.theminionooo.tokenmonitor.data.network.HomeNetworkApproval
+import io.github.theminionooo.tokenmonitor.data.network.HomeNetworkApprovalRequired
+import io.github.theminionooo.tokenmonitor.data.network.HubNetworkChanged
+import io.github.theminionooo.tokenmonitor.data.network.approvesHomeNetwork
 import io.github.theminionooo.tokenmonitor.data.network.HubStreamEvent
 import io.github.theminionooo.tokenmonitor.data.network.PhoneNetworks
 import io.github.theminionooo.tokenmonitor.data.network.StreamConnectionHealth
@@ -99,6 +104,7 @@ internal data class HubRepositoryState(
     val allowLocalNetwork: Boolean = false,
     val allowPublicHttps: Boolean = false,
     val localNetworkPermissionRequired: Boolean = false,
+    val homeNetworkApprovalRequired: Boolean = false,
     val snapshot: HubSnapshot? = null,
     val refreshing: Boolean = false,
     val streamActive: Boolean = false,
@@ -187,6 +193,7 @@ internal class HubRepository(
     private val loadCache: (SnapshotCache) -> WireHubSnapshot? = { it.read() },
 ) {
     private val appContext = context.applicationContext
+    private val homeNetwork = HomeNetworkApproval(appContext)
     private var savedHubsFailure: UnreadableSavedHubs? = null
     private val savedHubsUnreadable get() = savedHubsFailure != null
     private var savedProfiles = try {
@@ -259,13 +266,13 @@ internal class HubRepository(
         val token = generation
         val deadline = SystemClock.elapsedRealtime() + 45_000L
         val run = WidgetRefreshRun(deadline)
-        val api = HubApiClient(timing) { route ->
+        val api = HubApiClient(timing, homeNetworkForRequest = ::requireHomeNetwork) {
             if (token != generation || dashboardVisible || widgetActive ||
                 refreshPreferences.settings != settings || refreshPreferences.record.secretRejected || !WidgetUpdateCoordinator.hasWidgets(appContext)) {
                 throw CancellationException("Scheduled widget refresh ended")
             }
             run.beforeRequest(SystemClock.elapsedRealtime(), !settings.wifiOnly || widgetRefreshWifiAvailable(appContext))
-            requireRouteAllowed(route)
+            requireRouteAllowed(it)
         }
         backgroundApi = api
         val manager = appContext.getSystemService(android.net.ConnectivityManager::class.java)
@@ -307,7 +314,9 @@ internal class HubRepository(
             if (!run.completed && token == generation) widgetBackgroundFailure(false)
         } catch (cancelled: CancellationException) { throw cancelled }
         catch (error: Exception) {
-            if (!run.completed && token == generation) widgetBackgroundFailure(error is HubApiException && error.statusCode == 401)
+            if (!run.completed && token == generation) {
+                widgetBackgroundFailure(error is HubApiException && error.statusCode == 401, error is HomeNetworkApprovalRequired)
+            }
         } finally {
             api.close()
             if (observing) manager.unregisterNetworkCallback(callback)
@@ -316,8 +325,8 @@ internal class HubRepository(
         }
     }
 
-    private fun widgetBackgroundFailure(rejected: Boolean) {
-        widgetRefresh.failure(System.currentTimeMillis(), rejected)
+    private fun widgetBackgroundFailure(rejected: Boolean, approvalRequired: Boolean = false) {
+        widgetRefresh.failure(System.currentTimeMillis(), rejected, approvalRequired)
         if (rejected) _state.update { it.copy(secretRejected = true) }
         WidgetRefreshScheduler.reconcileAsync(appContext)
         diskQueue.enqueue { WidgetUpdateCoordinator.refreshSaved(appContext) }
@@ -418,6 +427,7 @@ internal class HubRepository(
         rawUrl: String, rawFallbackUrl: String, secret: String,
         allowLocalNetwork: Boolean, allowPublicHttps: Boolean = false,
         addedName: String? = null,
+        confirmHomeNetworks: suspend (List<String>) -> Boolean = { false },
     ): String? {
         val primary = when (val result = HubAddressValidator.validate(rawUrl, secret, allowLocalNetwork, allowPublicHttps)) {
             is HubAddressValidation.Allowed -> result.connection
@@ -430,24 +440,77 @@ internal class HubRepository(
             }
         }
         val candidate = primary.copy(fallbackUrl = fallback?.takeIf { it != primary.baseUrl })
-        return verifyAndSave(candidate, addedName = addedName)
+        val inherited = connection?.takeIf { addedName == null && it.baseUrl == candidate.baseUrl && it.secret == candidate.secret }
+            ?.approvedHomeNetworks.orEmpty().filterKeys { it in EndpointFailover.candidates(candidate, null) }
+        return confirmAndVerify(candidate.copy(approvedHomeNetworks = inherited), addedName = addedName,
+            confirmHomeNetworks = confirmHomeNetworks)
     }
 
-    suspend fun repairHomeAddress(rawAddress: String): String? {
-        val saved = connection
-        val candidate = when (val result = prepareHomeAddressRepair(saved, rawAddress)) {
+    suspend fun repairHomeAddress(rawAddress: String, confirmHomeNetworks: suspend (List<String>) -> Boolean = { false }): String? {
+        val candidate = when (val result = prepareHomeAddressRepair(connection, rawAddress)) {
             is HubAddressValidation.Allowed -> result.connection
             is HubAddressValidation.Rejected -> return result.reason
         }
-        // Test the address the person selected; a reachable primary must not conceal a bad repair.
-        return verifyAndSave(candidate, candidate.fallbackUrl ?: candidate.baseUrl)
+        val address = candidate.fallbackUrl ?: candidate.baseUrl
+        val approvals = candidate.approvedHomeNetworks.filterKeys { it in EndpointFailover.candidates(candidate, null) }
+        // A reachable primary must never conceal a bad repair.
+        return confirmAndVerify(candidate.copy(approvedHomeNetworks = approvals), testAddress = address,
+            confirmHomeNetworks = confirmHomeNetworks)
     }
 
-    private suspend fun verifyAndSave(candidate: HubConnection, testAddress: String? = null, addedName: String? = null): String? = coroutineScope {
+    suspend fun confirmSavedHomeNetworks(confirmHomeNetworks: suspend (List<String>) -> Boolean): String? {
+        val saved = connection ?: return savedHubsReadMessage()
+        return confirmAndVerify(saved, confirmHomeNetworks = confirmHomeNetworks, confirmExisting = true)
+    }
+
+    private suspend fun confirmAndVerify(
+        candidate: HubConnection,
+        testAddress: String? = null,
+        addedName: String? = null,
+        confirmExisting: Boolean = false,
+        confirmHomeNetworks: suspend (List<String>) -> Boolean,
+    ): String? {
+        if (savedHubsUnreadable) return savedHubsReadMessage()
+        val before = savedProfiles
+        val addresses = (testAddress?.let(::listOf) ?: EndpointFailover.candidates(candidate, null))
+            .filter(HubAddressValidator::isLocalAddress)
+        val confirmed = withContext(Dispatchers.IO) {
+            if (!LocalNetworkAccess.granted(appContext)) emptyMap() else addresses.mapNotNull { url ->
+                homeNetwork.candidate(url)?.takeIf {
+                    confirmExisting || !candidate.approvesHomeNetwork(url, it.fingerprint)
+                }?.let { url to it }
+            }.toMap()
+        }
+        if (confirmed.isEmpty() && confirmExisting) {
+            return if (!LocalNetworkAccess.granted(appContext)) LocalNetworkAccess.deniedMessage
+                else appText(R.string.home_network_unavailable, "Connect to your home network and try again.")
+        }
+        if (confirmed.isNotEmpty()) {
+            if (!confirmHomeNetworks(confirmed.keys.toList())) {
+                return appText(R.string.home_network_not_confirmed, "Home network approval was cancelled.")
+            }
+            val sameNetwork = withContext(Dispatchers.IO) {
+                confirmed.all { (url, lan) -> homeNetwork.candidate(url) == lan }
+            }
+            if (!sameNetwork) return HubNetworkChanged().presentation
+        }
+        if (before != savedProfiles) return HubNetworkChanged().presentation
+        val updated = candidate.copy(approvedHomeNetworks = candidate.approvedHomeNetworks + confirmed.mapValues { it.value.fingerprint })
+        return verifyAndSave(updated, testAddress ?: confirmed.keys.firstOrNull().takeIf { confirmExisting },
+            addedName, confirmed)
+    }
+
+    private suspend fun verifyAndSave(
+        candidate: HubConnection,
+        testAddress: String?,
+        addedName: String?,
+        confirmed: Map<String, HomeLan>,
+    ): String? = coroutineScope {
         if (savedHubsUnreadable) return@coroutineScope savedHubsReadMessage()
         stopForegroundWork(HubTimingReason.VERIFY)
         val token = generation
-        val api = HubApiClient(timing, timing.nextRun()) { route ->
+        val api = HubApiClient(timing, timing.nextRun(),
+            homeNetworkForRequest = { route -> requireHomeNetwork(route, confirmed[route.baseUrl]) }) { route ->
             if (generation != token) throw CancellationException("Connection check cancelled")
             requireRouteAllowed(route)
         }.also { activeApi = it }
@@ -466,7 +529,7 @@ internal class HubRepository(
             val previousConnection = connection
             val changedHub = previousConnection?.let { it.baseUrl != candidate.baseUrl || it.secret != candidate.secret } != false
             val retainedWidgetSettings = if (addedName == null && previousConnection != null &&
-                previousConnection.secret != candidate.secret && previousConnection.copy(secret = candidate.secret) == candidate) {
+                previousConnection.secret != candidate.secret && previousConnection.copy(secret = candidate.secret, approvedHomeNetworks = candidate.approvedHomeNetworks) == candidate) {
                 widgetRefresh.settings
             } else null
             val saved = try {
@@ -668,6 +731,7 @@ internal class HubRepository(
         allowLocalNetwork = connection?.allowLocalNetwork ?: false,
         allowPublicHttps = connection?.allowPublicHttps ?: false,
         localNetworkPermissionRequired = needsLocalPermission(),
+        homeNetworkApprovalRequired = widgetRefresh.record.homeNetworkApprovalRequired,
         activeProfileId = savedProfiles.activeId,
         profiles = savedProfiles.summaries(),
         savedHubsUnreadable = savedHubsUnreadable,
@@ -679,7 +743,7 @@ internal class HubRepository(
         if (mode == HubWorkMode.Idle || mode != desiredWorkMode || foregroundJob?.isActive == true) return
         val token = generation
         val run = timing.nextRun()
-        val api = HubApiClient(timing, run) { route ->
+        val api = HubApiClient(timing, run, homeNetworkForRequest = ::requireHomeNetwork) { route ->
             if (generation != token || desiredWorkMode != mode) throw CancellationException("Hub work ended")
             requireRouteAllowed(route)
         }.also { activeApi = it }
@@ -694,7 +758,7 @@ internal class HubRepository(
                     var connected = false
                     var streamHealth: StreamConnectionHealth? = null
                     try {
-                        _state.update { it.copy(refreshing = true, secretRejected = false) }
+                        _state.update { it.copy(refreshing = true, secretRejected = false, homeNetworkApprovalRequired = false) }
                         val firstDashboardAttempt = mode == HubWorkMode.DashboardStreaming && initialSnapshot
                         initialSnapshot = false
                         val (url, wire) = withContext(Dispatchers.IO) {
@@ -770,6 +834,13 @@ internal class HubRepository(
                     } catch (cancelled: CancellationException) { throw cancelled }
                     catch (error: Exception) {
                         if (generation != token) break
+                        if (error is HomeNetworkApprovalRequired) {
+                            clearReconnectNotice()
+                            if (mode == HubWorkMode.WidgetPolling) widgetBackgroundFailure(false, approvalRequired = true)
+                            _state.update { it.copy(refreshing = false, streamActive = false, widgetLiveActive = false,
+                                homeNetworkApprovalRequired = true, message = appText(R.string.home_network_approval_settings, "Confirm this home network in Settings.")) }
+                            break
+                        }
                         timing.failure(error, run, attempt)
                         val rejected = error is HubApiException && error.statusCode == 401
                         if (rejected) {
@@ -783,7 +854,7 @@ internal class HubRepository(
                             break
                         }
                         // Without a saved snapshot the generic notice cannot be true, so a temporary HTTP error is named too.
-                        scheduleReconnectNotice(token, reconnectNoticeCause(error)
+                        scheduleReconnectNotice(token, (error as? HubNetworkChanged)?.presentation ?: reconnectNoticeCause(error)
                             ?: (error as? HubApiException)?.presentation?.takeIf { _state.value.snapshot == null })
                         // A dropped stream on a route that just answered is retried there first; only a failed
                         // connection moves the other saved address to the front.
@@ -855,10 +926,22 @@ internal class HubRepository(
 
     /** Runs before every request, including the unauthenticated identity check, on an IO thread. */
     private fun requireRouteAllowed(route: HubConnection) {
-        if (HubAddressValidator.isLocalAddress(route.baseUrl) && !LocalNetworkAccess.granted(appContext)) {
+        if (!HubAddressValidator.isLocalAddress(route.baseUrl)) {
+            HubRouteGuard.require(route.baseUrl, PhoneNetworks.read(appContext), route.allowPublicHttps)
+        } else if (!LocalNetworkAccess.granted(appContext)) {
             throw HubApiException(0, LocalNetworkAccess.deniedMessage)
         }
-        HubRouteGuard.require(route.baseUrl, PhoneNetworks.read(appContext), route.allowPublicHttps)
+    }
+
+    private fun requireHomeNetwork(route: HubConnection): android.net.Network = requireHomeNetwork(route, null)
+
+    private fun requireHomeNetwork(route: HubConnection, confirmed: HomeLan?): android.net.Network {
+        val selected = homeNetwork.requireNetwork(route, confirmed)
+        // Private names are checked using the same Android network that opens the socket.
+        HubRouteGuard.require(route.baseUrl, PhoneNetworks(lan = true, tailscaleVpn = false), route.allowPublicHttps) {
+            selected.getAllByName(it).toList()
+        }
+        return selected
     }
 
     private data class AvailableRoutes(val urls: List<String>, val networks: PhoneNetworks)

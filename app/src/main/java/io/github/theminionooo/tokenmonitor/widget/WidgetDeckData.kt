@@ -104,6 +104,7 @@ internal fun prepareWidgetDeck(
         session.note?.let { append(". $it") }
     }
     val emptyMessage = when {
+        session.homeNetworkApprovalRequired -> io.github.theminionooo.tokenmonitor.data.network.homeNetworkApprovalMessage
         liveEnabled -> appText(R.string.ui_connecting_to_your_hub_588c6, "Connecting to your Hub…")
         session.refreshing -> appText(R.string.ui_refreshing_your_saved_usage_cfa3c, "Refreshing your saved usage…")
         session.connectionFailed -> appText(R.string.ui_hub_offline_open_token_monitor_to_check_the_connecti_1565d, "Hub offline. Open Token Monitor to check the connection.")

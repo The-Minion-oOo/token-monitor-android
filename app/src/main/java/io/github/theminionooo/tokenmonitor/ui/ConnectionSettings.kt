@@ -129,6 +129,7 @@ internal fun ConnectionScreen(
     onFindHomeHub: () -> Unit,
     onRepairHomeAddress: (String) -> Unit = {},
     onAllowLocalNetwork: () -> Unit = {},
+    onConfirmHomeNetwork: () -> Unit = {},
     onDisablePublicHttps: () -> Unit = {},
     profileActions: HubProfileActions? = null,
 ) {
@@ -143,6 +144,7 @@ internal fun ConnectionScreen(
         return
     }
     val hasConnection = state.hasConnection
+    val canConfirmHome = listOfNotNull(state.connectionUrl, state.fallbackUrl).any(HubAddressValidator::isLocalAddress)
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
     var addingProfile by rememberSaveable(state.activeProfileId) { mutableStateOf(false) }
@@ -270,11 +272,21 @@ internal fun ConnectionScreen(
                 io.github.theminionooo.tokenmonitor.data.network.HubAddressValidator.routeLabel(state.connectionUrl) == "Internet (HTTPS)" -> "Internet (HTTPS)"
                 else -> state.connectionUrl.orEmpty().removePrefix("http://").removePrefix("https://").substringBefore(':')
             }
+            if (state.homeNetworkApprovalRequired && canConfirmHome) {
+                OutlinedButton(onClick = onConfirmHomeNetwork, enabled = !form.saving, modifier = Modifier.fillMaxWidth()) {
+                    Text(appText(R.string.home_network_confirm, "Confirm home network"))
+                }
+            }
             SettingsSection(appText(R.string.ui_polish_section_hub, "Hub")) {
                 row {
                     SettingsGroup(appText(R.string.ui_connection_6512e, "Connection"), icon = R.drawable.settings_connection, summary = listOfNotNull(displayLabel(route), appText(R.string.ui_home_fallback_ba90d, "home fallback").takeIf { state.fallbackUrl != null && route != "Home Wi-Fi" }).joinToString(" · ")) {
                         Text(appText(R.string.ui_this_phone_only_reads_your_hub_it_cannot_control_the_654a0, "This phone only reads your Hub. It cannot control the desktop or access its files."), color = Muted, style = MaterialTheme.typography.bodySmall, lineHeight = 18.sp)
                         Text(appText(R.string.ui_repair_the_home_address_with_the_saved_pairing_or_en_07412, "Repair the home address with the saved pairing, or enter the secret again to replace the connection."), color = Accent, style = MaterialTheme.typography.bodySmall, lineHeight = 18.sp)
+                        if (canConfirmHome && !state.homeNetworkApprovalRequired) {
+                            OutlinedButton(onClick = onConfirmHomeNetwork, enabled = !form.saving, modifier = Modifier.fillMaxWidth()) {
+                                Text(appText(R.string.home_network_confirm, "Confirm home network"))
+                            }
+                        }
                         fields(appText(R.string.ui_check_and_save_connection_e118a, "CHECK AND SAVE CONNECTION"))
                         if (profileActions == null || state.profiles.isEmpty()) {
                             OutlinedButton(onClick = onDisconnect, modifier = Modifier.fillMaxWidth()) {

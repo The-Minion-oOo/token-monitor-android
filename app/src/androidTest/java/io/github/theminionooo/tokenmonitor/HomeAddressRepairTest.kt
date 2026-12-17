@@ -81,7 +81,10 @@ class HomeAddressRepairTest {
             try {
                 assertTrue(cacheEntered.await(5, TimeUnit.SECONDS))
                 val newAddress = "http://$address:${server.localPort}"
-                assertNull(withContext(Dispatchers.Main) { repository.repairHomeAddress(newAddress) })
+                assertNotNull(withContext(Dispatchers.Main) { repository.repairHomeAddress(newAddress) { false } })
+                assertTrue(requests.isEmpty())
+                assertEquals(saved, store.read())
+                assertNull(withContext(Dispatchers.Main) { repository.repairHomeAddress(newAddress) { it == listOf(newAddress) } })
                 releaseCache.countDown()
                 repository.cacheLoadJob?.join()
                 assertEquals("Late cache must not replace a verified Hub response", 1234L, repository.state.value.snapshot?.today?.totalTokens)
@@ -98,14 +101,20 @@ class HomeAddressRepairTest {
                 val refresh = WidgetRefreshSettings(WidgetRefreshInterval.Thirty, wifiOnly = false)
                 WidgetRefreshPreferences(context).save(refresh)
                 val secret = "fixture-rotated-secret"
+                val beforeDecline = requests.toList()
                 assertNotNull(withContext(Dispatchers.Main) {
-                    repository.validateAndSave(repaired.baseUrl, newAddress, secret, allowLocalNetwork = false)
+                    repository.validateAndSave(repaired.baseUrl, newAddress, secret, allowLocalNetwork = false) { false }
+                })
+                assertEquals(beforeDecline, requests.toList())
+                assertEquals(repaired, store.read())
+                assertNotNull(withContext(Dispatchers.Main) {
+                    repository.validateAndSave(repaired.baseUrl, newAddress, secret, allowLocalNetwork = false) { it == listOf(newAddress) }
                 })
                 assertEquals(refresh, WidgetRefreshPreferences(context).settings)
                 assertEquals(repaired, store.read())
                 reject.set(false)
                 assertNull(withContext(Dispatchers.Main) {
-                    repository.validateAndSave(repaired.baseUrl, newAddress, secret, allowLocalNetwork = false)
+                    repository.validateAndSave(repaired.baseUrl, newAddress, secret, allowLocalNetwork = false) { it == listOf(newAddress) }
                 })
                 assertEquals(secret, store.read()?.secret)
                 assertEquals(refresh, WidgetRefreshPreferences(context).settings)

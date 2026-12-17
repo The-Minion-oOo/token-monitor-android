@@ -25,6 +25,7 @@ internal data class WidgetRefreshRecord(
     val secretRejected: Boolean = false,
     val receivedBytes: Long = 0,
     val completed: Boolean = false,
+    val homeNetworkApprovalRequired: Boolean = false,
 ) {
     fun stale(capturedAt: Long): Boolean = failureAt > 0 && failureAt >= capturedAt && failureAt > successAt
 }
@@ -44,6 +45,7 @@ internal class WidgetRefreshPreferences(
     val record get() = WidgetRefreshRecord(
         preferences.getLong("success_at", 0), preferences.getLong("failure_at", 0),
         preferences.getBoolean("rejected", false), preferences.getLong("received_bytes", 0), preferences.getBoolean("completed", false),
+        preferences.getBoolean("home_network_approval_required", false),
     )
     fun save(settings: WidgetRefreshSettings) = preferences.edit {
         putInt("minutes", settings.interval.minutes); putBoolean("wifi_only", settings.wifiOnly)
@@ -51,9 +53,13 @@ internal class WidgetRefreshPreferences(
     fun success(at: Long) = preferences.edit {
         putLong("success_at", maxOf(at, record.successAt))
         // A queued older cache write cannot forgive a later authentication failure.
-        if (at >= record.failureAt) putBoolean("rejected", false)
+        if (at >= record.failureAt) {
+            remove("rejected")
+            remove("home_network_approval_required")
+        }
     }
-    fun failure(at: Long, rejected: Boolean) = preferences.edit(commit = true) {
+    fun failure(at: Long, rejected: Boolean, approvalRequired: Boolean = false) = preferences.edit(commit = true) {
+        putBoolean("home_network_approval_required", approvalRequired)
         putLong("failure_at", at)
         if (rejected) putBoolean("rejected", true)
     }
@@ -61,7 +67,7 @@ internal class WidgetRefreshPreferences(
         putLong("received_bytes", bytes); putBoolean("completed", completed)
     }
     fun clearRecord() = preferences.edit(commit = true) {
-        remove("success_at"); remove("failure_at"); remove("rejected"); remove("received_bytes"); remove("completed")
+        remove("success_at"); remove("failure_at"); remove("rejected"); remove("received_bytes"); remove("completed"); remove("home_network_approval_required")
     }
     fun clear() = preferences.edit(commit = true) { clear() }
 

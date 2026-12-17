@@ -222,7 +222,11 @@ Later snapshots/reconnects in the same foreground run use the normal budget,
 independently of whether the backoff attempt counter was reset by a healthy stream.
 `HubRouteGuard` admits Tailscale routes only when a VPN's link addresses include
 `100.64.0.0/10` or `fd7a:115c:a1e0::/48`. Home routes require physical Wi-Fi or
-Ethernet, or that Tailscale VPN. Missing network information fails closed.
+Ethernet, or that Tailscale VPN for an off-link private address. The encrypted
+profile holds the confirmed network configuration digest for each home address.
+Physical LAN requests require a matching configuration on the selected Android
+network. The health check and protected reads use that same network, with a
+fresh route check before each request. Missing network information fails closed.
 Private names must resolve inside their range; failed/empty resolution and
 public IPv6 answers are rejected. HTTP Hub reads and discovery probes bypass
 the system proxy; HTTPS retains normal system proxy support.
@@ -259,7 +263,7 @@ explicit test-and-save action is the boundary between discovery and persistence.
 
 | Store | Content | Mechanism |
 | --- | --- | --- |
-| `SecureConnectionStore` | Saved Hub names, addresses, secrets and route choices | AES-GCM with a non-exportable Android Keystore key and ciphertext in app-private preferences |
+| `SecureConnectionStore` | Saved Hub names, addresses, secrets and home-network approvals | AES-GCM with a non-exportable Android Keystore key and ciphertext in app-private preferences |
 | `SnapshotCache` | Last successful wire snapshot for each saved Hub | Private gzip files written atomically, with the original cache retained for the migrated pairing |
 | `DisplayPreferences` | Non-secret display choices | Plain app-private preferences, exposed as a `StateFlow` |
 | `WidgetRefreshPreferences` | Background consent, interval, Wi-Fi choice and run metadata for each saved Hub | App-private preferences containing scheduling values only |

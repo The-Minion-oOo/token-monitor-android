@@ -30,6 +30,8 @@ internal const val LEGACY_HUB_PROFILE = "legacy"
 private val profileIdPattern = Regex("[a-f0-9]{32}")
 internal fun validHubProfileId(id: String): Boolean = id == LEGACY_HUB_PROFILE || profileIdPattern.matches(id)
 
+private val HOME_NETWORK_FINGERPRINT = Regex("[a-f0-9]{64}")
+
 internal data class SavedHubProfile(val id: String, val name: String, val connection: HubConnection)
 internal data class HubProfileSummary(val id: String, val name: String, val address: String)
 internal data class SavedHubProfiles(val activeId: String? = null, val entries: List<SavedHubProfile> = emptyList()) {
@@ -215,6 +217,11 @@ internal class SecureConnectionStore(
                     put("id", profile.id)
                     put("name", profile.name)
                     put("pairing", encode(profile.connection))
+                    if (profile.connection.approvedHomeNetworks.isNotEmpty()) {
+                        put("homeNetworks", buildJsonObject {
+                            profile.connection.approvedHomeNetworks.forEach { (url, fingerprint) -> put(url, fingerprint) }
+                        })
+                    }
                 })
             })
         }
@@ -249,7 +256,11 @@ internal class SecureConnectionStore(
             val entry = checkNotNull(element as? JsonObject)
             val id = checkNotNull(entry.string("id")?.takeIf(::validHubProfileId))
             val pairing = checkNotNull(entry.string("pairing")?.let(::decode))
-            SavedHubProfile(id, cleanName(entry.string("name").orEmpty()), pairing)
+            val homeNetworks = entry["homeNetworks"] as? JsonObject
+            val approvals = listOfNotNull(pairing.baseUrl, pairing.fallbackUrl).mapNotNull { url ->
+                homeNetworks?.string(url)?.takeIf { it.matches(HOME_NETWORK_FINGERPRINT) }?.let { url to it }
+            }.toMap()
+            SavedHubProfile(id, cleanName(entry.string("name").orEmpty()), pairing.copy(approvedHomeNetworks = approvals))
         }
         check(entries.map { it.id }.toSet().size == entries.size)
         val activeId = payload.string("activeId")

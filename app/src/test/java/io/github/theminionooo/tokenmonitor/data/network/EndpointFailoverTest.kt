@@ -3,6 +3,7 @@ package io.github.theminionooo.tokenmonitor.data.network
 import io.github.theminionooo.tokenmonitor.domain.HubConnection
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertThrows
 import org.junit.Assert.fail
 import org.junit.Test
 import java.io.IOException
@@ -64,6 +65,24 @@ class EndpointFailoverTest {
             fail("expected a failure")
         } catch (error: IOException) {
             assertSame(first, error)
+        }
+    }
+
+    @Test
+    fun `an unapproved home route cannot hide a retryable primary outage`() {
+        val down = IOException("temporarily unavailable")
+        for (order in listOf(listOf(tailscale, home), listOf(home, tailscale))) {
+            val failure = assertThrows(IOException::class.java) {
+                EndpointFailover.run(order) { url -> throw if (url == tailscale) down else HomeNetworkApprovalRequired() }
+            }
+            assertSame(down, failure)
+        }
+    }
+
+    @Test
+    fun `a LAN only profile reports approval required`() {
+        assertThrows(HomeNetworkApprovalRequired::class.java) {
+            EndpointFailover.run(listOf(home)) { throw HomeNetworkApprovalRequired() }
         }
     }
 }

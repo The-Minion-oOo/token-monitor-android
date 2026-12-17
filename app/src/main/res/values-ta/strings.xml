@@ -793,4 +793,11 @@
     <string name="ui_r2_day_unit">நாள்</string>
     <string name="ui_r2_days_unit">நாட்கள்</string>
     <string name="ui_r2_share_column">பங்கு</string>
+    <string name="home_network_approval_required">Token Monitor ஐத் திறந்து இந்த வீட்டு நெட்வொர்க்கை உறுதிப்படுத்துங்கள்.</string>
+    <string name="home_network_approval_settings">அமைப்புகளில் இந்த வீட்டு நெட்வொர்க்கை உறுதிப்படுத்துங்கள்.</string>
+    <string name="home_network_confirm">வீட்டு நெட்வொர்க்கை உறுதிப்படுத்துங்கள்</string>
+    <string name="home_network_confirm_detail">இந்த Hub முகவரிகளுக்கு இந்த Wi-Fi அல்லது ஈதர்நெட் நெட்வொர்க்கை நினைவில் வைக்கவா? மீண்டும் தொடங்கிய பின் நெட்வொர்க் பொருந்தினால் விட்ஜெட்களைப் புதுப்பிக்கலாம். நம்பகமான நெட்வொர்க்கில் மட்டுமே இதைச் செய்யுங்கள்.\n\n%1$s</string>
+    <string name="home_network_unavailable">உங்கள் வீட்டு நெட்வொர்க்குடன் இணைந்து மீண்டும் முயலுங்கள்.</string>
+    <string name="home_network_not_confirmed">வீட்டு நெட்வொர்க் அனுமதி ரத்து செய்யப்பட்டது.</string>
+    <string name="home_network_changed">நெட்வொர்க் மாறிவிட்டது. மீண்டும் முயலுங்கள்.</string>
 </resources>
