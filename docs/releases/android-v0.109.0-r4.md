@@ -15,5 +15,7 @@ Use **Settings → App updates** or install the signed APK over your current ins
 
 If you use your Hub over your home network without Tailscale, tap **Confirm home network** in **Settings → Connection** once after updating so your widgets can refresh.
 
+I verified the signed update from r3 on my phone. After restarting and unlocking it, I manually ran the restored widget job and got a fresh reading over Home Wi-Fi before opening Token Monitor.
+
 [Install and update](https://github.com/The-Minion-oOo/token-monitor-android/blob/main/docs/INSTALL.md) ·
 [Validation](https://github.com/The-Minion-oOo/token-monitor-android/blob/main/docs/VALIDATION.md)

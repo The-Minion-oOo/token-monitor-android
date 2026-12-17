@@ -3,31 +3,33 @@
 I keep one record for each release. Emulator results and phone checks describe
 the builds and scenarios they name; neither establishes battery savings.
 
-## Current release: v0.109.0 r3
+## Current release: v0.109.0 r4
 
-I published source `cf0ed7f9fcadd36bc7eb340ba95044c83ce4bcb6` from [PR #292](https://github.com/The-Minion-oOo/token-monitor-android/pull/292),
+I published source `113a96b1a1bd40c56c5554fe5569b01d6aa79274` from [PR #303](https://github.com/The-Minion-oOo/token-monitor-android/pull/303),
 with desktop v0.109.0 pinned at `2d2062ffa11dd8c5b7609eac2f61283a55380fa2`.
 All five required jobs passed on the tagged commit.
-[Build](https://github.com/The-Minion-oOo/token-monitor-android/actions/runs/49481025441) ·
-[API 36, 37 and 26](https://github.com/The-Minion-oOo/token-monitor-android/actions/runs/49481025410) ·
-[Hub and Worker contract](https://github.com/The-Minion-oOo/token-monitor-android/actions/runs/49481025432).
+[Build](https://github.com/The-Minion-oOo/token-monitor-android/actions/runs/49974302849) ·
+[API 36, 37 and 26](https://github.com/The-Minion-oOo/token-monitor-android/actions/runs/49974302806) ·
+[Hub and Worker contract](https://github.com/The-Minion-oOo/token-monitor-android/actions/runs/49974302853).
 
-The checks cover 561 JVM tests with released contract responses, 177 native
+The checks cover 571 JVM tests with released contract responses, 189 native
 cases on each API 36 and 37 emulator, lint, and the debug and release builds.
-I installed the signed APK over v0.109.0 r2 on API 26 and confirmed that the
-saved Hub and appearance preference survived. The dashboard read fresh data.
-I tested the signed release on emulators. I did not phone-test this build.
+I installed the signed APK over v0.109.0 r3 on API 26 and checked launch and resume.
+On my phone, I verified the signed upgrade over r3, kept the saved Hubs and
+widget refresh settings, and confirmed the home network once. I manually ran
+Android’s restored LAN-only widget job after reboot and first unlock. The stock
+desktop Hub supplied a fresh widget reading before I opened the app.
 
 | Release asset | Value |
 | --- | --- |
-| APK | `token-monitor-android-v0.109.0-r3.apk` |
-| Package and version code | `io.github.theminionooo.tokenmonitor` · `1090003` |
-| Size | 3,785,518 bytes |
-| APK SHA-256 | `19f476e0f11635cbb6527107c1dfdd68725d70d010c604eb5a6821a3599f7588` |
+| APK | `token-monitor-android-v0.109.0-r4.apk` |
+| Package and version code | `io.github.theminionooo.tokenmonitor` · `1090004` |
+| Size | 3,831,338 bytes |
+| APK SHA-256 | `3b7acbf96ebb3b294356cc7fe44a048ea1e3aee3dd4f4ae175bf5ed903ed2eeb` |
 | Signing certificate SHA-256 | `eed5a820371ac158c038e5a55243b2e4e7f10ffdf764963b2808d152d3821c2c` |
 
 The draft and public APK, checksum and update manifest matched the signed
-bundle. Latest and the update endpoint return [Android v0.109.0 r3](https://github.com/The-Minion-oOo/token-monitor-android/releases/tag/android-v0.109.0-r3).
+bundle. Latest and the update endpoint return [Android v0.109.0 r4](https://github.com/The-Minion-oOo/token-monitor-android/releases/tag/android-v0.109.0-r4).
 
 ## Release checks and limits
 
@@ -51,6 +53,7 @@ build on my phone. Builds before v0.60.0 r7 are recorded in the
 
 | Release | Date | Desktop baseline | Main checks | Phone check |
 | --- | --- | --- | --- | --- |
+| v0.109.0 r4 | 2026-12-17 | v0.109.0 | Saved-Hub recovery, Yesterday, Live and LAN widget refresh. 571 JVM, 189 per API 36 and 37, signed API 26 upgrade | Signed upgrade and LAN widget refresh after reboot |
 | v0.109.0 r3 | 2026-12-15 | v0.109.0 | Dashboard polish, translations, saved-Hub protection and widget fixes. 561 JVM, 177 per API 36 and 37, signed API 26 upgrade | No |
 | v0.109.0 r2 | 2026-12-13 | v0.109.0 | Dashboard and Settings polish, plus the Usage widget chart. 555 JVM, 174 per API 36 and 37, signed API 26 upgrade | Preview only |
 | v0.109.0 r1 | 2026-12-13 | v0.109.0 | Version 2 subscriptions, retained stale quotas and streamlined live updates. 546 JVM, 174 per API 36 and 37, signed API 26 upgrade | No |

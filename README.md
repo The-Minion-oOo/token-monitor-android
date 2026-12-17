@@ -31,9 +31,9 @@
 </p>
 
 > [!TIP]
-> **New in v0.109.0 r3:** Swipe between views, see a compact total as you scroll, and read clearer dates and translations.
-> Widgets show reset dates and return to the saved reading after Live ends. Saved Hubs stay protected if Android temporarily cannot read them.
-> [Release notes](docs/releases/android-v0.109.0-r3.md).
+> **New in v0.109.0 r4:** Choose Yesterday on the dashboard, recover saved Hubs when Android can't read them, and see when Live widgets last received data.
+> Confirm your home network once so a LAN-only widget can refresh after a restart and first unlock.
+> [Release notes](docs/releases/android-v0.109.0-r4.md).
 
 ## The desktop dashboard, made mobile
 
@@ -185,7 +185,7 @@ or read prompt and response bodies itself.
 
 | | |
 | --- | --- |
-| Current release | [Android v0.109.0 r3](https://github.com/The-Minion-oOo/token-monitor-android/releases/tag/android-v0.109.0-r3) (`1090003`) |
+| Current release | [Android v0.109.0 r4](https://github.com/The-Minion-oOo/token-monitor-android/releases/tag/android-v0.109.0-r4) (`1090004`) |
 | Desktop baseline | [Token Monitor v0.109.0](https://github.com/Javis603/token-monitor/releases/tag/v0.109.0) |
 | Minimum Android version | Android 8.0 |
 
