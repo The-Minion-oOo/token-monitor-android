@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## v0.110.0 r1 — 2026-12-19
+
+- Verify Android against the released desktop v0.110.0 Node Hub and Cloudflare Worker.
+- Label Gemini app limits separately from Gemini CLI usage. Check two Gemini accounts and Hermes Agent allowances and credits against both Hubs.
+- Verify that Today and Month roll over at the device's local boundary when it stops tracking a tool, and that All Time keeps its earlier usage.
+
 ## v0.109.0 r4 — 2026-12-17
 
 - Add Yesterday to the dashboard and the default range choices.
