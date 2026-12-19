@@ -349,6 +349,7 @@ private val providerLabels = mapOf(
     "mistral" to "Mistral", "minimax-code" to "MiniMax Code", "minimax-api" to "MiniMax API",
     "opendesign" to "OpenDesign",
     "claude" to "Claude",
+    "gemini" to "Gemini",
     "factory" to "Factory Droid",
     "grok" to "Grok",
     "mimo" to "Xiaomi MiMo",
