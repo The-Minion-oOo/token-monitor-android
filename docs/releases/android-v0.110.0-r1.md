@@ -8,7 +8,7 @@ I checked Android against desktop Token Monitor v0.110.0 and its Cloudflare Work
 
 ## Updating
 
-Use **Settings → App updates** or install the signed APK over your current installation.
+Use **Settings → App updates** or install the signed APK over your current installation. I verified the signed upgrade from v0.109.0 r4 on an Android 8 emulator. I used emulators for the release device checks.
 
 [Install and update](https://github.com/The-Minion-oOo/token-monitor-android/blob/main/docs/INSTALL.md) ·
 [Validation](https://github.com/The-Minion-oOo/token-monitor-android/blob/main/docs/VALIDATION.md)
