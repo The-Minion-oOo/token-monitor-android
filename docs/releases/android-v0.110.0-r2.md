@@ -6,5 +6,9 @@ I updated the **Tools** card on Home to show Ollama usage separately in token ra
 - The Hub supplies a token count for this split. Cost ranking continues to use the Hub's existing accounting rows.
 - Older Hubs, including stock desktop v0.110.0, keep this usage under Codex. Ollama attribution requires a Hub that sends the new count.
 
+## Updating
+
+Open **Settings → App updates** to install the signed APK. I verified the in-place upgrade from v0.110.0 r1 on an Android 8 emulator.
+
 [Install and update](https://github.com/The-Minion-oOo/token-monitor-android/blob/main/docs/INSTALL.md) ·
 [Validation](https://github.com/The-Minion-oOo/token-monitor-android/blob/main/docs/VALIDATION.md)
