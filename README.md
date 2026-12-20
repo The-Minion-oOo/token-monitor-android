@@ -31,8 +31,8 @@
 </p>
 
 > [!TIP]
-> **New in v0.110.0 r2:** Home shows Ollama separately in the Tools token ranking when the Hub reports its share of Codex usage.
-> [Release notes](docs/releases/android-v0.110.0-r2.md).
+> **New in v0.110.0 r3:** Home and Tools show the same Ollama token split when the Hub reports it. The Codex row shows the reported combined cost.
+> [Release notes](docs/releases/android-v0.110.0-r3.md).
 
 ## The desktop dashboard, made mobile
 
@@ -184,7 +184,7 @@ or read prompt and response bodies itself.
 
 | | |
 | --- | --- |
-| Current release | [Android v0.110.0 r2](https://github.com/The-Minion-oOo/token-monitor-android/releases/tag/android-v0.110.0-r2) (`1100002`) |
+| Current release | [Android v0.110.0 r3](https://github.com/The-Minion-oOo/token-monitor-android/releases/tag/android-v0.110.0-r3) (`1100003`) |
 | Desktop baseline | [Token Monitor v0.110.0](https://github.com/Javis603/token-monitor/releases/tag/v0.110.0) |
 | Minimum Android version | Android 8.0 |
 

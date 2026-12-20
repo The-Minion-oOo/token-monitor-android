@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## v0.110.0 r3 — 2026-12-19
+
+- I fixed the Ollama token split so it appears on both Home and Tools. The Codex row shows the reported cost and labels that it includes Ollama.
+- I verified that stock desktop v0.110.0 keeps the original tool totals, model details and costs.
+
 ## v0.110.0 r2 — 2026-12-19
 
 - I added an Ollama row to the Home Tools token ranking when the Hub reports its share of Codex usage. Day, Month and Total count those tokens once.
