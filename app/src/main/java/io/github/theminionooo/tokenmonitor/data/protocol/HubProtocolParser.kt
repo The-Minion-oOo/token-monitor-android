@@ -174,6 +174,7 @@ object HubProtocolParser {
         return HubPeriodDto(
             throughputAvailable = throughputCapability ?: hasThroughputShape,
             codexOllamaTokens = long("codexOllamaTokens") ?: 0,
+            codexOllamaModels = longMap("codexOllamaModels"),
             modelThroughput = objectField("modelThroughput")?.mapNotNull { (model, value) ->
                 val counters = value.objectOrNull() ?: return@mapNotNull null
                 val tokens = counters.long("timedTokens")?.takeIf { it >= 0 } ?: return@mapNotNull null
@@ -498,12 +499,12 @@ object HubProtocolParser {
 
     private fun HubPeriodDto.toDomain(): UsagePeriod {
         val missing = unpricedTokens.coerceIn(0, totalTokens.coerceAtLeast(0))
-        val byClient = boundedUnpricedMap(clientUnpricedTokens, clients, missing)
+        val byClient = boundedTokenMap(clientUnpricedTokens, clients, missing)
+        val ollama = codexOllamaTokens.coerceIn(0, minOf(totalTokens, clients["codex"] ?: 0).coerceAtLeast(0))
         return UsagePeriod(
             throughputAvailable = throughputAvailable,
-            codexOllamaTokens = codexOllamaTokens.coerceIn(
-                0, minOf(totalTokens, clients["codex"] ?: 0).coerceAtLeast(0),
-            ),
+            codexOllamaTokens = ollama,
+            codexOllamaModels = boundedTokenMap(codexOllamaModels - "unknown", clientModels["codex"].orEmpty(), ollama),
             modelThroughput = modelThroughput.mapValues { (_, value) -> io.github.theminionooo.tokenmonitor.domain.ThroughputCounters(value.timedTokens, value.timedOutputTokens, value.timedDurationMs) },
             timedTokens = timedTokens,
             timedOutputTokens = timedOutputTokens,
@@ -528,9 +529,9 @@ object HubProtocolParser {
             sessions = sessions.map { it.toDomain() },
             unpricedTokens = missing,
             clientUnpricedTokens = byClient,
-            modelUnpricedTokens = boundedUnpricedMap(modelUnpricedTokens, models, missing),
+            modelUnpricedTokens = boundedTokenMap(modelUnpricedTokens, models, missing),
             clientModelUnpricedTokens = clientModelUnpricedTokens.mapValues { (client, counts) ->
-                boundedUnpricedMap(counts, clientModels[client].orEmpty(),
+                boundedTokenMap(counts, clientModels[client].orEmpty(),
                     byClient[client] ?: 0)
             },
         )
@@ -712,7 +713,7 @@ object HubProtocolParser {
         amountReported = amountReported,
     )
 
-    private fun boundedUnpricedMap(counts: Map<String, Long>, tokens: Map<String, Long>, total: Long): Map<String, Long> {
+    private fun boundedTokenMap(counts: Map<String, Long>, tokens: Map<String, Long>, total: Long): Map<String, Long> {
         var remaining = total
         return counts.mapNotNull { (key, count) ->
             val bounded = count.coerceIn(0, (tokens[key] ?: 0).coerceAtLeast(0)).coerceAtMost(remaining)

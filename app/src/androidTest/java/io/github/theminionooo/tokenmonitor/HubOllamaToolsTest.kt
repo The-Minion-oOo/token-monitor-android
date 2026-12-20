@@ -8,6 +8,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import io.github.theminionooo.tokenmonitor.data.HubRepositoryState
@@ -35,8 +37,8 @@ class HubOllamaToolsTest {
             """
             {"periods":{
               "today":{"totalTokens":120,"clients":{"codex":120},"clientCosts":{"codex":4},"clientModels":{"codex":{"local-model":45,"cloud-model":75}},"codexOllamaTokens":45},
-              "month":{"totalTokens":250,"clients":{"codex":240,"ollama":10},"clientCosts":{"codex":4},"clientModels":{"ollama":{"direct-model":10}},"clientModelCosts":{"ollama":{"direct-model":0.25}},"codexOllamaTokens":90},
-              "allTime":{"totalTokens":320,"clients":{"codex":320},"clientCosts":{"codex":4},"codexOllamaTokens":120}
+              "month":{"totalTokens":250,"clients":{"codex":240,"ollama":10},"clientCosts":{"codex":4},"clientModels":{"codex":{"direct-model":40,"cloud-model":200},"ollama":{"direct-model":5,"separate-model":5}},"clientModelCosts":{"ollama":{"direct-model":0.25,"separate-model":0.10}},"codexOllamaTokens":90,"codexOllamaModels":{"direct-model":40}},
+              "allTime":{"totalTokens":320,"clients":{"codex":320},"clientCosts":{"codex":4},"clientModels":{"codex":{"local-model":120,"cloud-model":200}},"codexOllamaTokens":120,"codexOllamaModels":{"local-model":120}}
             }}
             """.trimIndent(),
         )
@@ -80,7 +82,7 @@ class HubOllamaToolsTest {
         compose.onNodeWithText("Codex").performClick()
         compose.onNodeWithText("Usage through this tool in the selected period · includes Ollama").assertIsDisplayed()
 
-        val missingModels = "The Hub does not identify models for the Codex portion of Ollama usage."
+        val missingModels = "The Hub does not identify models for all Ollama usage through Codex."
         for ((range, total) in listOf(DashboardPeriod.Today to "45", DashboardPeriod.Month to "100", DashboardPeriod.AllTime to "120")) {
             compose.runOnIdle {
                 destination.value = DashboardDestination.Tools
@@ -89,15 +91,27 @@ class HubOllamaToolsTest {
             }
             compose.onNodeWithText("Ollama").performClick()
             compose.onNodeWithText("Ollama · Models").assertIsDisplayed()
-            compose.onNodeWithText(total).assertIsDisplayed()
-            compose.onNodeWithText("Cost not reported").assertIsDisplayed()
-            compose.onNodeWithText(missingModels).assertIsDisplayed()
-            compose.onNodeWithText("local-model").assertDoesNotExist()
-            if (range == DashboardPeriod.Month) {
-                compose.onNodeWithText("direct-model").assertIsDisplayed()
-                compose.onNodeWithText("\$0.25").assertIsDisplayed()
-            } else {
-                compose.onNodeWithText("Search models").assertDoesNotExist()
+            compose.onAllNodesWithText(total).onFirst().assertIsDisplayed()
+            compose.onAllNodesWithText("Cost not reported").onFirst().assertIsDisplayed()
+            compose.onNodeWithText("cloud-model").assertDoesNotExist()
+            when (range) {
+                DashboardPeriod.Today -> {
+                    compose.onNodeWithText(missingModels).assertIsDisplayed()
+                    compose.onNodeWithText("local-model").assertDoesNotExist()
+                    compose.onNodeWithText("Search models").assertDoesNotExist()
+                }
+                DashboardPeriod.Month -> {
+                    compose.onNodeWithText(missingModels).assertIsDisplayed()
+                    compose.onNodeWithText("direct-model").assertIsDisplayed()
+                    compose.onNodeWithText("45").assertIsDisplayed()
+                    compose.onNodeWithText("\$0.25").assertDoesNotExist()
+                    compose.onNodeWithText("\$0.10").assertIsDisplayed()
+                }
+                DashboardPeriod.AllTime -> {
+                    compose.onNodeWithText(missingModels).assertDoesNotExist()
+                    compose.onNodeWithText("local-model").assertIsDisplayed()
+                }
+                else -> error("Unexpected period")
             }
         }
 

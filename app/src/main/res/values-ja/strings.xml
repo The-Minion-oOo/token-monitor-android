@@ -801,5 +801,5 @@
     <string name="home_network_not_confirmed">ホームネットワークの承認をキャンセルしました。</string>
     <string name="home_network_changed">ネットワークが変わりました。もう一度お試しください。</string>
     <string name="ui_including_ollama">%1$s · Ollama を含む</string>
-    <string name="ui_ollama_codex_models_unreported">Hub は Codex 経由の Ollama 使用分についてモデルを報告しません。</string>
+    <string name="ui_ollama_codex_models_unreported">Hub は Codex 経由の Ollama 使用分について、一部のモデルを報告していません。</string>
 </resources>

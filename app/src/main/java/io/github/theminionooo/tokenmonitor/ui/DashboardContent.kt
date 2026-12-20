@@ -95,24 +95,32 @@ internal fun DashboardContent(
         onChoose(DashboardDestination.Tools)
     }
     val filteredTool = modelFilter.takeIf { destination == DashboardDestination.Models }
-    val splitOllamaTotal = if (filteredTool == "ollama") remember(rawUsageKey, displayOptions.rankingMetric) {
-        rawUsage.forTools(displayOptions.rankingMetric)
-            .takeIf { it.splitsOllama }?.usage?.clients?.get("ollama")
+    val splitOllama = if (filteredTool == "ollama") remember(rawUsageKey, displayOptions.rankingMetric) {
+        rawUsage.forTools(displayOptions.rankingMetric).takeIf { it.splitsOllama }?.usage
     } else null
-    val spending = if (filteredTool != null && splitOllamaTotal == null) remember(rawUsageKey, period, filteredTool) {
+    val spending = if (filteredTool != null && splitOllama == null) remember(rawUsageKey, period, filteredTool) {
         rawUsage.toolSpending(filteredTool, fromHistory = period.statsKey == null)
     } else null
-    val modelUsage = if (filteredTool == null) usage else remember(rawUsageKey, filteredTool, names, splitOllamaTotal) {
+    val modelUsage = if (filteredTool == null) usage else remember(rawUsageKey, filteredTool, names, displayOptions.rankingMetric) {
         val reported = rawUsage.modelsForTool(filteredTool)
-        // Only the tool total includes Codex-attributed Ollama. The model rows are the Hub's direct Ollama data.
-        names.usage(if (splitOllamaTotal == null) reported else reported.copy(
-            totalTokens = splitOllamaTotal, costUsd = 0.0, unpricedTokens = 0,
-        ))
+        if (splitOllama == null) names.usage(reported) else {
+            val combined = names.usage(reported.copy(
+                totalTokens = splitOllama.clients.getValue("ollama"),
+                costUsd = 0.0,
+                unpricedTokens = 0,
+                models = splitOllama.clientModels["ollama"].orEmpty(),
+            ))
+            // A direct model cost cannot describe a merged row that includes Codex usage.
+            val movedModels = rawUsage.codexOllamaModels.keys.map(names::name)
+            combined.copy(
+                modelCosts = combined.modelCosts - movedModels,
+                modelUnpricedTokens = combined.modelUnpricedTokens - movedModels,
+            )
+        }
     }
-    val ollamaModelNote = if (splitOllamaTotal != null) appText(
-        R.string.ui_ollama_codex_models_unreported,
-        "The Hub does not identify models for the Codex portion of Ollama usage.",
-    ) else null
+    val ollamaModelNote = if (splitOllama != null && rawUsage.codexOllamaModels.values.sum() < rawUsage.codexOllamaTokens) {
+        appText(R.string.ui_ollama_codex_models_unreported, "The Hub does not identify models for all Ollama usage through Codex.")
+    } else null
     val listState = rememberSaveable(destination, modelFilter, saver = LazyListState.Saver) { LazyListState() }
     // Once the big total scrolls off, the header carries a small copy of it.
     val totalScrolledAway by remember(listState) {
