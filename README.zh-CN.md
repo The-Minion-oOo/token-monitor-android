@@ -46,8 +46,8 @@
 
 ## 近期更新
 
-当前版本为 **v0.110.0 r1**。额度页面显示桌面 v0.110.0 提供的 Gemini 应用额度、Hermes Agent 套餐额度和余额。
-[版本说明](docs/releases/android-v0.110.0-r1.md)。
+当前版本为 **v0.110.0 r2**。如果 Hub 提供 Codex 中的 Ollama 用量，首页的工具令牌排行会单独显示 Ollama。
+[版本说明](docs/releases/android-v0.110.0-r2.md)。
 
 继续支持 v4 增量实时更新、会话推理强度和火山引擎个人套餐额度。
 以下语言、付款和显示功能继续保留。

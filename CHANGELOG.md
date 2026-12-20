@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## v0.110.0 r2 — 2026-12-19
+
+- I added an Ollama row to the Home Tools token ranking when the Hub reports its share of Codex usage. Day, Month and Total count those tokens once.
+- Stock desktop v0.110.0 and older Hubs continue to show this usage under Codex.
+
 ## v0.110.0 r1 — 2026-12-19
 
 - Verify Android against the released desktop v0.110.0 Node Hub and Cloudflare Worker.
