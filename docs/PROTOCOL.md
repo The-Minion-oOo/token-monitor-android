@@ -554,6 +554,14 @@ feed and Zed uses Instatus. Copilot health, incidents and maintenance are
 scoped to the Copilot and Copilot AI Model Providers components on GitHub's
 status page.
 
+## Ollama usage attribution
+
+A compatible Hub can send optional `periods.*.codexOllamaTokens` in Day, Month,
+and All Time. Android shows verified usage in Home Tools under token ranking
+and subtracts the same amount from Codex. It bounds the count by the period and
+Codex totals. A missing count leaves tokens in their original row. Cost ranking
+keeps the original accounting rows because the count carries no provider cost.
+
 ## Model alias settings
 
 Released desktop v0.87.0 supplies `syncSettingsRevisions.modelAliases` in stats and
