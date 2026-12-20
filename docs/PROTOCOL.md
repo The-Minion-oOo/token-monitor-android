@@ -557,9 +557,11 @@ status page.
 ## Ollama usage attribution
 
 A compatible Hub can send optional `periods.*.codexOllamaTokens` in Day, Month,
-and All Time. Android shows verified usage in Home Tools under token ranking
+and All Time. With token ranking, Android shows the Ollama portion on Home and in Tools
 and subtracts the same amount from Codex. It bounds the count by the period and
-Codex totals. A missing count leaves tokens in their original row. Cost ranking
+Codex totals. The Codex cost includes the Ollama portion, and the model details
+remain available in the Codex Models view. A missing count leaves tokens in
+their original row. Cost ranking
 keeps the original accounting rows because the count carries no provider cost.
 
 ## Model alias settings

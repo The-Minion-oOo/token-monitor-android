@@ -54,6 +54,7 @@ internal fun LazyListScope.breakdownItems(
     displayOptions: DisplayOptions = DisplayOptions(),
     modelQuery: String = "",
     toolModels: Map<String, Map<String, Long>> = emptyMap(),
+    codexIncludesOllama: Boolean = false,
 ) {
     val query = modelQuery.trim()
     val visible = if (query.isEmpty()) tokens else tokens.filterKeys { it.contains(query, ignoreCase = true) }
@@ -73,18 +74,14 @@ internal fun LazyListScope.breakdownItems(
             DesktopUsageRow(
                 name = name,
                 totalTokens = count,
-                detail = when {
-                    name in costs || (unpriced[name] ?: 0) > 0 ->
-                        displayUsageCost(costs[name] ?: 0.0, unpriced[name] ?: 0)
-                    showMissingCost -> appText(R.string.ui_spending_cost_unavailable, "Cost not reported")
-                    else -> ""
-                },
+                detail = breakdownCostDetail(name, costs, unpriced, codexIncludesOllama)
+                    ?: if (showMissingCost) appText(R.string.ui_spending_cost_unavailable, "Cost not reported") else "",
                 ratio = count.toFloat() / maximum,
                 cacheReadTokens = cacheReads[name] ?: 0L,
                 outputTokens = outputs[name] ?: 0L,
                 unclassifiedTokens = unclassified[name] ?: 0L,
                 modelRow = modelRows,
-                onToolSelected = onToolSelected,
+                onToolSelected = onToolSelected.takeUnless { codexIncludesOllama && name == "ollama" },
                 topModels = if (modelRows) emptyList() else toolModels[name].orEmpty().entries.filter { it.value > 0 }.sortedByDescending { it.value }.take(2).map { it.key to it.value },
             )
         }

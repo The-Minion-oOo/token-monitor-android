@@ -68,10 +68,11 @@ internal fun LazyListScope.homeItems(
             }
             "Tools" -> item {
                 DesktopModule(appText(R.string.ui_tools_9d0e5, "TOOLS"), DashboardDestination.Tools, onChoose) {
-                    val tools = usage.forHomeTools(displayOptions.rankingMetric)
+                    val tools = usage.forTools(displayOptions.rankingMetric)
                     HomeBreakdown(
-                        tools.clients, tools.clientCosts, displayOptions.rankingMetric,
-                        unpriced = tools.clientUnpricedTokens, count = displayOptions.homeListCount("Tools"),
+                        tools.usage.clients, tools.usage.clientCosts, displayOptions.rankingMetric,
+                        unpriced = tools.usage.clientUnpricedTokens, count = displayOptions.homeListCount("Tools"),
+                        codexIncludesOllama = tools.splitsOllama,
                     )
                 }
             }
@@ -192,25 +193,6 @@ internal fun HomeLimits(accounts: List<LimitAccount>, displayOptions: DisplayOpt
     }
 }
 
-internal fun UsagePeriod.forHomeTools(rankingMetric: RankingMetric): UsagePeriod {
-    // The Hub can report exact provider tokens without per-provider costs.
-    // Cost ranking continues to show the accounting rows from the Hub.
-    if (rankingMetric != RankingMetric.Tokens) return this
-    val codex = clients["codex"] ?: return this
-    val moved = minOf(codexOllamaTokens, codex)
-    val ollama = clients["ollama"] ?: 0L
-    if (moved <= 0 || ollama > Long.MAX_VALUE - moved) return this
-
-    val split = clients.toMutableMap()
-    if (codex == moved) split.remove("codex") else split["codex"] = codex - moved
-    split["ollama"] = ollama + moved
-    return copy(
-        clients = split,
-        clientCosts = clientCosts - listOf("codex", "ollama"),
-        clientUnpricedTokens = clientUnpricedTokens - listOf("codex", "ollama"),
-    )
-}
-
 @Composable
 internal fun HomeBreakdown(
     tokens: Map<String, Long>,
@@ -219,6 +201,7 @@ internal fun HomeBreakdown(
     modelRows: Boolean = false,
     unpriced: Map<String, Long> = emptyMap(),
     count: Int = 5,
+    codexIncludesOllama: Boolean = false,
 ) {
     if (tokens.isEmpty()) {
         MutedCopy(appText(R.string.ui_no_activity_for_this_period_eeb25, "No activity for this period"))
@@ -234,7 +217,7 @@ internal fun HomeBreakdown(
             HomeListRow(
                 name = name,
                 primary = "${formatCompactTokens(count)}  ${formatPercent(count.toDouble() / total * 100.0)}",
-                secondary = if (name in costs || (unpriced[name] ?: 0) > 0) displayUsageCost(costs[name] ?: 0.0, unpriced[name] ?: 0) else "",
+                secondary = breakdownCostDetail(name, costs, unpriced, codexIncludesOllama).orEmpty(),
                 upstreamName = name,
                 modelRow = modelRows,
             )

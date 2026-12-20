@@ -800,4 +800,5 @@
     <string name="home_network_unavailable">Conecte-se à sua rede doméstica e tente novamente.</string>
     <string name="home_network_not_confirmed">A aprovação da rede doméstica foi cancelada.</string>
     <string name="home_network_changed">A rede mudou. Tente novamente.</string>
+    <string name="ui_including_ollama">%1$s · inclui Ollama</string>
 </resources>
