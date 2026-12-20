@@ -81,7 +81,7 @@ class HubOllamaToolsTest {
         compose.onNodeWithText("Usage through this tool in the selected period · includes Ollama").assertIsDisplayed()
 
         val legacyStats = HubProtocolParser.decodeStats(
-            """{"periods":{"today":{"totalTokens":120,"clients":{"codex":120},"clientCosts":{"codex":4}}}}""",
+            """{"periods":{"today":{"totalTokens":120,"clients":{"codex":120},"clientCosts":{"codex":4},"clientModels":{"codex":{"stock-model":120}}}}}""",
         )
         for (view in toolsViews) {
             compose.runOnIdle {
@@ -93,5 +93,6 @@ class HubOllamaToolsTest {
             compose.onNodeWithText("Ollama").assertDoesNotExist()
             compose.onNodeWithText("\$4.00").assertIsDisplayed()
         }
+        compose.onNodeWithText("stock-model 120").assertIsDisplayed()
     }
 }
