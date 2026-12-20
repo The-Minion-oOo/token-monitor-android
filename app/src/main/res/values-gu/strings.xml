@@ -800,4 +800,5 @@
     <string name="home_network_unavailable">તમારા હોમ નેટવર્ક સાથે કનેક્ટ કરીને ફરી પ્રયાસ કરો.</string>
     <string name="home_network_not_confirmed">હોમ નેટવર્કની મંજૂરી રદ થઈ.</string>
     <string name="home_network_changed">નેટવર્ક બદલાયું છે. ફરી પ્રયાસ કરો.</string>
+    <string name="ui_including_ollama">%1$s · Ollama સામેલ છે</string>
 </resources>

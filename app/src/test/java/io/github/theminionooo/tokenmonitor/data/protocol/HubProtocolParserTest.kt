@@ -1,7 +1,7 @@
 package io.github.theminionooo.tokenmonitor.data.protocol
 
 import io.github.theminionooo.tokenmonitor.data.storage.RankingMetric
-import io.github.theminionooo.tokenmonitor.ui.forHomeTools
+import io.github.theminionooo.tokenmonitor.ui.forTools
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -10,11 +10,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class HubProtocolParserTest {
-    @Test fun attributesVerifiedOllamaInHomeToolsWithoutSessionRows() {
+    @Test fun attributesVerifiedOllamaInToolsWithoutSessionRows() {
         val stats = HubProtocolParser.decodeStats(
             """
             {"periods":{
-              "today":{"totalTokens":120,"clients":{"codex":100,"claude":20},"clientCosts":{"codex":4,"claude":1},"codexOllamaTokens":45},
+              "today":{"totalTokens":120,"clients":{"codex":100,"claude":20},"clientCosts":{"codex":4,"claude":1},"clientModels":{"codex":{"local":45,"cloud":55},"claude":{"other":20}},"codexOllamaTokens":45},
               "month":{"totalTokens":220,"clients":{"codex":200,"ollama":20},"codexOllamaTokens":45},
               "allTime":{"totalTokens":500,"clients":{"codex":500},"codexOllamaTokens":45}
             }}
@@ -22,15 +22,20 @@ class HubProtocolParserTest {
         )
         for (period in stats.periods.values) {
             assertTrue(period.sessions.isEmpty())
-            val rows = period.forHomeTools(RankingMetric.Tokens)
+            val rows = period.forTools(RankingMetric.Tokens).usage
             assertEquals(45L + (period.clients["ollama"] ?: 0L), rows.clients["ollama"])
             assertEquals(period.clients.getValue("codex") - 45L, rows.clients["codex"])
             assertEquals(period.totalTokens, rows.clients.values.sum())
             assertEquals(period.totalTokens, rows.totalTokens)
-            assertEquals(period, period.forHomeTools(RankingMetric.Cost))
+            assertEquals(period, period.forTools(RankingMetric.Cost).usage)
         }
         val day = stats.periods.getValue("today")
-        assertEquals(mapOf("claude" to 1.0), day.forHomeTools(RankingMetric.Tokens).clientCosts)
+        val dayTools = day.forTools(RankingMetric.Tokens)
+        assertTrue(dayTools.splitsOllama)
+        assertEquals(day.clientCosts, dayTools.usage.clientCosts)
+        assertEquals(day.clientUnpricedTokens, dayTools.usage.clientUnpricedTokens)
+        assertFalse(day.forTools(RankingMetric.Cost).splitsOllama)
+        assertEquals(mapOf("claude" to mapOf("other" to 20L)), dayTools.usage.clientModels)
         assertEquals(mapOf("codex" to 4.0, "claude" to 1.0), day.clientCosts)
     }
 
@@ -39,15 +44,18 @@ class HubProtocolParserTest {
             """{"periods":{"today":{"totalTokens":100,"clients":{"codex":40,"ollama":10}}}}""",
         ).periods.getValue("today")
         assertEquals(0L, legacy.codexOllamaTokens)
-        assertEquals(legacy, legacy.forHomeTools(RankingMetric.Tokens))
+        assertEquals(legacy, legacy.forTools(RankingMetric.Tokens).usage)
 
         fun period(field: String) = HubProtocolParser.decodeStats(
             """{"periods":{"today":{"totalTokens":100,"clients":{"codex":40},"codexOllamaTokens":$field}}}""",
         ).periods.getValue("today")
         assertEquals(0L, period("null").codexOllamaTokens)
         assertEquals(0L, period("-2").codexOllamaTokens)
-        assertEquals(mapOf("codex" to 40L), period("null").forHomeTools(RankingMetric.Tokens).clients)
-        assertEquals(mapOf("ollama" to 40L), period("3000").forHomeTools(RankingMetric.Tokens).clients)
+        assertEquals(mapOf("codex" to 40L), period("null").forTools(RankingMetric.Tokens).usage.clients)
+        assertEquals(mapOf("ollama" to 40L), period("3000").forTools(RankingMetric.Tokens).usage.clients)
+        val entirelyOllama = period("40").copy(clientCosts = mapOf("codex" to 4.0)).forTools(RankingMetric.Tokens)
+        assertEquals(mapOf("codex" to 0L, "ollama" to 40L), entirelyOllama.usage.clients)
+        assertEquals(mapOf("codex" to 4.0), entirelyOllama.usage.clientCosts)
     }
 
     @Test fun `v0 67 distinguishes MiMo products and keeps monetary values in native currency`() {

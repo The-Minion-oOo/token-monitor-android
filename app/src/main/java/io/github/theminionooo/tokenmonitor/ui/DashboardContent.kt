@@ -182,7 +182,12 @@ internal fun DashboardContent(
                     Text(appText(R.string.ui_1_s_models_93aed, "%1\$s · Models", filteredTool.displayName()), color = Ink, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                     TextButton(onClick = onClearModelFilter) { Text(appText(R.string.ui_all_models_92372, "ALL MODELS")) }
                 }
-                Text(appText(R.string.ui_usage_through_this_tool_in_the_selected_period_92a0a, "Usage through this tool in the selected period"), color = Muted, style = MaterialTheme.typography.labelSmall)
+                val detail = appText(R.string.ui_usage_through_this_tool_in_the_selected_period_92a0a, "Usage through this tool in the selected period")
+                Text(
+                    if (filteredTool == "codex" && usage.codexOllamaTokens > 0) includingOllama(detail) else detail,
+                    color = Muted,
+                    style = MaterialTheme.typography.labelSmall,
+                )
                 TextButton(onClick = { onChoose(DashboardDestination.Tools) }) { Text(appText(R.string.ui_back_to_tools_87019, "← Back to Tools")) }
             }
         }
@@ -222,19 +227,23 @@ internal fun DashboardContent(
         }
         when (destination) {
             DashboardDestination.Home -> homeItems(snapshot, usage, period, displayOptions, onChoose, accountPresentation)
-            DashboardDestination.Tools -> breakdownItems(
-                displayOptions = displayOptions,
-                tokens = usage.clients,
-                costs = usage.clientCosts,
-                unpriced = usage.clientUnpricedTokens,
-                cacheReads = usage.clientCacheReads,
-                outputs = usage.clientOutputs,
-                unclassified = usage.clientUnclassifiedTokens,
-                onToolSelected = onOpenToolModels,
-                toolModels = usage.clientModels,
-                emptyMessage = appText(R.string.ui_no_tool_activity_is_available_for_this_period_6ac2a, "No tool activity is available for this period."),
-                rankingMetric = displayOptions.rankingMetric,
-            )
+            DashboardDestination.Tools -> {
+                val tools = usage.forTools(displayOptions.rankingMetric)
+                breakdownItems(
+                    displayOptions = displayOptions,
+                    tokens = tools.usage.clients,
+                    costs = tools.usage.clientCosts,
+                    unpriced = tools.usage.clientUnpricedTokens,
+                    cacheReads = tools.usage.clientCacheReads,
+                    outputs = tools.usage.clientOutputs,
+                    unclassified = tools.usage.clientUnclassifiedTokens,
+                    onToolSelected = onOpenToolModels,
+                    toolModels = tools.usage.clientModels,
+                    emptyMessage = appText(R.string.ui_no_tool_activity_is_available_for_this_period_6ac2a, "No tool activity is available for this period."),
+                    rankingMetric = displayOptions.rankingMetric,
+                    codexIncludesOllama = tools.splitsOllama,
+                )
+            }
             DashboardDestination.Status -> statusItems(snapshot, state, serviceStatus, onCheckNow = onRefresh, onOpenServicePage = onOpenServicePage)
             DashboardDestination.Devices -> deviceItems(snapshot.stats.devices, period, date)
             DashboardDestination.Models -> breakdownItems(

@@ -800,4 +800,5 @@
     <string name="home_network_unavailable">ホームネットワークに接続して、もう一度お試しください。</string>
     <string name="home_network_not_confirmed">ホームネットワークの承認をキャンセルしました。</string>
     <string name="home_network_changed">ネットワークが変わりました。もう一度お試しください。</string>
+    <string name="ui_including_ollama">%1$s · Ollama を含む</string>
 </resources>
