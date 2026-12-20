@@ -801,4 +801,5 @@
     <string name="home_network_not_confirmed">होम नेटवर्क की मंज़ूरी रद्द कर दी गई।</string>
     <string name="home_network_changed">नेटवर्क बदल गया है। फिर कोशिश करें।</string>
     <string name="ui_including_ollama">%1$s · Ollama शामिल है</string>
+    <string name="ui_ollama_codex_models_unreported">Hub, Ollama के उस उपयोग के मॉडल नहीं बताता जो Codex से आया है।</string>
 </resources>

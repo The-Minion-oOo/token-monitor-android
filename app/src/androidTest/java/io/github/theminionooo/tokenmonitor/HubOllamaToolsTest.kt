@@ -35,7 +35,7 @@ class HubOllamaToolsTest {
             """
             {"periods":{
               "today":{"totalTokens":120,"clients":{"codex":120},"clientCosts":{"codex":4},"clientModels":{"codex":{"local-model":45,"cloud-model":75}},"codexOllamaTokens":45},
-              "month":{"totalTokens":240,"clients":{"codex":240},"clientCosts":{"codex":4},"codexOllamaTokens":90},
+              "month":{"totalTokens":250,"clients":{"codex":240,"ollama":10},"clientCosts":{"codex":4},"clientModels":{"ollama":{"direct-model":10}},"clientModelCosts":{"ollama":{"direct-model":0.25}},"codexOllamaTokens":90},
               "allTime":{"totalTokens":320,"clients":{"codex":320},"clientCosts":{"codex":4},"codexOllamaTokens":120}
             }}
             """.trimIndent(),
@@ -80,12 +80,34 @@ class HubOllamaToolsTest {
         compose.onNodeWithText("Codex").performClick()
         compose.onNodeWithText("Usage through this tool in the selected period · includes Ollama").assertIsDisplayed()
 
+        val missingModels = "The Hub does not identify models for the Codex portion of Ollama usage."
+        for ((range, total) in listOf(DashboardPeriod.Today to "45", DashboardPeriod.Month to "100", DashboardPeriod.AllTime to "120")) {
+            compose.runOnIdle {
+                destination.value = DashboardDestination.Tools
+                filteredTool.value = null
+                period.value = range
+            }
+            compose.onNodeWithText("Ollama").performClick()
+            compose.onNodeWithText("Ollama · Models").assertIsDisplayed()
+            compose.onNodeWithText(total).assertIsDisplayed()
+            compose.onNodeWithText("Cost not reported").assertIsDisplayed()
+            compose.onNodeWithText(missingModels).assertIsDisplayed()
+            compose.onNodeWithText("local-model").assertDoesNotExist()
+            if (range == DashboardPeriod.Month) {
+                compose.onNodeWithText("direct-model").assertIsDisplayed()
+                compose.onNodeWithText("\$0.25").assertIsDisplayed()
+            } else {
+                compose.onNodeWithText("Search models").assertDoesNotExist()
+            }
+        }
+
         val legacyStats = HubProtocolParser.decodeStats(
             """{"periods":{"today":{"totalTokens":120,"clients":{"codex":120},"clientCosts":{"codex":4},"clientModels":{"codex":{"stock-model":120}}}}}""",
         )
         for (view in toolsViews) {
             compose.runOnIdle {
                 snapshot.value = HubSnapshot(stats = legacyStats)
+                period.value = DashboardPeriod.Today
                 destination.value = view
                 filteredTool.value = null
             }

@@ -81,7 +81,7 @@ internal fun LazyListScope.breakdownItems(
                 outputTokens = outputs[name] ?: 0L,
                 unclassifiedTokens = unclassified[name] ?: 0L,
                 modelRow = modelRows,
-                onToolSelected = onToolSelected.takeUnless { codexIncludesOllama && name == "ollama" },
+                onToolSelected = onToolSelected,
                 topModels = if (modelRows) emptyList() else toolModels[name].orEmpty().entries.filter { it.value > 0 }.sortedByDescending { it.value }.take(2).map { it.key to it.value },
             )
         }

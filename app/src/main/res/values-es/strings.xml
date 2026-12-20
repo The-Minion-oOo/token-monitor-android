@@ -801,4 +801,5 @@
     <string name="home_network_not_confirmed">Se canceló la aprobación de la red doméstica.</string>
     <string name="home_network_changed">La red cambió. Inténtalo de nuevo.</string>
     <string name="ui_including_ollama">%1$s · incluye Ollama</string>
+    <string name="ui_ollama_codex_models_unreported">El Hub no indica los modelos de la parte del uso de Ollama que corresponde a Codex.</string>
 </resources>

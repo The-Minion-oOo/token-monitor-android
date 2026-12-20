@@ -95,12 +95,24 @@ internal fun DashboardContent(
         onChoose(DashboardDestination.Tools)
     }
     val filteredTool = modelFilter.takeIf { destination == DashboardDestination.Models }
-    val spending = if (filteredTool != null) remember(rawUsageKey, period, filteredTool) {
+    val splitOllamaTotal = if (filteredTool == "ollama") remember(rawUsageKey, displayOptions.rankingMetric) {
+        rawUsage.forTools(displayOptions.rankingMetric)
+            .takeIf { it.splitsOllama }?.usage?.clients?.get("ollama")
+    } else null
+    val spending = if (filteredTool != null && splitOllamaTotal == null) remember(rawUsageKey, period, filteredTool) {
         rawUsage.toolSpending(filteredTool, fromHistory = period.statsKey == null)
     } else null
-    val modelUsage = if (filteredTool == null) usage else remember(rawUsageKey, filteredTool, names) {
-        names.usage(rawUsage.modelsForTool(filteredTool))
+    val modelUsage = if (filteredTool == null) usage else remember(rawUsageKey, filteredTool, names, splitOllamaTotal) {
+        val reported = rawUsage.modelsForTool(filteredTool)
+        // Only the tool total includes Codex-attributed Ollama. The model rows are the Hub's direct Ollama data.
+        names.usage(if (splitOllamaTotal == null) reported else reported.copy(
+            totalTokens = splitOllamaTotal, costUsd = 0.0, unpricedTokens = 0,
+        ))
     }
+    val ollamaModelNote = if (splitOllamaTotal != null) appText(
+        R.string.ui_ollama_codex_models_unreported,
+        "The Hub does not identify models for the Codex portion of Ollama usage.",
+    ) else null
     val listState = rememberSaveable(destination, modelFilter, saver = LazyListState.Saver) { LazyListState() }
     // Once the big total scrolls off, the header carries a small copy of it.
     val totalScrolledAway by remember(listState) {
@@ -110,10 +122,9 @@ internal fun DashboardContent(
             listState.firstVisibleItemIndex > 0 || (first != null && first.index == 0 && listState.firstVisibleItemScrollOffset > first.size * 0.6f)
         }
     }
-    val shownUsage = if (spending != null) modelUsage else usage
-    val shownCost = if (spending != null) spending.costUsd else usage.costUsd
-    val headerTotal = if (totalScrolledAway) HeaderTotal(shownUsage.totalTokens,
-        if (shownCost != null || shownUsage.unpricedTokens > 0) displayUsageCost(shownCost ?: 0.0, shownUsage.unpricedTokens) else appText(R.string.ui_spending_cost_unavailable, "Cost not reported")) else null
+    val shownCost = if (filteredTool != null) spending?.costUsd else usage.costUsd
+    val headerTotal = if (totalScrolledAway) HeaderTotal(modelUsage.totalTokens,
+        if (shownCost != null || modelUsage.unpricedTokens > 0) displayUsageCost(shownCost ?: 0.0, modelUsage.unpricedTokens) else appText(R.string.ui_spending_cost_unavailable, "Cost not reported")) else null
     LaunchedEffect(destination, headerTotal) { onHeaderTotal(destination, headerTotal) }
     DisposableEffect(destination) { onDispose { onHeaderTotal(destination, null) } }
     var search by rememberSaveable(destination) { mutableStateOf("") }
@@ -168,9 +179,9 @@ internal fun DashboardContent(
     ) {
         item {
             TotalPanel(
-                if (spending != null) modelUsage else usage,
+                modelUsage,
                 displayOptions.compactTokenTotal,
-                reportedCost = if (spending != null) spending.costUsd else usage.costUsd,
+                reportedCost = shownCost,
             )
         }
         if (displayOptions.liveRateMode != io.github.theminionooo.tokenmonitor.data.storage.LiveRateMode.Off) item {
@@ -184,7 +195,11 @@ internal fun DashboardContent(
                 }
                 val detail = appText(R.string.ui_usage_through_this_tool_in_the_selected_period_92a0a, "Usage through this tool in the selected period")
                 Text(
-                    if (filteredTool == "codex" && usage.codexOllamaTokens > 0) includingOllama(detail) else detail,
+                    when {
+                        ollamaModelNote != null && modelUsage.models.isNotEmpty() -> ollamaModelNote
+                        filteredTool == "codex" && usage.codexOllamaTokens > 0 -> includingOllama(detail)
+                        else -> detail
+                    },
                     color = Muted,
                     style = MaterialTheme.typography.labelSmall,
                 )
@@ -199,7 +214,7 @@ internal fun DashboardContent(
                 if (showSessionTitles) appText(R.string.ui_search_title_id_tool_model_or_project_63387, "Search title, ID, tool, model, or project") else appText(R.string.ui_search_id_tool_model_or_project_b45a9, "Search ID, tool, model, or project")
             } else appText(R.string.ui_search_project_id_or_tool_0bdf0, "Search project, ID, or tool")) }
         }
-        if (destination == DashboardDestination.Models) {
+        if (destination == DashboardDestination.Models && (ollamaModelNote == null || modelUsage.models.isNotEmpty())) {
             item { CompactSearchField(search, { search = it }, appText(R.string.ui_search_models, "Search models")) }
         }
         if (destination == DashboardDestination.Sessions && usage.sessions.isNotEmpty()) {
@@ -253,10 +268,11 @@ internal fun DashboardContent(
                 cacheReads = modelUsage.modelCacheReads,
                 outputs = modelUsage.modelOutputs,
                 unclassified = modelUsage.modelUnclassifiedTokens,
-                emptyMessage = if (modelFilter != null) appText(R.string.ui_no_tool_to_model_breakdown_was_supplied_for_this_per_7d538, "No tool-to-model breakdown was supplied for this period.") else appText(R.string.ui_no_model_activity_is_available_for_this_period_34210, "No model activity is available for this period."),
+                emptyMessage = ollamaModelNote
+                    ?: if (modelFilter != null) appText(R.string.ui_no_tool_to_model_breakdown_was_supplied_for_this_per_7d538, "No tool-to-model breakdown was supplied for this period.") else appText(R.string.ui_no_model_activity_is_available_for_this_period_34210, "No model activity is available for this period."),
                 rankingMetric = displayOptions.rankingMetric,
                 modelRows = true,
-                showMissingCost = spending != null,
+                showMissingCost = filteredTool != null,
                 modelQuery = search,
             )
             DashboardDestination.Projects -> {

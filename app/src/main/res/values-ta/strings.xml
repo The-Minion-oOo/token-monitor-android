@@ -801,4 +801,5 @@
     <string name="home_network_not_confirmed">வீட்டு நெட்வொர்க் அனுமதி ரத்து செய்யப்பட்டது.</string>
     <string name="home_network_changed">நெட்வொர்க் மாறிவிட்டது. மீண்டும் முயலுங்கள்.</string>
     <string name="ui_including_ollama">%1$s · Ollama அடங்கும்</string>
+    <string name="ui_ollama_codex_models_unreported">Codex மூலம் வந்த Ollama பயன்பாட்டுக்கான மாடல்களை Hub தெரிவிப்பதில்லை.</string>
 </resources>

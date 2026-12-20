@@ -559,10 +559,11 @@ status page.
 A compatible Hub can send optional `periods.*.codexOllamaTokens` in Day, Month,
 and All Time. With token ranking, Android shows the Ollama portion on Home and in Tools
 and subtracts the same amount from Codex. It bounds the count by the period and
-Codex totals. The Codex cost includes the Ollama portion, and the model details
-remain available in the Codex Models view. A missing count leaves tokens in
-their original row. Cost ranking
-keeps the original accounting rows because the count carries no provider cost.
+Codex totals. The Codex Models view keeps the combined data. The Ollama Models
+view shows the reported tool total and any directly reported Ollama models.
+It explains when the Hub has not identified models for the Codex portion.
+A missing count leaves tokens in their original row. Cost ranking keeps the
+original accounting rows because the count carries no provider cost.
 
 ## Model alias settings
 
