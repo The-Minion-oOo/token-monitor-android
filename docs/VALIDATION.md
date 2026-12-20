@@ -3,30 +3,31 @@
 I keep one record for each release. Emulator results and phone checks describe
 the builds and scenarios they name; neither establishes battery savings.
 
-## Current release: v0.110.0 r2
+## Current release: v0.110.0 r3
 
-I published source `30e1a317eac10871b1269ec385def38d61fa59a2` with the [Home Tools change #310](https://github.com/The-Minion-oOo/token-monitor-android/pull/310).
+I published source `859824a4f4e07cc36d81969b420c8c9c3bf81487` with the [Tools display fix #313](https://github.com/The-Minion-oOo/token-monitor-android/pull/313).
 Desktop v0.110.0 stays pinned at `3a328036ffe32c01ca8d09579b058ad5d0acc9b6`.
 All five required jobs passed on the tagged commit.
-[Build](https://github.com/The-Minion-oOo/token-monitor-android/actions/runs/50580053622) ·
-[API 36, 37 and 26](https://github.com/The-Minion-oOo/token-monitor-android/actions/runs/50580053623) ·
-[Hub and Worker contract](https://github.com/The-Minion-oOo/token-monitor-android/actions/runs/50580053614).
+[Build](https://github.com/The-Minion-oOo/token-monitor-android/actions/runs/50583032654) ·
+[API 36, 37 and 26](https://github.com/The-Minion-oOo/token-monitor-android/actions/runs/50583032659) ·
+[Hub and Worker contract](https://github.com/The-Minion-oOo/token-monitor-android/actions/runs/50583032620).
 
 The checks cover 575 JVM tests with released contract responses, 190 native
 cases on each API 36 and 37 emulator, lint, and the debug and release builds.
-I installed the signed APK over v0.110.0 r1 on API 26 and checked launch and resume.
-I used emulators for the release device checks.
+I installed the signed APK over v0.110.0 r2 on API 26 and checked launch and resume.
+I used emulators for the release device checks. The stock-shaped Home and Codex
+Models captures match r2 in both themes at 480 dpi.
 
 | Release asset | Value |
 | --- | --- |
-| APK | `token-monitor-android-v0.110.0-r2.apk` |
-| Package and version code | `io.github.theminionooo.tokenmonitor` · `1100002` |
-| Size | 3,831,341 bytes |
-| APK SHA-256 | `68183f086037918f15985b560a1afe2c8b0aaad75137aee5363b921da1f8cc89` |
+| APK | `token-monitor-android-v0.110.0-r3.apk` |
+| Package and version code | `io.github.theminionooo.tokenmonitor` · `1100003` |
+| Size | 3,832,293 bytes |
+| APK SHA-256 | `efe54859967b7ec7ff2dbb3340bf96e746012cfdd4ecee631b9e52aa12a0f3e6` |
 | Signing certificate SHA-256 | `eed5a820371ac158c038e5a55243b2e4e7f10ffdf764963b2808d152d3821c2c` |
 
 The draft and public APK, checksum and update manifest matched the signed
-bundle. Latest and the update endpoint return [Android v0.110.0 r2](https://github.com/The-Minion-oOo/token-monitor-android/releases/tag/android-v0.110.0-r2).
+bundle. Latest and the update endpoint return [Android v0.110.0 r3](https://github.com/The-Minion-oOo/token-monitor-android/releases/tag/android-v0.110.0-r3).
 
 ## Release checks and limits
 
@@ -50,6 +51,7 @@ build on my phone. Builds before v0.60.0 r7 are recorded in the
 
 | Release | Date | Desktop baseline | Main checks | Phone check |
 | --- | --- | --- | --- | --- |
+| v0.110.0 r3 | 2026-12-19 | v0.110.0 | Matching Ollama rows, combined Codex cost, stock Hub compatibility. 575 JVM, 190 per API 36 and 37, signed API 26 upgrade | No |
 | v0.110.0 r2 | 2026-12-19 | v0.110.0 | Optional Ollama split and stock Hub fallback. 575 JVM, 190 per API 36 and 37, signed API 26 upgrade | No |
 | v0.110.0 r1 | 2026-12-19 | v0.110.0 | Gemini and Hermes limits and device-local usage rollover. 573 JVM, 189 per API 36 and 37, signed API 26 upgrade | No |
 | v0.109.0 r4 | 2026-12-17 | v0.109.0 | Saved-Hub recovery, Yesterday, Live and LAN widget refresh. 571 JVM, 189 per API 36 and 37, signed API 26 upgrade | Signed upgrade and LAN widget refresh after reboot |

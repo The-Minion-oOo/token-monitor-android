@@ -6,7 +6,7 @@ The Codex row shows the cost reported by the Hub, labelled **includes Ollama**. 
 
 ## Updating
 
-Open **Settings → App updates** to install the signed APK.
+Open **Settings → App updates** to install the signed APK. I verified the signed update from r2 on an Android 8 emulator. Device testing for this release was on emulators.
 
 [Install and update](https://github.com/The-Minion-oOo/token-monitor-android/blob/main/docs/INSTALL.md) ·
 [Validation](https://github.com/The-Minion-oOo/token-monitor-android/blob/main/docs/VALIDATION.md)
