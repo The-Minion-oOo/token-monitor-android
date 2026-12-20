@@ -566,6 +566,13 @@ directly reported Ollama models and explains partial coverage.
 The Codex Models view keeps the combined data. A missing count leaves tokens
 in their original row. Cost ranking keeps the original accounting rows.
 
+Rolling ranges use dated History rows. When the live day is in the selected
+range, Android replaces that day's History row and retains the live tool,
+model and Ollama detail. Yesterday only uses its saved date. The current
+History contract supplies per-tool and per-model totals independently. It does
+not identify which model a tool used or split Codex's historical Ollama usage.
+A tool's model details can cover less than the total for a rolling range.
+
 ## Model alias settings
 
 Released desktop v0.87.0 supplies `syncSettingsRevisions.modelAliases` in stats and

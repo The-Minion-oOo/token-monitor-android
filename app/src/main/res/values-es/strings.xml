@@ -802,4 +802,5 @@
     <string name="home_network_changed">La red cambió. Inténtalo de nuevo.</string>
     <string name="ui_including_ollama">%1$s · incluye Ollama</string>
     <string name="ui_ollama_codex_models_unreported">El Hub no indica los modelos de todo el uso de Ollama a través de Codex.</string>
+    <string name="ui_model_detail_partial_range">El detalle de modelos solo abarca parte de este período.</string>
 </resources>

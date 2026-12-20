@@ -227,6 +227,11 @@ data class HistoryPoint(
     val perClient: Map<String, HistoryAttribution> = emptyMap(),
     val perModel: Map<String, HistoryAttribution> = emptyMap(),
     val unpricedTokens: Long = 0,
+    val clientModels: Map<String, Map<String, Long>> = emptyMap(),
+    val clientModelCosts: Map<String, Map<String, Double>> = emptyMap(),
+    val clientModelUnpricedTokens: Map<String, Map<String, Long>> = emptyMap(),
+    val codexOllamaTokens: Long = 0,
+    val codexOllamaModels: Map<String, Long> = emptyMap(),
 )
 
 data class HubHistory(

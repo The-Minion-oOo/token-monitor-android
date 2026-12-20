@@ -211,6 +211,13 @@ internal fun DashboardContent(
                     color = Muted,
                     style = MaterialTheme.typography.labelSmall,
                 )
+                if (ollamaModelNote == null && period.statsKey == null && modelUsage.models.isNotEmpty() && modelUsage.models.values.sum() < modelUsage.totalTokens) {
+                    Text(
+                        appText(R.string.ui_model_detail_partial_range, "Model details cover only part of this period."),
+                        color = Muted,
+                        style = MaterialTheme.typography.labelSmall,
+                    )
+                }
                 TextButton(onClick = { onChoose(DashboardDestination.Tools) }) { Text(appText(R.string.ui_back_to_tools_87019, "← Back to Tools")) }
             }
         }

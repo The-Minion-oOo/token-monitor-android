@@ -88,15 +88,20 @@ private fun startOfCurrentWeek(today: LocalDate): LocalDate {
 }
 
 private fun aggregateHistoryPoints(points: List<HistoryPoint>, range: ClosedRange<LocalDate>): UsagePeriod {
-    val selected = points.filter { point ->
-        val date = point.label.take(10).let { runCatching { LocalDate.parse(it) }.getOrNull() }
-        date != null && date in range
-    }
+    val selected = historyInRange(points, range.start, range.endInclusive)
+    var clientModels = emptyMap<String, Map<String, Long>>()
+    var clientModelCosts = emptyMap<String, Map<String, Double>>()
+    var clientModelUnpricedTokens = emptyMap<String, Map<String, Long>>()
+    var ollama = emptyMap<String, Long>()
     val clientTotals = mutableMapOf<String, HistoryAttribution>()
     val modelTotals = mutableMapOf<String, HistoryAttribution>()
     selected.forEach { point ->
         point.perClient.forEach { (key, value) -> clientTotals.mergeAttribution(key, value) }
         point.perModel.forEach { (key, value) -> modelTotals.mergeAttribution(key, value) }
+        clientModels = mergeToolModels(clientModels, point.clientModels, Map<String, Long>::plusCounts)
+        clientModelCosts = mergeToolModels(clientModelCosts, point.clientModelCosts, Map<String, Double>::plusCosts)
+        clientModelUnpricedTokens = mergeToolModels(clientModelUnpricedTokens, point.clientModelUnpricedTokens, Map<String, Long>::plusCounts)
+        if (point.codexOllamaModels.isNotEmpty()) ollama = ollama.plusCounts(point.codexOllamaModels)
     }
     return UsagePeriod(
         totalTokens = selected.sumOf { it.tokens },
@@ -116,6 +121,11 @@ private fun aggregateHistoryPoints(points: List<HistoryPoint>, range: ClosedRang
         modelCacheWrites = modelTotals.mapValues { it.value.cacheWriteTokens },
         modelOutputs = modelTotals.mapValues { it.value.outputTokens },
         modelUnclassifiedTokens = modelTotals.mapValues { it.value.unclassifiedTokens },
+        clientModels = clientModels,
+        clientModelCosts = clientModelCosts,
+        clientModelUnpricedTokens = clientModelUnpricedTokens,
+        codexOllamaTokens = selected.sumOf { it.codexOllamaTokens },
+        codexOllamaModels = ollama,
     )
 }
 
@@ -157,7 +167,24 @@ private operator fun UsagePeriod.plus(other: UsagePeriod): UsagePeriod = UsagePe
     modelCacheWrites = modelCacheWrites.plusCounts(other.modelCacheWrites),
     modelOutputs = modelOutputs.plusCounts(other.modelOutputs),
     modelUnclassifiedTokens = modelUnclassifiedTokens.plusCounts(other.modelUnclassifiedTokens),
+    clientModels = mergeToolModels(clientModels, other.clientModels, Map<String, Long>::plusCounts),
+    clientModelCosts = mergeToolModels(clientModelCosts, other.clientModelCosts, Map<String, Double>::plusCosts),
+    clientModelUnpricedTokens = mergeToolModels(clientModelUnpricedTokens, other.clientModelUnpricedTokens, Map<String, Long>::plusCounts),
+    codexOllamaTokens = codexOllamaTokens + other.codexOllamaTokens,
+    codexOllamaModels = codexOllamaModels.plusCounts(other.codexOllamaModels),
 )
+
+private fun <V> mergeToolModels(
+    previous: Map<String, Map<String, V>>,
+    current: Map<String, Map<String, V>>,
+    combine: (Map<String, V>, Map<String, V>) -> Map<String, V>,
+): Map<String, Map<String, V>> {
+    if (current.isEmpty()) return previous
+    if (previous.isEmpty()) return current
+    val merged = previous.toMutableMap()
+    current.forEach { (tool, models) -> merged.merge(tool, models, combine) }
+    return merged
+}
 
 private fun Map<String, Long>.plusCounts(other: Map<String, Long>): Map<String, Long> =
     (keys + other.keys).associateWith { key -> (this[key] ?: 0L) + (other[key] ?: 0L) }

@@ -802,4 +802,5 @@
     <string name="home_network_changed">নেটওয়ার্ক বদলে গেছে। আবার চেষ্টা করুন।</string>
     <string name="ui_including_ollama">%1$s · Ollama অন্তর্ভুক্ত</string>
     <string name="ui_ollama_codex_models_unreported">Codex-এর মাধ্যমে হওয়া সব Ollama ব্যবহারের মডেল Hub জানায় না।</string>
+    <string name="ui_model_detail_partial_range">মডেলের বিবরণ এই সময়ের শুধু একটি অংশের জন্য পাওয়া যায়।</string>
 </resources>

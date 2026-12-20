@@ -15,6 +15,9 @@ import androidx.compose.ui.test.performClick
 import io.github.theminionooo.tokenmonitor.data.HubRepositoryState
 import io.github.theminionooo.tokenmonitor.data.protocol.HubProtocolParser
 import io.github.theminionooo.tokenmonitor.data.storage.DisplayOptions
+import io.github.theminionooo.tokenmonitor.domain.HistoryAttribution
+import io.github.theminionooo.tokenmonitor.domain.HistoryPoint
+import io.github.theminionooo.tokenmonitor.domain.HubHistory
 import io.github.theminionooo.tokenmonitor.domain.HubSnapshot
 import io.github.theminionooo.tokenmonitor.ui.DashboardContent
 import io.github.theminionooo.tokenmonitor.ui.DashboardDestination
@@ -26,6 +29,8 @@ import io.github.theminionooo.tokenmonitor.ui.Palette
 import io.github.theminionooo.tokenmonitor.ui.ServiceStatusState
 import io.github.theminionooo.tokenmonitor.ui.tokenMonitorColors
 import io.github.theminionooo.tokenmonitor.ui.tokenMonitorTypography
+import java.time.LocalDate
+import java.time.ZoneId
 import org.junit.Rule
 import org.junit.Test
 
@@ -130,5 +135,41 @@ class HubOllamaToolsTest {
             compose.onNodeWithText("\$4.00").assertIsDisplayed()
         }
         compose.onNodeWithText("stock-model 120").assertIsDisplayed()
+
+        val today = LocalDate.now()
+        val liveDay = stats.periods.getValue("today").copy(codexOllamaModels = mapOf("local-model" to 45L))
+        compose.runOnIdle {
+            snapshot.value = HubSnapshot(
+                stats = stats.copy(
+                    updatedAt = today.atStartOfDay(ZoneId.systemDefault()).plusHours(12).toInstant().toString(),
+                    periods = mapOf("today" to liveDay),
+                ),
+                history = HubHistory(daily = listOf(HistoryPoint(
+                    today.minusDays(1).toString(), 80, 1.0,
+                    perClient = mapOf("codex" to HistoryAttribution(80, 1.0)),
+                    perModel = mapOf("historical-model" to HistoryAttribution(80, 1.0)),
+                ))),
+            )
+            period.value = DashboardPeriod.Last7
+        }
+        compose.onNodeWithText("Ollama").performClick()
+        compose.onNodeWithText("local-model").assertIsDisplayed()
+        compose.onNodeWithText("historical-model").assertDoesNotExist()
+        compose.runOnIdle {
+            destination.value = DashboardDestination.Tools
+            filteredTool.value = null
+        }
+        compose.onNodeWithText("Codex").performClick()
+        compose.onNodeWithText("Model details cover only part of this period.").assertIsDisplayed()
+        compose.runOnIdle {
+            destination.value = DashboardDestination.Tools
+            filteredTool.value = null
+            period.value = DashboardPeriod.Yesterday
+        }
+        compose.onNodeWithText("Ollama").assertDoesNotExist()
+        compose.onNodeWithText("Codex").performClick()
+        compose.onNodeWithText("No tool-to-model breakdown was supplied for this period.").assertIsDisplayed()
+        compose.runOnIdle { filteredTool.value = null }
+        compose.onNodeWithText("historical-model").assertIsDisplayed()
     }
 }
