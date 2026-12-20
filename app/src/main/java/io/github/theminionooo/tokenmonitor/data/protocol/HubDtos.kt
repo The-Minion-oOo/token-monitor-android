@@ -177,6 +177,7 @@ internal data class HubLimitSpendDto(
 
 internal data class HubStatsDto(
     val updatedAt: String = "",
+    val fixedRangeRevisions: Map<String, String> = emptyMap(),
     val periods: Map<String, HubPeriodDto> = emptyMap(),
     val devices: List<HubDeviceDto> = emptyList(),
     val limitsUpdatedAt: String = "",

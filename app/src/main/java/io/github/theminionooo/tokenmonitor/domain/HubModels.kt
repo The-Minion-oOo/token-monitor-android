@@ -286,6 +286,7 @@ data class HubSubscriptions(
 
 data class HubStats(
     val updatedAt: String = "",
+    val fixedRangeRevisions: Map<String, String> = emptyMap(),
     val periods: Map<String, UsagePeriod> = emptyMap(),
     val devices: List<DeviceUsage> = emptyList(),
     val limits: HubLimits = HubLimits(),

@@ -1,6 +1,9 @@
 package io.github.theminionooo.tokenmonitor.ui
 
 import io.github.theminionooo.tokenmonitor.domain.DeviceUsage
+import io.github.theminionooo.tokenmonitor.domain.FixedRangePublication
+import io.github.theminionooo.tokenmonitor.domain.FixedRangeTotals
+import io.github.theminionooo.tokenmonitor.domain.fixedRangePublications
 import io.github.theminionooo.tokenmonitor.domain.HistoryAttribution
 import io.github.theminionooo.tokenmonitor.domain.HistoryPoint
 import io.github.theminionooo.tokenmonitor.domain.HubSnapshot
@@ -48,6 +51,26 @@ internal enum class DashboardPeriod(private val englishLabel: String, val statsK
         AllTime -> device.periods["allTime"] ?: UsagePeriod()
     }
 
+    fun withFixedRangeAttribution(
+        snapshot: HubSnapshot,
+        history: UsagePeriod,
+        date: LocalDate,
+        indexes: Map<FixedRangePublication, List<FixedRangeTotals>>,
+    ): UsagePeriod {
+        if (statsKey != null || indexes.isEmpty()) return history
+        val window = historyRange(date)
+        val publications = snapshot.stats.fixedRangePublications().associateBy { it.deviceId }
+        val devices = snapshot.stats.devices.map { device ->
+            usage(device, date) to indexes[publications[device.id]]?.usageIn(window)
+        }
+        if (devices.none { (_, fixed) -> fixed != null }) return history
+        val baseline = devices.fold(UsagePeriod()) { sum, (fallback, _) -> sum + fallback }
+        // A current device scan can revise its history. Replace each device at most once, and only
+        // when the device history reconstructs the aggregate being replaced.
+        if (!baseline.hasSameTokenTotals(history)) return history
+        return devices.fold(UsagePeriod()) { sum, (fallback, fixed) -> sum + (fixed ?: fallback) }
+    }
+
     private fun historyRange(date: LocalDate): ClosedRange<LocalDate> = when (this) {
         Yesterday -> date.minusDays(1).let { it..it }
         Week -> startOfCurrentWeek(date)..date
@@ -60,6 +83,18 @@ internal enum class DashboardPeriod(private val englishLabel: String, val statsK
         val rangeChoices = listOf(Month, Yesterday, Week, Last7, Last30)
     }
 }
+
+private fun List<FixedRangeTotals>.usageIn(window: ClosedRange<LocalDate>): UsagePeriod? {
+    firstOrNull { it.start == window.start && it.end == window.endInclusive }?.let { return it.usage }
+    val days = filter { it.start == it.end && it.key == it.start.toString() }.associateBy { it.start }
+    return generateSequence(window.start) { it.plusDays(1) }.takeWhile { it <= window.endInclusive }
+        .fold(UsagePeriod()) { total, date -> total + (days[date]?.usage ?: return null) }
+}
+
+private fun UsagePeriod.hasSameTokenTotals(other: UsagePeriod): Boolean =
+    totalTokens == other.totalTokens &&
+        clients.filterValues { it != 0L } == other.clients.filterValues { it != 0L } &&
+        models.filterValues { it != 0L } == other.models.filterValues { it != 0L }
 
 private fun aggregateDeviceHistory(device: DeviceUsage, range: ClosedRange<LocalDate>): UsagePeriod {
     val sourceDate = runCatching { java.time.Instant.parse(device.updatedAt).atZone(java.time.ZoneId.systemDefault()).toLocalDate() }.getOrNull()

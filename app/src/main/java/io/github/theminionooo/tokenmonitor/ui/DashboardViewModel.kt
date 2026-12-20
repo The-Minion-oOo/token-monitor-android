@@ -18,6 +18,7 @@ import io.github.theminionooo.tokenmonitor.data.storage.RankingMetric
 import io.github.theminionooo.tokenmonitor.data.storage.ReduceMotionMode
 import io.github.theminionooo.tokenmonitor.data.storage.TextScale
 import io.github.theminionooo.tokenmonitor.data.storage.TokenNumberAnimation
+import io.github.theminionooo.tokenmonitor.domain.FixedRangePublication
 import io.github.theminionooo.tokenmonitor.domain.ServiceStatusSnapshot
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
@@ -65,6 +66,8 @@ internal data class HubDiscoveryState(
 
 internal class DashboardViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = HubRepositoryPool.acquire(application)
+    suspend fun readFixedRanges(publications: List<FixedRangePublication>) =
+        repository.readFixedRanges(publications)
     private val dashboardOwner = Any()
     private val displayPreferences = DisplayPreferences(application)
     private val serviceStatusClient = ServiceStatusClient()

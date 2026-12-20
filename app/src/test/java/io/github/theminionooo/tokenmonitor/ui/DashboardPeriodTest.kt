@@ -1,6 +1,9 @@
 package io.github.theminionooo.tokenmonitor.ui
 
+import io.github.theminionooo.tokenmonitor.data.protocol.HubProtocolParser
 import io.github.theminionooo.tokenmonitor.domain.DeviceUsage
+import io.github.theminionooo.tokenmonitor.domain.FixedRangeTotals
+import io.github.theminionooo.tokenmonitor.domain.fixedRangePublications
 import io.github.theminionooo.tokenmonitor.domain.HistoryAttribution
 import io.github.theminionooo.tokenmonitor.domain.HistoryPoint
 import io.github.theminionooo.tokenmonitor.domain.HubHistory
@@ -127,4 +130,65 @@ class DashboardPeriodTest {
 
         assertEquals(80L, DashboardPeriod.Yesterday.usage(device, date).totalTokens)
     }
+
+    @Test fun `a current exact publication replaces only the matching device and dates`() {
+        val date = LocalDate.parse("2026-03-11")
+        val previous = date.minusDays(1)
+        val archived = HistoryPoint(previous.toString(), 80, 1.0,
+            perClient = mapOf("codex" to HistoryAttribution(80, 1.0)),
+            perModel = mapOf("local" to HistoryAttribution(80, 1.0)))
+        val other = HistoryPoint(previous.toString(), 20, 0.5,
+            perClient = mapOf("claude" to HistoryAttribution(20, 0.5)),
+            perModel = mapOf("other" to HistoryAttribution(20, 0.5)))
+        val observed = "2026-03-11T12:00:00Z"
+        val stats = HubProtocolParser.decodeStats("""
+            {"fixedRangeRevisions":{"a":"current","b":false},"devices":[
+              {"deviceId":"a","updatedAt":"$observed"},{"deviceId":"b","updatedAt":"$observed"}
+            ]}
+        """.trimIndent()).let { it.copy(devices = listOf(
+            it.devices[0].copy(history = HubHistory(daily = listOf(archived))),
+            it.devices[1].copy(history = HubHistory(daily = listOf(other))),
+        )) }
+        val snapshot = HubSnapshot(stats = stats, history = HubHistory(daily = listOf(
+            archived.copy(tokens = 100, costUsd = 1.5, perClient = archived.perClient + other.perClient,
+                perModel = archived.perModel + other.perModel),
+        )))
+        val publication = stats.fixedRangePublications().single()
+        val raw = """
+            {"revision":"current","observedAt":"$observed","ranges":{"yesterday":{
+              "start":"$previous","end":"$previous","totals":{"totalTokens":90,"clients":{"codex":90},
+              "models":{"local":90},"clientModels":{"codex":{"local":90}},
+              "codexOllamaTokens":45,"codexOllamaModels":{"local":45}}
+            }}}
+        """.trimIndent()
+        val exact = HubProtocolParser.decodeFixedRangeIndex(raw, publication)
+        assertTrue(HubProtocolParser.decodeFixedRangeIndex(raw, publication.copy(revision = "old")).isEmpty())
+        assertTrue(HubProtocolParser.decodeFixedRangeIndex(raw, publication.copy(observedAt = "old")).isEmpty())
+        val period = DashboardPeriod.Yesterday
+        val history = period.rollingUsage(period.historyInput(snapshot), date)
+        val result = period.withFixedRangeAttribution(snapshot, history, date, mapOf(publication to exact))
+        assertEquals(110L, result.totalTokens)
+        assertEquals(90L, result.clients.getValue("codex"))
+        assertEquals(20L, result.clients.getValue("claude"))
+        assertEquals(mapOf("local" to 45L), result.codexOllamaModels)
+        assertEquals(history, period.withFixedRangeAttribution(snapshot, history, date, emptyMap()))
+        assertEquals(history, period.withFixedRangeAttribution(snapshot, history, date, mapOf(
+            publication to listOf(exact.single().copy(start = date, end = date)),
+        )))
+        val incomplete = snapshot.copy(stats = stats.copy(devices = stats.devices.take(1)))
+        assertEquals(history, period.withFixedRangeAttribution(incomplete, history, date, mapOf(publication to exact)))
+
+        val rolling = DashboardPeriod.Last7
+        val rollingHistory = rolling.rollingUsage(rolling.historyInput(snapshot), date)
+        val days = (0L..6L).map { offset ->
+            val day = date.minusDays(offset)
+            val totals = if (day == previous) exact.single().usage else UsagePeriod()
+            FixedRangeTotals(day.toString(), day, day, totals)
+        }
+        assertEquals(rollingHistory, rolling.withFixedRangeAttribution(snapshot, rollingHistory, date, mapOf(publication to days.dropLast(1))))
+        val full = rolling.withFixedRangeAttribution(snapshot, rollingHistory, date, mapOf(publication to days))
+        assertEquals(110L, full.totalTokens)
+        assertEquals(mapOf("local" to 45L), full.codexOllamaModels)
+    }
+
 }

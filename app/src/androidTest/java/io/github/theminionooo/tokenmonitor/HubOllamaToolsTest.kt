@@ -15,6 +15,8 @@ import androidx.compose.ui.test.performClick
 import io.github.theminionooo.tokenmonitor.data.HubRepositoryState
 import io.github.theminionooo.tokenmonitor.data.protocol.HubProtocolParser
 import io.github.theminionooo.tokenmonitor.data.storage.DisplayOptions
+import io.github.theminionooo.tokenmonitor.domain.FixedRangePublication
+import io.github.theminionooo.tokenmonitor.domain.FixedRangeTotals
 import io.github.theminionooo.tokenmonitor.domain.HistoryAttribution
 import io.github.theminionooo.tokenmonitor.domain.HistoryPoint
 import io.github.theminionooo.tokenmonitor.domain.HubHistory
@@ -48,6 +50,7 @@ class HubOllamaToolsTest {
             """.trimIndent(),
         )
         val snapshot = mutableStateOf(HubSnapshot(stats = stats))
+        val fixedRanges = mutableStateOf(emptyMap<FixedRangePublication, List<FixedRangeTotals>>())
         val period = mutableStateOf(DashboardPeriod.Today)
         val destination = mutableStateOf(DashboardDestination.Home)
         val filteredTool = mutableStateOf<String?>(null)
@@ -60,6 +63,7 @@ class HubOllamaToolsTest {
                         destination.value, period.value, {}, {}, false,
                         ServiceStatusState(), DisplayOptions(), {},
                         modelFilter = filteredTool.value,
+                        fixedRanges = fixedRanges.value,
                         onOpenToolModels = {
                             filteredTool.value = it
                             destination.value = DashboardDestination.Models
@@ -171,5 +175,32 @@ class HubOllamaToolsTest {
         compose.onNodeWithText("No tool-to-model breakdown was supplied for this period.").assertIsDisplayed()
         compose.runOnIdle { filteredTool.value = null }
         compose.onNodeWithText("historical-model").assertIsDisplayed()
+
+        val day = today.minusDays(1)
+        val old = snapshot.value
+        val observed = old.stats.updatedAt
+        val revisions = HubProtocolParser.decodeStats("""
+            {"fixedRangeRevisions":{"desk":"fixture"},"devices":[{"deviceId":"desk","updatedAt":"$observed"}]}
+        """.trimIndent())
+        val publication = FixedRangePublication("desk", "fixture", observed)
+        val index = HubProtocolParser.decodeFixedRangeIndex("""
+            {"revision":"fixture","observedAt":"$observed","ranges":{"yesterday":{
+              "start":"$day","end":"$day","totals":{"totalTokens":80,"clients":{"codex":80},
+              "models":{"historical-model":80},"clientModels":{"codex":{"historical-model":80}},
+              "codexOllamaTokens":35,"codexOllamaModels":{"historical-model":35}}
+            }}}
+        """.trimIndent(), publication)
+        compose.runOnIdle {
+            snapshot.value = old.copy(stats = old.stats.copy(
+                devices = revisions.devices.map { it.copy(history = old.history) },
+                fixedRangeRevisions = revisions.fixedRangeRevisions,
+            ))
+            fixedRanges.value = mapOf(publication to index)
+            destination.value = DashboardDestination.Tools
+        }
+        compose.onNodeWithText("Ollama").performClick()
+        compose.onNodeWithText("Ollama · Models").assertIsDisplayed()
+        compose.onNodeWithText("historical-model").assertIsDisplayed()
+        compose.onAllNodesWithText("35").onFirst().assertIsDisplayed()
     }
 }

@@ -35,6 +35,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import io.github.theminionooo.tokenmonitor.domain.FixedRangePublication
+import io.github.theminionooo.tokenmonitor.domain.FixedRangeTotals
+import io.github.theminionooo.tokenmonitor.domain.fixedRangePublications
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -197,6 +200,7 @@ internal fun TokenMonitorApp(viewModel: DashboardViewModel) {
                     onRepairHomeAddress = { address -> withLocalNetworkAccess(true) { viewModel.repairHomeAddress(address) } },
                     onAllowLocalNetwork = { withLocalNetworkAccess(true, viewModel::onResume) },
                     onConfirmHomeNetwork = { withLocalNetworkAccess(true, viewModel::confirmSavedHomeNetwork) },
+                    readFixedRanges = viewModel::readFixedRanges,
                     onDisablePublicHttps = viewModel::disablePublicHttps,
                     profileActions = HubProfileActions(
                         add = { url, fallback, secret, local, internet, name ->
@@ -239,6 +243,7 @@ internal fun DashboardScaffold(
     onConfirmHomeNetwork: () -> Unit = {},
     onDisablePublicHttps: () -> Unit = {},
     profileActions: HubProfileActions? = null,
+    readFixedRanges: suspend (List<FixedRangePublication>) -> Map<FixedRangePublication, List<FixedRangeTotals>> = { emptyMap() },
 ) {
     var periodName by rememberSaveable { mutableStateOf(displayOptions.defaultPeriod) }
     // The default steers the period only when the setting changes; a rotation or theme switch must keep the period picked in the header.
@@ -250,6 +255,15 @@ internal fun DashboardScaffold(
     val motionEnabled = LocalInteractionMotion.current
     val period = DashboardPeriod.entries.firstOrNull { it.name == periodName } ?: DashboardPeriod.Today
     val settingsOpen = destination == DashboardDestination.Settings
+    val rangePublications = if (period.statsKey == null && !settingsOpen && state.streamActive) {
+        state.snapshot?.stats?.fixedRangePublications().orEmpty()
+    } else emptyList()
+    var fixedRanges by remember(state.activeProfileId, state.activeUrl, rangePublications) {
+        mutableStateOf(emptyMap<FixedRangePublication, List<FixedRangeTotals>>())
+    }
+    LaunchedEffect(state.activeProfileId, state.activeUrl, rangePublications) {
+        if (rangePublications.isNotEmpty()) fixedRanges = readFixedRanges(rangePublications)
+    }
     LaunchedEffect(displayOptions.defaultPeriod) {
         if (displayOptions.defaultPeriod != appliedDefaultPeriod) {
             appliedDefaultPeriod = displayOptions.defaultPeriod
@@ -353,6 +367,7 @@ internal fun DashboardScaffold(
                     state = state,
                     destination = visibleDestination,
                     period = period,
+                    fixedRanges = fixedRanges,
                     onChoose = chooseDestination,
                     onRefresh = onRefresh,
                     homeReturnVisible = homeReturnVisible,

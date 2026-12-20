@@ -48,6 +48,8 @@ import io.github.theminionooo.tokenmonitor.R
 import io.github.theminionooo.tokenmonitor.data.HubRepositoryState
 import io.github.theminionooo.tokenmonitor.data.storage.DisplayOptions
 import io.github.theminionooo.tokenmonitor.data.storage.TokenNumberAnimation
+import io.github.theminionooo.tokenmonitor.domain.FixedRangePublication
+import io.github.theminionooo.tokenmonitor.domain.FixedRangeTotals
 import io.github.theminionooo.tokenmonitor.domain.UsagePeriod
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -72,6 +74,7 @@ internal fun DashboardContent(
     onClearModelFilter: () -> Unit = {},
     onOpenToolModels: (String) -> Unit = {},
     onHeaderTotal: (DashboardDestination, HeaderTotal?) -> Unit = { _, _ -> },
+    fixedRanges: Map<FixedRangePublication, List<FixedRangeTotals>> = emptyMap(),
 ) {
     val snapshot = state.snapshot
     val showSessionTitles = LocalSessionTitles.current
@@ -86,7 +89,11 @@ internal fun DashboardContent(
     val date = if (period.statsKey == null) currentPresentationDate() else null
     val rawUsage = if (date == null) period.usage(snapshot) else {
         val input = period.historyInput(snapshot)
-        remember(input, period, date) { period.rollingUsage(input, date) }
+        val deviceHistory = if (fixedRanges.isEmpty()) null else ReferenceKey(snapshot.stats.devices)
+        remember(input, period, date, fixedRanges, deviceHistory) {
+            val history = period.rollingUsage(input, date)
+            period.withFixedRangeAttribution(snapshot, history, date, fixedRanges)
+        }
     }
     val rawUsageKey = ReferenceKey(rawUsage)
     val usage = remember(rawUsageKey, names) { names.usage(rawUsage) }
