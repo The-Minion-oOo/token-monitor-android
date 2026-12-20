@@ -801,4 +801,6 @@
     <string name="home_network_not_confirmed">已取消家庭网络授权。</string>
     <string name="home_network_changed">网络已更改，请重试。</string>
     <string name="ui_including_ollama">%1$s · 含 Ollama</string>
+    <string name="ui_ollama_codex_models_unreported">Hub 未报告经由 Codex 产生的全部 Ollama 用量所对应的模型。</string>
+    <string name="ui_model_detail_partial_range">模型详情仅涵盖此期间的一部分。</string>
 </resources>

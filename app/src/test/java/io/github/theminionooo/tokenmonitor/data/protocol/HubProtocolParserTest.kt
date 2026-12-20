@@ -39,6 +39,24 @@ class HubProtocolParserTest {
         assertEquals(mapOf("codex" to 4.0, "claude" to 1.0), day.clientCosts)
     }
 
+    @Test fun boundsOllamaModelsAndCountsThemOnceInTools() {
+        val period = HubProtocolParser.decodeStats(
+            """
+            {"periods":{"today":{
+              "totalTokens":110,"clients":{"codex":100,"ollama":10},
+              "clientModels":{"codex":{"shared":50,"other":50},"ollama":{"shared":10}},
+              "codexOllamaTokens":35,"codexOllamaModels":{"shared":25,"unattributed":200,"other":15}
+            }}}
+            """.trimIndent(),
+        ).periods.getValue("today")
+        assertEquals(mapOf("shared" to 25L, "other" to 10L), period.codexOllamaModels)
+        val split = period.forTools(RankingMetric.Tokens).usage
+        assertEquals(mapOf("codex" to 65L, "ollama" to 45L), split.clients)
+        assertEquals(mapOf("shared" to 35L, "other" to 10L), split.clientModels["ollama"])
+        assertEquals(period.totalTokens, split.clients.values.sum())
+        assertEquals(period, period.forTools(RankingMetric.Cost).usage)
+    }
+
     @Test fun boundsOllamaAttributionAndPreservesLegacyTotals() {
         val legacy = HubProtocolParser.decodeStats(
             """{"periods":{"today":{"totalTokens":100,"clients":{"codex":40,"ollama":10}}}}""",

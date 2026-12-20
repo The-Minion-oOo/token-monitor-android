@@ -56,6 +56,7 @@ data class UsagePeriod(
     val clientModelUnpricedTokens: Map<String, Map<String, Long>> = emptyMap(),
     val modelThroughput: Map<String, ThroughputCounters> = emptyMap(),
     val codexOllamaTokens: Long = 0,
+    val codexOllamaModels: Map<String, Long> = emptyMap(),
 )
 
 data class ThroughputCounters(val timedTokens: Long, val timedOutputTokens: Long, val timedDurationMs: Long)
@@ -226,6 +227,11 @@ data class HistoryPoint(
     val perClient: Map<String, HistoryAttribution> = emptyMap(),
     val perModel: Map<String, HistoryAttribution> = emptyMap(),
     val unpricedTokens: Long = 0,
+    val clientModels: Map<String, Map<String, Long>> = emptyMap(),
+    val clientModelCosts: Map<String, Map<String, Double>> = emptyMap(),
+    val clientModelUnpricedTokens: Map<String, Map<String, Long>> = emptyMap(),
+    val codexOllamaTokens: Long = 0,
+    val codexOllamaModels: Map<String, Long> = emptyMap(),
 )
 
 data class HubHistory(
@@ -280,6 +286,7 @@ data class HubSubscriptions(
 
 data class HubStats(
     val updatedAt: String = "",
+    val fixedRangeRevisions: Map<String, String> = emptyMap(),
     val periods: Map<String, UsagePeriod> = emptyMap(),
     val devices: List<DeviceUsage> = emptyList(),
     val limits: HubLimits = HubLimits(),

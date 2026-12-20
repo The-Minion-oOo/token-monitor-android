@@ -4,6 +4,8 @@ package io.github.theminionooo.tokenmonitor.data.protocol
 
 import io.github.theminionooo.tokenmonitor.domain.DeviceUsage
 import io.github.theminionooo.tokenmonitor.domain.retainDeviceHistories
+import io.github.theminionooo.tokenmonitor.domain.FixedRangeTotals
+import io.github.theminionooo.tokenmonitor.domain.FixedRangePublication
 import io.github.theminionooo.tokenmonitor.domain.HubHealth
 import io.github.theminionooo.tokenmonitor.domain.HubHistory
 import io.github.theminionooo.tokenmonitor.domain.HistoryAttribution
@@ -63,6 +65,24 @@ object HubProtocolParser {
     fun decodeDevices(raw: String): List<DeviceUsage> {
         val root = parseObject(raw)
         return root.array("devices").mapNotNull { it.objectOrNull()?.toDeviceDto()?.toDomain() }
+    }
+
+    internal fun decodeFixedRangeIndex(raw: String, publication: FixedRangePublication): List<FixedRangeTotals> {
+        val root = parseObject(raw)
+        if (root.string("revision") != publication.revision || root.string("observedAt") != publication.observedAt) {
+            return emptyList()
+        }
+        return root.objectField("ranges").orEmpty().entries.take(31).mapNotNull { (key, row) ->
+            val range = row.objectOrNull() ?: return@mapNotNull null
+            val start = runCatching { java.time.LocalDate.parse(range.string("start")) }.getOrNull()
+                ?: return@mapNotNull null
+            val end = runCatching { java.time.LocalDate.parse(range.string("end")) }.getOrNull()
+                ?: return@mapNotNull null
+            if (end < start || java.time.temporal.ChronoUnit.DAYS.between(start, end) > 29) return@mapNotNull null
+            val totals = range.objectField("totals") ?: return@mapNotNull null
+            if ((totals.long("totalTokens") ?: -1) < 0) return@mapNotNull null
+            FixedRangeTotals(key, start, end, JsonObject(totals - setOf("sessions", "projects")).toPeriodDto().toDomain())
+        }
     }
 
     fun decodeHistory(raw: String): HubHistory = parseObject(raw).toHistoryDto().toDomain()
@@ -145,6 +165,10 @@ object HubProtocolParser {
                 .orEmpty(),
             historyPreview = objectField("historyPreview")?.toHistoryDto() ?: HubHistoryDto(),
             subscriptionsUpdatedAt = string("subscriptionsUpdatedAt"),
+            fixedRangeRevisions = objectField("fixedRangeRevisions").orEmpty().mapNotNull { (deviceId, value) ->
+                (value as? JsonPrimitive)?.takeIf { it.isString }?.content?.takeIf { it.isNotBlank() }
+                    ?.let { deviceId to it }
+            }.toMap(),
             modelAliasRevision = settingsRevision(objectField("syncSettingsRevisions")?.get("modelAliases")),
             limitAccountPresentationRevision = settingsRevision(objectField("syncSettingsRevisions")?.get("limitAccountPresentation")),
             staleAfterMs = long("staleAfterMs"),
@@ -174,6 +198,7 @@ object HubProtocolParser {
         return HubPeriodDto(
             throughputAvailable = throughputCapability ?: hasThroughputShape,
             codexOllamaTokens = long("codexOllamaTokens") ?: 0,
+            codexOllamaModels = longMap("codexOllamaModels"),
             modelThroughput = objectField("modelThroughput")?.mapNotNull { (model, value) ->
                 val counters = value.objectOrNull() ?: return@mapNotNull null
                 val tokens = counters.long("timedTokens")?.takeIf { it >= 0 } ?: return@mapNotNull null
@@ -490,6 +515,7 @@ object HubProtocolParser {
         limits = HubLimits(limitsUpdatedAt, limits.map { it.toDomain() }),
         historyPreview = historyPreview.toDomain(),
         subscriptionsUpdatedAt = subscriptionsUpdatedAt,
+        fixedRangeRevisions = fixedRangeRevisions,
         modelAliasRevision = modelAliasRevision,
         limitAccountPresentationRevision = limitAccountPresentationRevision,
         staleAfterMs = staleAfterMs,
@@ -498,12 +524,12 @@ object HubProtocolParser {
 
     private fun HubPeriodDto.toDomain(): UsagePeriod {
         val missing = unpricedTokens.coerceIn(0, totalTokens.coerceAtLeast(0))
-        val byClient = boundedUnpricedMap(clientUnpricedTokens, clients, missing)
+        val byClient = boundedTokenMap(clientUnpricedTokens, clients, missing)
+        val ollama = codexOllamaTokens.coerceIn(0, minOf(totalTokens, clients["codex"] ?: 0).coerceAtLeast(0))
         return UsagePeriod(
             throughputAvailable = throughputAvailable,
-            codexOllamaTokens = codexOllamaTokens.coerceIn(
-                0, minOf(totalTokens, clients["codex"] ?: 0).coerceAtLeast(0),
-            ),
+            codexOllamaTokens = ollama,
+            codexOllamaModels = boundedTokenMap(codexOllamaModels - "unknown", clientModels["codex"].orEmpty(), ollama),
             modelThroughput = modelThroughput.mapValues { (_, value) -> io.github.theminionooo.tokenmonitor.domain.ThroughputCounters(value.timedTokens, value.timedOutputTokens, value.timedDurationMs) },
             timedTokens = timedTokens,
             timedOutputTokens = timedOutputTokens,
@@ -528,9 +554,9 @@ object HubProtocolParser {
             sessions = sessions.map { it.toDomain() },
             unpricedTokens = missing,
             clientUnpricedTokens = byClient,
-            modelUnpricedTokens = boundedUnpricedMap(modelUnpricedTokens, models, missing),
+            modelUnpricedTokens = boundedTokenMap(modelUnpricedTokens, models, missing),
             clientModelUnpricedTokens = clientModelUnpricedTokens.mapValues { (client, counts) ->
-                boundedUnpricedMap(counts, clientModels[client].orEmpty(),
+                boundedTokenMap(counts, clientModels[client].orEmpty(),
                     byClient[client] ?: 0)
             },
         )
@@ -712,7 +738,7 @@ object HubProtocolParser {
         amountReported = amountReported,
     )
 
-    private fun boundedUnpricedMap(counts: Map<String, Long>, tokens: Map<String, Long>, total: Long): Map<String, Long> {
+    private fun boundedTokenMap(counts: Map<String, Long>, tokens: Map<String, Long>, total: Long): Map<String, Long> {
         var remaining = total
         return counts.mapNotNull { (key, count) ->
             val bounded = count.coerceIn(0, (tokens[key] ?: 0).coerceAtLeast(0)).coerceAtMost(remaining)

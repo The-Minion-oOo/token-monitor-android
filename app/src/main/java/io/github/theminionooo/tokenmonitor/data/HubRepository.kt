@@ -46,6 +46,9 @@ import io.github.theminionooo.tokenmonitor.data.storage.SavedHubProfilesChanged
 import io.github.theminionooo.tokenmonitor.data.storage.LEGACY_HUB_PROFILE
 import io.github.theminionooo.tokenmonitor.data.storage.SerialDiskQueue
 import io.github.theminionooo.tokenmonitor.data.storage.SnapshotCache
+import io.github.theminionooo.tokenmonitor.domain.FixedRangePublication
+import io.github.theminionooo.tokenmonitor.domain.FixedRangeTotals
+import io.github.theminionooo.tokenmonitor.domain.fixedRangePublications
 import io.github.theminionooo.tokenmonitor.domain.HubConnection
 import io.github.theminionooo.tokenmonitor.domain.HubHistory
 import io.github.theminionooo.tokenmonitor.domain.HubSubscriptions
@@ -233,6 +236,7 @@ internal class HubRepository(
     private val limitPresentationReads = AliasReadGate()
     private val streamUpdates = StreamUpdateCoalescer()
     private val streamApplyLock = Mutex()
+    private val fixedRangeReadLock = Mutex()
     private var streamFlushJob: Job? = null
     private var activeApi: HubApiClient? = null
     private val dashboardOwners = mutableSetOf<Any>()
@@ -1065,6 +1069,34 @@ internal class HubRepository(
         if (streamEventType != "freshness") observeQuotaAlerts(next)
         return true
     }
+
+    suspend fun readFixedRanges(publications: List<FixedRangePublication>): Map<FixedRangePublication, List<FixedRangeTotals>> =
+        fixedRangeReadLock.withLock {
+            val saved = connection ?: return@withLock emptyMap()
+            val api = activeApi ?: return@withLock emptyMap()
+            val route = saved.copy(baseUrl = activeUrl ?: return@withLock emptyMap())
+            val token = generation
+            if (!_state.value.streamActive || desiredWorkMode != HubWorkMode.DashboardStreaming ||
+                _state.value.snapshot?.stats?.fixedRangePublications() != publications) return@withLock emptyMap()
+            val ranges = withContext(Dispatchers.IO) {
+                buildMap {
+                    for (publication in publications) {
+                        ensureActive()
+                        try {
+                            val raw = api.getFixedRangeIndex(route, publication.deviceId) ?: continue
+                            val verified = HubProtocolParser.decodeFixedRangeIndex(raw, publication)
+                            if (verified.isNotEmpty()) put(publication, verified)
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (_: Exception) {
+                            // History still supplies this range if the optional index is unavailable.
+                        }
+                    }
+                }
+            }
+            if (token == generation && _state.value.streamActive && activeUrl == route.baseUrl &&
+                _state.value.snapshot?.stats?.fixedRangePublications() == publications) ranges else emptyMap()
+        }
 
     private fun refreshSubscriptions(saved: HubConnection, api: HubApiClient, token: Long) {
         val snapshot = _state.value.snapshot ?: return

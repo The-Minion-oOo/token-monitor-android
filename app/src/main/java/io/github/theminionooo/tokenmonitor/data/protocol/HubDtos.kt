@@ -44,6 +44,7 @@ internal data class HubPeriodDto(
     val clientModelUnpricedTokens: Map<String, Map<String, Long>> = emptyMap(),
     val modelThroughput: Map<String, HubThroughputDto> = emptyMap(),
     val codexOllamaTokens: Long = 0,
+    val codexOllamaModels: Map<String, Long> = emptyMap(),
 )
 
 internal data class HubThroughputDto(val timedTokens: Long, val timedOutputTokens: Long, val timedDurationMs: Long)
@@ -176,6 +177,7 @@ internal data class HubLimitSpendDto(
 
 internal data class HubStatsDto(
     val updatedAt: String = "",
+    val fixedRangeRevisions: Map<String, String> = emptyMap(),
     val periods: Map<String, HubPeriodDto> = emptyMap(),
     val devices: List<HubDeviceDto> = emptyList(),
     val limitsUpdatedAt: String = "",

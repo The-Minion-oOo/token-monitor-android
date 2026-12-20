@@ -559,10 +559,29 @@ status page.
 A compatible Hub can send optional `periods.*.codexOllamaTokens` in Day, Month,
 and All Time. With token ranking, Android shows the Ollama portion on Home and in Tools
 and subtracts the same amount from Codex. It bounds the count by the period and
-Codex totals. The Codex cost includes the Ollama portion, and the model details
-remain available in the Codex Models view. A missing count leaves tokens in
-their original row. Cost ranking
-keeps the original accounting rows because the count carries no provider cost.
+Codex totals. An optional `periods.*.codexOllamaModels` map supplies per-model
+counts within that same subset. Android bounds the map by the subset total and
+the Hub's Codex model counts. The Ollama Models view combines those counts with
+directly reported Ollama models and explains partial coverage.
+The Codex Models view keeps the combined data. A missing count leaves tokens
+in their original row. Cost ranking keeps the original accounting rows.
+
+Rolling ranges use dated History rows. Android replaces the live day's saved
+row with current totals, retaining its tool-to-model and Ollama detail.
+Yesterday uses the saved date when the Hub has no exact publication.
+
+When a visible dashboard shows Yesterday, Week, Last 7 days or Last 30 days,
+it can read the authenticated fixed-range index for devices with a revision in
+stats. Android checks the revision, observation time and selected dates. An
+index keyed by date must cover every date in the window. Android checks that
+the device history reconstructs the aggregate before replacing a device's
+contribution with its exact totals. Other devices keep their dated history.
+Android reads the index only. It does not download session or project pages.
+
+Older Hubs keep the daily-history view. Its tool and model totals are separate,
+so a model breakdown can cover only part of a range. The desktop's native Week
+starts on Monday. Android keeps its existing locale-based start and uses an
+exact Week only if the dates match or the Hub publishes all the individual days.
 
 ## Model alias settings
 

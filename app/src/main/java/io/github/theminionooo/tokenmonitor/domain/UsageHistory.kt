@@ -75,6 +75,11 @@ internal fun usageHistoryInput(snapshot: HubSnapshot, includeLive: Boolean = tru
             perClient = attribution(period.clients, period.clientCosts, period.clientCacheReads, period.clientOutputs, period.clientCacheWrites, period.clientUnclassifiedTokens, period.clientUnpricedTokens),
             perModel = attribution(period.models, period.modelCosts, period.modelCacheReads, period.modelOutputs, period.modelCacheWrites, period.modelUnclassifiedTokens, period.modelUnpricedTokens),
             unpricedTokens = period.unpricedTokens,
+            clientModels = period.clientModels,
+            clientModelCosts = period.clientModelCosts,
+            clientModelUnpricedTokens = period.clientModelUnpricedTokens,
+            codexOllamaTokens = period.codexOllamaTokens,
+            codexOllamaModels = period.codexOllamaModels,
         )
     }
     return UsageHistoryInput(snapshot.history.daily, snapshot.stats.historyPreview.daily, snapshotDate(snapshot), live)

@@ -156,6 +156,9 @@ internal class HubApiClient(
     fun getLimitAccountPresentation(connection: HubConnection): String? =
         getOptional(connection, "/api/sync/settings/limitAccountPresentation")
 
+    fun getFixedRangeIndex(connection: HubConnection, deviceId: String): String? =
+        getOptional(connection, "/api/fixed-ranges?daily=1&deviceId=${java.net.URLEncoder.encode(deviceId, "UTF-8")}")
+
     /** Reads the changing aggregate only; detailed history remains in the initial snapshot. */
     fun getStats(connection: HubConnection): String = get(connection, "/api/stats")
 

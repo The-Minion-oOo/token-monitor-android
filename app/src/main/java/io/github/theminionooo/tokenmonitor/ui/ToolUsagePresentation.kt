@@ -20,12 +20,23 @@ internal fun UsagePeriod.forTools(rankingMetric: RankingMetric): ToolUsagePresen
     if (moved == codex && !hasCodexCost) split.remove("codex") else split["codex"] = codex - moved
     split["ollama"] = ollama + moved
 
-    // The Hub has no model or component totals for the moved tokens.
+    // Bound direct model rows before joining them with the Codex subset.
+    val ollamaModels = mutableMapOf<String, Long>()
+    var directTokens = ollama.coerceAtLeast(0)
+    for ((model, count) in clientModels["ollama"].orEmpty()) {
+        val known = count.coerceIn(0, directTokens)
+        if (known > 0) ollamaModels[model] = known
+        directTokens -= known
+    }
+    for ((model, count) in codexOllamaModels) {
+        ollamaModels[model] = (ollamaModels[model] ?: 0L) + count
+    }
+    // Only the model-token subset is known. Cost and component totals stay on the original ledger.
     val affected = listOf("codex", "ollama")
     return ToolUsagePresentation(
         copy(
             clients = split,
-            clientModels = clientModels - affected,
+            clientModels = (clientModels - affected).let { if (ollamaModels.isEmpty()) it else it + ("ollama" to ollamaModels) },
             clientCacheReads = clientCacheReads - affected,
             clientOutputs = clientOutputs - affected,
             clientUnclassifiedTokens = clientUnclassifiedTokens - affected,
