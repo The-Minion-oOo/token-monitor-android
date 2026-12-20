@@ -55,6 +55,7 @@ data class UsagePeriod(
     val modelUnpricedTokens: Map<String, Long> = emptyMap(),
     val clientModelUnpricedTokens: Map<String, Map<String, Long>> = emptyMap(),
     val modelThroughput: Map<String, ThroughputCounters> = emptyMap(),
+    val codexOllamaTokens: Long = 0,
 )
 
 data class ThroughputCounters(val timedTokens: Long, val timedOutputTokens: Long, val timedDurationMs: Long)

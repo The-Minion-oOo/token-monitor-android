@@ -173,6 +173,7 @@ object HubProtocolParser {
         ).all { (camel, snake) -> long(camel) != null || long(snake) != null }
         return HubPeriodDto(
             throughputAvailable = throughputCapability ?: hasThroughputShape,
+            codexOllamaTokens = long("codexOllamaTokens") ?: 0,
             modelThroughput = objectField("modelThroughput")?.mapNotNull { (model, value) ->
                 val counters = value.objectOrNull() ?: return@mapNotNull null
                 val tokens = counters.long("timedTokens")?.takeIf { it >= 0 } ?: return@mapNotNull null
@@ -500,6 +501,9 @@ object HubProtocolParser {
         val byClient = boundedUnpricedMap(clientUnpricedTokens, clients, missing)
         return UsagePeriod(
             throughputAvailable = throughputAvailable,
+            codexOllamaTokens = codexOllamaTokens.coerceIn(
+                0, minOf(totalTokens, clients["codex"] ?: 0).coerceAtLeast(0),
+            ),
             modelThroughput = modelThroughput.mapValues { (_, value) -> io.github.theminionooo.tokenmonitor.domain.ThroughputCounters(value.timedTokens, value.timedOutputTokens, value.timedDurationMs) },
             timedTokens = timedTokens,
             timedOutputTokens = timedOutputTokens,

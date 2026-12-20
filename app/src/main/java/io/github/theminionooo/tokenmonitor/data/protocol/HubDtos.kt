@@ -43,6 +43,7 @@ internal data class HubPeriodDto(
     val modelUnpricedTokens: Map<String, Long> = emptyMap(),
     val clientModelUnpricedTokens: Map<String, Map<String, Long>> = emptyMap(),
     val modelThroughput: Map<String, HubThroughputDto> = emptyMap(),
+    val codexOllamaTokens: Long = 0,
 )
 
 internal data class HubThroughputDto(val timedTokens: Long, val timedOutputTokens: Long, val timedDurationMs: Long)

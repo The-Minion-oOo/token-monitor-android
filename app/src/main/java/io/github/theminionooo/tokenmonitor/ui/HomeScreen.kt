@@ -66,7 +66,15 @@ internal fun LazyListScope.homeItems(
                     HomeLimits(presentation?.applyNames(accounts) ?: accounts, displayOptions)
                 }
             }
-            "Tools" -> item { DesktopModule(appText(R.string.ui_tools_9d0e5, "TOOLS"), DashboardDestination.Tools, onChoose) { HomeBreakdown(usage.clients, usage.clientCosts, displayOptions.rankingMetric, unpriced = usage.clientUnpricedTokens, count = displayOptions.homeListCount("Tools")) } }
+            "Tools" -> item {
+                DesktopModule(appText(R.string.ui_tools_9d0e5, "TOOLS"), DashboardDestination.Tools, onChoose) {
+                    val tools = usage.forHomeTools(displayOptions.rankingMetric)
+                    HomeBreakdown(
+                        tools.clients, tools.clientCosts, displayOptions.rankingMetric,
+                        unpriced = tools.clientUnpricedTokens, count = displayOptions.homeListCount("Tools"),
+                    )
+                }
+            }
             "Devices" -> item { DesktopModule(appText(R.string.ui_devices_51f4a, "DEVICES"), DashboardDestination.Devices, onChoose) { HomeDevices(snapshot.stats.devices, period = period, aggregateUsage = usage, count = displayOptions.homeListCount("Devices")) } }
             "Models" -> item { DesktopModule(appText(R.string.ui_models_441ba, "MODELS"), DashboardDestination.Models, onChoose) { HomeBreakdown(usage.models, usage.modelCosts, displayOptions.rankingMetric, modelRows = true, unpriced = usage.modelUnpricedTokens, count = displayOptions.homeListCount("Models")) } }
             "Sessions" -> if (period != DashboardPeriod.Yesterday) {
@@ -182,6 +190,25 @@ internal fun HomeLimits(accounts: List<LimitAccount>, displayOptions: DisplayOpt
             }
         }
     }
+}
+
+internal fun UsagePeriod.forHomeTools(rankingMetric: RankingMetric): UsagePeriod {
+    // The Hub can report exact provider tokens without per-provider costs.
+    // Cost ranking continues to show the accounting rows from the Hub.
+    if (rankingMetric != RankingMetric.Tokens) return this
+    val codex = clients["codex"] ?: return this
+    val moved = minOf(codexOllamaTokens, codex)
+    val ollama = clients["ollama"] ?: 0L
+    if (moved <= 0 || ollama > Long.MAX_VALUE - moved) return this
+
+    val split = clients.toMutableMap()
+    if (codex == moved) split.remove("codex") else split["codex"] = codex - moved
+    split["ollama"] = ollama + moved
+    return copy(
+        clients = split,
+        clientCosts = clientCosts - listOf("codex", "ollama"),
+        clientUnpricedTokens = clientUnpricedTokens - listOf("codex", "ollama"),
+    )
 }
 
 @Composable
