@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## v0.110.0 r4 — 2026-12-20
+
+- Tap Ollama in Tools to see the models the Hub attributes to it. The Models view explains partial coverage.
+- I added support for exact Hub breakdowns in Yesterday and rolling ranges. Older Hubs continue to use dated history.
+
 ## v0.110.0 r3 — 2026-12-19
 
 - I fixed the Ollama token split so it appears on both Home and Tools. The Codex row shows the reported cost and labels that it includes Ollama.
