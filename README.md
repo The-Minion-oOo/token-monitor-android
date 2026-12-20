@@ -31,8 +31,8 @@
 </p>
 
 > [!TIP]
-> **New in v0.110.0 r3:** Home and Tools show the same Ollama token split when the Hub reports it. The Codex row shows the reported combined cost.
-> [Release notes](docs/releases/android-v0.110.0-r3.md).
+> **New in v0.110.0 r4:** Tap Ollama in Tools to see its models. Yesterday and rolling ranges show the breakdown when the Hub reports it for those dates.
+> [Release notes](docs/releases/android-v0.110.0-r4.md).
 
 ## The desktop dashboard, made mobile
 
@@ -184,7 +184,7 @@ or read prompt and response bodies itself.
 
 | | |
 | --- | --- |
-| Current release | [Android v0.110.0 r3](https://github.com/The-Minion-oOo/token-monitor-android/releases/tag/android-v0.110.0-r3) (`1100003`) |
+| Current release | [Android v0.110.0 r4](https://github.com/The-Minion-oOo/token-monitor-android/releases/tag/android-v0.110.0-r4) (`1100004`) |
 | Desktop baseline | [Token Monitor v0.110.0](https://github.com/Javis603/token-monitor/releases/tag/v0.110.0) |
 | Minimum Android version | Android 8.0 |
 
