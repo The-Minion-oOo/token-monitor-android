@@ -116,7 +116,12 @@ usually takes the direct local path.
 
 For a Hub that already runs online, such as the desktop project's Cloudflare
 Worker Hub, or a Node Hub behind an HTTPS proxy with a valid certificate. The
-[Cloudflare Hub guide](CLOUDFLARE_HUB.md) covers the whole setup.
+[Cloudflare Hub guide](CLOUDFLARE_HUB.md) covers the Worker setup.
+
+On desktop v0.111.0 and later, a Hub that already has an HTTPS reverse proxy can
+list its HTTPS address for pairing. On the desktop, open **Host hub on this device
+→ HTTPS reverse proxy**. Use the HTTPS address shown there in the steps below.
+See the [desktop Hub configuration guide](https://github.com/Javis603/token-monitor/blob/v0.111.0/docs/configuration.md) for proxy setup.
 
 1. In the app's **Settings → Connection**, turn on **Allow an internet Hub over HTTPS**.
 2. Enter the Hub's public name, such as `hub.example.com`, as the **Hub address**.

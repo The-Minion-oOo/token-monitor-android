@@ -869,3 +869,15 @@ reported currencies. The same reader accepts older responses.
 I verified version 2 subscription reads and incremental usage through the
 released Node and Worker Hubs. Both Hubs preserved a stale offline quota
 when the same provider was disabled on another device.
+
+## Desktop v0.111.0
+
+The optional HTTPS address in desktop Host settings advertises an existing
+reverse proxy. Android reads the same authenticated Hub endpoints through its
+existing opt-in HTTPS route.
+
+An Antigravity five-hour window blocked by its exhausted weekly quota can
+still report its own reset time. Android shows the window as exhausted and
+keeps that reset. An empty, unconfigured Muse Code entry is hidden when the
+same Hub reports a current or retained Muse Web reading. A populated or retained
+Muse Code reading stays visible.

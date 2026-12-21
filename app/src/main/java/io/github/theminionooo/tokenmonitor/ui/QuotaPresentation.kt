@@ -32,7 +32,7 @@ private fun LimitAccount.withBlockedFiveHourQuota(): LimitAccount {
         .mapNotNull { it.quotaGroup(antigravityWeeklySuffix) }.toSet()
     if (exhaustedGroups.isEmpty()) return this
     return copy(windows = windows.map { window ->
-        if (window.kind == "session" && window.showMeter == false && window.resetsAt.isBlank() &&
+        if (window.kind == "session" && window.showMeter == false &&
             window.remainingPercent == null && window.usedPercent == null &&
             window.resetDescription.startsWith(ANTIGRAVITY_WEEKLY_BLOCK) &&
             window.quotaGroup(antigravitySessionSuffix) in exhaustedGroups
@@ -41,8 +41,13 @@ private fun LimitAccount.withBlockedFiveHourQuota(): LimitAccount {
     })
 }
 
-internal fun dashboardLimitAccounts(accounts: List<LimitAccount>, options: DisplayOptions): List<LimitAccount> =
-    visibleLimitAccounts(accounts.map { it.withBlockedFiveHourQuota() }, options)
+internal fun dashboardLimitAccounts(accounts: List<LimitAccount>, options: DisplayOptions): List<LimitAccount> {
+    val hasMuseWeb = accounts.any { it.provider == "muse" && it.source == "web" && (it.status == "ok" || it.stale) }
+    val reported = if (hasMuseWeb) accounts.filterNot {
+        it.provider == "muse" && it.source == "cli" && it.status == "notConfigured" && !it.stale && it.windows.isEmpty()
+    } else accounts
+    return visibleLimitAccounts(reported.map { it.withBlockedFiveHourQuota() }, options)
+}
 
 internal fun quotaRemainingPercent(window: LimitWindow): Double? =
     (window.remainingPercent?.takeIf { it.isFinite() }
