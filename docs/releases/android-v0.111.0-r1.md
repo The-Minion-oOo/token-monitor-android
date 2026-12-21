@@ -4,7 +4,7 @@ I fixed the token column on Home. Counts in Tools and Models stay aligned as per
 
 Antigravity's blocked five-hour quota shows 0% left and keeps its own reset time. An empty Muse Code row no longer appears alongside a working Muse Web reading.
 
-I checked the existing opt-in HTTPS pairing against desktop Token Monitor v0.111.0. Pair Android with the HTTPS address shown in desktop Hub settings if you already have a reverse proxy set up.
+Desktop Token Monitor v0.111.0 can show an HTTPS address for a Hub behind a reverse proxy. Use that address with Android’s existing HTTPS setting.
 
 ## Updating
 

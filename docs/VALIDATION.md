@@ -3,31 +3,28 @@
 I keep one record for each release. Emulator results and phone checks describe
 the builds and scenarios they name; neither establishes battery savings.
 
-## Current release: v0.110.0 r4
+## Current release: v0.111.0 r1
 
-I published source `97d548e3c943e1341323f1c59c77363ff76afd0e` with the [Ollama breakdown fix #316](https://github.com/The-Minion-oOo/token-monitor-android/pull/316).
-Desktop v0.110.0 stays pinned at `3a328036ffe32c01ca8d09579b058ad5d0acc9b6`.
+I published source `fd2ad6bdfec600746cf8339262c46972ca5ac43c` with [desktop compatibility PR #319](https://github.com/The-Minion-oOo/token-monitor-android/pull/319).
+Desktop v0.111.0 is pinned at `b260a6546c6abc75343c4a231e85f17b01216620`.
 All five required jobs passed on the tagged commit.
-[Build](https://github.com/The-Minion-oOo/token-monitor-android/actions/runs/50600630966) ·
-[API 36, 37 and 26](https://github.com/The-Minion-oOo/token-monitor-android/actions/runs/50600630942) ·
-[Hub and Worker contract](https://github.com/The-Minion-oOo/token-monitor-android/actions/runs/50600630948).
+[Build](https://github.com/The-Minion-oOo/token-monitor-android/actions/runs/50839346604) · [API 36, 37 and 26](https://github.com/The-Minion-oOo/token-monitor-android/actions/runs/50839346747) ·
+[Hub and Worker contract](https://github.com/The-Minion-oOo/token-monitor-android/actions/runs/50839346573).
 
-The checks cover 578 JVM tests with released contract responses, 190 native
-cases each on API 36 and 37, lint and the debug and release builds. I checked
-the signed r3-to-r4 upgrade and saved pairing on Android 8, and verified the
-historical drill-down against an isolated Hub. I installed the signed update
-on my phone and confirmed it works.
+The checks cover 580 JVM tests with released contract responses, 191 interactions
+each on API 36 and 37, lint, and debug and release builds. I checked the Home
+alignment, HTTPS settings and the signed in-place upgrade from r4 on emulators.
 
 | Release asset | Value |
 | --- | --- |
-| APK | `token-monitor-android-v0.110.0-r4.apk` |
-| Package and version code | `io.github.theminionooo.tokenmonitor` · `1100004` |
-| Size | 3,836,169 bytes |
-| APK SHA-256 | `756fb1798cf54ea4897acee497492aae212b076ee0c025cb0dc87fbabf3c9b5a` |
+| APK | `token-monitor-android-v0.111.0-r1.apk` |
+| Package and version code | `io.github.theminionooo.tokenmonitor` · `1110001` |
+| Size | 3,836,164 bytes |
+| APK SHA-256 | `fec21c3d0c7578c6e134ad8c1b0c9747a82591e230572f2c9477623210baf373` |
 | Signing certificate SHA-256 | `eed5a820371ac158c038e5a55243b2e4e7f10ffdf764963b2808d152d3821c2c` |
 
-The draft and public APK, checksum and update manifest matched the signed
-bundle. The updater sees [Android v0.110.0 r4](https://github.com/The-Minion-oOo/token-monitor-android/releases/tag/android-v0.110.0-r4) as Latest.
+The draft and public downloads matched the signed APK, checksum and update
+manifest. GitHub serves [Android v0.111.0 r1](https://github.com/The-Minion-oOo/token-monitor-android/releases/tag/android-v0.111.0-r1) as Latest.
 
 ## Release checks and limits
 
@@ -51,6 +48,7 @@ build on my phone. Builds before v0.60.0 r7 are recorded in the
 
 | Release | Date | Desktop baseline | Main checks | Phone check |
 | --- | --- | --- | --- | --- |
+| v0.111.0 r1 | 2026-12-21 | v0.111.0 | Aligned Home counts, Antigravity reset and Muse rows. 580 JVM, 191 per API 36 and 37, signed API 26 upgrade | No |
 | v0.110.0 r4 | 2026-12-20 | v0.110.0 | Ollama model details and exact range reads. 578 JVM, 190 per API 36 and 37, signed API 26 upgrade | Signed in-place update confirmed |
 | v0.110.0 r3 | 2026-12-19 | v0.110.0 | Matching Ollama rows, combined Codex cost, stock Hub compatibility. 575 JVM, 190 per API 36 and 37, signed API 26 upgrade | No |
 | v0.110.0 r2 | 2026-12-19 | v0.110.0 | Optional Ollama split and stock Hub fallback. 575 JVM, 190 per API 36 and 37, signed API 26 upgrade | No |

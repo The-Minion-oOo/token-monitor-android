@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## v0.111.0 r1 — 2026-12-21
+
+- I updated the desktop compatibility baseline to v0.111.0 and documented pairing through an existing HTTPS reverse proxy.
+- Home keeps the token counts aligned across Tools and Models as percentages change.
+- Blocked Antigravity five-hour quotas keep their reset time. A working Muse Web reading hides the empty Muse Code placeholder.
+
 ## v0.110.0 r4 — 2026-12-20
 
 - Tap Ollama in Tools to see the models the Hub attributes to it. The Models view explains partial coverage.
