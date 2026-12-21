@@ -8,7 +8,7 @@ Android-only releases keep `versionName` and increment the final three digits of
 
 | Build | Version name | Version code | Tag |
 | --- | --- | --- | --- |
-| Published | v0.110.0 | 1100004 | `android-v0.110.0-r4` |
+| Published | v0.111.0 | 1110001 | `android-v0.111.0-r1` |
 
 For desktop `0.<minor>.<patch>`, the version code is
 `minor × 10000 + patch × 1000 + revision`. For example, v0.68.0 r1 is 680001

@@ -2,8 +2,11 @@
 
 ## Version rule
 
-Android v0.110.0 r4 targets desktop tag `v0.110.0`, peeled commit
-`3a328036ffe32c01ca8d09579b058ad5d0acc9b6`, in Gradle and `upstream.json`.
+Android v0.111.0 r1 targets desktop tag `v0.111.0`, peeled commit
+`b260a6546c6abc75343c4a231e85f17b01216620`, in Gradle and `upstream.json`.
+I checked the released Node and Worker for the Antigravity reset time and the
+separate Muse Web and Code readings. Android uses its existing HTTPS route for
+a desktop Hub that advertises an HTTPS reverse proxy.
 I checked Gemini app accounts, Hermes Agent allowances and credits, and
 device-local usage rollover on the released Node Hub and Worker.
 I checked version 2 subscription reads, incremental usage and retained stale
@@ -66,7 +69,7 @@ The v0.81.0 r2 release introduced Android-only route, stream and
 background-refresh hardening from #106. Those protections are retained.
 
 The latest published release is
-[`android-v0.110.0-r4`](https://github.com/The-Minion-oOo/token-monitor-android/releases/tag/android-v0.110.0-r4),
+[`android-v0.111.0-r1`](https://github.com/The-Minion-oOo/token-monitor-android/releases/tag/android-v0.111.0-r1),
 recorded with its source commit in `release.json`.
 It retains opt-in HTTPS, optional background widget refresh and the
 r5 physical-network check underneath Tailscale. Earlier phone evidence applies
