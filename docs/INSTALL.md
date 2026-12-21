@@ -16,6 +16,13 @@ public exchange-rate services while the app is visible; manual rates avoid that
 request. **Preview diagnostic report** shows exactly what will be copied/shared.
 No report is sent automatically.
 
+## Copy a theme from desktop
+
+On desktop, open **Settings → Appearance → Interface Theme** and expand
+**Custom colors and theme code**. Copy the code, then paste it into
+**Settings → Appearance → Theme code** in Android and tap **Apply**.
+TM1 carries four interface colors. TM2 also carries the chart color.
+
 ## Requirements
 
 - Android 8.0 or newer.

@@ -34,6 +34,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -207,6 +210,11 @@ internal fun HomeBreakdown(
         MutedCopy(appText(R.string.ui_no_activity_for_this_period_eeb25, "No activity for this period"))
         return
     }
+    val shareStyle = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum")
+    val measurer = rememberTextMeasurer()
+    val shareWidth = with(LocalDensity.current) {
+        measurer.measure(formatPercent(100.0), style = shareStyle, maxLines = 1, softWrap = false).size.width.toDp()
+    }
     // Rows keep their old pitch: the title/subtitle gap comes out of the space between rows.
     Column(verticalArrangement = Arrangement.spacedBy(10.dp - TitleSubtitleGap)) {
         val total = tokens.values.sum().coerceAtLeast(1L)
@@ -216,10 +224,21 @@ internal fun HomeBreakdown(
         entries.take(count.coerceIn(1, 50)).forEach { (name, count) ->
             HomeListRow(
                 name = name,
-                primary = "${formatCompactTokens(count)}  ${formatPercent(count.toDouble() / total * 100.0)}",
+                primary = formatCompactTokens(count),
                 secondary = breakdownCostDetail(name, costs, unpriced, codexIncludesOllama).orEmpty(),
                 upstreamName = name,
                 modelRow = modelRows,
+                trailing = {
+                    Text(
+                        formatPercent(count.toDouble() / total * 100.0),
+                        modifier = Modifier.padding(start = 8.dp).width(shareWidth),
+                        color = Ink,
+                        style = shareStyle,
+                        maxLines = 1,
+                        softWrap = false,
+                        textAlign = TextAlign.End,
+                    )
+                },
             )
         }
     }
@@ -259,6 +278,7 @@ internal fun HomeListRow(
     modelRow: Boolean = false,
     literalName: Boolean = false,
     deviceKind: String? = null,
+    trailing: (@Composable () -> Unit)? = null,
 ) {
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         when {
@@ -273,6 +293,7 @@ internal fun HomeListRow(
             if (secondary.isNotBlank()) Text(secondary, color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Text(primary, color = Ink, style = MaterialTheme.typography.bodySmall, maxLines = 1)
+        trailing?.invoke()
     }
 }
 
