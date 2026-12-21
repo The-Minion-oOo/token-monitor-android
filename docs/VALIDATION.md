@@ -15,6 +15,12 @@ The checks cover 580 JVM tests with released contract responses, 191 interaction
 each on API 36 and 37, lint, and debug and release builds. I checked the Home
 alignment, HTTPS settings and the signed in-place upgrade from r4 on emulators.
 
+After publication, I updated from v0.110.0 r4 to v0.111.0 r1 on my phone
+through **Settings → App updates**. The installed APK matched the published
+SHA-256. My saved Home Wi-Fi pairing carried over, and Hub status showed a
+current reading. I also checked six Home rows across Tools and Models. The
+token counts stayed aligned beside one- and two-digit percentages.
+
 | Release asset | Value |
 | --- | --- |
 | APK | `token-monitor-android-v0.111.0-r1.apk` |
@@ -48,7 +54,7 @@ build on my phone. Builds before v0.60.0 r7 are recorded in the
 
 | Release | Date | Desktop baseline | Main checks | Phone check |
 | --- | --- | --- | --- | --- |
-| v0.111.0 r1 | 2026-12-21 | v0.111.0 | Aligned Home counts, Antigravity reset and Muse rows. 580 JVM, 191 per API 36 and 37, signed API 26 upgrade | No |
+| v0.111.0 r1 | 2026-12-21 | v0.111.0 | Aligned Home counts, Antigravity reset and Muse rows. 580 JVM, 191 per API 36 and 37, signed API 26 upgrade | In-app upgrade, saved Home Wi-Fi pairing and Home alignment confirmed after publication |
 | v0.110.0 r4 | 2026-12-20 | v0.110.0 | Ollama model details and exact range reads. 578 JVM, 190 per API 36 and 37, signed API 26 upgrade | Signed in-place update confirmed |
 | v0.110.0 r3 | 2026-12-19 | v0.110.0 | Matching Ollama rows, combined Codex cost, stock Hub compatibility. 575 JVM, 190 per API 36 and 37, signed API 26 upgrade | No |
 | v0.110.0 r2 | 2026-12-19 | v0.110.0 | Optional Ollama split and stock Hub fallback. 575 JVM, 190 per API 36 and 37, signed API 26 upgrade | No |
