@@ -576,6 +576,14 @@ stats. Android checks the revision, observation time and selected dates. An
 index keyed by date must cover every date in the window. Android checks that
 the device history reconstructs the aggregate before replacing a device's
 contribution with its exact totals. Other devices keep their dated history.
+
+A Hub withdraws a device's revision after each upload until the desktop
+publishes the next one. Android keeps the last verified index through that gap.
+Its completed days stay in place and the device's live Today replaces the day in
+progress. When the device starts a new day, Android uses dated history until it
+reads a new index. An index keyed by date is read again after five minutes, or
+sooner if it no longer covers the device's current day.
+
 Android reads the index only. It does not download session or project pages.
 
 Older Hubs keep the daily-history view. Its tool and model totals are separate,

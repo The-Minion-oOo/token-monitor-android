@@ -2,6 +2,7 @@ package io.github.theminionooo.tokenmonitor.ui
 
 import io.github.theminionooo.tokenmonitor.data.protocol.HubProtocolParser
 import io.github.theminionooo.tokenmonitor.domain.DeviceUsage
+import io.github.theminionooo.tokenmonitor.domain.FixedRangePublication
 import io.github.theminionooo.tokenmonitor.domain.FixedRangeTotals
 import io.github.theminionooo.tokenmonitor.domain.fixedRangePublications
 import io.github.theminionooo.tokenmonitor.domain.HistoryAttribution
@@ -16,6 +17,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -191,4 +193,57 @@ class DashboardPeriodTest {
         assertEquals(mapOf("local" to 45L), full.codexOllamaModels)
     }
 
+    @Test fun `range details survive newer uploads and stop at the device's next day`() {
+        val zone = ZoneId.systemDefault()
+        val today = LocalDate.parse("2026-03-11")
+        fun at(date: LocalDate, hour: Long) = date.atStartOfDay(zone).plusHours(hour).toInstant().toString()
+        fun usage(tokens: Long, model: String) = UsagePeriod(totalTokens = tokens, clients = mapOf("codex" to tokens),
+            models = mapOf(model to tokens), clientModels = mapOf("codex" to mapOf(model to tokens)))
+        val history = HubHistory(daily = (1L..6L).map { offset ->
+            HistoryPoint(today.minusDays(offset).toString(), 10, 0.0,
+                perClient = mapOf("codex" to HistoryAttribution(10, 0.0)),
+                perModel = mapOf("past" to HistoryAttribution(10, 0.0)))
+        })
+        fun snapshot(updatedAt: String, live: UsagePeriod) = HubSnapshot(
+            stats = HubProtocolParser.decodeStats("""{"devices":[{"deviceId":"a","updatedAt":"$updatedAt"}]}""").let {
+                it.copy(updatedAt = updatedAt, periods = mapOf("today" to live),
+                    devices = it.devices.map { device -> device.copy(history = history, periods = mapOf("today" to live)) })
+            },
+            history = history,
+        )
+        val published = FixedRangePublication("a", "r1", at(today, 12))
+        val held = mapOf(published to (0L..30L).map { offset ->
+            val day = today.minusDays(offset)
+            FixedRangeTotals(day.toString(), day, day, when (offset) {
+                0L -> usage(5, "live")
+                in 1L..6L -> usage(10, "past")
+                else -> UsagePeriod()
+            })
+        })
+        fun shown(period: DashboardPeriod, snapshot: HubSnapshot, date: LocalDate): UsagePeriod =
+            period.withFixedRangeAttribution(snapshot, period.rollingUsage(period.historyInput(snapshot), date), date, held)
+
+        val current = snapshot(at(today, 12), usage(5, "live"))
+        assertEquals(mapOf("past" to 60L, "live" to 5L), shown(DashboardPeriod.Last7, current, today).clientModels["codex"])
+
+        // The next upload has no published index yet. Today advances and the completed days keep their models.
+        val newer = snapshot(at(today, 13), usage(8, "live"))
+        val between = shown(DashboardPeriod.Last7, newer, today)
+        assertEquals(68L, between.totalTokens)
+        assertEquals(mapOf("past" to 60L, "live" to 8L), between.clientModels["codex"])
+        assertEquals(mapOf("past" to 10L), shown(DashboardPeriod.Yesterday, newer, today).clientModels["codex"])
+
+        // The held index saw only part of its last day, so it cannot stand in for that day after midnight.
+        val tomorrow = today.plusDays(1)
+        val rolledOver = snapshot(at(tomorrow, 1), usage(1, "live"))
+        assertTrue(shown(DashboardPeriod.Yesterday, rolledOver, tomorrow).clientModels.isEmpty())
+
+        val device = newer.stats.devices.single()
+        val republished = published.copy(revision = "r2", observedAt = device.updatedAt)
+        assertFalse(held.needsFixedRange(device, republished, expired = false))
+        assertTrue(held.needsFixedRange(device, republished, expired = true))
+        assertTrue(held.needsFixedRange(current.stats.devices.single(), published.copy(revision = "r2"), expired = false))
+        assertTrue(held.needsFixedRange(rolledOver.stats.devices.single(), republished, expired = false))
+        assertTrue(emptyMap<FixedRangePublication, List<FixedRangeTotals>>().needsFixedRange(device, republished, expired = false))
+    }
 }

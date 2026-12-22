@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Tool and model details stay in place in Yesterday and rolling ranges while the desktop uploads new usage.
+
 ## v0.111.0 r1 — 2026-12-21
 
 - I updated the desktop compatibility baseline to v0.111.0 and documented pairing through an existing HTTPS reverse proxy.
