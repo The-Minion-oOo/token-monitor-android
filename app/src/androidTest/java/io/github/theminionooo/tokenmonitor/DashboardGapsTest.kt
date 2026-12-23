@@ -2,6 +2,8 @@ package io.github.theminionooo.tokenmonitor
 
 import android.content.res.Configuration
 import android.graphics.Rect
+import android.text.format.DateFormat
+import android.util.SizeF
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.FrameLayout
@@ -21,8 +23,17 @@ import io.github.theminionooo.tokenmonitor.ui.ConnectionFormState
 import io.github.theminionooo.tokenmonitor.ui.DashboardDestination
 import io.github.theminionooo.tokenmonitor.ui.DashboardScaffold
 import io.github.theminionooo.tokenmonitor.ui.HubDiscoveryState
+import io.github.theminionooo.tokenmonitor.ui.AppLanguage
+import io.github.theminionooo.tokenmonitor.ui.InterfaceTheme
 import io.github.theminionooo.tokenmonitor.ui.ServiceStatusState
+import io.github.theminionooo.tokenmonitor.ui.widgetTimestampFormat
+import io.github.theminionooo.tokenmonitor.widget.UsageWidgetProvider
+import io.github.theminionooo.tokenmonitor.widget.WidgetLayout
+import io.github.theminionooo.tokenmonitor.widget.WidgetSession
+import java.time.Instant
+import java.time.ZoneId
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -47,12 +58,14 @@ class DashboardGapsTest {
     @Test fun homeNetworkApprovalIsAskedForInsteadOfReportedAsAnError() {
         mount(HubRepositoryState(hasConnection = true, connectionUrl = url, allowLocalNetwork = true,
             homeNetworkApprovalRequired = true, message = "Confirm this home network in Settings."), DashboardDestination.Home)
+        compose.runOnIdle { form.value = ConnectionFormState(result = "An earlier Settings change failed.") }
         compose.onNodeWithText("Is this your home network?").assertIsDisplayed()
         compose.onAllNodesWithText("Can't reach your Hub").assertCountEquals(0)
         compose.onAllNodesWithText("Try again").assertCountEquals(0)
 
         compose.runOnIdle { state.value = state.value.copy(snapshot = HubSnapshot()) }
         compose.onNodeWithText("New home network. Showing saved data.").assertIsDisplayed()
+        compose.onAllNodesWithText("An earlier Settings change failed.", substring = true).assertCountEquals(0)
         compose.onNodeWithText("Confirm").performClick()
         compose.runOnIdle { assertEquals(1, confirmations) }
 
@@ -67,6 +80,23 @@ class DashboardGapsTest {
         compose.onNodeWithText("Show today").performClick()
         compose.onNodeWithText("No sessions yet today.").assertIsDisplayed()
         compose.onAllNodesWithText("Show today").assertCountEquals(0)
+    }
+
+    @Test fun everyWidgetWidthSaysWhenItsReadingWasTaken() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val now = System.currentTimeMillis()
+        val snapshot = HubSnapshot(capturedAt = now)
+        val time = widgetTimestampFormat(AppLanguage.locale(), ZoneId.systemDefault(), DateFormat.is24HourFormat(context), dateSkeleton = null)
+            .format(Instant.ofEpochMilli(now))
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            for (session in listOf(WidgetSession(enabled = true, connected = true, expiresAt = now + 3_600_000), WidgetSession(), WidgetSession(connectionFailed = true)))
+                for ((layout, width) in listOf(WidgetLayout.Overview to 260, WidgetLayout.Large to 260, WidgetLayout.Overview to 360, WidgetLayout.Wide to 260)) {
+                    val view = UsageWidgetProvider.render(context, snapshot, InterfaceTheme.Default, layout, session = session,
+                        size = SizeF(width.toFloat(), layout.height.toFloat()), now = now).apply(context, FrameLayout(context))
+                    val shown = view.findViewById<TextView>(R.id.widget_cost).text.toString()
+                    assertTrue("$layout at $width dp shows \"$shown\"", shown.endsWith(time))
+                }
+        }
     }
 
     @Test fun widgetStatsLeaveRoomForKoreanChineseAndJapaneseUnits() {

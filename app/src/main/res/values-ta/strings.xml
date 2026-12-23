@@ -408,7 +408,6 @@
     <string name="ui_1_s_estimated_cost_bf81a">%1$s மதிப்பிடப்பட்ட செலவு</string>
     <string name="ui_1_s_2_s_msgs_db9eb">%1$s · %2$s செய்திகள்</string>
     <string name="ui_1_s_est_cost_50933">%1$s மதிப்பிடப்பட்ட செலவு</string>
-    <string name="ui_1_s_estimated_cost_2_s_5c8d1">%1$s மதிப்பிடப்பட்ட செலவு · %2$s</string>
     <string name="ui_live_until_1_s_beb93">· %1$s வரை நேரலை</string>
     <string name="ui_token_monitor_1_s_tokens_2_s_open_dashboard_79ffd">Token Monitor. %1$s டோக்கன்கள். %2$s. டாஷ்போர்டைத் திற</string>
     <string name="ui_turn_widget_live_off_771bc">விட்ஜெட் நேரலையை முடக்கவும்</string>
