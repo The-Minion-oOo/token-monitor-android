@@ -37,7 +37,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import io.github.theminionooo.tokenmonitor.domain.FixedRangePublication
 import io.github.theminionooo.tokenmonitor.domain.FixedRangeTotals
-import io.github.theminionooo.tokenmonitor.domain.fixedRangePublications
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -255,15 +254,7 @@ internal fun DashboardScaffold(
     val motionEnabled = LocalInteractionMotion.current
     val period = DashboardPeriod.entries.firstOrNull { it.name == periodName } ?: DashboardPeriod.Today
     val settingsOpen = destination == DashboardDestination.Settings
-    val rangePublications = if (period.statsKey == null && !settingsOpen && state.streamActive) {
-        state.snapshot?.stats?.fixedRangePublications().orEmpty()
-    } else emptyList()
-    var fixedRanges by remember(state.activeProfileId, state.activeUrl, rangePublications) {
-        mutableStateOf(emptyMap<FixedRangePublication, List<FixedRangeTotals>>())
-    }
-    LaunchedEffect(state.activeProfileId, state.activeUrl, rangePublications) {
-        if (rangePublications.isNotEmpty()) fixedRanges = readFixedRanges(rangePublications)
-    }
+    val fixedRanges = rememberFixedRanges(state, active = period.statsKey == null && !settingsOpen && state.streamActive, readFixedRanges)
     LaunchedEffect(displayOptions.defaultPeriod) {
         if (displayOptions.defaultPeriod != appliedDefaultPeriod) {
             appliedDefaultPeriod = displayOptions.defaultPeriod

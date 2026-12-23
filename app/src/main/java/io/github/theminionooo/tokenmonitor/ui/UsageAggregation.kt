@@ -3,7 +3,6 @@ package io.github.theminionooo.tokenmonitor.ui
 import io.github.theminionooo.tokenmonitor.domain.DeviceUsage
 import io.github.theminionooo.tokenmonitor.domain.FixedRangePublication
 import io.github.theminionooo.tokenmonitor.domain.FixedRangeTotals
-import io.github.theminionooo.tokenmonitor.domain.fixedRangePublications
 import io.github.theminionooo.tokenmonitor.domain.HistoryAttribution
 import io.github.theminionooo.tokenmonitor.domain.HistoryPoint
 import io.github.theminionooo.tokenmonitor.domain.HubSnapshot
@@ -59,9 +58,9 @@ internal enum class DashboardPeriod(private val englishLabel: String, val statsK
     ): UsagePeriod {
         if (statsKey != null || indexes.isEmpty()) return history
         val window = historyRange(date)
-        val publications = snapshot.stats.fixedRangePublications().associateBy { it.deviceId }
+        val held = indexes.entries.associateBy { it.key.deviceId }
         val devices = snapshot.stats.devices.map { device ->
-            usage(device, date) to indexes[publications[device.id]]?.usageIn(window)
+            usage(device, date) to held[device.id]?.let { (publication, ranges) -> ranges.usageFor(device, publication, window) }
         }
         if (devices.none { (_, fixed) -> fixed != null }) return history
         val baseline = devices.fold(UsagePeriod()) { sum, (fallback, _) -> sum + fallback }
@@ -84,6 +83,39 @@ internal enum class DashboardPeriod(private val englishLabel: String, val statsK
     }
 }
 
+/**
+ * An index describes one upload. After a newer one, its completed days still hold and the device's live
+ * Today replaces the day that was in progress. Anything else returns to dated history.
+ */
+private fun List<FixedRangeTotals>.usageFor(
+    device: DeviceUsage,
+    publication: FixedRangePublication,
+    window: ClosedRange<LocalDate>,
+): UsagePeriod? {
+    if (publication.observedAt == device.updatedAt) return usageIn(window)
+    val indexedToday = maxOfOrNull { it.end } ?: return null
+    if (window.endInclusive < indexedToday) return usageIn(window)
+    if (window.endInclusive != indexedToday || device.usageDate() != indexedToday) return null
+    val live = device.periods["today"] ?: return null
+    if (window.start == indexedToday) return UsagePeriod() + live
+    return usageIn(window.start..indexedToday.minusDays(1))?.plus(live)
+}
+
+/** False while the held index can carry this device through its newer uploads. */
+internal fun Map<FixedRangePublication, List<FixedRangeTotals>>.needsFixedRange(
+    device: DeviceUsage,
+    publication: FixedRangePublication,
+    expired: Boolean,
+): Boolean {
+    val (held, ranges) = entries.firstOrNull { it.key.deviceId == device.id } ?: return true
+    if (held.observedAt == publication.observedAt) return held.revision != publication.revision
+    val today = device.usageDate()
+    return expired || ranges.none { it.start == today && it.end == today }
+}
+
+private fun DeviceUsage.usageDate(): LocalDate? =
+    runCatching { java.time.Instant.parse(updatedAt).atZone(java.time.ZoneId.systemDefault()).toLocalDate() }.getOrNull()
+
 private fun List<FixedRangeTotals>.usageIn(window: ClosedRange<LocalDate>): UsagePeriod? {
     firstOrNull { it.start == window.start && it.end == window.endInclusive }?.let { return it.usage }
     val days = filter { it.start == it.end && it.key == it.start.toString() }.associateBy { it.start }
@@ -97,7 +129,7 @@ private fun UsagePeriod.hasSameTokenTotals(other: UsagePeriod): Boolean =
         models.filterValues { it != 0L } == other.models.filterValues { it != 0L }
 
 private fun aggregateDeviceHistory(device: DeviceUsage, range: ClosedRange<LocalDate>): UsagePeriod {
-    val sourceDate = runCatching { java.time.Instant.parse(device.updatedAt).atZone(java.time.ZoneId.systemDefault()).toLocalDate() }.getOrNull()
+    val sourceDate = device.usageDate()
     val current = device.periods["today"]
     if (sourceDate == null || current == null || sourceDate !in range) {
         return aggregateHistoryPoints(device.history.daily, range)

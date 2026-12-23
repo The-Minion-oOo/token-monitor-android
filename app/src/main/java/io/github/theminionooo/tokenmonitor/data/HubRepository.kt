@@ -1077,7 +1077,7 @@ internal class HubRepository(
             val route = saved.copy(baseUrl = activeUrl ?: return@withLock emptyMap())
             val token = generation
             if (!_state.value.streamActive || desiredWorkMode != HubWorkMode.DashboardStreaming ||
-                _state.value.snapshot?.stats?.fixedRangePublications() != publications) return@withLock emptyMap()
+                _state.value.snapshot?.stats?.fixedRangePublications()?.containsAll(publications) != true) return@withLock emptyMap()
             val ranges = withContext(Dispatchers.IO) {
                 buildMap {
                     for (publication in publications) {
@@ -1094,8 +1094,8 @@ internal class HubRepository(
                     }
                 }
             }
-            if (token == generation && _state.value.streamActive && activeUrl == route.baseUrl &&
-                _state.value.snapshot?.stats?.fixedRangePublications() == publications) ranges else emptyMap()
+            // Each index matched its own revision and observation, so an upload during the read leaves it valid.
+            if (token == generation && _state.value.streamActive && activeUrl == route.baseUrl) ranges else emptyMap()
         }
 
     private fun refreshSubscriptions(saved: HubConnection, api: HubApiClient, token: Long) {
