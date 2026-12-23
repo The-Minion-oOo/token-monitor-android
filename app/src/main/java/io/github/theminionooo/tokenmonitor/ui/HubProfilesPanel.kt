@@ -40,12 +40,13 @@ internal fun HubProfilesRecovery(form: ConnectionFormState, actions: HubProfileA
     val reset = appText(R.string.hub_profiles_reset, "Reset saved Hubs")
     SettingsGroup(appText(R.string.hub_profile_title, "Saved Hubs"), collapsible = false) {
         Text(appText(R.string.hub_profiles_unreadable, "Android couldn't read your saved Hubs."), color = Ink)
+        Text(appText(R.string.hub_profiles_unreadable_help, "Your usage is safe on the desktop. Try again first, or restart the phone. Resetting removes only the pairings and readings saved on this phone."), color = Muted, style = MaterialTheme.typography.bodySmall)
         OutlinedButton(onClick = actions.retryRead, enabled = !form.saving, modifier = Modifier.fillMaxWidth()) {
             Text(appText(R.string.ui_polish_try_again, "Try again"))
         }
         if (canReset) {
             TextButton(onClick = { confirmReset = true }, enabled = !form.saving, modifier = Modifier.fillMaxWidth()) {
-                Text(reset)
+                Text(reset, color = DangerText)
             }
         }
         if (form.profileUpdateFailed) form.result?.let { StatusMessage(it, stale = true) }

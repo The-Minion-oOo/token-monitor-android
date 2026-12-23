@@ -153,7 +153,6 @@
     <string name="ui_automatic_rates_use_the_same_public_currency_service_37125">自動レートはデスクトップと同じ公開為替サービスを使い、アプリの表示中に最大 1 日 1 回更新します。ウィジェットは保存されたレートを使用します。</string>
     <string name="ui_refresh_exchange_rates_19d46">為替レートを更新します</string>
     <string name="ui_usage_is_shown_in_usd_until_a_valid_rate_is_availabl_1a8b2">有効なレートが利用可能になるまで、使用量は米ドルで表示されます。</string>
-    <string name="ui_saved_snapshot_1_s_94588">保存されたスナップショット · %1$s</string>
     <string name="ui_refreshing_505dd">更新中</string>
     <string name="ui_back_to_home_ce747">ホームに戻る</string>
     <string name="ui_refresh_56e3b">更新</string>
@@ -410,7 +409,6 @@
     <string name="ui_1_s_2_s_msgs_db9eb">%1$s · %2$s メッセージ</string>
     <string name="ui_1_s_est_cost_50933">%1$s 推定コスト</string>
     <string name="ui_1_s_estimated_cost_2_s_5c8d1">%1$s 推定コスト · %2$s</string>
-    <string name="ui_saved_1_s_bb2d3">保存済み · %1$s</string>
     <string name="ui_live_until_1_s_beb93">· %1$s までライブ</string>
     <string name="ui_token_monitor_1_s_tokens_2_s_open_dashboard_79ffd">Token Monitor。 %1$s トークン。 %2$s。ダッシュボードを開く</string>
     <string name="ui_turn_widget_live_off_771bc">ウィジェットのライブをオフにする</string>
@@ -580,7 +578,7 @@
     <string name="format_now">今</string>
     <string name="format_expires">期限: %1$s</string>
     <string name="format_widget_changes_at">変更: %1$s</string>
-    <string name="format_widget_reset_compact">更新 %1$s</string>
+    <string name="format_widget_reset_compact">リセット %1$s</string>
     <string name="format_widget_expiry_compact">期限 %1$s</string>
     <string name="format_widget_change_compact">変更 %1$s</string>
     <string name="format_changes">%1$s後に変更</string>
@@ -624,11 +622,11 @@
     <string name="hub_profiles_unreadable">Android が保存済みの Hub を読み込めませんでした。</string>
     <string name="hub_profiles_retry_failed">Android は保存済みの Hub をまだ読み取れません。アプリを再起動してからもう一度お試しください。</string>
     <string name="hub_profiles_reset">保存済みの Hub をリセット</string>
-    <string name="hub_profiles_reset_confirm">この端末に保存されたすべてのペアリングと使用量データが削除されます。Hub のシークレットを使ってもう一度ペアリングできます。</string>
+    <string name="hub_profiles_reset_confirm">この電話に保存されたすべてのペアリングと使用量データが削除されます。Hub シークレットを使ってもう一度ペアリングできます。</string>
     <string name="hub_profiles_reset_failed">保存済みの Hub をリセットできませんでした。もう一度お試しください。</string>
     <string name="quota_alert_title">クォータ通知</string>
     <string name="quota_alert_blocked">Android の設定でブロック中</string>
-    <string name="quota_alert_description">アプリやウィジェットの更新時に取得した最新データがアラートに使われます。ダッシュボードで非表示のプロバイダーも対象です。</string>
+    <string name="quota_alert_description">アプリやウィジェットの更新時に取得した最新データをもとに通知します。ダッシュボードで非表示のプロバイダーも対象です。</string>
     <string name="quota_alert_low">クォータ残りわずか</string>
     <string name="quota_alert_low_description">使用量が上限の %1$d%% に達したときに通知します。</string>
     <string name="quota_alert_reset">クォータのリセット</string>
@@ -701,9 +699,7 @@
     <string name="ui_r2_missing_release_field">リリースの %1$s がありません。</string>
     <string name="ui_r2_name_not_private">Hub の名前がプライベートアドレスに解決されなかったため、シークレットは送信されていません。</string>
     <string name="ui_r2_no_newer_update">公開された新しいアップデートはありません。最新リリース: %1$s。</string>
-    <string name="ui_r2_no_project_attribution_for_period">期間「%1$s」のプロジェクト内訳はありません。</string>
     <string name="ui_r2_no_projects_match_search">検索条件に一致するプロジェクトはありません。</string>
-    <string name="ui_r2_no_session_detail_for_period">期間「%1$s」のセッション詳細はありません。</string>
     <string name="ui_r2_no_sessions_match_search">検索条件に一致するセッションはありません。</string>
     <string name="ui_r2_not_a_hub">このアドレスは Token Monitor Hub ではありません。</string>
     <string name="ui_r2_not_an_apk">ダウンロードしたファイルは Android APK ではありません。</string>
@@ -803,4 +799,16 @@
     <string name="ui_including_ollama">%1$s · Ollama を含む</string>
     <string name="ui_ollama_codex_models_unreported">Hub は Codex 経由の Ollama 使用分について、一部のモデルを報告していません。</string>
     <string name="ui_model_detail_partial_range">モデルの詳細はこの期間の一部のみです。</string>
+    <string name="home_network_question">これはご自身のホームネットワークですか？</string>
+    <string name="home_network_question_detail">ホーム Wi-Fi では、承認済みのネットワークでのみ Hub シークレットを送信します。ご自身のネットワークであれば確認してください。</string>
+    <string name="home_network_notice">新しいホームネットワークです。保存済みのデータを表示しています。</string>
+    <string name="home_network_confirm_short">確認</string>
+    <string name="ui_not_connected">未接続</string>
+    <string name="ui_no_sessions_today">今日のセッションはまだありません。</string>
+    <string name="ui_no_projects_today">今日のプロジェクト アクティビティはまだありません。</string>
+    <string name="ui_no_sessions_period">この期間のセッションはありません。</string>
+    <string name="ui_no_projects_period">この期間のプロジェクト アクティビティはありません。</string>
+    <string name="ui_show_today">今日を表示</string>
+    <string name="ui_show_month">今月を表示</string>
+    <string name="hub_profiles_unreadable_help">使用量データはデスクトップに安全に残っています。まずもう一度試すか、電話を再起動してください。リセットで削除されるのは、この電話に保存されたペアリングと使用量データだけです。</string>
 </resources>

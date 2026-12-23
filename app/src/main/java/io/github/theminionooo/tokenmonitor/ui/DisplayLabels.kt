@@ -51,6 +51,7 @@ internal fun displayLabel(key: String): String = when (key) {
     "STALE" -> appText(R.string.label_stale, "STALE")
     "SAVED" -> appText(R.string.label_saved, "SAVED")
     "OFFLINE" -> appText(R.string.label_offline, "OFFLINE")
+    "OPEN APP" -> appText(R.string.ui_open_app_46274, "OPEN APP")
     "NO DATA" -> appText(R.string.label_no_data, "NO DATA")
     else -> key
 }

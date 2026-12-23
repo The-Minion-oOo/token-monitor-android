@@ -46,7 +46,7 @@ class DesktopV103Test {
 
             val now = Instant.parse(retained.updatedAt).toEpochMilli()
             assertEquals(Instant.ofEpochMilli(now).plusSeconds(86_400), Instant.parse(retained.windows.single().resetsAt))
-            assertEquals(listOf("Antigravity: saved quota; refresh to confirm"), limitAttention(HubSnapshot(stats = stats), now))
+            assertEquals(listOf("Antigravity: saved quota; refresh to confirm"), limitAttention(HubSnapshot(stats = stats), now).map { it.text })
         }
     }
 }

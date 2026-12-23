@@ -116,6 +116,7 @@ The pinned released-source harness also emits `parity-stats.json` and
 Use `TOKEN_MONITOR_CONTRACT_DIR=app/build/hub-contract` when running all JVM
 tests so the contract tests are not skipped.
 
+Use the terms in [the glossary](GLOSSARY.md) for new or changed strings.
 Run `node tools/check-locales.mjs` after changing resources. It checks all twelve
 packs for complete keys, matching format placeholders and unresolved markers.
 Keep proper names and sample-only resources marked non-translatable. Do not use
@@ -131,7 +132,7 @@ or normalize the label to make an assertion pass.
 Review narrow layouts and platform font fallback;
 native-speaker wording review remains a separate contribution.
 
-The interaction suite expects **192 tests** per emulator. The report checker
+The interaction suite expects **195 tests** per emulator. The report checker
 expects one emulator report per directory in CI. When running two local emulators
 together, call its exported `verifyInstrumentationReport` for each XML report.
 

@@ -153,7 +153,6 @@
     <string name="ui_automatic_rates_use_the_same_public_currency_service_37125">自動匯率使用與桌面端相同的公開貨幣服務，僅在應用程式可見時更新，每天最多一次。小工具使用已儲存的匯率。</string>
     <string name="ui_refresh_exchange_rates_19d46">刷新匯率</string>
     <string name="ui_usage_is_shown_in_usd_until_a_valid_rate_is_availabl_1a8b2">在提供有效匯率之前，使用情況以美元顯示。</string>
-    <string name="ui_saved_snapshot_1_s_94588">已儲存快照·%1$s</string>
     <string name="ui_refreshing_505dd">正在刷新</string>
     <string name="ui_back_to_home_ce747">返回首頁</string>
     <string name="ui_refresh_56e3b">刷新</string>
@@ -309,7 +308,7 @@
     <string name="ui_cache_hit_1_s_b1e5e">快取命中 %1$s%%</string>
     <string name="ui_1_s_tok_s_59360">%1$s tok/s</string>
     <string name="ui_running_73989">執行中</string>
-    <string name="ui_waiting_for_you_e235e">等待你回覆</string>
+    <string name="ui_waiting_for_you_e235e">等待您回覆</string>
     <string name="ui_finished_355bc">已完成</string>
     <string name="ui_checking_service_status">正在檢查服務狀態…</string>
     <string name="ui_service_status_is_unavailable_right_now_06e2d">服務狀態目前無法使用。</string>
@@ -410,7 +409,6 @@
     <string name="ui_1_s_2_s_msgs_db9eb">%1$s · %2$s 則訊息</string>
     <string name="ui_1_s_est_cost_50933">%1$s 預估費用</string>
     <string name="ui_1_s_estimated_cost_2_s_5c8d1">%1$s 預估費用 · %2$s</string>
-    <string name="ui_saved_1_s_bb2d3">已儲存 · %1$s</string>
     <string name="ui_live_until_1_s_beb93">· 即時更新至 %1$s</string>
     <string name="ui_token_monitor_1_s_tokens_2_s_open_dashboard_79ffd">Token Monitor。%1$s Token。%2$s。開啟儀表板</string>
     <string name="ui_turn_widget_live_off_771bc">關閉小工具即時更新</string>
@@ -529,7 +527,7 @@
     <string name="label_total">累計</string>
     <string name="label_today">今天</string>
     <string name="label_this_month">本月</string>
-    <string name="label_yesterday">昨日</string>
+    <string name="label_yesterday">昨天</string>
     <string name="label_this_week">本週</string>
     <string name="label_last_7_days">最近 7 天</string>
     <string name="label_last_30_days">最近 30 天</string>
@@ -624,11 +622,11 @@
     <string name="hub_profiles_unreadable">Android 無法讀取已儲存的 Hub。</string>
     <string name="hub_profiles_retry_failed">Android 仍無法讀取已儲存的 Hub。請重新啟動應用程式後再試。</string>
     <string name="hub_profiles_reset">重設已儲存的 Hub</string>
-    <string name="hub_profiles_reset_confirm">這會移除此手機上儲存的所有配對和用量記錄。你可以使用 Hub 密鑰重新配對。</string>
+    <string name="hub_profiles_reset_confirm">這會移除此手機上儲存的所有配對和用量記錄。您可以使用 Hub 金鑰重新配對。</string>
     <string name="hub_profiles_reset_failed">無法重設已儲存的 Hub。請再試一次。</string>
     <string name="quota_alert_title">額度提醒</string>
     <string name="quota_alert_blocked">已在 Android 設定中封鎖</string>
-    <string name="quota_alert_description">提醒會使用應用程式或小工具更新時取得的最新資料，包括在儀表板中隱藏的服務供應商。</string>
+    <string name="quota_alert_description">提醒會使用應用程式或小工具更新時取得的最新資料，包括在儀表板中隱藏的提供者。</string>
     <string name="quota_alert_low">額度不足</string>
     <string name="quota_alert_low_description">使用量達 %1$d%% 時提醒。</string>
     <string name="quota_alert_reset">額度重設</string>
@@ -701,9 +699,7 @@
     <string name="ui_r2_missing_release_field">發行版本缺少 %1$s。</string>
     <string name="ui_r2_name_not_private">Hub 名稱未解析為私人位址，因此未送出金鑰。</string>
     <string name="ui_r2_no_newer_update">沒有更新的已發布版本。最新版本：%1$s。</string>
-    <string name="ui_r2_no_project_attribution_for_period">%1$s沒有可用的專案歸屬資料。</string>
     <string name="ui_r2_no_projects_match_search">沒有符合搜尋條件的專案。</string>
-    <string name="ui_r2_no_session_detail_for_period">%1$s沒有可用的會話明細。</string>
     <string name="ui_r2_no_sessions_match_search">沒有符合搜尋條件的會話。</string>
     <string name="ui_r2_not_a_hub">此位址不是 Token Monitor Hub。</string>
     <string name="ui_r2_not_an_apk">下載的檔案不是 Android APK。</string>
@@ -733,7 +729,7 @@
     <string name="ui_r2_status_partially_degraded_service">部分服務效能下降</string>
     <string name="ui_r2_status_unable_to_check">無法檢查狀態</string>
     <string name="ui_r2_status_under_maintenance">維護中</string>
-    <string name="ui_r2_status_upstream_issues">上游供應商發生問題</string>
+    <string name="ui_r2_status_upstream_issues">上游提供者發生問題</string>
     <string name="ui_r2_stream_event_too_large">Hub 串流事件過大，無法在此手機儀表板顯示。</string>
     <string name="ui_r2_stream_line_too_large">Hub 串流資料行過大，無法在此手機儀表板顯示。</string>
     <string name="ui_r2_tailscale_not_connected">此手機未連線 Tailscale。請開啟 Tailscale 以連線到 Hub。</string>
@@ -796,11 +792,23 @@
     <string name="home_network_approval_required">開啟 Token Monitor 並確認此家庭網路。</string>
     <string name="home_network_approval_settings">請在設定中確認此家庭網路。</string>
     <string name="home_network_confirm">確認家庭網路</string>
-    <string name="home_network_confirm_detail">要為這些 Hub 位址記住此 Wi-Fi 或乙太網路嗎？重新啟動後，網路設定相符時即可重新整理小工具。請只在信任的網路上使用。\n\n%1$s</string>
+    <string name="home_network_confirm_detail">要為這些 Hub 位址記住此 Wi-Fi 或乙太網路嗎？重新啟動後，網路設定相符時即可刷新小工具。請只在信任的網路上使用。\n\n%1$s</string>
     <string name="home_network_unavailable">請連線至家庭網路後再試一次。</string>
     <string name="home_network_not_confirmed">已取消家庭網路授權。</string>
     <string name="home_network_changed">網路已變更，請再試一次。</string>
     <string name="ui_including_ollama">%1$s · 含 Ollama</string>
     <string name="ui_ollama_codex_models_unreported">Hub 未回報經由 Codex 產生的全部 Ollama 用量所對應的模型。</string>
     <string name="ui_model_detail_partial_range">模型詳細資料僅涵蓋此期間的一部分。</string>
+    <string name="home_network_question">這是您的家庭網路嗎？</string>
+    <string name="home_network_question_detail">使用家庭 Wi-Fi 時，Hub 金鑰只會在您確認過的網路上傳送。如果這是您的網路，請確認。</string>
+    <string name="home_network_notice">新的家庭網路。正在顯示已儲存的資料。</string>
+    <string name="home_network_confirm_short">確認</string>
+    <string name="ui_not_connected">未連線</string>
+    <string name="ui_no_sessions_today">今天還沒有會話。</string>
+    <string name="ui_no_projects_today">今天還沒有專案活動。</string>
+    <string name="ui_no_sessions_period">此期間沒有會話。</string>
+    <string name="ui_no_projects_period">此期間沒有專案活動。</string>
+    <string name="ui_show_today">顯示今天</string>
+    <string name="ui_show_month">顯示本月</string>
+    <string name="hub_profiles_unreadable_help">您的用量資料仍安全保存在桌面端。請先重試，或重新啟動手機。重設只會移除此手機上儲存的配對和用量記錄。</string>
 </resources>

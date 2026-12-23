@@ -273,8 +273,14 @@ internal fun ConnectionScreen(
                 else -> state.connectionUrl.orEmpty().removePrefix("http://").removePrefix("https://").substringBefore(':')
             }
             if (state.homeNetworkApprovalRequired && canConfirmHome) {
-                OutlinedButton(onClick = onConfirmHomeNetwork, enabled = !form.saving, modifier = Modifier.fillMaxWidth()) {
-                    Text(appText(R.string.home_network_confirm, "Confirm home network"))
+                Surface(color = Overlay, shape = RoundedCornerShape(10.dp), border = BorderStroke(1.dp, Accent.copy(alpha = 0.5f)), modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(appText(R.string.home_network_question, "Is this your home network?"), color = Ink, style = MaterialTheme.typography.titleSmall)
+                        Text(homeNetworkDetail(), color = Muted, style = MaterialTheme.typography.bodySmall)
+                        Button(onClick = onConfirmHomeNetwork, enabled = !form.saving, modifier = Modifier.fillMaxWidth()) {
+                            Text(appText(R.string.home_network_confirm, "Confirm home network"))
+                        }
+                    }
                 }
             }
             SettingsSection(appText(R.string.ui_polish_section_hub, "Hub")) {

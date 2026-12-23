@@ -153,7 +153,6 @@
     <string name="ui_automatic_rates_use_the_same_public_currency_service_37125">As taxas automáticas usam o mesmo serviço público de câmbio que o desktop, no máximo uma vez por dia enquanto o aplicativo estiver visível. Os widgets usam a taxa salva.</string>
     <string name="ui_refresh_exchange_rates_19d46">Atualizar taxas de câmbio</string>
     <string name="ui_usage_is_shown_in_usd_until_a_valid_rate_is_availabl_1a8b2">O uso é mostrado em USD até que uma taxa válida esteja disponível.</string>
-    <string name="ui_saved_snapshot_1_s_94588">Instantâneo salvo · %1$s</string>
     <string name="ui_refreshing_505dd">Atualizando</string>
     <string name="ui_back_to_home_ce747">Voltar para o Início</string>
     <string name="ui_refresh_56e3b">Atualizar</string>
@@ -410,7 +409,6 @@
     <string name="ui_1_s_2_s_msgs_db9eb">%1$s · %2$s mensagens</string>
     <string name="ui_1_s_est_cost_50933">%1$s de custo est.</string>
     <string name="ui_1_s_estimated_cost_2_s_5c8d1">%1$s de custo estimado · %2$s</string>
-    <string name="ui_saved_1_s_bb2d3">SALVO · %1$s</string>
     <string name="ui_live_until_1_s_beb93">· Ao vivo até %1$s</string>
     <string name="ui_token_monitor_1_s_tokens_2_s_open_dashboard_79ffd">Token Monitor. %1$s tokens. %2$s. Abrir painel</string>
     <string name="ui_turn_widget_live_off_771bc">Desativar widget ao vivo</string>
@@ -580,7 +578,7 @@
     <string name="format_now">agora</string>
     <string name="format_expires">Expira %1$s</string>
     <string name="format_widget_changes_at">Mudança: %1$s</string>
-    <string name="format_widget_reset_compact">Renova %1$s</string>
+    <string name="format_widget_reset_compact">Rein. %1$s</string>
     <string name="format_widget_expiry_compact">Expira %1$s</string>
     <string name="format_widget_change_compact">Muda %1$s</string>
     <string name="format_changes">Muda em %1$s</string>
@@ -622,13 +620,13 @@
     <string name="hub_profile_save">Salvar</string>
     <string name="hub_profile_error">Não foi possível atualizar os Hubs salvos. Tente novamente.</string>
     <string name="hub_profiles_unreadable">O Android não conseguiu ler seus Hubs salvos.</string>
-    <string name="hub_profiles_retry_failed">O Android ainda não conseguiu ler os Hubs salvos. Reinicie o app e tente novamente.</string>
+    <string name="hub_profiles_retry_failed">O Android ainda não conseguiu ler os Hubs salvos. Reinicie o aplicativo e tente novamente.</string>
     <string name="hub_profiles_reset">Redefinir Hubs salvos</string>
-    <string name="hub_profiles_reset_confirm">Todos os pareamentos e dados de uso salvos neste celular serão apagados. Você pode parear novamente usando o segredo do Hub.</string>
+    <string name="hub_profiles_reset_confirm">Todos os emparelhamentos e dados de uso salvos neste telefone serão apagados. Você pode emparelhar novamente usando o segredo do Hub.</string>
     <string name="hub_profiles_reset_failed">Não foi possível redefinir os Hubs salvos. Tente novamente.</string>
     <string name="quota_alert_title">Alertas de cota</string>
     <string name="quota_alert_blocked">Bloqueados nas configurações do Android</string>
-    <string name="quota_alert_description">Os alertas usam dados recentes enquanto o app ou widget é atualizado, incluindo dados de provedores ocultos no painel.</string>
+    <string name="quota_alert_description">Os alertas usam dados recentes enquanto o aplicativo ou o widget é atualizado, incluindo dados de provedores ocultos no painel.</string>
     <string name="quota_alert_low">Cota quase esgotada</string>
     <string name="quota_alert_low_description">Avisa quando o uso de uma cota chega a %1$d%%.</string>
     <string name="quota_alert_reset">Renovação da cota</string>
@@ -701,9 +699,7 @@
     <string name="ui_r2_missing_release_field">Campo %1$s ausente na versão.</string>
     <string name="ui_r2_name_not_private">O nome do Hub não resolveu para um endereço privado, então o segredo não foi enviado.</string>
     <string name="ui_r2_no_newer_update">Nenhuma atualização mais recente publicada. Última versão: %1$s.</string>
-    <string name="ui_r2_no_project_attribution_for_period">Nenhuma atribuição de projeto disponível para %1$s.</string>
     <string name="ui_r2_no_projects_match_search">Nenhum projeto corresponde à busca.</string>
-    <string name="ui_r2_no_session_detail_for_period">Nenhum detalhe de sessão disponível para %1$s.</string>
     <string name="ui_r2_no_sessions_match_search">Nenhuma sessão corresponde à busca.</string>
     <string name="ui_r2_not_a_hub">O endereço não é um Hub do Token Monitor.</string>
     <string name="ui_r2_not_an_apk">O arquivo baixado não é um APK Android.</string>
@@ -803,4 +799,16 @@
     <string name="ui_including_ollama">%1$s · inclui Ollama</string>
     <string name="ui_ollama_codex_models_unreported">O Hub não informa os modelos de todo o uso do Ollama via Codex.</string>
     <string name="ui_model_detail_partial_range">Os detalhes dos modelos cobrem apenas parte deste período.</string>
+    <string name="home_network_question">Esta é a sua rede doméstica?</string>
+    <string name="home_network_question_detail">No Wi-Fi doméstico, o segredo do Hub só é enviado em uma rede que você aprovou. Confirme esta se for a sua.</string>
+    <string name="home_network_notice">Nova rede doméstica. Mostrando dados salvos.</string>
+    <string name="home_network_confirm_short">Confirmar</string>
+    <string name="ui_not_connected">Não conectado</string>
+    <string name="ui_no_sessions_today">Ainda não há sessões hoje.</string>
+    <string name="ui_no_projects_today">Ainda não há atividade de projetos hoje.</string>
+    <string name="ui_no_sessions_period">Nenhuma sessão neste período.</string>
+    <string name="ui_no_projects_period">Nenhuma atividade de projetos neste período.</string>
+    <string name="ui_show_today">Mostrar hoje</string>
+    <string name="ui_show_month">Mostrar mês</string>
+    <string name="hub_profiles_unreadable_help">Seus dados de uso estão seguros no desktop. Primeiro tente novamente ou reinicie o telefone. Redefinir remove apenas os emparelhamentos e dados de uso salvos neste telefone.</string>
 </resources>

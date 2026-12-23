@@ -74,12 +74,14 @@ internal fun DashboardContent(
     onClearModelFilter: () -> Unit = {},
     onOpenToolModels: (String) -> Unit = {},
     onHeaderTotal: (DashboardDestination, HeaderTotal?) -> Unit = { _, _ -> },
+    onShowPeriod: (DashboardPeriod) -> Unit = {},
+    homeNetwork: HomeNetworkRequest? = null,
     fixedRanges: Map<FixedRangePublication, List<FixedRangeTotals>> = emptyMap(),
 ) {
     val snapshot = state.snapshot
     val showSessionTitles = LocalSessionTitles.current
     if (snapshot == null) {
-        EmptyDashboard(modifier, state.message, { onChoose(DashboardDestination.Settings) }, hasConnection = state.hasConnection, secretRejected = state.secretRejected, onRetry = onRefresh)
+        EmptyDashboard(modifier, state.message, { onChoose(DashboardDestination.Settings) }, hasConnection = state.hasConnection, secretRejected = state.secretRejected, onRetry = onRefresh, homeNetwork = homeNetwork)
         return
     }
     val accountPresentation = state.limitAccountPresentation
@@ -139,7 +141,7 @@ internal fun DashboardContent(
     }
     val shownCost = if (filteredTool != null) spending?.costUsd else usage.costUsd
     val headerTotal = if (totalScrolledAway) HeaderTotal(modelUsage.totalTokens,
-        if (shownCost != null || modelUsage.unpricedTokens > 0) displayUsageCost(shownCost ?: 0.0, modelUsage.unpricedTokens) else appText(R.string.ui_spending_cost_unavailable, "Cost not reported")) else null
+        if (shownCost != null || modelUsage.unpricedTokens > 0) displayShortCost(shownCost ?: 0.0, modelUsage.unpricedTokens) else appText(R.string.ui_spending_cost_unavailable, "Cost not reported")) else null
     LaunchedEffect(destination, headerTotal) { onHeaderTotal(destination, headerTotal) }
     DisposableEffect(destination) { onDispose { onHeaderTotal(destination, null) } }
     var search by rememberSaveable(destination) { mutableStateOf("") }
@@ -229,9 +231,11 @@ internal fun DashboardContent(
             }
         }
         if (spending != null) item { ToolSpendingPanel(spending) }
-        if (state.message != null && !state.streamActive && state.message != hubReconnectingNotice()) item { StatusMessage(state.message, state.snapshot.stale) }
+        if (state.message != null && !state.streamActive && state.message != hubReconnectingNotice()) item {
+            if (homeNetwork != null) HomeNetworkNotice(homeNetwork) else StatusMessage(state.message, state.snapshot.stale)
+        }
         if (destination != DashboardDestination.Home && homeReturnVisible && modelFilter == null) item { BackToHomeRow { onChoose(DashboardDestination.Home) } }
-        if (destination == DashboardDestination.Sessions || destination == DashboardDestination.Projects) {
+        if ((destination == DashboardDestination.Sessions && usage.sessions.isNotEmpty()) || (destination == DashboardDestination.Projects && usage.projects.isNotEmpty())) {
             item { CompactSearchField(search, { search = it }, if (destination == DashboardDestination.Sessions) {
                 if (showSessionTitles) appText(R.string.ui_search_title_id_tool_model_or_project_63387, "Search title, ID, tool, model, or project") else appText(R.string.ui_search_id_tool_model_or_project_b45a9, "Search ID, tool, model, or project")
             } else appText(R.string.ui_search_project_id_or_tool_0bdf0, "Search project, ID, or tool")) }
@@ -305,13 +309,13 @@ internal fun DashboardContent(
                         "Some all-time project details are missing from the Hub snapshot.")) }
                 }
                 if (!partial || projects.isNotEmpty() || search.isNotBlank()) {
-                    projectItems(projects, period, search.isNotBlank())
+                    projectItems(projects, period, search.isNotBlank() && usage.projects.isNotEmpty(), onShowPeriod)
                 }
             }
             DashboardDestination.Sessions -> {
                 if (rankedSessions == null) item {
                     MutedCopy(appText(R.string.ui_loading_sessions_31640, "Loading sessions…"))
-                } else sessionItems(rankedSessions, period, searchingSessions)
+                } else sessionItems(rankedSessions, period, searchingSessions && usage.sessions.isNotEmpty(), onShowPeriod)
             }
             DashboardDestination.Limits -> limitItems(snapshot, displayOptions, accountPresentation)
             DashboardDestination.Trends -> if (trendHistory == null) item { MutedCopy(appText(R.string.ui_loading_activity_4c959, "Loading activity…")) }

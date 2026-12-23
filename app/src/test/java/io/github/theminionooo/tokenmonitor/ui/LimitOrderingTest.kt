@@ -21,9 +21,9 @@ class LimitOrderingTest {
         val stale = (1..4).map { account("stale-$it", true) }
         val low = account("Low", true).copy(updatedAt = now.toString(), windows = listOf(window().copy(remainingPercent = 1.0)))
         val snapshot = HubSnapshot(stats = HubStats(limits = HubLimits(providers = stale + low)))
-        assertEquals("Low Weekly: 1% left", limitAttention(snapshot, now.toEpochMilli()).first())
+        assertEquals("Low Weekly: 1% left", limitAttention(snapshot, now.toEpochMilli()).first().text)
         assertEquals(5, limitAttention(snapshot, now.toEpochMilli()).size)
-        assertEquals("Low: saved quota; refresh to confirm", limitAttention(snapshot.copy(fromCache = true), now.toEpochMilli()).last())
+        assertEquals("Low: saved quota; refresh to confirm", limitAttention(snapshot.copy(fromCache = true), now.toEpochMilli()).last().text)
     }
 
     @Test

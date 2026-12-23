@@ -114,18 +114,23 @@ The toggle track is accent at 18 percent over the shell with an accent stroke
 when Live; otherwise the overlay color with a strong line stroke and a muted
 knob.
 
-LIVE, SAVED and STALE leave the refresh icon at x 238. A confirmed LIVE reading
-shows its local clock time below the status, aligned to x 296 on the page
-label's baseline. The page label leaves 8 units clear of both the refresh icon
+LIVE, SAVED and STALE leave the refresh icon at x 238. Every status with a
+reading shows when it was taken below the status, aligned to x 296 on the page
+label's baseline: the local clock time while LIVE, otherwise the compact numeric
+date and time, because a saved frame can stay up past midnight. The page label leaves 8 units clear of both the refresh icon
 and the reading time. Longer status labels move the refresh icon left. When
 Live ends, the widget shows the saved reading with its current status.
-OFFLINE means a connection failure. The accessible reading time includes the
+OFFLINE means a connection failure. OPEN APP means the home network needs
+approval in the app. Both take the warning text color; the other saved states
+stay muted. The accessible reading time includes the
 date. A one-time, non-wakeup redraw at the Live deadline can clear an expired
 frame if the service process was killed. It renders saved data without reading
 the Hub. A normal Stop or expiry cancels that pending redraw.
 
 The responsive Usage widget shows the last reading's clock time in its
-existing metadata or footer while connected. The smallest compact shape uses
+existing metadata or footer in every state, and uses the same OFFLINE and OPEN
+APP labels. Narrow shapes show "!" beside the toggle for both. Below 300 dp wide,
+OPEN APP becomes OPEN. The smallest compact shape uses
 the header date slot for the time while Live. The Live status and the full
 brand stay in their existing header slots on wider shapes.
 

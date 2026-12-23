@@ -15,6 +15,8 @@ I adapted the Hark and Thinking Machines marks from
 [Token Monitor v0.90.0](https://github.com/Javis603/token-monitor/tree/v0.90.0/assets/icons).
 I adapted the Junie and OpenCodeReview marks from
 [Token Monitor v0.95.1](https://github.com/Javis603/token-monitor/tree/v0.95.1/assets/icons).
+The Ollama mark is adapted from
+[Token Monitor v0.111.0](https://github.com/Javis603/token-monitor/blob/v0.111.0/assets/icons/ollama.svg).
 Shared interface translations are adapted from the
 [v0.79.0 language catalog](https://github.com/Javis603/token-monitor/blob/v0.79.0/src/electron/renderer/i18n.js).
 Android-specific labels and the additional Spanish and Indian language packs
