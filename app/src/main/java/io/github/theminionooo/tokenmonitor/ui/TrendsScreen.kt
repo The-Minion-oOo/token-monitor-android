@@ -175,11 +175,12 @@ internal fun UsageOverview(history: List<HistoryPoint>) {
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(appText(R.string.ui_token_activity_3a72e, "TOKEN ACTIVITY"), color = Ink, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            val metrics = listOf(appText(R.string.ui_tokens_00341, "TOKENS") to ActivityMetric.Tokens.name, appText(R.string.ui_cost_75fde, "COST") to ActivityMetric.Cost.name)
             ChoiceGroup(
-                options = listOf(appText(R.string.ui_tokens_00341, "TOKENS") to ActivityMetric.Tokens.name, appText(R.string.ui_cost_75fde, "COST") to ActivityMetric.Cost.name),
+                options = metrics,
                 selected = activityMetricName,
                 onSelect = { activityMetricName = it },
-                modifier = Modifier.width(150.dp),
+                modifier = Modifier.width(segmentedWidth(metrics.map { it.first }, preferred = 150.dp)),
             )
         }
         ActivityHeatmapGrid(heatmap, history)
@@ -237,20 +238,14 @@ private fun TrendsPanel(history: List<HistoryPoint>) {
     val total = trend.totalTokens.coerceAtLeast(1L)
 
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ChoiceGroup(
-                options = listOf(appText(R.string.ui_by_tool_c2917, "BY TOOL") to TrendGroup.Tool.name, appText(R.string.ui_by_model_5d75a, "BY MODEL") to TrendGroup.Model.name),
-                selected = groupName,
-                onSelect = { groupName = it },
-                modifier = Modifier.weight(1f),
-            )
-            ChoiceGroup(
-                options = listOf(appText(R.string.ui_bars_1b402, "BARS") to TrendStyle.Bars.name, appText(R.string.ui_k_line_1dd2b, "K-LINE") to TrendStyle.KLine.name),
-                selected = styleName,
-                onSelect = { styleName = it },
-                modifier = Modifier.weight(1f),
-            )
-        }
+        val groups = listOf(appText(R.string.ui_by_tool_c2917, "BY TOOL") to TrendGroup.Tool.name, appText(R.string.ui_by_model_5d75a, "BY MODEL") to TrendGroup.Model.name)
+        val styles = listOf(appText(R.string.ui_bars_1b402, "BARS") to TrendStyle.Bars.name, appText(R.string.ui_k_line_1dd2b, "K-LINE") to TrendStyle.KLine.name)
+        ChoiceGroupPair(
+            firstLabels = groups.map { it.first },
+            secondLabels = styles.map { it.first },
+            first = { modifier -> ChoiceGroup(options = groups, selected = groupName, onSelect = { groupName = it }, modifier = modifier) },
+            second = { modifier -> ChoiceGroup(options = styles, selected = styleName, onSelect = { styleName = it }, modifier = modifier) },
+        )
         ChoiceGroup(
             options = TrendRange.entries.map { it.label to it.name },
             selected = rangeName,

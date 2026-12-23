@@ -464,7 +464,6 @@
     <string name="ui_previous_token_monitor_page_1a48c">Token Monitor 上一頁</string>
     <string name="ui_next_token_monitor_page_7a813">Token Monitor 下一頁</string>
     <string name="ui_total_tokens_e6dad">Token 總量</string>
-    <string name="ui_this_week_7b728">本週</string>
     <string name="ui_1_s_4f857">· %1$s</string>
     <string name="ui_no_history_yet_a21ab">還沒有歷史記錄</string>
     <string name="ui_reset_not_reported_13aea">未回報重設時間</string>

@@ -48,6 +48,7 @@ import io.github.theminionooo.tokenmonitor.ui.currentStreak
 import io.github.theminionooo.tokenmonitor.ui.displayName
 import io.github.theminionooo.tokenmonitor.ui.formatActiveDuration
 import io.github.theminionooo.tokenmonitor.ui.formatCompactTokens
+import io.github.theminionooo.tokenmonitor.ui.formatShare
 import io.github.theminionooo.tokenmonitor.ui.formatUsageCost
 import io.github.theminionooo.tokenmonitor.ui.formatWidgetBoundary
 import io.github.theminionooo.tokenmonitor.ui.formatTokens
@@ -370,7 +371,7 @@ class UsageWidgetProvider : AppWidgetProvider() {
                         val start = legend.length
                         legend.append("●")
                         legend.setSpan(ForegroundColorSpan(color), start, start + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                        legend.append(" ${if (narrow) name.displayName().substringBefore(' ') else name.displayName()} ${(share * 100).roundToInt()}%")
+                        legend.append(" ${if (narrow) name.displayName().substringBefore(' ') else name.displayName()} ${formatShare(share)}")
                     }
                     views.setTextViewText(R.id.widget_tools_legend, legend)
                     views.setViewVisibility(R.id.widget_tools_legend, if (layout == WidgetLayout.Overview && heightDp < OVERVIEW_LEGEND_DP) View.GONE else View.VISIBLE)

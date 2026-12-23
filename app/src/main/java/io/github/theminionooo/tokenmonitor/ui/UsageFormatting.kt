@@ -222,7 +222,11 @@ internal fun formatRelativeAge(timestamp: Long, now: Long): String {
 internal fun String.relativeAge(now: Long): String =
     runCatching { Instant.parse(this).toEpochMilli() }.getOrNull()?.let { formatRelativeAge(it, now) }.orEmpty()
 
-internal fun formatPercent(value: Double): String = "${value.toInt()}%"
+/** A whole percentage, rounded half up like [quotaPercentLeft]. */
+internal fun formatPercent(value: Double): String = "${Math.round(value)}%"
+
+/** A part of a whole (0..1) as every view and widget shows it: rounded, and `<1%` rather than zero for a small part. */
+internal fun formatShare(share: Double): String = if (share > 0 && share < 0.01) "<1%" else formatPercent(share * 100)
 
 internal fun formatLiveRate(value: Double): String = String.format(AppLanguage.locale(), "%.1f", value)
 

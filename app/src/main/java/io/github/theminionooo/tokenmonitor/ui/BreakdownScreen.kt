@@ -174,7 +174,7 @@ internal fun TokenComponentBreakdown(
         rows.forEach { (label, value, percent) ->
             Row {
                 Text(label, color = Muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
-                percent?.let { Text(formatPercent(it), color = Muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(end = 12.dp)) }
+                percent?.let { Text(formatShare(it / 100.0), color = Muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(end = 12.dp)) }
                 Text(formatTokens(value), color = Ink, style = MaterialTheme.typography.bodySmall)
             }
         }
@@ -192,7 +192,7 @@ internal fun ToolShareSummary(tools: List<Pair<String, Long>>) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     StatusDot(accentFor(name), size = 6.dp)
                     Spacer(Modifier.width(5.dp))
-                    Text("${name.displayName()} ${formatPercent(count * 100.0 / total)}", color = Ink, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                    Text("${name.displayName()} ${formatShare(count.toDouble() / total)}", color = Ink, style = MaterialTheme.typography.labelSmall, maxLines = 1)
                 }
             }
         }

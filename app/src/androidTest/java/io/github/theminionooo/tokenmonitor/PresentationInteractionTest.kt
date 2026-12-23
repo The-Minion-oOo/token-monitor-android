@@ -3,6 +3,7 @@ package io.github.theminionooo.tokenmonitor
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -211,6 +212,43 @@ class PresentationInteractionTest {
         compose.onNodeWithText("FIRST").assertIsSelected()
         compose.onNodeWithText("SECOND").assertIsNotSelected().performClick().assertIsSelected()
         compose.onNodeWithText("FIRST").assertIsNotSelected()
+    }
+
+    @Test fun aDayWithUnpricedTokensMarksItsCostAsIncomplete() {
+        val today = LocalDate.now()
+        val history = listOf(HistoryPoint(today.toString(), tokens = 12_000, costUsd = 1.25, unpricedTokens = 4_000))
+        compose.setContent { MaterialTheme {
+            CompositionLocalProvider(LocalInteractionMotion provides false) {
+                Column {
+                    HomeActivity(buildActivityHeatmap(history, today), history)
+                    ActivityHeatmapGrid(buildActivityHeatmap(history, today), history)
+                }
+            }
+        } }
+        // Once in Home's date row and once in the heatmap's own day bar.
+        compose.onAllNodesWithText("$1.25 + ?", substring = true, useUnmergedTree = true).assertCountEquals(2)
+    }
+
+    @Test fun segmentedLabelsStayWholeAtTheLargestTextSize() {
+        val ranges = listOf("7 DAYS", "30 DAYS", "90 DAYS", "1 YEAR", "ALL")
+        var selected by mutableStateOf("ALL")
+        val measured = mutableMapOf<String, Int>()
+        compose.setContent { MaterialTheme {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 2f), LocalInteractionMotion provides false) {
+                val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+                ranges.forEach { measured[it] = measurer.measure(it, MaterialTheme.typography.labelMedium).size.width }
+                androidx.compose.foundation.layout.Box(Modifier.width(320.dp)) {
+                    ChoiceGroup(ranges.map { it to it }, selected, { selected = it })
+                }
+            }
+        } }
+        // The chosen range is scrolled into view, and no label is drawn narrower than its words.
+        compose.onNodeWithText("ALL").assertIsDisplayed().assertIsSelected()
+        ranges.forEach { range ->
+            compose.onNodeWithText(range).performScrollTo().assertIsDisplayed()
+            org.junit.Assert.assertTrue(range, compose.onNodeWithText(range).fetchSemanticsNode().size.width >= measured.getValue(range))
+        }
+        compose.onNodeWithText("7 DAYS").performScrollTo().performClick().assertIsSelected()
     }
 
     @Test fun bothTrendChartsDescribeMissingDaysAndPreserveRecordedTotals() {

@@ -18,6 +18,9 @@ import io.github.theminionooo.tokenmonitor.R
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -145,15 +148,16 @@ internal fun DesktopHeader(
 internal fun DesktopPeriodTabs(period: DashboardPeriod, onPeriodChange: (DashboardPeriod) -> Unit) {
     var rangesOpen by remember { mutableStateOf(false) }
     val middle = if (period in DashboardPeriod.rangeChoices) period else DashboardPeriod.Month
+    val options = listOf(
+        DashboardPeriod.Today.label to DashboardPeriod.Today,
+        middle.label to middle,
+        DashboardPeriod.AllTime.label to DashboardPeriod.AllTime,
+    )
     Box {
         TactileSegmentedControl(
-            options = listOf(
-                DashboardPeriod.Today.label to DashboardPeriod.Today,
-                middle.label to middle,
-                DashboardPeriod.AllTime.label to DashboardPeriod.AllTime,
-            ),
+            options = options,
             selected = period,
-            modifier = Modifier.width(190.dp),
+            modifier = Modifier.width(segmentedWidth(options.map { it.first }, preferred = 190.dp)),
             onSelect = { option ->
                 if (option == middle) rangesOpen = true else onPeriodChange(option)
             },
@@ -190,7 +194,7 @@ internal fun DesktopFooter(
             Spacer(Modifier.width(6.dp))
         }
         Surface(
-            color = Overlay,
+            color = footerControlColor(Overlay),
             shape = MaterialTheme.shapes.small,
             border = BorderStroke(1.dp, Line),
             modifier = Modifier.size(FooterControlHeight),
@@ -212,7 +216,7 @@ internal fun DesktopViewSwitcher(
     val haptic = LocalHapticFeedback.current
     Box {
         Surface(
-            color = if (expanded) Accent.copy(alpha = 0.08f) else Overlay,
+            color = footerControlColor(if (expanded) Accent.copy(alpha = 0.08f) else Overlay),
             shape = MaterialTheme.shapes.small,
             border = BorderStroke(1.dp, if (expanded) Accent.copy(alpha = 0.24f) else StrongLine),
             modifier = Modifier.height(FooterControlHeight).width(190.dp),
@@ -243,6 +247,10 @@ internal fun DesktopViewSwitcher(
         }
     }
 }
+
+/** The usual translucent [tint] made solid over the footer's own colour, so no list text reads through a control. */
+@Composable
+private fun footerControlColor(tint: Color): Color = tint.compositeOver(LocalPalette.current.gradientBottom)
 
 /** Footer controls are thumb-sized, like the widgets' 48 dp targets. */
 internal val FooterControlHeight = 44.dp
@@ -276,17 +284,17 @@ internal fun SwipeHint(label: String, toNext: Boolean, modifier: Modifier = Modi
     }
 }
 
-/** Fades the content out under the footer controls, so they float over the list without a bar behind them. */
+/** Height of the fade above the footer controls. */
+private val FooterFade = 28.dp
+
+/** Fades the list out completely above the footer controls, in the page's own colour, so no bar shows behind them. */
 @Composable
 internal fun FloatingFooter(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    val palette = LocalPalette.current
+    val solid = LocalPalette.current.gradientBottom
+    val fade = with(LocalDensity.current) { FooterFade.toPx() }
     Box(
-        modifier = modifier.fillMaxWidth().background(
-            Brush.verticalGradient(
-                0f to palette.gradientBottom.copy(alpha = 0f),
-                0.45f to palette.gradientBottom.copy(alpha = 0.92f),
-                1f to palette.gradientBottom.copy(alpha = 0.96f),
-            ),
-        ).padding(top = 28.dp),
+        modifier = modifier.fillMaxWidth()
+            .background(Brush.verticalGradient(listOf(solid.copy(alpha = 0f), solid), startY = 0f, endY = fade))
+            .padding(top = FooterFade),
     ) { content() }
 }
