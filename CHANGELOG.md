@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v0.113.0 r1 — 2026-12-23
+
 - I verified live usage and Muse Web quota reads against desktop v0.113.0.
 - Period, range and chart buttons keep their whole words at large text sizes.
 - The app and both widgets round shares the same way and show "<1%" for small ones. The Pages widget's Overview calls its seven-day total "7 days" instead of "This week".

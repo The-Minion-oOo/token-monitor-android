@@ -8,7 +8,7 @@ I updated Android for desktop Token Monitor v0.113.0. The dashboard reads Muse W
 
 ## Updating
 
-Open **Settings → App updates** to install the signed APK.
+Open **Settings → App updates** to install the signed APK. I installed this update over v0.112.0 r1 on my phone and confirmed my saved pairing over Tailscale and widget preferences carried over.
 
 [Install and update](https://github.com/The-Minion-oOo/token-monitor-android/blob/main/docs/INSTALL.md) ·
 [Validation](https://github.com/The-Minion-oOo/token-monitor-android/blob/main/docs/VALIDATION.md)
