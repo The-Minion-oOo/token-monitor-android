@@ -889,3 +889,11 @@ still report its own reset time. Android shows the window as exhausted and
 keeps that reset. An empty, unconfigured Muse Code entry is hidden when the
 same Hub reports a current or retained Muse Web reading. A populated or retained
 Muse Code reading stays visible.
+
+## Desktop v0.112.0
+
+Android shows the Hub's `raven` and `augment` client rows as Raven and Augment
+Code. I checked both totals against the released Node and Worker responses.
+Both Hubs also kept the Antigravity plan from the same signed-in account when
+the CLI provided the newer quota. Android reads the resulting quota and plan
+through its existing fields.

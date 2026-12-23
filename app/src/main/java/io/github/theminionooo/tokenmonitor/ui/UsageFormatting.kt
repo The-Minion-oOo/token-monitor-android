@@ -274,6 +274,7 @@ private val toolLabels = mapOf(
     "factory" to "Factory", "nvidia" to "NVIDIA", "stepfun" to "StepFun", "muse" to "Muse Code", "fx" to "fx",
     "mcode" to "MiniMax Code", "goose" to "Goose",
     "manus" to "Manus",
+    "raven" to "Raven", "augment" to "Augment Code",
 )
 
 /**
