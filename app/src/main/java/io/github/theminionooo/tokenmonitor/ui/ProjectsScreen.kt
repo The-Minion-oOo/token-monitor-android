@@ -25,6 +25,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.ui.res.painterResource
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -51,8 +52,20 @@ import io.github.theminionooo.tokenmonitor.domain.SessionUsage
 /*
  * Projects and Sessions lists.
  */
-internal fun LazyListScope.projectItems(projects: List<ProjectUsage>, period: DashboardPeriod, searching: Boolean = false) {
-    if (projects.isEmpty()) item { MutedCopy(usageListEmptyMessage(false, period, searching), modifier = Modifier.padding(vertical = 12.dp)) }
+/** Why a list is empty. A range the Hub has no rows for also offers the periods that do. */
+@Composable
+private fun UsageListEmpty(message: String, period: DashboardPeriod, onShowPeriod: (DashboardPeriod) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(vertical = 12.dp)) {
+        MutedCopy(message)
+        if (period.statsKey == null) FitOrStack(gap = 8.dp) {
+            OutlinedButton(onClick = { onShowPeriod(DashboardPeriod.Today) }) { Text(appText(R.string.ui_show_today, "Show today"), maxLines = 1) }
+            OutlinedButton(onClick = { onShowPeriod(DashboardPeriod.Month) }) { Text(appText(R.string.ui_show_month, "Show month"), maxLines = 1) }
+        }
+    }
+}
+
+internal fun LazyListScope.projectItems(projects: List<ProjectUsage>, period: DashboardPeriod, searching: Boolean = false, onShowPeriod: (DashboardPeriod) -> Unit = {}) {
+    if (projects.isEmpty()) item { UsageListEmpty(usageListEmptyMessage(false, period, searching), period, onShowPeriod) }
     else {
         val maximum = projects.maxOfOrNull { it.totalTokens }?.coerceAtLeast(1L) ?: 1L
         val ranked = projects.sortedByDescending { it.totalTokens }
@@ -128,8 +141,9 @@ internal fun LazyListScope.sessionItems(
     ranked: List<SessionRow>,
     period: DashboardPeriod,
     searching: Boolean = false,
+    onShowPeriod: (DashboardPeriod) -> Unit = {},
 ) {
-    if (ranked.isEmpty()) item { MutedCopy(usageListEmptyMessage(true, period, searching), modifier = Modifier.padding(vertical = 12.dp)) }
+    if (ranked.isEmpty()) item { UsageListEmpty(usageListEmptyMessage(true, period, searching), period, onShowPeriod) }
     else {
         val maximum = ranked.maxOf { it.totalTokens }.coerceAtLeast(1L)
         val keys = uniqueKeys(ranked) { it.key }

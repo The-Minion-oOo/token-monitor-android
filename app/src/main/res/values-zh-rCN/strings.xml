@@ -153,7 +153,6 @@
     <string name="ui_automatic_rates_use_the_same_public_currency_service_37125">自动汇率使用与桌面端相同的公共货币服务，仅在应用可见时更新，每天最多一次。小部件使用已保存的汇率。</string>
     <string name="ui_refresh_exchange_rates_19d46">刷新汇率</string>
     <string name="ui_usage_is_shown_in_usd_until_a_valid_rate_is_availabl_1a8b2">在提供有效汇率之前，使用情况以美元显示。</string>
-    <string name="ui_saved_snapshot_1_s_94588">已保存快照·%1$s</string>
     <string name="ui_refreshing_505dd">正在刷新</string>
     <string name="ui_back_to_home_ce747">返回首页</string>
     <string name="ui_refresh_56e3b">刷新</string>
@@ -309,7 +308,7 @@
     <string name="ui_cache_hit_1_s_b1e5e">缓存命中 %1$s%%</string>
     <string name="ui_1_s_tok_s_59360">%1$s tok/s</string>
     <string name="ui_running_73989">运行中</string>
-    <string name="ui_waiting_for_you_e235e">等待你回复</string>
+    <string name="ui_waiting_for_you_e235e">等待您回复</string>
     <string name="ui_finished_355bc">已完成</string>
     <string name="ui_checking_service_status">正在检查服务状态…</string>
     <string name="ui_service_status_is_unavailable_right_now_06e2d">服务状态目前不可用。</string>
@@ -410,7 +409,6 @@
     <string name="ui_1_s_2_s_msgs_db9eb">%1$s · %2$s 条消息</string>
     <string name="ui_1_s_est_cost_50933">%1$s 预估费用</string>
     <string name="ui_1_s_estimated_cost_2_s_5c8d1">%1$s 预估费用 · %2$s</string>
-    <string name="ui_saved_1_s_bb2d3">已保存 · %1$s</string>
     <string name="ui_live_until_1_s_beb93">· 实时更新至 %1$s</string>
     <string name="ui_token_monitor_1_s_tokens_2_s_open_dashboard_79ffd">Token Monitor。%1$s Token。%2$s。打开仪表板</string>
     <string name="ui_turn_widget_live_off_771bc">关闭小部件实时更新</string>
@@ -624,11 +622,11 @@
     <string name="hub_profiles_unreadable">Android 无法读取已保存的 Hub。</string>
     <string name="hub_profiles_retry_failed">Android 仍无法读取已保存的 Hub。请重启应用后重试。</string>
     <string name="hub_profiles_reset">重置已保存的 Hub</string>
-    <string name="hub_profiles_reset_confirm">这会移除此手机上保存的所有配对和用量记录。你可以使用 Hub 密钥重新配对。</string>
+    <string name="hub_profiles_reset_confirm">这会移除此手机上保存的所有配对和用量记录。您可以使用 Hub 密钥重新配对。</string>
     <string name="hub_profiles_reset_failed">无法重置已保存的 Hub。请重试。</string>
     <string name="quota_alert_title">额度提醒</string>
     <string name="quota_alert_blocked">已在 Android 设置中阻止</string>
-    <string name="quota_alert_description">提醒使用应用或小组件更新时获取的最新数据，包括在仪表板中隐藏的提供商。</string>
+    <string name="quota_alert_description">提醒使用应用或小部件更新时获取的最新数据，包括在仪表板中隐藏的提供商。</string>
     <string name="quota_alert_low">额度不足</string>
     <string name="quota_alert_low_description">用量达到 %1$d%% 时提醒。</string>
     <string name="quota_alert_reset">额度重置</string>
@@ -701,9 +699,7 @@
     <string name="ui_r2_missing_release_field">发布信息缺少 %1$s。</string>
     <string name="ui_r2_name_not_private">Hub 名称未解析为私有地址，因此未发送密钥。</string>
     <string name="ui_r2_no_newer_update">没有更新的已发布版本。最新版本：%1$s。</string>
-    <string name="ui_r2_no_project_attribution_for_period">%1$s暂无项目归因数据。</string>
     <string name="ui_r2_no_projects_match_search">没有符合搜索条件的项目。</string>
-    <string name="ui_r2_no_session_detail_for_period">%1$s暂无会话详情。</string>
     <string name="ui_r2_no_sessions_match_search">没有符合搜索条件的会话。</string>
     <string name="ui_r2_not_a_hub">该地址不是 Token Monitor Hub。</string>
     <string name="ui_r2_not_an_apk">下载的文件不是 Android APK。</string>
@@ -796,11 +792,23 @@
     <string name="home_network_approval_required">打开 Token Monitor 并确认此家庭网络。</string>
     <string name="home_network_approval_settings">请在设置中确认此家庭网络。</string>
     <string name="home_network_confirm">确认家庭网络</string>
-    <string name="home_network_confirm_detail">要为这些 Hub 地址记住此 Wi-Fi 或以太网网络吗？重启后，网络设置匹配时即可刷新小组件。请仅在信任的网络上使用。\n\n%1$s</string>
+    <string name="home_network_confirm_detail">要为这些 Hub 地址记住此 Wi-Fi 或以太网网络吗？重启后，网络设置匹配时即可刷新小部件。请仅在信任的网络上使用。\n\n%1$s</string>
     <string name="home_network_unavailable">请连接到家庭网络后重试。</string>
     <string name="home_network_not_confirmed">已取消家庭网络授权。</string>
     <string name="home_network_changed">网络已更改，请重试。</string>
     <string name="ui_including_ollama">%1$s · 含 Ollama</string>
     <string name="ui_ollama_codex_models_unreported">Hub 未报告经由 Codex 产生的全部 Ollama 用量所对应的模型。</string>
     <string name="ui_model_detail_partial_range">模型详情仅涵盖此期间的一部分。</string>
+    <string name="home_network_question">这是您的家庭网络吗？</string>
+    <string name="home_network_question_detail">使用家庭 Wi-Fi 时，Hub 密钥只会在您确认过的网络上发送。如果这是您的网络，请确认。</string>
+    <string name="home_network_notice">新的家庭网络。正在显示已保存的数据。</string>
+    <string name="home_network_confirm_short">确认</string>
+    <string name="ui_not_connected">未连接</string>
+    <string name="ui_no_sessions_today">今天还没有会话。</string>
+    <string name="ui_no_projects_today">今天还没有项目活动。</string>
+    <string name="ui_no_sessions_period">此期间没有会话。</string>
+    <string name="ui_no_projects_period">此期间没有项目活动。</string>
+    <string name="ui_show_today">显示今天</string>
+    <string name="ui_show_month">显示本月</string>
+    <string name="hub_profiles_unreadable_help">您的用量数据仍安全保存在桌面端。请先重试，或重启手机。重置只会移除此手机上保存的配对和用量记录。</string>
 </resources>

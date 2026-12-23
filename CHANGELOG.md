@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- I fixed the Usage widget's active time and streak, which were cut off in Korean, Chinese and Japanese. Both widgets now show when their numbers were read, and say OFFLINE or OPEN APP when they need attention.
+- When a home network needs approval, Home and Settings ask for it with a Confirm button instead of reporting a broken connection.
+- Ollama has its own icon and colour. Low quota windows stand out at the top of Limits, and large costs fit in the header.
+- Sessions and Projects offer Today and Month when a range has no rows. Recent translations match each language's reviewed wording, and docs/GLOSSARY.md lists the terms.
 - Tool and model details stay in place in Yesterday and rolling ranges while the desktop uploads new usage.
 
 ## v0.111.0 r1 — 2026-12-21

@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -166,6 +167,7 @@ internal fun EmptyDashboard(
     hasConnection: Boolean = false,
     secretRejected: Boolean = false,
     onRetry: () -> Unit = {},
+    homeNetwork: HomeNetworkRequest? = null,
 ) {
     when {
         !hasConnection -> Column(modifier = modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.Start) {
@@ -183,6 +185,15 @@ internal fun EmptyDashboard(
             body = appText(R.string.ui_polish_pairing_rejected_body, "The Hub no longer accepts this phone's secret. Pair again from the desktop: Settings → Multi-device Sync."),
             primary = appText(R.string.ui_polish_pair_again, "Pair again") to onOpenSettings,
             secondary = null,
+        )
+        homeNetwork != null -> HubProblemCard(
+            modifier = modifier,
+            icon = Icons.Outlined.Lock,
+            tone = Accent,
+            title = appText(R.string.home_network_question, "Is this your home network?"),
+            body = listOfNotNull(homeNetworkDetail(), homeNetwork.problem).joinToString("\n\n"),
+            primary = appText(R.string.home_network_confirm, "Confirm home network") to homeNetwork.confirm,
+            secondary = appText(R.string.ui_polish_connection_settings, "Connection settings") to onOpenSettings,
         )
         message != null -> HubProblemCard(
             modifier = modifier,
@@ -312,6 +323,26 @@ internal fun StackedUsageBar(ratio: Float, parts: List<Pair<Color, Float>>, heig
             val w = (filled * weight / total).coerceAtLeast(1f)
             drawRoundRect(color, topLeft = Offset(x, 0f), size = Size(w, size.height), cornerRadius = radius)
             x += w + gap
+        }
+    }
+}
+
+/** The Hub waits for approval of this network. [problem] is what stopped the last attempt to give it. */
+internal class HomeNetworkRequest(val problem: String?, val busy: Boolean, val confirm: () -> Unit)
+
+internal fun homeNetworkDetail(): String = appText(R.string.home_network_question_detail,
+    "Over home Wi-Fi, your Hub secret is only sent on a network you've approved. Confirm this one if it's yours.")
+
+/** Above saved data while the Hub waits for approval: what happened and the button that settles it. */
+@Composable
+internal fun HomeNetworkNotice(request: HomeNetworkRequest) {
+    Surface(color = Overlay, shape = RoundedCornerShape(10.dp), border = BorderStroke(1.dp, StrongLine), modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(start = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Outlined.Lock, contentDescription = null, tint = Accent, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(10.dp))
+            Text(request.problem ?: appText(R.string.home_network_notice, "New home network. Showing saved data."), color = Ink,
+                style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f).padding(vertical = 10.dp))
+            TextButton(onClick = request.confirm, enabled = !request.busy) { Text(appText(R.string.home_network_confirm_short, "Confirm"), color = Accent) }
         }
     }
 }

@@ -372,6 +372,8 @@ internal fun DashboardScaffold(
                     displayOptions = displayOptions,
                     onOpenServicePage = onOpenServicePage,
                     onHeaderTotal = { shownFor, total -> if (total == null) headerTotals.remove(shownFor) else headerTotals[shownFor] = total },
+                    onShowPeriod = { periodName = it.name },
+                    homeNetwork = if (state.homeNetworkApprovalRequired) HomeNetworkRequest(form.result.takeIf { !form.successful }, form.saving, onConfirmHomeNetwork) else null,
                 )
             }
         }

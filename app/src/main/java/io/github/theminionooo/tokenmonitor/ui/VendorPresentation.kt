@@ -43,6 +43,8 @@ internal fun vendorOf(name: String): String? {
     if (key.isEmpty()) return null
     if (key == "cursor") return "cursor"
     if (key == "fx") return "fx"
+    // "llama" below would otherwise claim it for Meta.
+    if (key == "ollama") return "ollama"
     if (key == "goose" || key == "notion") return key
     if (key == "manus") return "manus"
     if (key == "hark") return "hark"
@@ -74,6 +76,7 @@ internal fun originalToolColor(name: String, fallback: Color): Color = when (ven
     "hunyuan" -> Color(0xFF0053E0)
     "nvidia" -> Color(0xFF74B71B)
     "stepfun" -> fallback
+    "ollama" -> Color(0xFF888888)
     "junie" -> Color(0xFF47E054)
     "opencodereview" -> Color(0xFF2BDE5E)
     "openrouter" -> Color(0xFF6566F1)
@@ -103,6 +106,7 @@ internal fun upstreamToolAsset(name: String): Int? = when (vendorOf(name)) {
     "hunyuan" -> R.drawable.upstream_logo_hunyuan
     "nvidia" -> R.drawable.upstream_logo_nvidia
     "stepfun" -> R.drawable.upstream_logo_stepfun
+    "ollama" -> R.drawable.upstream_logo_ollama
     "junie" -> R.drawable.upstream_logo_junie
     "opencodereview" -> R.drawable.upstream_logo_opencodereview
     "opencode" -> R.drawable.upstream_logo_opencode

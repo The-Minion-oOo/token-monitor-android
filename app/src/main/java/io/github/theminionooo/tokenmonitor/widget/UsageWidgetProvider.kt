@@ -288,7 +288,7 @@ class UsageWidgetProvider : AppWidgetProvider() {
             views.setTextViewText(R.id.widget_cost, when {
                 narrow -> if (today != null && today.messages > 0) appText(R.string.ui_1_s_2_s_msgs_db9eb, "%1\$s · %2\$s msgs", cost, formatCompactTokens(today.messages)) else appText(R.string.ui_1_s_est_cost_50933, "%1\$s est. cost", cost)
                 layout == WidgetLayout.Wide -> "$cost · $longDate · $savedAt"
-                liveReading -> "${appText(R.string.ui_1_s_est_cost_50933, "%1\$s est. cost", cost)} · $shortDate · $savedAt"
+                size.width >= 300 -> "${appText(R.string.ui_1_s_est_cost_50933, "%1\$s est. cost", cost)} · $shortDate · $savedAt"
                 else -> appText(R.string.ui_1_s_estimated_cost_2_s_5c8d1, "%1\$s estimated cost · %2\$s", cost, longDate)
             })
 
@@ -318,18 +318,20 @@ class UsageWidgetProvider : AppWidgetProvider() {
                 enabled && session.connected -> "LIVE"
                 enabled -> "CONNECTING"
                 session.refreshing -> "UPDATING"
+                session.homeNetworkApprovalRequired -> "OPEN APP"
+                session.connectionFailed -> "OFFLINE"
                 snapshot.stale -> "STALE"
                 else -> "SAVED"
             }
             views.setTextViewText(R.id.widget_status, when {
                 // Narrow headers have no room for a label beside the toggle; the glowing knob says Live.
-                narrow -> if (status == "SAVED" || status == "LIVE") "" else "…"
-                // Narrow brand headers have no room for the time beside the toggle.
-                status == "SAVED" -> if (size.width < 300) displayLabel("SAVED") else appText(R.string.ui_saved_1_s_bb2d3, "SAVED · %1\$s", savedAt)
+                narrow -> when (status) { "SAVED", "LIVE" -> ""; in widgetAttentionStatuses -> "!"; else -> "…" }
+                // A long "open app" would push the brand out of a small header.
+                status == "OPEN APP" && size.width < 300 -> appText(R.string.ui_open_33906, "OPEN")
                 else -> displayLabel(status)
             })
             views.setContentDescription(R.id.widget_status, displayLabel(status).lowercase(AppLanguage.locale()).replaceFirstChar { it.titlecase(AppLanguage.locale()) })
-            views.setTextColor(R.id.widget_status, if (enabled && session.connected) accent else muted)
+            views.setTextColor(R.id.widget_status, if (enabled && session.connected) accent else if (status in widgetAttentionStatuses) palette.orangeText.toArgb() else muted)
             val updated = appText(R.string.ui_updated_1_s_62d23, "Updated %1\$s", stamp.format(Instant.ofEpochMilli(snapshot.capturedAt)))
             val detail = updated + when {
                 enabled -> appText(R.string.ui_live_until_1_s_beb93, " · Live until %1\$s", clock.format(Instant.ofEpochMilli(session.expiresAt)))

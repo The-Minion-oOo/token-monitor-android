@@ -1,5 +1,6 @@
 package io.github.theminionooo.tokenmonitor.ui
 
+import androidx.compose.ui.unit.dp
 import io.github.theminionooo.tokenmonitor.R
 import android.content.SharedPreferences
 import androidx.compose.foundation.layout.*
@@ -55,6 +56,7 @@ internal fun WidgetBackgroundControls(
             onClick = { onChange(settings.copy(interval = interval)) }), verticalAlignment = Alignment.CenterVertically) {
             RadioButton(selected = settings.interval == interval, onClick = null,
                 colors = RadioButtonDefaults.colors(selectedColor = Accent, unselectedColor = Muted))
+            Spacer(Modifier.width(10.dp))
             Text(interval.label, color = Ink, style = MaterialTheme.typography.bodyMedium)
         }
     }

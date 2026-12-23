@@ -41,7 +41,14 @@ internal fun LimitAttentionPanel(snapshot: HubSnapshot) {
             Text(if (noWindows) appText(R.string.ui_no_quota_windows_were_reported_53886, "No quota windows were reported.") else appText(R.string.ui_all_windows_healthy, "All windows healthy"),
                 color = if (noWindows) Muted else Ink, style = MaterialTheme.typography.bodySmall)
         }
-        notes.take(4).forEach { Text(it, color = Muted, style = MaterialTheme.typography.bodySmall) }
+        // Low windows are at least as loud as the healthy line, in the meters' own warning colours.
+        notes.take(4).forEach { note ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                StatusDot(if (note.remaining <= 15) LocalPalette.current.danger else Orange, size = 6.dp)
+                Spacer(Modifier.width(8.dp))
+                Text(note.text, color = Ink, style = MaterialTheme.typography.bodySmall)
+            }
+        }
         if (notes.size > 4) Text(appText(R.string.ui_1_s_more_quota_notices_see_the_accounts_below_34cc3, "%1\$s more quota notices; see the accounts below.", notes.size - 4), color = Muted, style = MaterialTheme.typography.labelSmall)
         AnimatedVisibility(aboutOpen) {
             Text(appText(R.string.ui_quota_is_provider_reported_usage_costs_are_estimates_6c8ad, "Quota is provider-reported. Usage costs are estimates; subscriptions are recorded payments."), color = Muted, style = MaterialTheme.typography.labelSmall)

@@ -153,7 +153,6 @@
     <string name="ui_automatic_rates_use_the_same_public_currency_service_37125">Automatic rates use the same public currency service as desktop, at most daily while the app is visible. Widgets use the saved rate.</string>
     <string name="ui_refresh_exchange_rates_19d46">Refresh exchange rates</string>
     <string name="ui_usage_is_shown_in_usd_until_a_valid_rate_is_availabl_1a8b2">Usage is shown in USD until a valid rate is available.</string>
-    <string name="ui_saved_snapshot_1_s_94588">Saved snapshot · %1$s</string>
     <string name="ui_refreshing_505dd">Refreshing</string>
     <string name="ui_back_to_home_ce747">Back to Home</string>
     <string name="ui_refresh_56e3b">Refresh</string>
@@ -410,7 +409,6 @@
     <string name="ui_1_s_2_s_msgs_db9eb">%1$s · %2$s msgs</string>
     <string name="ui_1_s_est_cost_50933">%1$s est. cost</string>
     <string name="ui_1_s_estimated_cost_2_s_5c8d1">%1$s estimated cost · %2$s</string>
-    <string name="ui_saved_1_s_bb2d3">SAVED · %1$s</string>
     <string name="ui_live_until_1_s_beb93"> · Live until %1$s</string>
     <string name="ui_token_monitor_1_s_tokens_2_s_open_dashboard_79ffd">Token Monitor. %1$s tokens. %2$s. Open dashboard</string>
     <string name="ui_turn_widget_live_off_771bc">Turn widget Live off</string>
@@ -619,9 +617,7 @@
     <string name="ui_r2_missing_release_field">Missing release %1$s.</string>
     <string name="ui_r2_name_not_private">The Hub name did not resolve to a private address, so the secret was not sent.</string>
     <string name="ui_r2_no_newer_update">No newer published update. Latest release: %1$s.</string>
-    <string name="ui_r2_no_project_attribution_for_period">No project attribution is available for %1$s.</string>
     <string name="ui_r2_no_projects_match_search">No projects match this search.</string>
-    <string name="ui_r2_no_session_detail_for_period">No session detail is available for %1$s.</string>
     <string name="ui_r2_no_sessions_match_search">No sessions match this search.</string>
     <string name="ui_r2_not_a_hub">The address is not a Token Monitor Hub.</string>
     <string name="ui_r2_not_an_apk">The downloaded file is not an Android APK.</string>
@@ -684,4 +680,16 @@
     <string name="home_network_unavailable">Connect to your home network and try again.</string>
     <string name="home_network_not_confirmed">Home network approval was cancelled.</string>
     <string name="home_network_changed">The network changed. Try again.</string>
+    <string name="home_network_question">Is this your home network?</string>
+    <string name="home_network_question_detail">Over home Wi-Fi, your Hub secret is only sent on a network you\'ve approved. Confirm this one if it\'s yours.</string>
+    <string name="home_network_notice">New home network. Showing saved data.</string>
+    <string name="home_network_confirm_short">Confirm</string>
+    <string name="ui_not_connected">Not connected</string>
+    <string name="ui_no_sessions_today">No sessions yet today.</string>
+    <string name="ui_no_projects_today">No project activity yet today.</string>
+    <string name="ui_no_sessions_period">No sessions in this period.</string>
+    <string name="ui_no_projects_period">No project activity in this period.</string>
+    <string name="ui_show_today">Show today</string>
+    <string name="ui_show_month">Show month</string>
+    <string name="hub_profiles_unreadable_help">Your usage is safe on the desktop. Try again first, or restart the phone. Resetting removes only the pairings and readings saved on this phone.</string>
 </resources>

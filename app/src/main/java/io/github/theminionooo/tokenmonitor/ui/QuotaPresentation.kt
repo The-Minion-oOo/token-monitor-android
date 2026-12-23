@@ -131,9 +131,9 @@ internal fun prioritizeAvailableLimits(providers: List<LimitAccount>): List<Limi
 internal fun LimitAccount.hasUnavailableAntigravityCliQuota(): Boolean =
     provider == "antigravity" && source == "cli" && status == "unavailable"
 
-private data class QuotaNote(val text: String, val priority: Int, val remaining: Double = 101.0, val boundary: Long = Long.MAX_VALUE)
+internal data class QuotaNote(val text: String, val priority: Int, val remaining: Double = 101.0, val boundary: Long = Long.MAX_VALUE)
 
-internal fun limitAttention(snapshot: HubSnapshot, now: Long): List<String> = snapshot.stats.limits.providers.flatMap { account ->
+internal fun limitAttention(snapshot: HubSnapshot, now: Long): List<QuotaNote> = snapshot.stats.limits.providers.flatMap { account ->
     val updated = runCatching { Instant.parse(account.updatedAt.ifBlank { snapshot.stats.limits.updatedAt }).toEpochMilli() }.getOrNull()
     val staleAfter = snapshot.stats.staleAfterMs?.takeIf { it > 0 } ?: 600_000L
     val provider = limitDisplayProvider(account).providerLabel()
@@ -154,4 +154,4 @@ internal fun limitAttention(snapshot: HubSnapshot, now: Long): List<String> = sn
         }
     }
 }.sortedWith(compareBy<QuotaNote> { it.priority }.thenBy { it.remaining }.thenBy { it.boundary })
-    .map { it.text }.distinct()
+    .distinctBy { it.text }

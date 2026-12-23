@@ -83,6 +83,26 @@ internal fun formatUsageCost(value: Double, unpricedTokens: Long = 0, compact: B
     return if (value > 0) "$known + $missing" else "— ($missing)"
 }
 
+/** A cost for one-line slots: from 10,000 of the display currency it takes the token count's short form ("$15.3K"). */
+internal fun formatShortCost(value: Double, unpricedTokens: Long = 0,
+    currency: io.github.theminionooo.tokenmonitor.data.storage.UsageCurrency = io.github.theminionooo.tokenmonitor.data.storage.UsageCurrency()): String {
+    val converted = value * currency.rate
+    if (!converted.isFinite() || converted < 10_000 || converted >= Long.MAX_VALUE) return formatUsageCost(value, unpricedTokens, compact = true, currency)
+    val symbol = NumberFormat.getCurrencyInstance(Locale.US).apply {
+        this.currency = java.util.Currency.getInstance(currency.code)
+        maximumFractionDigits = 0
+    }.format(1).removeSuffix("1")
+    return symbol + formatCompactTokens(converted.toLong()) + if (unpricedTokens > 0) " + ?" else ""
+}
+
+/** When saved data was read: the clock time today, the date before that. */
+internal fun formatSavedMoment(timestamp: Long, now: Long, use24Hour: Boolean, zone: ZoneId = ZoneId.systemDefault(), locale: Locale = AppLanguage.locale()): String {
+    val moment = Instant.ofEpochMilli(timestamp)
+    val today = moment.atZone(zone).toLocalDate() == Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+    return if (today) widgetTimestampFormat(locale, zone, use24Hour, dateSkeleton = null).format(moment)
+        else skeletonFormat("MMMd", "MMM d", locale).withDecimalStyle(DecimalStyle.STANDARD).withZone(zone).format(moment)
+}
+
 internal fun formatSubscriptionAmount(amountMinor: Long, currency: String): String {
     val units = BigDecimal.valueOf(amountMinor, 2)
     if (currency == "USD") return currencyFormat.format(units)

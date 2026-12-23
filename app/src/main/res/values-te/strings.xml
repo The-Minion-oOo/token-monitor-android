@@ -153,7 +153,6 @@
     <string name="ui_automatic_rates_use_the_same_public_currency_service_37125">ఆటోమేటిక్ రేట్లు డెస్క్‌టాప్ ఉపయోగించే అదే పబ్లిక్ కరెన్సీ సేవను ఉపయోగిస్తాయి, యాప్ కనిపిస్తున్నప్పుడు రోజుకు గరిష్ఠంగా ఒకసారి. విడ్జెట్‌లు సేవ్ చేసిన రేటును ఉపయోగిస్తాయి.</string>
     <string name="ui_refresh_exchange_rates_19d46">మారకపు రేట్లను రిఫ్రెష్ చేయండి</string>
     <string name="ui_usage_is_shown_in_usd_until_a_valid_rate_is_availabl_1a8b2">చెల్లుబాటు అయ్యే రేటు అందుబాటులోకి వచ్చే వరకు వినియోగం USDలో చూపబడుతుంది.</string>
-    <string name="ui_saved_snapshot_1_s_94588">సేవ్ చేయబడిన స్నాప్‌షాట్ · %1$s</string>
     <string name="ui_refreshing_505dd">రిఫ్రెష్ చేస్తోంది</string>
     <string name="ui_back_to_home_ce747">హోమ్‌కు తిరిగి వెళ్ళు</string>
     <string name="ui_refresh_56e3b">రిఫ్రెష్ చేయండి</string>
@@ -410,7 +409,6 @@
     <string name="ui_1_s_2_s_msgs_db9eb">%1$s · %2$s సందేశాలు</string>
     <string name="ui_1_s_est_cost_50933">%1$s అంచనా వ్యయం</string>
     <string name="ui_1_s_estimated_cost_2_s_5c8d1">%1$s అంచనా వ్యయం · %2$s</string>
-    <string name="ui_saved_1_s_bb2d3">సేవ్ చేయబడింది · %1$s</string>
     <string name="ui_live_until_1_s_beb93">· %1$s వరకు లైవ్</string>
     <string name="ui_token_monitor_1_s_tokens_2_s_open_dashboard_79ffd">Token Monitor. %1$s టోకెన్లు. %2$s. డాష్‌బోర్డ్‌ని తెరవండి</string>
     <string name="ui_turn_widget_live_off_771bc">విడ్జెట్ లైవ్ ఆఫ్ చేయండి</string>
@@ -624,11 +622,11 @@
     <string name="hub_profiles_unreadable">మీరు సేవ్ చేసిన Hubలను Android చదవలేకపోయింది.</string>
     <string name="hub_profiles_retry_failed">మీరు సేవ్ చేసిన Hubలను Android ఇంకా చదవలేకపోయింది. యాప్‌ను మళ్లీ ప్రారంభించి ప్రయత్నించండి.</string>
     <string name="hub_profiles_reset">సేవ్ చేసిన Hubలను రీసెట్ చేయండి</string>
-    <string name="hub_profiles_reset_confirm">ఈ ఫోన్‌లో సేవ్ చేసిన అన్ని జతలు, వినియోగ డేటా తొలగిపోతాయి. Hub సీక్రెట్‌తో మళ్లీ జత చేయవచ్చు.</string>
+    <string name="hub_profiles_reset_confirm">ఈ ఫోన్‌లో సేవ్ చేసిన అన్ని జతలు, వినియోగ డేటా తొలగిపోతాయి. Hub రహస్యంతో మళ్లీ జత చేయవచ్చు.</string>
     <string name="hub_profiles_reset_failed">సేవ్ చేసిన Hubలను రీసెట్ చేయలేకపోయాము. మళ్లీ ప్రయత్నించండి.</string>
     <string name="quota_alert_title">కోటా హెచ్చరికలు</string>
     <string name="quota_alert_blocked">Android సెట్టింగ్‌లలో బ్లాక్ చేయబడింది</string>
-    <string name="quota_alert_description">యాప్ లేదా విడ్జెట్ అప్‌డేట్ అవుతున్నప్పుడు వచ్చే తాజా డేటాను అలర్ట్‌లు ఉపయోగిస్తాయి. డ్యాష్‌బోర్డ్‌లో దాచిన ప్రొవైడర్లు కూడా ఇందులో ఉంటారు.</string>
+    <string name="quota_alert_description">యాప్ లేదా విడ్జెట్ అప్‌డేట్ అవుతున్నప్పుడు వచ్చే తాజా డేటాను హెచ్చరికలు ఉపయోగిస్తాయి. డ్యాష్‌బోర్డ్‌లో దాచిన ప్రొవైడర్లు కూడా ఇందులో ఉంటారు.</string>
     <string name="quota_alert_low">కోటా తక్కువగా ఉంది</string>
     <string name="quota_alert_low_description">వినియోగం %1$d%% చేరినప్పుడు హెచ్చరికను పొందండి.</string>
     <string name="quota_alert_reset">కోటా రీసెట్</string>
@@ -701,9 +699,7 @@
     <string name="ui_r2_missing_release_field">విడుదలలో %1$s లేదు.</string>
     <string name="ui_r2_name_not_private">Hub పేరు ప్రైవేట్ చిరునామాకు సూచించలేదు, కాబట్టి రహస్యం పంపబడలేదు.</string>
     <string name="ui_r2_no_newer_update">కొత్తగా ప్రచురించిన అప్‌డేట్ లేదు. తాజా విడుదల: %1$s.</string>
-    <string name="ui_r2_no_project_attribution_for_period">%1$s కోసం ప్రాజెక్ట్ వారీ వివరాలు అందుబాటులో లేవు.</string>
     <string name="ui_r2_no_projects_match_search">ఈ శోధనకు సరిపోలే ప్రాజెక్ట్‌లు లేవు.</string>
-    <string name="ui_r2_no_session_detail_for_period">%1$s కోసం సెషన్ వివరాలు అందుబాటులో లేవు.</string>
     <string name="ui_r2_no_sessions_match_search">ఈ శోధనకు సరిపోలే సెషన్‌లు లేవు.</string>
     <string name="ui_r2_not_a_hub">ఈ చిరునామా Token Monitor Hub కాదు.</string>
     <string name="ui_r2_not_an_apk">డౌన్‌లోడ్ చేసిన ఫైల్ Android APK కాదు.</string>
@@ -801,6 +797,18 @@
     <string name="home_network_not_confirmed">హోమ్ నెట్‌వర్క్ ఆమోదం రద్దయింది.</string>
     <string name="home_network_changed">నెట్‌వర్క్ మారింది. మళ్లీ ప్రయత్నించండి.</string>
     <string name="ui_including_ollama">%1$s · Ollama ఉంది</string>
-    <string name="ui_ollama_codex_models_unreported">Codex ద్వారా జరిగిన Ollama వినియోగం మొత్తానికి సంబంధించిన మోడళ్లను Hub నివేదించదు.</string>
+    <string name="ui_ollama_codex_models_unreported">Codex ద్వారా జరిగిన Ollama వినియోగం మొత్తానికి సంబంధించిన మోడల్‌లను Hub నివేదించదు.</string>
     <string name="ui_model_detail_partial_range">మోడల్ వివరాలు ఈ వ్యవధిలో కొంత భాగాన్ని మాత్రమే కవర్ చేస్తాయి.</string>
+    <string name="home_network_question">ఇది మీ హోమ్ నెట్‌వర్కా?</string>
+    <string name="home_network_question_detail">హోమ్ Wi-Fiలో, మీరు ఆమోదించిన నెట్‌వర్క్‌లో మాత్రమే మీ Hub రహస్యం పంపబడుతుంది. ఇది మీ నెట్‌వర్క్ అయితే నిర్ధారించండి.</string>
+    <string name="home_network_notice">కొత్త హోమ్ నెట్‌వర్క్. సేవ్ చేసిన డేటా చూపబడుతోంది.</string>
+    <string name="home_network_confirm_short">నిర్ధారించండి</string>
+    <string name="ui_not_connected">కనెక్ట్ కాలేదు</string>
+    <string name="ui_no_sessions_today">ఈరోజు ఇంకా సెషన్లు లేవు.</string>
+    <string name="ui_no_projects_today">ఈరోజు ఇంకా ప్రాజెక్ట్ కార్యాచరణ లేదు.</string>
+    <string name="ui_no_sessions_period">ఈ వ్యవధిలో సెషన్లు లేవు.</string>
+    <string name="ui_no_projects_period">ఈ వ్యవధిలో ప్రాజెక్ట్ కార్యాచరణ లేదు.</string>
+    <string name="ui_show_today">ఈరోజు చూపించు</string>
+    <string name="ui_show_month">నెల చూపించు</string>
+    <string name="hub_profiles_unreadable_help">మీ వినియోగ డేటా డెస్క్‌టాప్‌లో సురక్షితంగా ఉంది. ముందుగా మళ్లీ ప్రయత్నించండి లేదా ఫోన్‌ను రీస్టార్ట్ చేయండి. రీసెట్ చేస్తే ఈ ఫోన్‌లో సేవ్ చేసిన జతలు, వినియోగ డేటా మాత్రమే తొలగిపోతాయి.</string>
 </resources>

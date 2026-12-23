@@ -153,7 +153,6 @@
     <string name="ui_automatic_rates_use_the_same_public_currency_service_37125">স্বয়ংক্রিয় হার ডেস্কটপের মতো একই পাবলিক কারেন্সি পরিষেবা ব্যবহার করে, অ্যাপটি দৃশ্যমান থাকাকালীন দিনে সর্বাধিক একবার। উইজেটগুলি সংরক্ষিত হার ব্যবহার করে।</string>
     <string name="ui_refresh_exchange_rates_19d46">বিনিময় হার রিফ্রেশ করুন</string>
     <string name="ui_usage_is_shown_in_usd_until_a_valid_rate_is_availabl_1a8b2">একটি বৈধ হার উপলব্ধ না হওয়া পর্যন্ত ব্যবহার USD-এ দেখানো হয়।</string>
-    <string name="ui_saved_snapshot_1_s_94588">সংরক্ষিত স্ন্যাপশট · %1$s</string>
     <string name="ui_refreshing_505dd">রিফ্রেশ হচ্ছে</string>
     <string name="ui_back_to_home_ce747">হোমে ফিরে যান</string>
     <string name="ui_refresh_56e3b">রিফ্রেশ করুন</string>
@@ -410,7 +409,6 @@
     <string name="ui_1_s_2_s_msgs_db9eb">%1$s · %2$s বার্তা</string>
     <string name="ui_1_s_est_cost_50933">%1$s আনুমানিক খরচ</string>
     <string name="ui_1_s_estimated_cost_2_s_5c8d1">%1$s আনুমানিক খরচ · %2$s</string>
-    <string name="ui_saved_1_s_bb2d3">সংরক্ষিত · %1$s</string>
     <string name="ui_live_until_1_s_beb93">· %1$s পর্যন্ত লাইভ</string>
     <string name="ui_token_monitor_1_s_tokens_2_s_open_dashboard_79ffd">Token Monitor। %1$s টোকেন। %2$s. ড্যাশবোর্ড খুলুন</string>
     <string name="ui_turn_widget_live_off_771bc">উইজেট লাইভ বন্ধ করুন</string>
@@ -622,9 +620,9 @@
     <string name="hub_profile_save">সংরক্ষণ করুন</string>
     <string name="hub_profile_error">সংরক্ষিত Hub আপডেট করা যায়নি। আবার চেষ্টা করুন।</string>
     <string name="hub_profiles_unreadable">Android আপনার সংরক্ষিত Hub পড়তে পারেনি।</string>
-    <string name="hub_profiles_retry_failed">Android এখনও আপনার সংরক্ষিত Hub পড়তে পারেনি। অ্যাপটি আবার চালু করে পুনরায় চেষ্টা করুন।</string>
+    <string name="hub_profiles_retry_failed">Android এখনও আপনার সংরক্ষিত Hub পড়তে পারেনি। অ্যাপটি রিস্টার্ট করে আবার চেষ্টা করুন।</string>
     <string name="hub_profiles_reset">সংরক্ষিত Hub রিসেট করুন</string>
-    <string name="hub_profiles_reset_confirm">এতে এই ফোন থেকে সব সংরক্ষিত পেয়ারিং ও ব্যবহার-তথ্য মুছে যাবে। Hub সিক্রেট দিয়ে আবার পেয়ার করতে পারবেন।</string>
+    <string name="hub_profiles_reset_confirm">এতে এই ফোন থেকে সব সংরক্ষিত পেয়ারিং ও ব্যবহারের ডেটা মুছে যাবে। Hub গোপন কোড দিয়ে আবার পেয়ার করতে পারবেন।</string>
     <string name="hub_profiles_reset_failed">সংরক্ষিত Hub রিসেট করা যায়নি। আবার চেষ্টা করুন।</string>
     <string name="quota_alert_title">কোটা সতর্কতা</string>
     <string name="quota_alert_blocked">Android সেটিংসে বন্ধ</string>
@@ -701,9 +699,7 @@
     <string name="ui_r2_missing_release_field">রিলিজে %1$s নেই।</string>
     <string name="ui_r2_name_not_private">Hub-এর নাম কোনো ব্যক্তিগত ঠিকানায় রিজলভ হয়নি, তাই গোপন কোড পাঠানো হয়নি।</string>
     <string name="ui_r2_no_newer_update">নতুন কোনো প্রকাশিত আপডেট নেই। সর্বশেষ রিলিজ: %1$s।</string>
-    <string name="ui_r2_no_project_attribution_for_period">%1$s-এর জন্য কোনো প্রকল্প অ্যাট্রিবিউশন উপলব্ধ নেই।</string>
     <string name="ui_r2_no_projects_match_search">এই অনুসন্ধানে কোনো প্রকল্প মেলেনি।</string>
-    <string name="ui_r2_no_session_detail_for_period">%1$s-এর জন্য কোনো সেশনের বিবরণ উপলব্ধ নেই।</string>
     <string name="ui_r2_no_sessions_match_search">এই অনুসন্ধানে কোনো সেশন মেলেনি।</string>
     <string name="ui_r2_not_a_hub">এই ঠিকানাটি Token Monitor Hub নয়।</string>
     <string name="ui_r2_not_an_apk">ডাউনলোড করা ফাইলটি Android APK নয়।</string>
@@ -803,4 +799,16 @@
     <string name="ui_including_ollama">%1$s · Ollama অন্তর্ভুক্ত</string>
     <string name="ui_ollama_codex_models_unreported">Codex-এর মাধ্যমে হওয়া সব Ollama ব্যবহারের মডেল Hub জানায় না।</string>
     <string name="ui_model_detail_partial_range">মডেলের বিবরণ এই সময়ের শুধু একটি অংশের জন্য পাওয়া যায়।</string>
+    <string name="home_network_question">এটি কি আপনার হোম নেটওয়ার্ক?</string>
+    <string name="home_network_question_detail">হোম Wi-Fi-তে আপনার Hub গোপন কোড শুধু আপনার অনুমোদিত নেটওয়ার্কেই পাঠানো হয়। এই নেটওয়ার্কটি আপনার হলে নিশ্চিত করুন।</string>
+    <string name="home_network_notice">নতুন হোম নেটওয়ার্ক। সংরক্ষিত ডেটা দেখানো হচ্ছে।</string>
+    <string name="home_network_confirm_short">নিশ্চিত করুন</string>
+    <string name="ui_not_connected">সংযুক্ত নয়</string>
+    <string name="ui_no_sessions_today">আজ এখনও কোনো সেশন নেই।</string>
+    <string name="ui_no_projects_today">আজ এখনও কোনো প্রকল্প কার্যকলাপ নেই।</string>
+    <string name="ui_no_sessions_period">এই সময়ে কোনো সেশন নেই।</string>
+    <string name="ui_no_projects_period">এই সময়ে কোনো প্রকল্প কার্যকলাপ নেই।</string>
+    <string name="ui_show_today">আজ দেখান</string>
+    <string name="ui_show_month">মাস দেখান</string>
+    <string name="hub_profiles_unreadable_help">আপনার ব্যবহারের ডেটা ডেস্কটপে নিরাপদ আছে। প্রথমে আবার চেষ্টা করুন, অথবা ফোনটি রিস্টার্ট করুন। রিসেট করলে শুধু এই ফোনে সংরক্ষিত পেয়ারিং ও ব্যবহারের ডেটা মুছে যায়।</string>
 </resources>

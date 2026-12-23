@@ -64,7 +64,8 @@ internal data class WidgetDeckData(
     val activeDays: Int,
     val messagesToday: Long,
     val currency: io.github.theminionooo.tokenmonitor.data.storage.UsageCurrency = io.github.theminionooo.tokenmonitor.data.storage.UsageCurrency(),
-    val liveReadingTime: String? = null,
+    /** When the shown reading was taken: the clock time while Live, otherwise with its date. */
+    val readingTime: String? = null,
 ) {
     val hasData: Boolean get() = snapshot != null
 }
@@ -84,6 +85,7 @@ internal fun prepareWidgetDeck(
     val staleAfter = snapshot?.stats?.staleAfterMs ?: 5 * 60_000L
     val stale = snapshot?.stale == true || (age != null && age > staleAfter)
     val status = when {
+        session.homeNetworkApprovalRequired -> "OPEN APP"
         session.connectionFailed -> "OFFLINE"
         liveEnabled && session.connected -> "LIVE"
         liveEnabled -> "CONNECTING"
@@ -95,8 +97,10 @@ internal fun prepareWidgetDeck(
     val clock = widgetTimestampFormat(locale, zoneId, use24Hour)
     val compactClock = widgetTimestampFormat(locale, zoneId, use24Hour, dateSkeleton = "Md")
     val saved = snapshot?.capturedAt?.takeIf { it > 0 }?.let { clock.format(Instant.ofEpochMilli(it)) }
-    val liveReadingTime = snapshot?.capturedAt?.takeIf { it > 0 && status == "LIVE" }?.let {
-        widgetTimestampFormat(locale, zoneId, use24Hour, dateSkeleton = null).format(Instant.ofEpochMilli(it))
+    // A saved frame can outlive its day without another redraw, so only a Live reading may leave out the date.
+    val readingTime = snapshot?.capturedAt?.takeIf { it > 0 }?.let {
+        val format = if (status == "LIVE") widgetTimestampFormat(locale, zoneId, use24Hour, dateSkeleton = null) else compactClock
+        format.format(Instant.ofEpochMilli(it))
     }
     val statusDescription = buildString {
         append(io.github.theminionooo.tokenmonitor.ui.displayLabel(status).lowercase(locale).replaceFirstChar { it.titlecase(locale) })
@@ -148,7 +152,7 @@ internal fun prepareWidgetDeck(
         snapshot = snapshot,
         liveEnabled = liveEnabled,
         status = status,
-        liveReadingTime = liveReadingTime,
+        readingTime = readingTime,
         statusDescription = statusDescription,
         emptyMessage = emptyMessage,
         date = date,
@@ -163,3 +167,6 @@ internal fun prepareWidgetDeck(
         currency = io.github.theminionooo.tokenmonitor.data.storage.usageCurrency(displayOptions),
     )
 }
+
+/** Statuses that need the person: drawn in the warning colour in both widgets. */
+internal val widgetAttentionStatuses = setOf("OFFLINE", "OPEN APP")
