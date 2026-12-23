@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Period, range and chart buttons keep their whole words at large text sizes.
+- The app and both widgets round shares the same way and show "<1%" for small ones. The Pages widget's Overview calls its seven-day total "7 days" instead of "This week".
+- A day with unpriced tokens shows its cost as incomplete ("+ ?") on Home and in the heatmap. List text no longer shows through the bottom menu.
+
 ## v0.112.0 r1 — 2026-12-23
 
 - I updated the desktop compatibility baseline to v0.112.0 and added the Raven and Augment Code tool labels.

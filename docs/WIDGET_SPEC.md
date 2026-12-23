@@ -161,7 +161,7 @@ padding; older versions get one portrait and one landscape frame:
 | Segmented tool bar | x 18 … 346, y 135 … 141, radius 3 |
 | Legend | three equal slots from x 18; dot radius 3 at slot x + 4, y 154 in the vendor color; text (legend, ink) at slot x + 13, baseline 158 |
 | Rule | y 167, x 18 … 346 |
-| "THIS WEEK" caption | x 18, baseline 184 |
+| "7 DAYS" caption | x 18, baseline 184; the last seven days, as on Activity |
 | Week tokens (stat) | x 88, baseline 184 |
 | "· $15.68" (body, muted) | follows the week tokens with one space |
 

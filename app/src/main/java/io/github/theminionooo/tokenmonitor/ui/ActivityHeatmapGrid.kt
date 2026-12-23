@@ -230,7 +230,7 @@ private fun HeatmapDayBar(
                         modifier = Modifier.border(1.dp, Accent.copy(alpha = 0.5f), RoundedCornerShape(4.dp)).padding(horizontal = 4.dp, vertical = 1.dp))
                 }
                 Spacer(Modifier.weight(1f).widthIn(min = 8.dp))
-                val summary = point?.let { "${formatCompactTokens(it.tokens)} · ${displayUsageCost(it.costUsd)}" } ?: appText(R.string.ui_no_recorded_usage_59dec, "No recorded usage")
+                val summary = point?.let { "${formatCompactTokens(it.tokens)} · ${displayUsageCost(it.costUsd, it.unpricedTokens, compact = true)}" } ?: appText(R.string.ui_no_recorded_usage_59dec, "No recorded usage")
                 Text(summary, color = if (point != null) Ink else Muted, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Box(Modifier.width(1.dp).fillMaxHeight().background(Line))

@@ -118,7 +118,7 @@ internal fun DeviceUsageRow(
                         UpstreamToolMark(client, accentFor(client), size = 8.dp)
                         Spacer(Modifier.width(7.dp))
                         Text(client.displayName(), color = Muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
-                        Text("${formatPercent(tokens.toDouble() / total * 100.0)}  ${formatTokens(tokens)}", color = Ink, style = MaterialTheme.typography.bodySmall)
+                        Text("${formatShare(tokens.toDouble() / total)}  ${formatTokens(tokens)}", color = Ink, style = MaterialTheme.typography.bodySmall)
                     }
                 }
                 if (usage.models.isNotEmpty()) {

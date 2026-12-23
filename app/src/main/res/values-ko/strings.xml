@@ -464,7 +464,6 @@
     <string name="ui_previous_token_monitor_page_1a48c">이전 Token Monitor 페이지</string>
     <string name="ui_next_token_monitor_page_7a813">다음 Token Monitor 페이지</string>
     <string name="ui_total_tokens_e6dad">전체 토큰</string>
-    <string name="ui_this_week_7b728">이번 주</string>
     <string name="ui_1_s_4f857">· %1$s</string>
     <string name="ui_no_history_yet_a21ab">아직 기록이 없습니다</string>
     <string name="ui_reset_not_reported_13aea">재설정이 보고되지 않았습니다.</string>

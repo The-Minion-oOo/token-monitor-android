@@ -26,6 +26,7 @@ import io.github.theminionooo.tokenmonitor.ui.InterfaceTheme
 import io.github.theminionooo.tokenmonitor.ui.Palette
 import io.github.theminionooo.tokenmonitor.ui.displayName
 import io.github.theminionooo.tokenmonitor.ui.formatCompactTokens
+import io.github.theminionooo.tokenmonitor.ui.formatShare
 import io.github.theminionooo.tokenmonitor.ui.formatUsageCost
 import io.github.theminionooo.tokenmonitor.ui.formatTokens
 import io.github.theminionooo.tokenmonitor.ui.toolColor
@@ -272,12 +273,12 @@ private class DeckCanvas(
         tools.forEachIndexed { index, (row, color) ->
             val x = left + index * slot
             circle(x + g.LEGEND_DOT_INSET, g.LEGEND_DOT_Y, g.LEGEND_DOT_RADIUS, color)
-            text("${row.name.displayName()} ${sharePercent(row.share)}", x + g.LEGEND_TEXT_INSET, g.LEGEND_BASELINE, legend, ink, maxWidth = slot - g.LEGEND_TEXT_INSET - 6f)
+            text("${row.name.displayName()} ${formatShare(row.share)}", x + g.LEGEND_TEXT_INSET, g.LEGEND_BASELINE, legend, ink, maxWidth = slot - g.LEGEND_TEXT_INSET - 6f)
         }
         hline(left, right, g.RULE_Y, line)
         val weekTokens = data.week.sumOf { it.tokens }
         val weekCost = data.week.sumOf { it.costUsd }
-        text(appText(R.string.ui_this_week_7b728, "This week"), left, g.WEEK_BASELINE, caption, muted)
+        text(appText(R.string.ui_7_days_0a8dd, "7 days"), left, g.WEEK_BASELINE, caption, muted)
         if (weekTokens > 0) {
             val advance = text(formatCompactTokens(weekTokens), g.WEEK_VALUE_X, g.WEEK_BASELINE, stat, ink)
             text(appText(R.string.ui_1_s_4f857, "· %1\$s", formatUsageCost(weekCost, data.week.sumOf { it.unpricedTokens }, compact = true, currency = currency)), g.WEEK_VALUE_X + advance + 8f, g.WEEK_BASELINE, body, muted, maxWidth = right - g.WEEK_VALUE_X - advance - 8f)
@@ -334,7 +335,7 @@ private class DeckCanvas(
                 drawMark(row.sourceName, left, g.SPARSE_MARK_TOP, g.SPARSE_MARK_SIZE, color, R.drawable.view_tool)
                 text(row.name.displayName(), g.SPARSE_TOOL_NAME_X, g.SPARSE_IDENTITY_BASELINE, bodyStrong, ink, maxWidth = g.TOOL_RIGHT - g.SPARSE_TOOL_NAME_X)
                 fitText(compactFigure(row.tokens), left, g.SPARSE_VALUE_BASELINE, figure, Type.STAT, ink, 72f)
-                text(sharePercent(row.share), g.TOOL_RIGHT, g.SPARSE_VALUE_BASELINE, figure, ink, Paint.Align.RIGHT, 68f)
+                text(formatShare(row.share), g.TOOL_RIGHT, g.SPARSE_VALUE_BASELINE, figure, ink, Paint.Align.RIGHT, 68f)
                 text(appText(R.string.ui_tokens_c38c6, "Tokens"), left, g.SPARSE_CAPTION_BASELINE, caption, muted)
                 text(appText(R.string.ui_r2_share_column, "Share"), g.TOOL_RIGHT, g.SPARSE_CAPTION_BASELINE, caption, muted, Paint.Align.RIGHT)
                 drawBar(RectF(left, g.SPARSE_BAR_TOP, g.TOOL_RIGHT, g.SPARSE_BAR_BOTTOM), row.share, color)
@@ -345,7 +346,7 @@ private class DeckCanvas(
                 drawMark(row.sourceName, g.MODELS_X, g.SPARSE_MARK_TOP, g.SPARSE_MARK_SIZE, color, R.drawable.view_model)
                 text(row.name, g.SPARSE_MODEL_NAME_X, g.SPARSE_IDENTITY_BASELINE, bodyStrong, ink, maxWidth = right - g.SPARSE_MODEL_NAME_X)
                 fitText(compactFigure(row.tokens), g.MODELS_X, g.SPARSE_VALUE_BASELINE, figure, Type.STAT, ink, 72f)
-                text(sharePercent(row.share), right, g.SPARSE_VALUE_BASELINE, figure, ink, Paint.Align.RIGHT, 68f)
+                text(formatShare(row.share), right, g.SPARSE_VALUE_BASELINE, figure, ink, Paint.Align.RIGHT, 68f)
                 text(appText(R.string.ui_tokens_c38c6, "Tokens"), g.MODELS_X, g.SPARSE_CAPTION_BASELINE, caption, muted)
                 text(appText(R.string.ui_r2_share_column, "Share"), right, g.SPARSE_CAPTION_BASELINE, caption, muted, Paint.Align.RIGHT)
                 drawBar(RectF(g.MODELS_X, g.SPARSE_BAR_TOP, right, g.SPARSE_BAR_BOTTOM), row.share, color)
@@ -363,7 +364,7 @@ private class DeckCanvas(
             val top = g.ROW_TOPS[index]
             val color = vendorColor(row.sourceName, index)
             drawMark(row.sourceName, columnLeft, top + g.MARK_OFFSET, g.MARK_SIZE, color, fallbackMark)
-            val shareWidth = text(sharePercent(row.share), columnRight, top + g.NAME_BASELINE_OFFSET, bodyStrong, ink, Paint.Align.RIGHT)
+            val shareWidth = text(formatShare(row.share), columnRight, top + g.NAME_BASELINE_OFFSET, bodyStrong, ink, Paint.Align.RIGHT)
             text(label(row.name), nameX, top + g.NAME_BASELINE_OFFSET, body, ink, maxWidth = columnRight - shareWidth - g.SHARE_GAP - nameX)
             val detail = compactFigure(row.tokens) + if (row.costUsd > 0 || row.unpricedTokens > 0) " · ${formatUsageCost(row.costUsd, row.unpricedTokens, compact = true, currency = currency)}" else ""
             text(detail, nameX, top + g.DETAIL_BASELINE_OFFSET, secondary, muted, maxWidth = columnRight - nameX)
@@ -537,11 +538,6 @@ private class DeckCanvas(
 
     @Suppress("UNUSED_PARAMETER")
     private fun vendorColor(name: String, index: Int): Int = palette.toolColor(name).toArgb()
-
-    private fun sharePercent(share: Double): String {
-        val percent = share * 100
-        return if (percent > 0 && percent < 1) "<1%" else "${percent.roundToInt()}%"
-    }
 
     private fun niceCeiling(value: Long): Double {
         if (value <= 0) return 1.0

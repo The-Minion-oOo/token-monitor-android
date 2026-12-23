@@ -230,7 +230,7 @@ internal fun HomeBreakdown(
                 modelRow = modelRows,
                 trailing = {
                     Text(
-                        formatPercent(count.toDouble() / total * 100.0),
+                        formatShare(count.toDouble() / total),
                         modifier = Modifier.padding(start = 8.dp).width(shareWidth),
                         color = Ink,
                         style = shareStyle,
@@ -366,7 +366,7 @@ private fun TrendDayRow(
                         modifier = Modifier.border(1.dp, Accent.copy(alpha = 0.5f), RoundedCornerShape(4.dp)).padding(horizontal = 4.dp, vertical = 1.dp))
                 }
                 Spacer(Modifier.width(8.dp))
-                Text(point?.let { "${formatCompactTokens(it.tokens)} · ${displayShortCost(it.costUsd)}" } ?: appText(R.string.ui_no_recorded_usage_59dec, "No recorded usage"),
+                Text(point?.let { "${formatCompactTokens(it.tokens)} · ${displayShortCost(it.costUsd, it.unpricedTokens)}" } ?: appText(R.string.ui_no_recorded_usage_59dec, "No recorded usage"),
                     color = if (point != null) Ink else Muted, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }

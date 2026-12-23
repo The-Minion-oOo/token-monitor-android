@@ -128,7 +128,7 @@ internal fun ProjectUsageRow(project: ProjectUsage, ratio: Float) {
                         Spacer(Modifier.width(7.dp))
                         Text(if (share.unknown || modelShares) share.name else share.name.displayName(), color = Muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Spacer(Modifier.width(8.dp))
-                        Text("${formatCompactTokens(share.tokens)} · ${formatPercent(share.tokens.toDouble() / project.totalTokens * 100)}", color = Ink, style = MaterialTheme.typography.bodySmall)
+                        Text("${formatCompactTokens(share.tokens)} · ${formatShare(share.tokens.toDouble() / project.totalTokens)}", color = Ink, style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }

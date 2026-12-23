@@ -201,7 +201,7 @@
             android:layout_width="match_parent"
             android:layout_height="14dp"
             android:gravity="center_vertical"
-            android:text="THIS WEEK  1.2B · $693.89"
+            android:text="7 DAYS  1.2B · $693.89"
             android:textSize="8sp" />
     </LinearLayout>
 
