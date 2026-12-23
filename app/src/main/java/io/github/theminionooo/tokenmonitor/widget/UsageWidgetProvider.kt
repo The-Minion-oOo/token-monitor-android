@@ -289,7 +289,8 @@ class UsageWidgetProvider : AppWidgetProvider() {
                 narrow -> if (today != null && today.messages > 0) appText(R.string.ui_1_s_2_s_msgs_db9eb, "%1\$s · %2\$s msgs", cost, formatCompactTokens(today.messages)) else appText(R.string.ui_1_s_est_cost_50933, "%1\$s est. cost", cost)
                 layout == WidgetLayout.Wide -> "$cost · $longDate · $savedAt"
                 size.width >= 300 -> "${appText(R.string.ui_1_s_est_cost_50933, "%1\$s est. cost", cost)} · $shortDate · $savedAt"
-                else -> appText(R.string.ui_1_s_estimated_cost_2_s_5c8d1, "%1\$s estimated cost · %2\$s", cost, longDate)
+                // Too narrow for the words, never for when the reading was taken.
+                else -> "$cost · ${widgetTimestampFormat(locale, zone, use24Hour, dateSkeleton = "Md").format(Instant.ofEpochMilli(snapshot.capturedAt))}"
             })
 
             // Stats beside the figure

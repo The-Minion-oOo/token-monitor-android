@@ -130,7 +130,8 @@ the Hub. A normal Stop or expiry cancels that pending redraw.
 The responsive Usage widget shows the last reading's clock time in its
 existing metadata or footer in every state, and uses the same OFFLINE and OPEN
 APP labels. Narrow shapes show "!" beside the toggle for both. Below 300 dp wide,
-OPEN APP becomes OPEN. The smallest compact shape uses
+OPEN APP becomes OPEN and the cost line keeps only the cost and
+the compact numeric date and time. The smallest compact shape uses
 the header date slot for the time while Live. The Live status and the full
 brand stay in their existing header slots on wider shapes.
 

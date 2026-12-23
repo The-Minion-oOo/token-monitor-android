@@ -250,6 +250,8 @@ internal fun DashboardScaffold(
     var homeReturnVisible by rememberSaveable { mutableStateOf(false) }
     // Destinations have separate compositions during AnimatedContent transitions.
     var modelFilter by rememberSaveable { mutableStateOf<String?>(null) }
+    // The form also keeps results of unrelated Settings changes; only an attempt made here explains the notice.
+    var homeNetworkAsked by remember(state.activeProfileId, state.homeNetworkApprovalRequired) { mutableStateOf(false) }
     val headerTotals = remember { mutableStateMapOf<DashboardDestination, HeaderTotal>() }
     val motionEnabled = LocalInteractionMotion.current
     val period = DashboardPeriod.entries.firstOrNull { it.name == periodName } ?: DashboardPeriod.Today
@@ -373,7 +375,11 @@ internal fun DashboardScaffold(
                     onOpenServicePage = onOpenServicePage,
                     onHeaderTotal = { shownFor, total -> if (total == null) headerTotals.remove(shownFor) else headerTotals[shownFor] = total },
                     onShowPeriod = { periodName = it.name },
-                    homeNetwork = if (state.homeNetworkApprovalRequired) HomeNetworkRequest(form.result.takeIf { !form.successful }, form.saving, onConfirmHomeNetwork) else null,
+                    homeNetwork = if (state.homeNetworkApprovalRequired) HomeNetworkRequest(
+                        problem = form.result.takeIf { homeNetworkAsked && !form.successful },
+                        busy = form.saving,
+                        confirm = { homeNetworkAsked = true; onConfirmHomeNetwork() },
+                    ) else null,
                 )
             }
         }

@@ -408,7 +408,6 @@
     <string name="ui_1_s_estimated_cost_bf81a">%1$s 预估费用</string>
     <string name="ui_1_s_2_s_msgs_db9eb">%1$s · %2$s 条消息</string>
     <string name="ui_1_s_est_cost_50933">%1$s 预估费用</string>
-    <string name="ui_1_s_estimated_cost_2_s_5c8d1">%1$s 预估费用 · %2$s</string>
     <string name="ui_live_until_1_s_beb93">· 实时更新至 %1$s</string>
     <string name="ui_token_monitor_1_s_tokens_2_s_open_dashboard_79ffd">Token Monitor。%1$s Token。%2$s。打开仪表板</string>
     <string name="ui_turn_widget_live_off_771bc">关闭小部件实时更新</string>
