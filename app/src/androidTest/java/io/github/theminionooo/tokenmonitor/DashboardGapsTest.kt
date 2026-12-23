@@ -1,5 +1,6 @@
 package io.github.theminionooo.tokenmonitor
 
+import android.content.res.Configuration
 import android.graphics.Rect
 import android.view.LayoutInflater
 import android.view.View
@@ -22,7 +23,6 @@ import io.github.theminionooo.tokenmonitor.ui.DashboardScaffold
 import io.github.theminionooo.tokenmonitor.ui.HubDiscoveryState
 import io.github.theminionooo.tokenmonitor.ui.ServiceStatusState
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -70,21 +70,28 @@ class DashboardGapsTest {
     }
 
     @Test fun widgetStatsLeaveRoomForKoreanChineseAndJapaneseUnits() {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val target = InstrumentationRegistry.getInstrumentation().targetContext
+        val captions = "오늘 활동 중 今天活跃 今日アクティブ"
+        val cut = mutableListOf<String>()
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
-            for (value in listOf("3시간 31분", "3小时31分", "3時間31分", "65 日", "65 days")) {
-                val root = LayoutInflater.from(context).inflate(R.layout.widget_stats, FrameLayout(context), false)
-                val views = listOf(R.id.widget_stat_2_value to value, R.id.widget_stat_2_label to "오늘 활동 중 今天活跃 今日アクティブ")
-                    .map { (id, shown) -> root.findViewById<TextView>(id).also { it.text = shown } }
-                root.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
-                root.layout(0, 0, root.measuredWidth, root.measuredHeight)
-                for (view in views) {
-                    val shown = view.text.toString()
-                    val ink = Rect().also { view.paint.getTextBounds(shown, 0, shown.length, it) }
-                    assertTrue("$shown is cut at the top", view.baseline + ink.top >= 0)
-                    assertTrue("$shown is cut at the bottom", view.baseline + ink.bottom <= view.height)
+            for (dpi in listOf(160, 240, 320, 420, 480, 560)) {
+                val context = target.createConfigurationContext(Configuration(target.resources.configuration).apply { densityDpi = dpi; fontScale = 1f })
+                for (value in listOf("3시간 31분", "3小时31分", "3時間31分", "65 日", "65 days")) {
+                    val root = LayoutInflater.from(context).inflate(R.layout.widget_stats, FrameLayout(context), false)
+                    val views = listOf(R.id.widget_stat_2_value to value, R.id.widget_stat_2_label to captions)
+                        .map { (id, shown) -> root.findViewById<TextView>(id).also { it.text = shown } }
+                    root.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
+                    root.layout(0, 0, root.measuredWidth, root.measuredHeight)
+                    for (view in views) {
+                        val shown = view.text.toString()
+                        val ink = Rect().also { view.paint.getTextBounds(shown, 0, shown.length, it) }
+                        val top = view.baseline + ink.top
+                        val below = view.height - view.baseline - ink.bottom
+                        if (top < 0 || below < 0) cut += "$shown at $dpi dpi: top $top, bottom $below"
+                    }
                 }
             }
         }
+        assertEquals(emptyList<String>(), cut.distinct())
     }
 }
