@@ -188,8 +188,9 @@ or read prompt and response bodies itself.
 | Desktop baseline | [Token Monitor v0.113.0](https://github.com/Javis603/token-monitor/releases/tag/v0.113.0) |
 | Minimum Android version | Android 8.0 |
 
-I checked the released Node and Worker Hubs and upgraded in place from
-v0.108.0 r1 on an Android 8 emulator. [Validation](docs/VALIDATION.md).
+I checked the released Node and Worker Hubs and upgraded my phone in place
+from v0.112.0 r1. My saved pairing and widget preferences carried over.
+[Validation](docs/VALIDATION.md).
 
 Android-only updates increment the release revision while keeping the verified
 desktop version. [Upstream pin](upstream.json) · [Release notes](CHANGELOG.md)
