@@ -1,0 +1,44 @@
+{
+  "limits": {
+    "updatedAt": "2026-12-23T18:16:13.652Z",
+    "providers": [
+      {
+        "provider": "muse",
+        "accountKey": "",
+        "accountLabel": "",
+        "planLabel": "Maximum",
+        "accountName": "",
+        "accountEmail": "",
+        "workspaceKind": "",
+        "status": "ok",
+        "source": "web",
+        "sourceDetail": "",
+        "updatedAt": "2026-12-23T18:16:13.652Z",
+        "windows": [
+          {
+            "kind": "weekly",
+            "productId": "web",
+            "label": "Weekly",
+            "used": null,
+            "limit": null,
+            "remaining": null,
+            "usedPercent": 24,
+            "remainingPercent": 76,
+            "resetsAt": "2026-12-24T18:16:12.652Z",
+            "windowMinutes": 10080,
+            "resetDescription": "",
+            "detail": "",
+            "currency": null,
+            "showMeter": true
+          }
+        ],
+        "balanceUsd": null,
+        "balance": null,
+        "resetCredits": null,
+        "region": "",
+        "sourceDeviceId": "synthetic-v113-muse",
+        "stale": false
+      }
+    ]
+  }
+}
