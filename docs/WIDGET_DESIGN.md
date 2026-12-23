@@ -56,7 +56,7 @@ the height the launcher reports, so nothing is clipped at a declared minimum.
 
 Saved and Connecting keep the last figures and their snapshot date. Offline and
 Open app, for a home network that needs approval, do too, in the warning color. The
-stat values have 16 dp each without font padding, so Korean, Chinese and Japanese
+stat values have 16 dp each without font padding or fallback line spacing, so Korean, Chinese and Japanese
 units aren't cut off. A widget with no
 snapshot shows a short message and an `OPEN APP` action; while a Live session is
 waiting for its first data the Stop control stays available. Missing quota data is
