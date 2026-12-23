@@ -1,0 +1,27 @@
+{
+  "limits": {
+    "updatedAt": "2026-12-23T18:16:10.708Z",
+    "providers": [
+      {
+        "provider": "muse",
+        "accountKey": "",
+        "accountLabel": "",
+        "planLabel": "",
+        "accountName": "",
+        "accountEmail": "",
+        "workspaceKind": "",
+        "status": "unauthorized",
+        "source": "web",
+        "sourceDetail": "",
+        "updatedAt": "2026-12-23T18:16:10.708Z",
+        "windows": [],
+        "balanceUsd": null,
+        "balance": null,
+        "resetCredits": null,
+        "region": "",
+        "sourceDeviceId": "synthetic-v113-muse",
+        "stale": false
+      }
+    ]
+  }
+}

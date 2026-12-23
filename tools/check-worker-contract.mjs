@@ -1,5 +1,6 @@
 import { checkV111Reads } from "./check-v111-contract.mjs";
 import { checkV112Reads } from "./check-v112-contract.mjs";
+import { checkV113Reads } from "./check-v113-contract.mjs";
 import { checkV109Reads } from "./check-v109-contract.mjs";
 import { checkV110Reads } from "./check-v110-contract.mjs";
 import { checkV108Reads } from "./check-v108-contract.mjs";
@@ -199,6 +200,8 @@ export async function checkWorkerContract(source, output, upstream, limitCases =
             }));
             Object.assign(responses, await checkV101Reads(projectRequest, at(0), source));
             Object.assign(responses, await checkV1021Reads(projectRequest, at(0), source));
+            // A live Muse report from another device would hide a signed-out row.
+            Object.assign(responses, await checkV113Reads(projectRequest, at(0), source));
         } finally {
             if (projectsHub.broadcastTimer) clearTimeout(projectsHub.broadcastTimer);
             if (projectsHub.heartbeatTimer) clearInterval(projectsHub.heartbeatTimer);

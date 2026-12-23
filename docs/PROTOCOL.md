@@ -897,3 +897,11 @@ Code. I checked both totals against the released Node and Worker responses.
 Both Hubs also kept the Antigravity plan from the same signed-in account when
 the CLI provided the newer quota. Android reads the resulting quota and plan
 through its existing fields.
+
+## Desktop v0.113.0
+
+I checked the released Node Hub's coalesced live updates and verified that the
+existing v4 reader accepts its snapshots, deltas, and freshness events.
+The released Node Hub and Worker also preserve the fresh Muse Web quota and
+the `unauthorized` status when the desktop session expires. Limits shows
+“Sign in again” for that status. Sign-in takes place on desktop.
