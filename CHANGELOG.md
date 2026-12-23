@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v0.112.0 r1 — 2026-12-23
+
 - I updated the desktop compatibility baseline to v0.112.0 and added the Raven and Augment Code tool labels.
 - Tool and model details stay in place in Yesterday and rolling ranges while the desktop uploads new usage.
 - I fixed the Usage widget's active time and streak, which were cut off in Korean, Chinese and Japanese. Both widgets now show when their numbers were read, and say OFFLINE or OPEN APP when they need attention.
