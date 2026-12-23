@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-banner-dark.png">
-    <img src="docs/images/readme-banner-light.png" alt="Token Monitor for Android" width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-banner-dark.webp">
+    <img src="docs/images/readme-banner-light.webp" alt="Token Monitor for Android" width="100%">
   </picture>
 </p>
 

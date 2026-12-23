@@ -41,8 +41,8 @@ and shows every computer.
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="images/pair-steps-dark.png">
-    <img src="images/pair-steps-light.png" alt="The first-run screen with fields for the Hub address and secret, and Settings → Connection with a made-up home address and the Find button." width="600">
+    <source media="(prefers-color-scheme: dark)" srcset="images/pair-steps-dark.webp">
+    <img src="images/pair-steps-light.webp" alt="The first-run screen with fields for the Hub address and secret, and Settings → Connection with a made-up home address and the Find button." width="600">
   </picture>
 </p>
 
