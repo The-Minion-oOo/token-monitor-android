@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-banner-dark.png">
-    <img src="docs/images/readme-banner-light.png" alt="Token Monitor for Android. Your desktop usage, in your pocket: Home, Trends and Limits screens and the Pages widget, shown with made-up data." width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-banner-dark.webp">
+    <img src="docs/images/readme-banner-light.webp" alt="Token Monitor for Android. Your desktop usage, in your pocket: Home, Trends and Limits screens and the Pages widget, shown with made-up data." width="100%">
   </picture>
 </p>
 
@@ -37,8 +37,8 @@
 ## The desktop dashboard, made mobile
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-screens-dark.png">
-  <img src="docs/images/readme-screens-light.png" alt="Five app screens with made-up data: Home with totals and limits, a tool's spending and models, Trends with streaks and the activity heatmap, Limits, and Projects." width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-screens-dark.webp">
+  <img src="docs/images/readme-screens-light.webp" alt="Five app screens with made-up data: Home with totals and limits, a tool's spending and models, Trends with streaks and the activity heatmap, Limits, and Projects." width="100%">
 </picture>
 
 <table>
@@ -88,8 +88,8 @@ and usage. Dark mode shows the Default theme and light mode shows Porcelain.
 ## Widgets that keep up
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-widgets-dark.png">
-  <img src="docs/images/readme-widgets-light.png" alt="The Pages widget's four pages with made-up data: Overview with totals and tool share, Limits with account windows and resets, Breakdown with tools and models, and Activity with a seven-day chart and heatmap." width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-widgets-dark.webp">
+  <img src="docs/images/readme-widgets-light.webp" alt="The Pages widget's four pages with made-up data: Overview with totals and tool share, Limits with account windows and resets, Breakdown with tools and models, and Activity with a seven-day chart and heatmap." width="100%">
 </picture>
 
 <table>
@@ -102,8 +102,8 @@ and usage. Dark mode shows the Default theme and light mode shows Porcelain.
 <p align="center">Both widgets follow the app's theme.</p>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-themes-dark.png">
-  <img src="docs/images/readme-themes-light.png" alt="The Pages widget Overview in the Default, Obsidian and Porcelain themes." width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-themes-dark.webp">
+  <img src="docs/images/readme-themes-light.webp" alt="The Pages widget Overview in the Default, Obsidian and Porcelain themes." width="100%">
 </picture>
 
 ### Keep widgets current without opening the app

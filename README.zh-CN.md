@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-banner-dark.png">
-    <img src="docs/images/readme-banner-light.png" alt="Token Monitor Android：首页、趋势和额度页面以及 Pages 小组件，均使用虚构数据。" width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-banner-dark.webp">
+    <img src="docs/images/readme-banner-light.webp" alt="Token Monitor Android：首页、趋势和额度页面以及 Pages 小组件，均使用虚构数据。" width="100%">
   </picture>
 </p>
 
@@ -33,8 +33,8 @@
 无需在手机上安装另一套采集器。
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-screens-dark.png">
-  <img src="docs/images/readme-screens-light.png" alt="使用虚构数据的五个应用页面：首页、工具费用与模型、趋势、额度和项目。" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-screens-dark.webp">
+  <img src="docs/images/readme-screens-light.webp" alt="使用虚构数据的五个应用页面：首页、工具费用与模型、趋势、额度和项目。" width="100%">
 </picture>
 
 <p align="center">
@@ -76,8 +76,8 @@
 ## 不打开应用，也能查看
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-widgets-dark.png">
-  <img src="docs/images/readme-widgets-light.png" alt="Pages 小组件的四个页面：总览、额度、明细和活跃情况，均使用虚构数据。" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-widgets-dark.webp">
+  <img src="docs/images/readme-widgets-light.webp" alt="Pages 小组件的四个页面：总览、额度、明细和活跃情况，均使用虚构数据。" width="100%">
 </picture>
 
 **Usage** 小组件随尺寸调整内容。**Pages** 小组件在同一张卡片中切换总览、
