@@ -14,7 +14,7 @@ This version still matches desktop Token Monitor v0.114.0.
 
 ## Updating
 
-Open **Settings → App updates** to install the signed APK. I checked Recap on Android 8, 16 and 17 emulators. I haven't tested it on my phone.
+Open **Settings → App updates** to install the signed APK. I installed this update over v0.114.0 r1 on an Android 17 emulator, and the saved pairing and theme carried over. I also checked Recap on Android 8 and 16 emulators. I haven't tested it on my phone.
 
 [Install and update](https://github.com/The-Minion-oOo/token-monitor-android/blob/main/docs/INSTALL.md) ·
 [Validation](https://github.com/The-Minion-oOo/token-monitor-android/blob/main/docs/VALIDATION.md)

@@ -31,8 +31,8 @@
 </p>
 
 > [!TIP]
-> **New in v0.114.0 r1:** WorkBuddy quotas match the desktop when a credit package runs out. Yesterday and the rolling ranges keep their model details while a desktop sleeps past midnight.
-> [Release notes](docs/releases/android-v0.114.0-r1.md).
+> **New in v0.114.0 r2:** Recap tells the story of your year or any month in 3D, with a drive through a city built from your days. Open it from Trends.
+> [Release notes](docs/releases/android-v0.114.0-r2.md).
 
 ## The desktop dashboard, made mobile
 
@@ -184,7 +184,7 @@ or read prompt and response bodies itself.
 
 | | |
 | --- | --- |
-| Current release | [Android v0.114.0 r1](https://github.com/The-Minion-oOo/token-monitor-android/releases/tag/android-v0.114.0-r1) (`1140001`) |
+| Current release | [Android v0.114.0 r2](https://github.com/The-Minion-oOo/token-monitor-android/releases/tag/android-v0.114.0-r2) (`1140002`) |
 | Desktop baseline | [Token Monitor v0.114.0](https://github.com/Javis603/token-monitor/releases/tag/v0.114.0) |
 | Minimum Android version | Android 8.0 |
 

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v0.114.0 r2 — 2026-12-25
+
 - I added Recap, a 3D story of a year or a month with a drive through a city built from your days. Open it from Trends, or from Home when a new one is ready.
 
 ## v0.114.0 r1 — 2026-12-24
