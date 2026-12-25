@@ -15,7 +15,7 @@
 <p align="center">
   <a href="https://github.com/The-Minion-oOo/token-monitor-android/actions/workflows/android.yml"><img alt="Android checks" src="https://github.com/The-Minion-oOo/token-monitor-android/actions/workflows/android.yml/badge.svg?branch=main"></a>
   <img alt="Android 8 or newer" src="https://img.shields.io/badge/Android-8%2B-2d7a66?style=flat-square&logo=android&logoColor=white&labelColor=1b2733">
-  <img alt="Desktop baseline v0.113.0" src="https://img.shields.io/badge/Desktop-v0.113.0-2d7a66?style=flat-square&labelColor=1b2733">
+  <img alt="Desktop baseline v0.114.0" src="https://img.shields.io/badge/Desktop-v0.114.0-2d7a66?style=flat-square&labelColor=1b2733">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-2d7a66?style=flat-square&labelColor=1b2733"></a>
   <a href="https://github.com/The-Minion-oOo/token-monitor-android/releases"><img alt="Public release asset downloads (dated snapshot)" src="docs/images/downloads-badge.svg"></a>
 </p>
@@ -31,8 +31,8 @@
 </p>
 
 > [!TIP]
-> **New in v0.113.0 r1:** Buttons keep their full labels at larger text sizes. Shares round the same way in the dashboard and widgets, and Home marks costs that include unpriced tokens.
-> [Release notes](docs/releases/android-v0.113.0-r1.md).
+> **New in v0.114.0 r1:** WorkBuddy quotas match the desktop when a credit package runs out. Yesterday and the rolling ranges keep their model details while a desktop sleeps past midnight.
+> [Release notes](docs/releases/android-v0.114.0-r1.md).
 
 ## The desktop dashboard, made mobile
 
@@ -184,12 +184,12 @@ or read prompt and response bodies itself.
 
 | | |
 | --- | --- |
-| Current release | [Android v0.113.0 r1](https://github.com/The-Minion-oOo/token-monitor-android/releases/tag/android-v0.113.0-r1) (`1130001`) |
-| Desktop baseline | [Token Monitor v0.113.0](https://github.com/Javis603/token-monitor/releases/tag/v0.113.0) |
+| Current release | [Android v0.114.0 r1](https://github.com/The-Minion-oOo/token-monitor-android/releases/tag/android-v0.114.0-r1) (`1140001`) |
+| Desktop baseline | [Token Monitor v0.114.0](https://github.com/Javis603/token-monitor/releases/tag/v0.114.0) |
 | Minimum Android version | Android 8.0 |
 
-I checked the released Node and Worker Hubs and upgraded my phone in place
-from v0.112.0 r1. My saved pairing and widget preferences carried over.
+I checked the released Node and Worker Hubs and upgraded in place from
+v0.113.0 r1 on an Android 17 emulator. The saved pairing and theme carried over.
 [Validation](docs/VALIDATION.md).
 
 Android-only updates increment the release revision while keeping the verified
