@@ -76,7 +76,7 @@ internal fun limitStatusLabel(status: String): String = when (status) {
 internal fun LimitAccountRow(account: LimitAccount, displayOptions: DisplayOptions) {
     Column(modifier = Modifier.fillMaxWidth().padding(bottom = 13.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            UpstreamToolMark(account.provider, Blue, size = 10.dp)
+            UpstreamToolMark(account.provider, Blue, size = 10.dp, limitProvider = true)
             Spacer(Modifier.width(8.dp))
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(TitleSubtitleGap)) {
                 Text(limitDisplayProvider(account).ifBlank { appText(R.string.ui_provider_7ceee, "Provider") }.providerLabel(), color = Ink, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)

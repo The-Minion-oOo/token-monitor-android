@@ -529,7 +529,7 @@ class UsageWidgetProvider : AppWidgetProvider() {
         }
 
         private fun mark(views: RemoteViews, id: Int, provider: String, palette: Palette) {
-            val asset = upstreamToolAsset(provider)
+            val asset = upstreamToolAsset(provider, limitProvider = true)
             views.setViewVisibility(id, if (asset == null) View.GONE else View.VISIBLE)
             if (asset != null) {
                 views.setImageViewResource(id, asset)

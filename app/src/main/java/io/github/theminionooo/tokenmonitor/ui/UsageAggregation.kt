@@ -92,8 +92,14 @@ private fun List<FixedRangeTotals>.usageFor(
     publication: FixedRangePublication,
     window: ClosedRange<LocalDate>,
 ): UsagePeriod? {
-    if (publication.observedAt == device.updatedAt) return usageIn(window)
     val indexedToday = maxOfOrNull { it.end } ?: return null
+    if (publication.observedAt == device.updatedAt) {
+        if (window.endInclusive <= indexedToday) return usageIn(window)
+        // The device has been asleep since its last day, so its index covers all it can have used. Dated
+        // history can still hold a later row after a time zone change.
+        if (historyInRange(device.history.daily, indexedToday.plusDays(1), window.endInclusive).any { it.tokens > 0 }) return null
+        return if (indexedToday < window.start) UsagePeriod() else usageIn(window.start..indexedToday)
+    }
     if (window.endInclusive < indexedToday) return usageIn(window)
     if (window.endInclusive != indexedToday || device.usageDate() != indexedToday) return null
     val live = device.periods["today"] ?: return null

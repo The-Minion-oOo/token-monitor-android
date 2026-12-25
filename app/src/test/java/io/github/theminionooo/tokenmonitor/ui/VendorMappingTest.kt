@@ -87,4 +87,14 @@ class VendorMappingTest {
         assertNull(vendorOf("local-model"))
         assertNull(vendorOf(""))
     }
+
+    @Test fun `LongCat models and Gemini CLI have their own marks`() {
+        assertEquals("longcat", vendorOf("LongCat-Flash-Chat"))
+        assertEquals(io.github.theminionooo.tokenmonitor.R.drawable.upstream_logo_longcat, upstreamToolAsset("longcat-flash-chat"))
+        assertEquals(androidx.compose.ui.graphics.Color(0xFF29E154), originalToolColor("longcat-flash-chat", androidx.compose.ui.graphics.Color.White))
+        assertEquals(io.github.theminionooo.tokenmonitor.R.drawable.upstream_logo_gemini_cli, upstreamToolAsset("gemini"))
+        assertEquals(io.github.theminionooo.tokenmonitor.R.drawable.upstream_logo_gemini, upstreamToolAsset("gemini", limitProvider = true))
+        assertEquals(io.github.theminionooo.tokenmonitor.R.drawable.upstream_logo_gemini, upstreamToolAsset("gemini-3-pro"))
+        assertEquals(io.github.theminionooo.tokenmonitor.R.drawable.upstream_logo_gemini, upstreamToolAsset("antigravity"))
+    }
 }
