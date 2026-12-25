@@ -3,29 +3,29 @@
 I keep one record for each release. Emulator results and phone checks describe
 the builds and scenarios they name; neither establishes battery savings.
 
-## Current release: v0.113.0 r1
+## Current release: v0.114.0 r1
 
-I published source `907b5c11c2a1e30b72026634b34025effc6e7889` with [desktop compatibility PR #337](https://github.com/The-Minion-oOo/token-monitor-android/pull/337).
-Desktop v0.113.0 is pinned at `b2d92174b11db5c94c3f6dc42ad89ce42eeb9abc`.
+I published source `ed93f135a9e6766b42703f99978c76309158e330` with [desktop compatibility PR #340](https://github.com/The-Minion-oOo/token-monitor-android/pull/340).
+Desktop v0.114.0 is pinned at `cac270ee22f9eb05eaf0a7a5612773624da51dd7`.
 All five required jobs passed on the tagged commit.
-[Build](https://github.com/The-Minion-oOo/token-monitor-android/actions/runs/51407644177) · [API 36, 37 and 26](https://github.com/The-Minion-oOo/token-monitor-android/actions/runs/51407644078) ·
-[Hub and Worker contract](https://github.com/The-Minion-oOo/token-monitor-android/actions/runs/51407644055).
+[Build](https://github.com/The-Minion-oOo/token-monitor-android/actions/runs/51728179631) · [API 36, 37 and 26](https://github.com/The-Minion-oOo/token-monitor-android/actions/runs/51728179611) ·
+[Hub and Worker contract](https://github.com/The-Minion-oOo/token-monitor-android/actions/runs/51728179533).
 
-The checks cover 594 JVM tests with released contract responses, 198 interactions
+The checks cover 598 JVM tests with released contract responses, 198 interactions
 each on API 36 and 37, lint, and debug and optimized release builds.
 
-I installed the signed APK over v0.112.0 r1 on my phone before publishing. The installed APK matched the release hash. The saved pairing read current data over Tailscale, and the four widgets, refresh interval and Wi-Fi-only setting carried over.
+I installed the signed APK over v0.113.0 r1 on an API 37 emulator before publishing. The installed APK matched the release hash. The saved pairing read sample data from a test Hub, and the Porcelain theme carried over. The same upgrade installed, opened and resumed on an API 26 emulator. I haven't tested this build on my phone.
 
 | Release asset | Value |
 | --- | --- |
-| APK | `token-monitor-android-v0.113.0-r1.apk` |
-| Package and version code | `io.github.theminionooo.tokenmonitor` · `1130001` |
-| Size | 3,868,370 bytes |
-| APK SHA-256 | `d62810d89128c551c0b9dfda422ee3629fc45728763e95843b6b7aa5cdcfda69` |
+| APK | `token-monitor-android-v0.114.0-r1.apk` |
+| Package and version code | `io.github.theminionooo.tokenmonitor` · `1140001` |
+| Size | 3,869,989 bytes |
+| APK SHA-256 | `1342902c7219918effa743e55a132004fcfdcfe37be92cdc3def0229793f52b5` |
 | Signing certificate SHA-256 | `eed5a820371ac158c038e5a55243b2e4e7f10ffdf764963b2808d152d3821c2c` |
 
 The draft and public downloads matched the signed APK, checksum and update
-manifest. GitHub serves [Android v0.113.0 r1](https://github.com/The-Minion-oOo/token-monitor-android/releases/tag/android-v0.113.0-r1) as Latest.
+manifest. GitHub serves [Android v0.114.0 r1](https://github.com/The-Minion-oOo/token-monitor-android/releases/tag/android-v0.114.0-r1) as Latest.
 
 ## Release checks and limits
 
@@ -49,6 +49,7 @@ build on my phone. Builds before v0.60.0 r7 are recorded in the
 
 | Release | Date | Desktop baseline | Main checks | Phone check |
 | --- | --- | --- | --- | --- |
+| v0.114.0 r1 | 2026-12-24 | v0.114.0 | WorkBuddy credit packages, range details from a sleeping desktop, LongCat and Gemini CLI icons. 598 JVM, 198 per API 36 and 37, signed API 26 and 37 upgrades | No |
 | v0.113.0 r1 | 2026-12-23 | v0.113.0 | Muse Web quota, full labels at large text sizes and consistent shares. 594 JVM, 198 per API 36 and 37, optimized API 26 | Signed upgrade, Tailscale pairing and widget preferences confirmed |
 | v0.112.0 r1 | 2026-12-23 | v0.112.0 | Rolling ranges, widget reading times and Home Wi-Fi prompts. 586 JVM, 196 per API 36 and 37, optimized API 26 | Signed upgrade, Home Wi-Fi pairing and widget preferences confirmed |
 | v0.111.0 r1 | 2026-12-21 | v0.111.0 | Aligned Home counts, Antigravity reset and Muse rows. 580 JVM, 191 per API 36 and 37, signed API 26 upgrade | In-app upgrade, saved Home Wi-Fi pairing and Home alignment confirmed after publication |
