@@ -111,6 +111,7 @@ object HubProtocolParser {
             daily = mergeHistory(savedHistory.daily, stats.historyPreview.daily),
             monthly = mergeHistory(savedHistory.monthly, stats.historyPreview.monthly),
             lifetimeActiveDays = stats.historyPreview.lifetimeActiveDays,
+            dailyTotals = savedHistory.dailyTotals,
         )
         return HubSnapshot(
             health = decodeHealth(healthRaw),
@@ -413,6 +414,7 @@ object HubProtocolParser {
                 ?.takeIf { it in 0..Int.MAX_VALUE.toLong() && summary.strictBoolean("activeDaysComplete") == true }
                 ?.toInt()
         },
+        dailyTotals = array("dailyTotals").mapNotNull { it.objectOrNull()?.toHistoryPointDto("date") },
     )
 
     private fun JsonObject.toHistoryPointDto(labelField: String) = HubHistoryPointDto(
@@ -679,6 +681,7 @@ object HubProtocolParser {
         daily = daily.map { it.toDomain() },
         monthly = monthly.map { it.toDomain() },
         lifetimeActiveDays = lifetimeActiveDays,
+        dailyTotals = dailyTotals.map { it.toDomain() },
     )
 
     private fun HubHistoryPointDto.toDomain() = HistoryPoint(

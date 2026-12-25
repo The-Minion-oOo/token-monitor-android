@@ -41,6 +41,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.theminionooo.tokenmonitor.domain.HistoryPoint
 import io.github.theminionooo.tokenmonitor.domain.HubSnapshot
+import io.github.theminionooo.tokenmonitor.ui.recap.RecapTrendsButton
+import io.github.theminionooo.tokenmonitor.ui.recap.canRecap
 import java.time.LocalDate
 import java.util.Locale
 import kotlin.math.max
@@ -62,7 +64,8 @@ private enum class TrendRange(val days: Int?) {
 }
 
 /** [history] is the Hub's daily history, built once per snapshot by the caller and shared by every panel here. */
-internal fun LazyListScope.trendItems(snapshot: HubSnapshot, history: List<HistoryPoint>) {
+internal fun LazyListScope.trendItems(snapshot: HubSnapshot, history: List<HistoryPoint>, onOpenRecap: ((String) -> Unit)? = null) {
+    if (onOpenRecap != null && canRecap(history)) item { RecapTrendsButton { onOpenRecap("") } }
     item { WeeklyUsageReportButton(history, cached = snapshot.fromCache || snapshot.stale) }
     item { UsageDashboardPanel(history) }
     item { UsageComparisonPanel(history) }

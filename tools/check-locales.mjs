@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const root = fileURLToPath(new URL('../app/src/main/res/', import.meta.url));
-const files = ['strings_ui.xml', 'label_strings.xml', 'language_strings.xml', 'format_strings.xml', 'widget_strings.xml'];
+const files = ['strings_ui.xml', 'strings_recap.xml', 'label_strings.xml', 'language_strings.xml', 'format_strings.xml', 'widget_strings.xml'];
 function strings(file) {
   return new Map([...readFileSync(file, 'utf8').matchAll(/<string name="([^"]+)"[^>]*>([\s\S]*?)<\/string>/g)].map(m => [m[1], m[2]]));
 }

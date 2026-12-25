@@ -220,6 +220,7 @@ internal data class HubHistoryDto(
     val daily: List<HubHistoryPointDto> = emptyList(),
     val monthly: List<HubHistoryPointDto> = emptyList(),
     val lifetimeActiveDays: Int? = null,
+    val dailyTotals: List<HubHistoryPointDto> = emptyList(),
 )
 
 internal data class HubSubscriptionDto(

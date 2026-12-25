@@ -423,6 +423,23 @@ daily history on a background dispatcher, retaining the last result while new
 usage is prepared. Their cache inputs include attribution and the source date,
 but exclude session changes and transport timestamps within that date.
 
+## Recap
+
+`Recap.kt` in `domain` turns the merged history into one period's figures without
+any Android code: which years and months are complete enough to show, days older
+than the detailed window sharing their month's rollup, and which chapters have
+something to say. `ui/recap` tells the story. `RecapPlayer` owns the chapter and
+the clock, `RecapScenes` places the 36,000 sparks and the city's boxes, and
+`RecapStage` draws them with OpenGL ES 3 in a `GLSurfaceView`. All words are
+Compose, each on its own dark backing over the scene.
+
+The scene draws at no more than 1080 pixels across. With reduced motion it draws
+only when something changes and the chapters wait for a tap. A phone without a
+suitable OpenGL ES 3 surface keeps the words and figures on a plain background.
+Recap uses the snapshot from the moment it opened, so live updates don't restart
+it. The shared picture is made on the phone and leaves it only through Android's
+share sheet.
+
 ## Deliberate limits
 
 - The Hub does not synchronize prompt or response bodies, so the phone cannot
