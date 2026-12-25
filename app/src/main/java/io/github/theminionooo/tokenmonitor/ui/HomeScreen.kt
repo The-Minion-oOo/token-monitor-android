@@ -145,7 +145,7 @@ internal fun HomeLimits(accounts: List<LimitAccount>, displayOptions: DisplayOpt
     Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
         visible.forEach { account ->
             Row(verticalAlignment = Alignment.CenterVertically) {
-                UpstreamToolMark(account.provider, Blue, size = 6.dp)
+                UpstreamToolMark(account.provider, Blue, size = 6.dp, limitProvider = true)
                 Spacer(Modifier.width(8.dp))
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(TitleSubtitleGap)) {
                     Text(limitDisplayProvider(account).ifBlank { appText(R.string.ui_provider_7ceee, "Provider") }.providerLabel(), color = Ink, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)

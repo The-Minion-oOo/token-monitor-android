@@ -24,6 +24,7 @@ private val modelVendorRules = listOf(
     Regex("mistral|mixtral|codestral") to "mistral",
     Regex("qwen|qwq|qvq|qmodel") to "qwen",
     Regex("nemotron|nvidia") to "nvidia",
+    Regex("longcat") to "longcat",
     Regex("stepfun|step-") to "stepfun",
     Regex("kimi|moonshot|k2d6-agent|k3-agent") to "kimi",
     Regex("chatglm|\\bglm-|\\bzai\\b|z\\.ai|zhipu") to "zai",
@@ -75,6 +76,7 @@ internal fun originalToolColor(name: String, fallback: Color): Color = when (ven
     "doubao" -> Color(0xFF1E37FC)
     "hunyuan" -> Color(0xFF0053E0)
     "nvidia" -> Color(0xFF74B71B)
+    "longcat" -> Color(0xFF29E154)
     "stepfun" -> fallback
     "ollama" -> Color(0xFF888888)
     "junie" -> Color(0xFF47E054)
@@ -85,12 +87,14 @@ internal fun originalToolColor(name: String, fallback: Color): Color = when (ven
     else -> fallback
 }
 
-internal fun upstreamToolAsset(name: String): Int? = when (vendorOf(name)) {
+/** Gemini CLI has its own mark. Gemini app quotas ([limitProvider]) and Gemini models keep Google's. */
+internal fun upstreamToolAsset(name: String, limitProvider: Boolean = false): Int? = when (vendorOf(name)) {
     "openai" -> R.drawable.upstream_logo_codex
     "claude" -> R.drawable.upstream_logo_claude
     "cursor" -> R.drawable.upstream_logo_cursor
     "deepseek" -> R.drawable.upstream_logo_deepseek
-    "gemini" -> R.drawable.upstream_logo_gemini
+    "gemini" -> if (!limitProvider && name.trim().equals("gemini", ignoreCase = true)) R.drawable.upstream_logo_gemini_cli
+        else R.drawable.upstream_logo_gemini
     "xai" -> R.drawable.upstream_logo_xai
     "meta" -> R.drawable.upstream_logo_meta
     "mistral" -> R.drawable.upstream_logo_mistral
@@ -105,6 +109,7 @@ internal fun upstreamToolAsset(name: String): Int? = when (vendorOf(name)) {
     "doubao" -> R.drawable.upstream_logo_doubao
     "hunyuan" -> R.drawable.upstream_logo_hunyuan
     "nvidia" -> R.drawable.upstream_logo_nvidia
+    "longcat" -> R.drawable.upstream_logo_longcat
     "stepfun" -> R.drawable.upstream_logo_stepfun
     "ollama" -> R.drawable.upstream_logo_ollama
     "junie" -> R.drawable.upstream_logo_junie
@@ -127,8 +132,8 @@ internal fun StatusDot(color: Color, size: Dp) {
 }
 
 @Composable
-internal fun UpstreamToolMark(name: String, color: Color, size: Dp) {
-    val sourceAsset = if (LocalToolIcons.current) upstreamToolAsset(name) else null
+internal fun UpstreamToolMark(name: String, color: Color, size: Dp, limitProvider: Boolean = false) {
+    val sourceAsset = if (LocalToolIcons.current) upstreamToolAsset(name, limitProvider) else null
     val resolvedColor = if (LocalColorfulToolMarks.current) originalToolColor(name, color) else Ink
     if (sourceAsset == null) {
         StatusDot(resolvedColor, size)

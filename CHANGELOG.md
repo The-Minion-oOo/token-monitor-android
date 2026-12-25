@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- I updated the desktop compatibility baseline to v0.114.0 and checked WorkBuddy credits and large uploads against both released Hubs.
+- Yesterday and the rolling ranges keep their model details after midnight while a desktop sleeps.
+- LongCat models and Gemini CLI have their own icons.
+
 ## v0.113.0 r1 — 2026-12-23
 
 - I verified live usage and Muse Web quota reads against desktop v0.113.0.

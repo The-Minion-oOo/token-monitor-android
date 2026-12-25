@@ -246,4 +246,38 @@ class DashboardPeriodTest {
         assertTrue(held.needsFixedRange(rolledOver.stats.devices.single(), republished, expired = false))
         assertTrue(emptyMap<FixedRangePublication, List<FixedRangeTotals>>().needsFixedRange(device, republished, expired = false))
     }
+
+    @Test fun `a sleeping device keeps its range details after midnight`() {
+        val zone = ZoneId.systemDefault()
+        val lastDay = LocalDate.parse("2026-03-10")
+        val today = lastDay.plusDays(1)
+        fun usage(tokens: Long) = UsagePeriod(totalTokens = tokens, clients = mapOf("codex" to tokens),
+            models = mapOf("gpt" to tokens), clientModels = mapOf("codex" to mapOf("gpt" to tokens)))
+        fun row(date: LocalDate, tokens: Long) = HistoryPoint(date.toString(), tokens, 0.0,
+            perClient = mapOf("codex" to HistoryAttribution(tokens, 0.0)), perModel = mapOf("gpt" to HistoryAttribution(tokens, 0.0)))
+        val updatedAt = lastDay.atStartOfDay(zone).plusHours(20).toInstant().toString()
+        fun snapshot(rows: List<HistoryPoint>) = HubSnapshot(
+            stats = HubProtocolParser.decodeStats("""{"devices":[{"deviceId":"a","updatedAt":"$updatedAt"}]}""").let {
+                it.copy(devices = it.devices.map { device -> device.copy(history = HubHistory(daily = rows)) })
+            },
+            history = HubHistory(daily = rows),
+        )
+        val held = mapOf(FixedRangePublication("a", "r1", updatedAt) to (0L..30L).map { offset ->
+            val day = lastDay.minusDays(offset)
+            FixedRangeTotals(day.toString(), day, day, if (offset < 10) usage(10) else UsagePeriod())
+        })
+        fun shown(period: DashboardPeriod, snapshot: HubSnapshot, date: LocalDate): UsagePeriod =
+            period.withFixedRangeAttribution(snapshot, period.rollingUsage(period.historyInput(snapshot), date), date, held)
+
+        val rows = (0L..9L).map { row(lastDay.minusDays(it), 10) }
+        // Seven days ending today hold six of the device's days and nothing for today.
+        assertEquals(mapOf("gpt" to 60L), shown(DashboardPeriod.Last7, snapshot(rows), today).clientModels["codex"])
+        assertEquals(mapOf("gpt" to 10L), shown(DashboardPeriod.Yesterday, snapshot(rows), today).clientModels["codex"])
+        // Asleep for the whole range, it adds nothing.
+        assertEquals(0L, shown(DashboardPeriod.Yesterday, snapshot(rows), today.plusDays(3)).totalTokens)
+        // A later dated row means the index is not the whole story.
+        val later = snapshot(rows + row(today, 5))
+        assertEquals(65L, shown(DashboardPeriod.Last7, later, today).totalTokens)
+        assertTrue(shown(DashboardPeriod.Last7, later, today).clientModels.isEmpty())
+    }
 }

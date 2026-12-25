@@ -299,7 +299,7 @@ private class DeckCanvas(
         if (groups.size > 1) hline(left, right, g.RULE_Y, line)
         groups.forEachIndexed { index, group ->
             val top = g.ROW_TOPS[index]
-            drawMark(group.provider, left, top + g.MARK_OFFSET, g.MARK_SIZE, vendorColor(group.provider, 0), R.drawable.view_limits)
+            drawMark(group.provider, left, top + g.MARK_OFFSET, g.MARK_SIZE, vendorColor(group.provider, 0), R.drawable.view_limits, limitProvider = true)
             group.windows.take(2).forEachIndexed { column, window ->
                 val cellLeft = if (column == 0) g.LEFT_TEXT_X else g.RIGHT_TEXT_X
                 val cellRight = if (column == 0) g.LEFT_RIGHT_EDGE else right
@@ -559,8 +559,8 @@ private class DeckCanvas(
         return if (rounded == floor(rounded)) rounded.toInt().toString() else rounded.toString()
     }
 
-    private fun drawMark(name: String, left: Float, top: Float, size: Float, color: Int, fallback: Int) {
-        drawDrawable(upstreamToolAsset(name) ?: fallback, left, top, size, size, color)
+    private fun drawMark(name: String, left: Float, top: Float, size: Float, color: Int, fallback: Int, limitProvider: Boolean = false) {
+        drawDrawable(upstreamToolAsset(name, limitProvider) ?: fallback, left, top, size, size, color)
     }
 
     private fun drawDrawable(resource: Int, left: Float, top: Float, drawWidth: Float, drawHeight: Float, tint: Int? = null) {

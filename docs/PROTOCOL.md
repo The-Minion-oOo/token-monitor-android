@@ -905,3 +905,18 @@ existing v4 reader accepts its snapshots, deltas, and freshness events.
 The released Node Hub and Worker also preserve the fresh Muse Web quota and
 the `unauthorized` status when the desktop session expires. Limits shows
 “Sign in again” for that status. Sign-in takes place on desktop.
+
+## Desktop v0.114.0
+
+A used-up WorkBuddy package now counts towards the total until it expires. I ran
+the released collector and checked that both Hubs return the same remaining
+percentage and credit balance. Android reads them through its existing fields.
+
+A desktop upload over the size limit gives up its oldest Month sessions before
+the 30-day token breakdown. I checked that both Hubs keep the breakdown and that
+Android reads it.
+
+A sleeping desktop's fixed-range index ends on its last day. Android reads that
+index up to that day and counts nothing after it, so a rolling range keeps its
+model details past midnight. If dated history has a later row, Android uses
+history for that device.
