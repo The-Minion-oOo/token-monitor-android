@@ -53,6 +53,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import io.github.theminionooo.tokenmonitor.ui.recap.RecapHost
 import io.github.theminionooo.tokenmonitor.R
 import io.github.theminionooo.tokenmonitor.data.HubRepositoryState
 import io.github.theminionooo.tokenmonitor.data.network.HubAddressValidator
@@ -94,14 +96,16 @@ internal fun TokenMonitorApp(viewModel: DashboardViewModel) {
     val palette = remember(displayOptions.themeCode, displayOptions.followSystemTheme, systemDark) {
         Palette.from(resolveInterfaceTheme(displayOptions.themeCode, displayOptions.followSystemTheme, systemDark))
     }
+    var recapRange by rememberSaveable { mutableStateOf<String?>(null) }
+    val recapSnapshot = if (recapRange == null) null else repositoryState.snapshot
     // System bars and the window ground follow the theme, so a light theme gets dark status icons and no dark flash on rotation.
     val view = LocalView.current
     SideEffect {
         view.context.findActivity()?.window?.let { window ->
             window.decorView.setBackgroundColor(palette.shell.toArgb())
             WindowCompat.getInsetsController(window, view).apply {
-                isAppearanceLightStatusBars = palette.isLight
-                isAppearanceLightNavigationBars = palette.isLight
+                isAppearanceLightStatusBars = palette.isLight && recapSnapshot == null
+                isAppearanceLightNavigationBars = palette.isLight && recapSnapshot == null
             }
         }
     }
@@ -153,7 +157,8 @@ internal fun TokenMonitorApp(viewModel: DashboardViewModel) {
                         ),
                     ),
             ) {
-                DashboardScaffold(
+                // Recap covers the app, so readers should not find the page behind it.
+                Box(if (recapSnapshot != null) Modifier.clearAndSetSemantics { } else Modifier) { DashboardScaffold(
                     state = repositoryState,
                     destination = destination,
                     form = form,
@@ -200,6 +205,7 @@ internal fun TokenMonitorApp(viewModel: DashboardViewModel) {
                     onAllowLocalNetwork = { withLocalNetworkAccess(true, viewModel::onResume) },
                     onConfirmHomeNetwork = { withLocalNetworkAccess(true, viewModel::confirmSavedHomeNetwork) },
                     readFixedRanges = viewModel::readFixedRanges,
+                    onOpenRecap = { recapRange = it },
                     onDisablePublicHttps = viewModel::disablePublicHttps,
                     profileActions = HubProfileActions(
                         add = { url, fallback, secret, local, internet, name ->
@@ -214,7 +220,10 @@ internal fun TokenMonitorApp(viewModel: DashboardViewModel) {
                         retryRead = viewModel::retrySavedHubs,
                         resetUnreadable = viewModel::resetSavedHubs,
                     ),
-                )
+                ) }
+                recapSnapshot?.let { snapshot ->
+                    RecapHost(snapshot, { resolvedModelNames(it, repositoryState.modelAliases) }, recapRange.orEmpty()) { recapRange = null }
+                }
             }
         }
     }
@@ -243,6 +252,7 @@ internal fun DashboardScaffold(
     onDisablePublicHttps: () -> Unit = {},
     profileActions: HubProfileActions? = null,
     readFixedRanges: suspend (List<FixedRangePublication>) -> Map<FixedRangePublication, List<FixedRangeTotals>> = { emptyMap() },
+    onOpenRecap: ((String) -> Unit)? = null,
 ) {
     var periodName by rememberSaveable { mutableStateOf(displayOptions.defaultPeriod) }
     // The default steers the period only when the setting changes; a rotation or theme switch must keep the period picked in the header.
@@ -375,6 +385,7 @@ internal fun DashboardScaffold(
                     onOpenServicePage = onOpenServicePage,
                     onHeaderTotal = { shownFor, total -> if (total == null) headerTotals.remove(shownFor) else headerTotals[shownFor] = total },
                     onShowPeriod = { periodName = it.name },
+                    onOpenRecap = onOpenRecap,
                     homeNetwork = if (state.homeNetworkApprovalRequired) HomeNetworkRequest(
                         problem = form.result.takeIf { homeNetworkAsked && !form.successful },
                         busy = form.saving,

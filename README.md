@@ -151,7 +151,7 @@ phone reaches it:
 | View | Content |
 | --- | --- |
 | Home | Token and cost totals, account limits, tools, models, devices and recent sessions |
-| History and trends | Day, week, month and custom ranges; activity heatmaps and charts by tool or model |
+| History and trends | Day, week, month and custom ranges; activity heatmaps and charts by tool or model; a 3D recap of any year or month with a picture to share |
 | Projects and sessions | Searchable usage, running sessions and available context, speed and cache details |
 | Accounts and services | Provider allowances, reported spend and wallet balances, subscriptions and service status |
 | Appearance | Default, Obsidian and Porcelain themes, desktop theme codes, text size and motion controls |

@@ -238,6 +238,8 @@ data class HubHistory(
     val daily: List<HistoryPoint> = emptyList(),
     val monthly: List<HistoryPoint> = emptyList(),
     val lifetimeActiveDays: Int? = null,
+    /** Every recorded day as bare totals; [daily] holds only the latest 370 days, but with tools and models. */
+    val dailyTotals: List<HistoryPoint> = emptyList(),
 )
 
 data class Subscription(

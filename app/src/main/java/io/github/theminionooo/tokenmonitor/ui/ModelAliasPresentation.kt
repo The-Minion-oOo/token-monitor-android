@@ -21,6 +21,10 @@ internal class ModelAliasInputs(private val snapshot: HubSnapshot) {
 
 private data class ResolvedModelNames(val settings: ModelAliasSettings, val names: ModelNames)
 
+/** The same names, worked out at once for a caller that is already off the main thread. */
+internal fun resolvedModelNames(snapshot: HubSnapshot, settings: ModelAliasSettings?): ModelNames =
+    if (settings == null || settings.revision != snapshot.stats.modelAliasRevision) ModelNames() else settings.resolver(snapshot)
+
 @Composable
 internal fun rememberModelNames(snapshot: HubSnapshot?, settings: ModelAliasSettings?): ModelNames {
     if (snapshot == null || settings == null || settings.revision != snapshot.stats.modelAliasRevision) return ModelNames()

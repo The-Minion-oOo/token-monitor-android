@@ -52,6 +52,8 @@ import io.github.theminionooo.tokenmonitor.domain.FixedRangePublication
 import io.github.theminionooo.tokenmonitor.domain.FixedRangeTotals
 import io.github.theminionooo.tokenmonitor.domain.UsagePeriod
 import kotlinx.coroutines.Dispatchers
+import io.github.theminionooo.tokenmonitor.ui.recap.RecapInvite
+import io.github.theminionooo.tokenmonitor.ui.recap.rememberRecapOffer
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToLong
 
@@ -77,6 +79,7 @@ internal fun DashboardContent(
     onShowPeriod: (DashboardPeriod) -> Unit = {},
     homeNetwork: HomeNetworkRequest? = null,
     fixedRanges: Map<FixedRangePublication, List<FixedRangeTotals>> = emptyMap(),
+    onOpenRecap: ((String) -> Unit)? = null,
 ) {
     val snapshot = state.snapshot
     val showSessionTitles = LocalSessionTitles.current
@@ -171,6 +174,7 @@ internal fun DashboardContent(
             }
         }
     } else null
+    val recapOffer = if (destination == DashboardDestination.Home && onOpenRecap != null) rememberRecapOffer(snapshot, names) else null
     val pullState = rememberPullToRefreshState()
     PullToRefreshBox(
         isRefreshing = state.refreshing,
@@ -266,6 +270,7 @@ internal fun DashboardContent(
         if (selectedSessionTool.isNotEmpty()) {
             item { SessionToolSubtotal(rawUsage, selectedSessionTool, fromHistory = period.statsKey == null) }
         }
+        if (recapOffer != null && onOpenRecap != null) item { RecapInvite(recapOffer, onOpenRecap) }
         when (destination) {
             DashboardDestination.Home -> homeItems(snapshot, usage, period, displayOptions, onChoose, accountPresentation)
             DashboardDestination.Tools -> {
@@ -319,7 +324,7 @@ internal fun DashboardContent(
             }
             DashboardDestination.Limits -> limitItems(snapshot, displayOptions, accountPresentation)
             DashboardDestination.Trends -> if (trendHistory == null) item { MutedCopy(appText(R.string.ui_loading_activity_4c959, "Loading activity…")) }
-                else trendItems(snapshot, trendHistory)
+                else trendItems(snapshot, trendHistory, onOpenRecap)
             DashboardDestination.Settings -> Unit
         }
         item { Spacer(Modifier.height(8.dp)) }
