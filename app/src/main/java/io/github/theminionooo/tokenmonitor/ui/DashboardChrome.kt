@@ -77,6 +77,7 @@ internal fun DesktopHeader(
     onPeriodChange: (DashboardPeriod) -> Unit,
     onGoHome: () -> Unit,
     total: HeaderTotal? = null,
+    showPeriod: Boolean = true,
 ) {
     Row(
         modifier = Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 14.dp, vertical = 10.dp),
@@ -137,7 +138,7 @@ internal fun DesktopHeader(
             IconButton(onClick = onGoHome, modifier = Modifier.size(30.dp)) {
                 Icon(painterResource(R.drawable.action_arrow_left), contentDescription = appText(R.string.ui_back_to_home_ce747, "Back to Home"), tint = Muted, modifier = Modifier.size(18.dp))
             }
-        } else if (state.snapshot != null) {
+        } else if (state.snapshot != null && showPeriod) {
             // Nothing to filter until the first snapshot arrives.
             DesktopPeriodTabs(period = period, onPeriodChange = onPeriodChange)
         }

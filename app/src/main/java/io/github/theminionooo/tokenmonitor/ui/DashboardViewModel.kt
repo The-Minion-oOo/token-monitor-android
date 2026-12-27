@@ -1,5 +1,8 @@
 package io.github.theminionooo.tokenmonitor.ui
 
+import io.github.theminionooo.tokenmonitor.ui.leaderboard.LeaderboardActions
+import io.github.theminionooo.tokenmonitor.ui.leaderboard.LeaderboardController
+import io.github.theminionooo.tokenmonitor.ui.leaderboard.LeaderboardStore
 import io.github.theminionooo.tokenmonitor.R
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
@@ -39,7 +42,12 @@ internal enum class DashboardDestination(val title: String) {
     Sessions("Sessions"),
     Limits("Limits"),
     Trends("Trends"),
+    LiveFlow("Live Flow"),
+    Leaderboard("Leaderboard"),
     Settings("Settings");
+
+    /** Live Flow shows now and the leaderboard has its own periods, so the header's picker would do nothing there. */
+    val usesPeriod: Boolean get() = this != LiveFlow && this != Leaderboard
 
     val displayTitle: String get() = displayLabel(title)
 }
@@ -68,9 +76,25 @@ internal class DashboardViewModel(application: Application) : AndroidViewModel(a
     private val repository = HubRepositoryPool.acquire(application)
     suspend fun readFixedRanges(publications: List<FixedRangePublication>) =
         repository.readFixedRanges(publications)
+    internal suspend fun readAllTimeProjects(publications: List<io.github.theminionooo.tokenmonitor.domain.ProjectPublication>) =
+        repository.readAllTimeProjects(publications)
     private val dashboardOwner = Any()
     private val displayPreferences = DisplayPreferences(application)
     private val serviceStatusClient = ServiceStatusClient()
+    private val leaderboard = LeaderboardController(viewModelScope, LeaderboardStore(application))
+    val leaderboardState = leaderboard.state
+    val leaderboardActions = LeaderboardActions(
+        allow = leaderboard::allow,
+        decline = { choose(DashboardDestination.Home) },
+        choose = leaderboard::choose,
+        refresh = leaderboard::reload,
+        more = leaderboard::loadMore,
+        search = leaderboard::search,
+        open = leaderboard::openProfile,
+        close = leaderboard::closeProfile,
+        pick = leaderboard::setMe,
+        follow = leaderboard::follow,
+    )
 
     val hubState: StateFlow<HubRepositoryState> = repository.state
     private val _destination = MutableStateFlow(
@@ -113,6 +137,7 @@ internal class DashboardViewModel(application: Application) : AndroidViewModel(a
         val check = connectionCheck
         resumed = false
         updateServiceStatus()
+        updateLeaderboard()
         if (hadDashboard || check?.isActive == true) {
             // The ViewModel survives rotation, folding and night-mode recreation.
             pausedDashboardRelease = viewModelScope.launch {
@@ -142,7 +167,9 @@ internal class DashboardViewModel(application: Application) : AndroidViewModel(a
         return when {
             !hubState.value.hasConnection -> false
             current == DashboardDestination.Settings -> {
-                choose(settingsReturnTo)
+                // The view may have been hidden in Settings just now.
+                val hidden = settingsReturnTo.title in io.github.theminionooo.tokenmonitor.data.storage.DisplayOptions.defaultViews && settingsReturnTo.title !in displayOptions.value.visibleViews
+                choose(if (hidden) DashboardDestination.Home else settingsReturnTo)
                 true
             }
             current != DashboardDestination.Home -> {
@@ -156,6 +183,7 @@ internal class DashboardViewModel(application: Application) : AndroidViewModel(a
     fun refresh() {
         if (dashboardVisible) repository.refreshDashboard(dashboardOwner)
         if (_destination.value == DashboardDestination.Status) refreshServiceStatus(force = true)
+        if (_destination.value == DashboardDestination.Leaderboard) leaderboard.reload()
     }
 
     fun setColorfulToolMarks(enabled: Boolean) = displayPreferences.setColorfulToolMarks(enabled)
@@ -188,7 +216,10 @@ internal class DashboardViewModel(application: Application) : AndroidViewModel(a
     fun setShowSessionTitles(enabled: Boolean) = displayPreferences.setShowSessionTitles(enabled)
     fun setLimitBarMetric(metric: LimitBarMetric) = displayPreferences.setLimitBarMetric(metric)
     fun setDefaultPeriod(period: String) = displayPreferences.setDefaultPeriod(period)
-    fun setViewVisible(view: String, visible: Boolean) = displayPreferences.setViewVisible(view, visible)
+    fun setViewVisible(view: String, visible: Boolean) {
+        displayPreferences.setViewVisible(view, visible)
+        if (view == DashboardDestination.Leaderboard.title && !visible) leaderboard.forbid()
+    }
     fun setHomeModuleVisible(module: String, visible: Boolean) = displayPreferences.setHomeModuleVisible(module, visible)
     fun moveView(view: String, offset: Int) = displayPreferences.moveView(view, offset)
     fun moveHomeModule(module: String, offset: Int) = displayPreferences.moveHomeModule(module, offset)
@@ -364,7 +395,10 @@ internal class DashboardViewModel(application: Application) : AndroidViewModel(a
     private fun updateForegroundWork() {
         repository.setDashboardVisible(dashboardOwner, dashboardVisible)
         updateServiceStatus()
+        updateLeaderboard()
     }
+
+    private fun updateLeaderboard() = leaderboard.setVisible(resumed && _destination.value == DashboardDestination.Leaderboard)
 
     private fun updateServiceStatus() {
         if (resumed && _destination.value == DashboardDestination.Status) {

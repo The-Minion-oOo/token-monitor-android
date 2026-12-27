@@ -47,6 +47,13 @@ class VendorMappingTest {
         assertEquals("minimax", vendorOf("abab-7"))
         assertEquals("doubao", vendorOf("doubao-seed"))
         assertEquals("hunyuan", vendorOf("hunyuan-t1"))
+        assertEquals("hunyuan", vendorOf("hy3-preview"))
+        assertEquals("hunyuan", vendorOf("hy4-turbo"))
+        assertEquals("ernie", vendorOf("ernie-5.0-thinking"))
+        assertEquals("ernie", vendorOf("baidu/ernie-4.5-turbo"))
+        assertNull(vendorOf("bernie-7b"))
+        assertEquals("kimi", vendorOf("k3-256k"))
+        assertEquals("meta", vendorOf("muse-spark-1"))
         assertEquals("opencode", vendorOf("big-pickle"))
         assertEquals("opencode", vendorOf("opencode"))
         assertEquals("openrouter", vendorOf("openrouter/auto"))
@@ -60,7 +67,8 @@ class VendorMappingTest {
         assertEquals("meta", vendorOf("Muse Code"))
         assertEquals(io.github.theminionooo.tokenmonitor.R.drawable.upstream_logo_meta, upstreamToolAsset("muse"))
         assertEquals(androidx.compose.ui.graphics.Color(0xFF0866FF), originalToolColor("muse", androidx.compose.ui.graphics.Color.White))
-        assertEquals("Claude Code", "claude".displayName())
+        assertEquals("Claude", "claude".displayName())
+        assertEquals("Claude", "claude".providerLabel())
         assertEquals("OpenCode", "opencode".displayName())
         assertEquals("LM Studio", "lmstudio".displayName())
         assertEquals("NVIDIA", "nvidia".displayName())
@@ -82,6 +90,22 @@ class VendorMappingTest {
     }
 
     @Test
+    fun everyDesktopToolAndQuotaProviderHasAMark() {
+        val tools = "claude codex opencode hermes openclaw cursor antigravity gemini cline amp droid kimi qwen grok copilot pi omp senpi goose zed " +
+            "kilo commandcode mimo muse zcode kiro codebuddy workbuddy proma catpaw qoder qodercn reasonix dsh cherrystudio lmstudio unsloth devin " +
+            "fx mcode mistral prime-agent jcode junie opencodereview raven augment"
+        val providers = "claude codex opencode hermes cursor antigravity cline factory kimi grok copilot zed commandcode mimo muse zai zaiteam kiro " +
+            "workbuddy qoder deepseek devin minimax mistral gemini typesafe openrouter volcengine ollama trae alibaba stepfun notion manus hark " +
+            "opendesign thirdparty"
+        assertEquals(emptyList<String>(), tools.split(' ').filter { upstreamToolAsset(it) == null })
+        assertEquals(emptyList<String>(), providers.split(' ').filter { upstreamToolAsset(it, limitProvider = true) == null })
+        // The tool's own mark, not the one of the vendor its name suggests.
+        assertEquals(io.github.theminionooo.tokenmonitor.R.drawable.upstream_logo_antigravity, upstreamToolAsset("antigravity"))
+        assertEquals(androidx.compose.ui.graphics.Color(0xFF9046FF), originalToolColor("kiro", androidx.compose.ui.graphics.Color.White))
+        assertEquals(androidx.compose.ui.graphics.Color.White, originalToolColor("copilot", androidx.compose.ui.graphics.Color.White))
+    }
+
+    @Test
     fun unknownNamesStayNeutral() {
         assertNull(vendorOf("stealth/ox-alpha"))
         assertNull(vendorOf("local-model"))
@@ -95,6 +119,5 @@ class VendorMappingTest {
         assertEquals(io.github.theminionooo.tokenmonitor.R.drawable.upstream_logo_gemini_cli, upstreamToolAsset("gemini"))
         assertEquals(io.github.theminionooo.tokenmonitor.R.drawable.upstream_logo_gemini, upstreamToolAsset("gemini", limitProvider = true))
         assertEquals(io.github.theminionooo.tokenmonitor.R.drawable.upstream_logo_gemini, upstreamToolAsset("gemini-3-pro"))
-        assertEquals(io.github.theminionooo.tokenmonitor.R.drawable.upstream_logo_gemini, upstreamToolAsset("antigravity"))
     }
 }

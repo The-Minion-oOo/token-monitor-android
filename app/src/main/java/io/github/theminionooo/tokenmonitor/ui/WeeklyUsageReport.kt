@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -67,8 +66,9 @@ private fun WeeklyUsageReportDialog(report: TrendPresentation, cached: Boolean, 
     var sharing by remember { mutableStateOf(false) }
     var shareFailed by remember { mutableStateOf(false) }
 
-    UsageDetailDialog(title, onDismiss, actions = {
-        TextButton(
+    AppSheet(title, onDismiss, actions = {
+        SheetActions { SheetButton(
+            appText(R.string.ui_share_09ca5, "Share"),
             enabled = !sharing,
             onClick = {
                 sharing = true
@@ -85,7 +85,7 @@ private fun WeeklyUsageReportDialog(report: TrendPresentation, cached: Boolean, 
                     }
                 }
             },
-        ) { Text(appText(R.string.ui_share_09ca5, "Share")) }
+        ) }
     }) {
         UsageReportCard(report, title, cached, sample, modifier = Modifier.drawWithContent {
             layer.record { this@drawWithContent.drawContent() }

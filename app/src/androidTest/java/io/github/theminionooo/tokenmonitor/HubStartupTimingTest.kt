@@ -287,7 +287,7 @@ class HubStartupTimingTest {
         private fun respond(socket: Socket) {
             socket.soTimeout = 5_000
             val reader = socket.getInputStream().bufferedReader()
-            val path = reader.readLine().split(' ')[1]
+            val path = reader.readLine().split(' ')[1].substringBefore('?')
             var authenticated = false
             while (true) {
                 val header = reader.readLine()

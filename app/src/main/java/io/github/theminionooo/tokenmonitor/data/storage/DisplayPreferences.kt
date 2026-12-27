@@ -23,6 +23,8 @@ internal enum class AppFont { System, JetBrainsMono }
 /** Mobile-owned presentation choices. Hub credentials remain in [SecureConnectionStore]. */
 internal data class DisplayOptions(
     val colorfulToolMarks: Boolean = false,
+    /** The same choice while the Colorful theme is used, which starts with it on. */
+    val colorfulThemeMarks: Boolean = true,
     val compactTokenTotal: Boolean = false,
     val reduceMotion: ReduceMotionMode = ReduceMotionMode.System,
     val tokenNumberAnimation: TokenNumberAnimation = TokenNumberAnimation.Roll,
@@ -30,7 +32,7 @@ internal data class DisplayOptions(
     val appFont: AppFont = AppFont.System,
     /** A desktop TM1 or TM2 theme code; null means the default preset. */
     val themeCode: String? = null,
-    /** Porcelain while the phone is in light mode and the chosen dark preset at night. */
+    /** A light theme while the phone is in light mode and a dark one at night, resolved from the chosen theme. */
     val followSystemTheme: Boolean = false,
     val showLiveIndicator: Boolean = true,
     val showToolIcons: Boolean = true,
@@ -57,14 +59,23 @@ internal data class DisplayOptions(
     val exchangeRateAttemptedAt: Long = 0,
     val liveRateMode: LiveRateMode = LiveRateMode.Off,
     val showLiveRateModels: Boolean = false,
+    /** Home lists every account and window with a bar instead of the first few as text. */
+    val showEveryHomeLimit: Boolean = false,
+    /** Compact totals in 万/億/조 style units; only Chinese, Japanese and Korean have them. */
+    val localTokenUnits: Boolean = false,
 ) {
+    val usesColorfulTheme: Boolean get() = themeCode == io.github.theminionooo.tokenmonitor.ui.InterfaceTheme.Colorful.code
+    val toolMarksInColor: Boolean get() = if (usesColorfulTheme) colorfulThemeMarks else colorfulToolMarks
+
     fun homeListCount(module: String): Int =
         (homeListCounts[module] ?: defaultHomeListCounts[module] ?: 5).coerceIn(1, 50)
 
     companion object {
         // Keep Android's existing defaults when upgrading a saved layout.
         val defaultHomeListCounts = mapOf("Tools" to 5, "Models" to 5, "Sessions" to 5, "Devices" to 3)
-        val defaultViews = listOf("Home", "Tools", "Status", "Devices", "Models", "Projects", "Sessions", "Limits", "Trends")
+        val defaultViews = listOf("Home", "Tools", "Status", "Devices", "Models", "Projects", "Sessions", "Limits", "Trends", "Live Flow", "Leaderboard")
+        /** Views added after an install saved its own order. They join at the end once, and stay off if they are then turned off. */
+        val addedViews = listOf("Live Flow", "Leaderboard")
         val defaultHomeModules = listOf("Limits", "Tools", "Models", "Sessions", "Devices", "Activity")
     }
 }
@@ -77,7 +88,7 @@ internal class DisplayPreferences(context: Context) {
 
     fun setOptions(options: DisplayOptions) = update { options }
 
-    fun setColorfulToolMarks(enabled: Boolean) = update { copy(colorfulToolMarks = enabled) }
+    fun setColorfulToolMarks(enabled: Boolean) = update { if (usesColorfulTheme) copy(colorfulThemeMarks = enabled) else copy(colorfulToolMarks = enabled) }
     fun setCompactTokenTotal(enabled: Boolean) = update { copy(compactTokenTotal = enabled) }
     fun setReduceMotion(mode: ReduceMotionMode) = update { copy(reduceMotion = mode) }
     fun setTokenNumberAnimation(animation: TokenNumberAnimation) = update { copy(tokenNumberAnimation = animation) }
@@ -113,6 +124,7 @@ internal class DisplayPreferences(context: Context) {
         val next = _options.value.block()
         preferences.edit {
             putBoolean(colorfulToolMarksKey, next.colorfulToolMarks)
+            putBoolean("colorful_theme_marks", next.colorfulThemeMarks)
             putBoolean(compactTokenTotalKey, next.compactTokenTotal)
             putString(reduceMotionKey, next.reduceMotion.name)
             putString(tokenNumberAnimationKey, next.tokenNumberAnimation.name)
@@ -129,6 +141,7 @@ internal class DisplayPreferences(context: Context) {
             putString(limitBarMetricKey, next.limitBarMetric.name)
             putString(defaultPeriodKey, next.defaultPeriod)
             putString(visibleViewsKey, next.visibleViews.joinToString(","))
+            putInt("views_version", 2)
             putString(visibleHomeModulesKey, next.visibleHomeModules.joinToString(","))
             DisplayOptions.defaultHomeListCounts.keys.forEach { module -> putInt("home_count_$module", next.homeListCount(module)) }
             putString("hidden_tools", encodeDisplayList(next.hiddenTools))
@@ -145,12 +158,16 @@ internal class DisplayPreferences(context: Context) {
             putLong("currency_rate_attempted", next.exchangeRateAttemptedAt)
             putString("live_rate_mode", next.liveRateMode.name)
             putBoolean("live_rate_models", next.showLiveRateModels)
+            putBoolean("home_every_limit", next.showEveryHomeLimit)
+            putBoolean("local_token_units", next.localTokenUnits)
         }
+        io.github.theminionooo.tokenmonitor.ui.useLocalTokenUnits = next.localTokenUnits
         _options.value = next
     }
 
     private fun load(): DisplayOptions = DisplayOptions(
         colorfulToolMarks = preferences.getBoolean(colorfulToolMarksKey, false),
+        colorfulThemeMarks = preferences.getBoolean("colorful_theme_marks", true),
         compactTokenTotal = preferences.getBoolean(compactTokenTotalKey, false),
         reduceMotion = preferences.getString(reduceMotionKey, null).enumOrDefault(ReduceMotionMode.System),
         tokenNumberAnimation = preferences.getString(tokenNumberAnimationKey, null).enumOrDefault(TokenNumberAnimation.Roll),
@@ -166,7 +183,8 @@ internal class DisplayPreferences(context: Context) {
         showSessionTitles = preferences.getBoolean(showSessionTitlesKey, true),
         limitBarMetric = preferences.getString(limitBarMetricKey, null).enumOrDefault(LimitBarMetric.Remaining),
         defaultPeriod = preferences.getString(defaultPeriodKey, "Today") ?: "Today",
-        visibleViews = preferences.getString(visibleViewsKey, null).orderedValues(DisplayOptions.defaultViews),
+        visibleViews = preferences.getString(visibleViewsKey, null).orderedValues(DisplayOptions.defaultViews)
+            .let { saved -> if (preferences.getInt("views_version", 1) >= 2) saved else saved + (DisplayOptions.addedViews - saved.toSet()) },
         visibleHomeModules = preferences.getString(visibleHomeModulesKey, null).orderedValues(DisplayOptions.defaultHomeModules),
         homeListCounts = DisplayOptions.defaultHomeListCounts.mapValues { (module, fallback) -> preferences.getInt("home_count_$module", fallback).coerceIn(1, 50) },
         hiddenTools = decodeDisplayList(preferences.getString("hidden_tools", null)).toSet(),
@@ -183,7 +201,9 @@ internal class DisplayPreferences(context: Context) {
         exchangeRateAttemptedAt = preferences.getLong("currency_rate_attempted", 0),
         liveRateMode = preferences.getString("live_rate_mode", null).enumOrDefault(LiveRateMode.Off),
         showLiveRateModels = preferences.getBoolean("live_rate_models", false),
-    )
+        showEveryHomeLimit = preferences.getBoolean("home_every_limit", false),
+        localTokenUnits = preferences.getBoolean("local_token_units", false),
+    ).also { io.github.theminionooo.tokenmonitor.ui.useLocalTokenUnits = it.localTokenUnits }
 
     private companion object {
         const val fileName = "display_preferences"

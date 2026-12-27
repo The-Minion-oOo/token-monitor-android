@@ -14,8 +14,13 @@ import kotlinx.coroutines.withContext
 
 class UsageReportFileProvider : FileProvider()
 
+internal suspend fun shareUsageReport(context: Context, bitmap: Bitmap, end: LocalDate, title: String) =
+    shareUsageFile(context, "token-monitor-$end-", ".png", "image/png", title) { file ->
+        file.outputStream().use { if (!bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) throw IOException("PNG encode failed") }
+    }
+
 /** Each chooser gets its own temporary file so a later share cannot replace an earlier one. */
-internal suspend fun shareUsageReport(context: Context, bitmap: Bitmap, end: LocalDate, title: String) {
+internal suspend fun shareUsageFile(context: Context, prefix: String, suffix: String, mimeType: String, title: String, write: (File) -> Unit) {
     val uri = withContext(Dispatchers.IO) {
         val directory = File(context.cacheDir, "usage-reports")
         if (!directory.isDirectory && !directory.mkdirs() && !directory.isDirectory) {
@@ -23,9 +28,9 @@ internal suspend fun shareUsageReport(context: Context, bitmap: Bitmap, end: Loc
         }
         val cutoff = System.currentTimeMillis() - TimeUnit.DAYS.toMillis(1)
         directory.listFiles()?.forEach { if (it.isFile && it.lastModified() < cutoff) it.delete() }
-        val file = File.createTempFile("token-monitor-$end-", ".png", directory)
+        val file = File.createTempFile(prefix, suffix, directory)
         try {
-            file.outputStream().use { if (!bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) throw IOException("PNG encode failed") }
+            write(file)
             FileProvider.getUriForFile(context, "${context.packageName}.reports", file)
         } catch (error: Exception) {
             file.delete()
@@ -33,7 +38,7 @@ internal suspend fun shareUsageReport(context: Context, bitmap: Bitmap, end: Loc
         }
     }
     val intent = Intent(Intent.ACTION_SEND).apply {
-        type = "image/png"
+        type = mimeType
         putExtra(Intent.EXTRA_STREAM, uri)
         clipData = ClipData.newUri(context.contentResolver, title, uri)
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)

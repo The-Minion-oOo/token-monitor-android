@@ -118,6 +118,10 @@ internal data class HubDeviceDto(
     val trackedClients: List<String> = emptyList(),
     val periods: Map<String, HubPeriodDto> = emptyMap(),
     val deviceKind: String = "computer",
+    val toolHealth: Map<String, io.github.theminionooo.tokenmonitor.domain.ToolHealth> = emptyMap(),
+    val allTimeProjectsOmitted: Boolean = false,
+    val allTimeProjectsIncomplete: Boolean = false,
+    val projectsEnabled: Boolean = true,
 )
 
 internal data class HubLimitWindowDto(
@@ -155,6 +159,7 @@ internal data class HubLimitAccountDto(
     val source: String = "",
     val region: String = "",
     val stale: Boolean = false,
+    val credit: io.github.theminionooo.tokenmonitor.domain.LimitCredit? = null,
 )
 
 internal data class HubResetCreditsDto(val availableCount: Long?, val nextExpiresAt: String, val expirations: List<String>, val grants: List<HubResetGrantDto>)
@@ -188,6 +193,7 @@ internal data class HubStatsDto(
     val staleAfterMs: Long? = null,
     val limitAccountPresentationRevision: Long? = null,
     val projectsIncomplete: Boolean = false,
+    val allTimeProjectRevisions: Map<String, String> = emptyMap(),
 )
 
 internal data class HubHistoryPointDto(
@@ -261,6 +267,10 @@ internal data class HubSubscriptionPeriod(
     val endDate: String,
     val amountMinor: Long?,
     val currency: String,
+    val interval: String = "",
+    val intervalCount: Int = 0,
+    val autoRenew: Boolean = true,
+    val nextRenewalOverride: String = "",
 )
 
 internal data class HubSubscriptionsDto(

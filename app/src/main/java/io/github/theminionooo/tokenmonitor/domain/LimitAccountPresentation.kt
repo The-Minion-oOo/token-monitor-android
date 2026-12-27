@@ -20,6 +20,16 @@ internal data class LimitAccountPresentation(
     }
 }
 
+private val emailName = Regex("[^\\s@]+@[^\\s@]+")
+
+/** A name can itself be an email address. While emails are hidden it keeps only what tells two accounts apart, as on the desktop. */
+internal fun accountNameFor(name: String, showEmails: Boolean): String {
+    val value = name.trim()
+    if (showEmails || !emailName.matches(value)) return name
+    val local = value.substringBeforeLast('@')
+    return "${local.first()}***${if (local.length > 1) local.last().toString() else ""}@${value.substringAfterLast('@')}"
+}
+
 internal data class LimitProviderPresentation(
     val labels: Map<String, String>,
     val order: Map<String, Int>,

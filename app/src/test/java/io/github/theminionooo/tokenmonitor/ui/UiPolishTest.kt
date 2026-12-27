@@ -26,7 +26,7 @@ class UiPolishTest {
     }
 
     @Test fun toolsWithoutAVendorColourGetTheSameColourWhateverTheirCasing() {
-        for (theme in listOf(InterfaceTheme.Default, InterfaceTheme.Porcelain, InterfaceTheme.Obsidian)) {
+        for (theme in listOf(InterfaceTheme.Default, InterfaceTheme.Porcelain, InterfaceTheme.Obsidian, InterfaceTheme.Light, InterfaceTheme.Dark)) {
             val palette = Palette.from(theme)
             assertEquals(palette.toolColor("opencode"), palette.toolColor("OpenCode"))
             assertEquals(palette.toolColor("opencode"), palette.toolColor(" opencode "))

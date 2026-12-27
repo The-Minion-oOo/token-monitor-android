@@ -32,6 +32,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.theminionooo.tokenmonitor.R
 import io.github.theminionooo.tokenmonitor.domain.DeviceUsage
+import io.github.theminionooo.tokenmonitor.domain.ToolHealth
 import io.github.theminionooo.tokenmonitor.domain.UsagePeriod
 import java.time.LocalDate
 
@@ -70,7 +71,7 @@ internal fun DeviceUsageRow(
     syncCadence: String,
     ratio: Float,
 ) {
-    val expandable = usage.clients.isNotEmpty() || usage.models.isNotEmpty() || device.trackedClients.isNotEmpty()
+    val expandable = usage.clients.isNotEmpty() || usage.models.isNotEmpty() || device.trackedClients.isNotEmpty() || device.toolHealth.isNotEmpty()
     var expanded by rememberSaveable(device.id) { mutableStateOf(false) }
     val motionEnabled = LocalInteractionMotion.current
     val tone = if (device.stale) Muted else Blue
@@ -106,6 +107,13 @@ internal fun DeviceUsageRow(
             }
         }
         UsageBar(ratio, tone)
+        val attention = device.toolHealth.values.count { it.state == ToolHealth.State.Attention }
+        if (attention > 0 && !expanded) Row(verticalAlignment = Alignment.CenterVertically) {
+            StatusDot(Orange, size = 5.dp)
+            Spacer(Modifier.width(6.dp))
+            Text(if (attention == 1) appText(R.string.tool_health_one, "1 tool needs attention") else appText(R.string.tool_health_many, "%1\$s tools need attention", attention),
+                color = OrangeText, style = MaterialTheme.typography.labelSmall)
+        }
         AnimatedVisibility(
             visible = expanded,
             enter = fadeIn(tween(if (motionEnabled) 160 else 0)) + expandVertically(tween(if (motionEnabled) 240 else 0, easing = DesktopEaseOut)),
@@ -133,6 +141,7 @@ internal fun DeviceUsageRow(
                         Text(formatCompactTokens(tokens), color = Ink, style = MaterialTheme.typography.bodySmall)
                     }
                 }
+                ToolHealthRows(device)
                 Text(
                     listOf(syncCadence, if (device.historyAvailable == true) appText(R.string.ui_history_available_f6cf4, "History available") else null).filterNotNull().joinToString(" · "),
                     color = Muted,
@@ -143,4 +152,38 @@ internal fun DeviceUsageRow(
         }
         HorizontalDivider(color = Line)
     }
+}
+
+/** Tools the desktop tracks but can't fully read, worst first. Tools it never found are only counted: most people have a few of them. */
+@Composable
+private fun ToolHealthRows(device: DeviceUsage) {
+    val rows = device.toolHealth.entries.filter { it.value.state == ToolHealth.State.Attention || it.value.state == ToolHealth.State.Waiting }
+        .sortedWith(compareBy({ it.value.state != ToolHealth.State.Attention }, { it.key.displayName() }))
+    val missing = device.toolHealth.values.count { it.state == ToolHealth.State.Unavailable }
+    if (rows.isEmpty() && missing == 0) return
+    HorizontalDivider(color = Line, modifier = Modifier.padding(start = 20.dp, top = 6.dp, bottom = 4.dp))
+    Text(appText(R.string.tool_health_title, "TOOL HEALTH"), color = Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(start = 20.dp))
+    rows.forEach { (client, health) ->
+        val attention = health.state == ToolHealth.State.Attention
+        Row(Modifier.padding(start = 20.dp, top = 3.dp, bottom = 3.dp)) {
+            Row(Modifier.padding(top = 4.dp)) { UpstreamToolMark(client, accentFor(client), size = 8.dp) }
+            Spacer(Modifier.width(7.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(TitleSubtitleGap)) {
+                Text(client.displayName(), color = if (attention) OrangeText else Ink, style = MaterialTheme.typography.bodySmall)
+                Text(listOf(toolHealthReason(health), health.lastSuccessAt.relativeAge(LocalNow.current).takeIf { attention && it.isNotBlank() }
+                    ?.let { appText(R.string.tool_health_last_success, "Last succeeded %1\$s", it) }).filterNotNull().joinToString(" "),
+                    color = Muted, style = MaterialTheme.typography.labelSmall)
+            }
+        }
+    }
+    if (missing > 0) Text(appText(R.string.tool_health_missing, "Tracked tools not found on this device: %1\$s", missing), color = Muted,
+        style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(start = 20.dp, top = 2.dp))
+}
+
+internal fun toolHealthReason(health: ToolHealth): String = when (health.code) {
+    "sync-timeout" -> appText(R.string.tool_health_timeout, "The last sync timed out, so these numbers may be old.")
+    "sync-spawn-failed" -> appText(R.string.tool_health_start, "The desktop couldn't start the sync.")
+    "wsl-detected-no-data" -> appText(R.string.tool_health_wsl, "Found in WSL, but it returned no usage.")
+    else -> if (health.state == ToolHealth.State.Attention) appText(R.string.tool_health_failed, "The last sync failed, so these numbers may be old.")
+        else appText(R.string.tool_health_no_usage, "Found, but nothing has been counted yet.")
 }

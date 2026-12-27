@@ -42,7 +42,7 @@ internal fun monthLabel(value: String): String = runCatching { java.time.YearMon
 
 internal fun formatTokens(tokens: Long): String = wholeNumberFormat.format(tokens)
 
-private val compactUnits = listOf(1_000L to "K", 1_000_000L to "M", 1_000_000_000L to "B")
+private val compactUnits = listOf(1_000L to "K", 1_000_000L to "M", 1_000_000_000L to "B", 1_000_000_000_000L to "T")
 
 /** [tokens] in tenths of [unit], rounded half up in whole numbers so the unit check below sees the rounded value. */
 private fun tenthsOf(tokens: Long, unit: Long): Long {
@@ -50,8 +50,35 @@ private fun tenthsOf(tokens: Long, unit: Long): Long {
     return tokens / step + if (tokens % step >= step / 2) 1 else 0
 }
 
+/** Set from the saved display choices, because the widgets format totals outside Compose. */
+@Volatile internal var useLocalTokenUnits = false
+
+/** Suffixes for 10^4, 10^8 and 10^12, or null for a language that counts in thousands. */
+internal fun localTokenUnits(locale: Locale): List<String>? = when (locale.language) {
+    "ko" -> listOf("만", "억", "조")
+    "ja" -> listOf("万", "億", "兆")
+    // 兆 can also mean a million in mainland China.
+    "zh" -> if (locale.script == "Hant" || locale.country in setOf("TW", "HK", "MO")) listOf("萬", "億", "兆") else listOf("万", "亿", "万亿")
+    else -> null
+}
+
+/** Two decimals below ten and one above, without trailing zeros, like the desktop. [narrow] keeps widget columns to three or four digits. */
+internal fun formatLocalTokens(tokens: Long, suffixes: List<String>, narrow: Boolean = false): String {
+    if (tokens < 10_000L) return formatTokens(tokens)
+    fun shown(index: Int): java.math.BigDecimal {
+        val scaled = tokens.toBigDecimal().movePointLeft(4 * (index + 1))
+        val digits = if (narrow) (if (scaled < java.math.BigDecimal(100)) 1 else 0) else if (scaled < java.math.BigDecimal.TEN) 2 else 1
+        return scaled.setScale(digits, java.math.RoundingMode.HALF_UP)
+    }
+    var index = suffixes.indices.last { tokens.toBigDecimal().movePointLeft(4 * (it + 1)) >= java.math.BigDecimal.ONE }
+    // 99,999,999 is 1億, not 10000万.
+    if (index < suffixes.lastIndex && shown(index) >= java.math.BigDecimal(10_000)) index++
+    return shown(index).stripTrailingZeros().toPlainString() + suffixes[index]
+}
+
 internal fun formatCompactTokens(tokens: Long): String {
     if (tokens < 10_000L) return formatTokens(tokens)
+    if (useLocalTokenUnits) localTokenUnits(AppLanguage.locale())?.let { return formatLocalTokens(tokens, it) }
     var index = compactUnits.indexOfLast { tokens >= it.first }
     var tenths = tenthsOf(tokens, compactUnits[index].first)
     // A value that rounds up to 1000.0 of a unit belongs to the next one: 999,960 is 1.0M, not 1000.0K.
@@ -66,6 +93,9 @@ internal fun formatMoney(value: Double): String = currencyFormat.format(value)
 
 private fun currencyFractionDigits(code: String): Int = if (code == "JPY" || code == "KRW") 0 else 2
 
+/** Android spells the lira out; the desktop shows its sign. */
+private fun String.withLiraSign() = replace("TRY\u00A0", "₺").replace("TRY", "₺")
+
 /** A missing catalog price is not a zero rate. Keep the known subtotal explicit. */
 internal fun formatUsageCost(value: Double, unpricedTokens: Long = 0, compact: Boolean = false,
     currency: io.github.theminionooo.tokenmonitor.data.storage.UsageCurrency = io.github.theminionooo.tokenmonitor.data.storage.UsageCurrency()): String {
@@ -75,7 +105,7 @@ internal fun formatUsageCost(value: Double, unpricedTokens: Long = 0, compact: B
         val digits = currencyFractionDigits(currency.code)
         minimumFractionDigits = digits
         maximumFractionDigits = digits
-    }.format(converted) else appText(R.string.format_not_reported, "Not reported")
+    }.format(converted).withLiraSign() else appText(R.string.format_not_reported, "Not reported")
     if (unpricedTokens <= 0) return amount
     val known = if (value > 0) amount else "—"
     if (compact) return if (value > 0) "$known + ?" else "— (?)"
@@ -91,7 +121,7 @@ internal fun formatShortCost(value: Double, unpricedTokens: Long = 0,
     val symbol = NumberFormat.getCurrencyInstance(Locale.US).apply {
         this.currency = java.util.Currency.getInstance(currency.code)
         maximumFractionDigits = 0
-    }.format(1).removeSuffix("1")
+    }.format(1).removeSuffix("1").withLiraSign()
     return symbol + formatCompactTokens(converted.toLong()) + if (unpricedTokens > 0) " + ?" else ""
 }
 
@@ -228,7 +258,9 @@ internal fun formatPercent(value: Double): String = "${Math.round(value)}%"
 /** A part of a whole (0..1) as every view and widget shows it: rounded, and `<1%` rather than zero for a small part. */
 internal fun formatShare(share: Double): String = if (share > 0 && share < 0.01) "<1%" else formatPercent(share * 100)
 
-internal fun formatLiveRate(value: Double): String = String.format(AppLanguage.locale(), "%.1f", value)
+/** The language's own decimal mark, with the digits every other figure uses. */
+internal fun formatLiveRate(value: Double, locale: Locale = AppLanguage.locale()): String =
+    String.format(Locale.Builder().setLocale(locale).setUnicodeLocaleKeyword("nu", "latn").build(), "%.1f", value)
 
 internal fun hubRuntimeLabel(health: io.github.theminionooo.tokenmonitor.domain.HubHealth): String {
     if (health.runtime != "node-hub") {
@@ -266,7 +298,7 @@ internal fun shortDate(value: String): String = runCatching {
 /** The desktop renderer's tool labels, keyed by the Hub's client id. */
 private val toolLabels = mapOf(
     "mistral" to "Mistral Vibe", "prime-agent" to "Prime Agent", "jcode" to "Jcode",
-    "claude" to "Claude Code", "codex" to "Codex", "hermes" to "Hermes Agent", "gemini" to "Gemini CLI", "cursor" to "Cursor",
+    "claude" to "Claude", "codex" to "Codex", "hermes" to "Hermes Agent", "gemini" to "Gemini CLI", "cursor" to "Cursor",
     "opencode" to "OpenCode", "opencodereview" to "OpenCodeReview", "junie" to "Junie", "openclaw" to "OpenClaw", "antigravity" to "Antigravity", "cline" to "Cline", "kimi" to "Kimi",
     "amp" to "Amp", "droid" to "Factory Droid", "qwen" to "Qwen", "grok" to "Grok Build", "copilot" to "GitHub Copilot",
     "pi" to "Pi", "omp" to "Oh My Pi", "senpi" to "OmO Native", "zed" to "Zed", "kilo" to "Kilo", "kilocode" to "Kilo Code", "commandcode" to "Command Code",
@@ -362,18 +394,17 @@ internal fun windowTitle(window: io.github.theminionooo.tokenmonitor.domain.Limi
     return if (shared && window.kind.isNotBlank()) "$title · ${windowPeriodLabel(window.kind)}" else title
 }
 
-/** Plain title case for provider and platform names, where the desktop shows `Claude` rather than `Claude Code`. */
+/** Plain title case for provider and platform names. */
 internal fun String.providerName(): String = replace('_', ' ').split(' ').joinToString(" ") { part ->
     part.lowercase(Locale.US).replaceFirstChar { it.titlecase(Locale.US) }
 }
 
 internal val Int.absoluteValue: Int get() = if (this == Int.MIN_VALUE) 0 else kotlin.math.abs(this)
 
-/** Limit and subscription providers: the desktop shows `Claude`, not `Claude Code`, but keeps labels such as `OpenCode`. */
+/** Limit and subscription providers whose label differs from the tool of the same id. */
 private val providerLabels = mapOf(
     "mistral" to "Mistral", "minimax-code" to "MiniMax Code", "minimax-api" to "MiniMax API",
     "opendesign" to "OpenDesign",
-    "claude" to "Claude",
     "gemini" to "Gemini",
     "factory" to "Factory Droid",
     "grok" to "Grok",

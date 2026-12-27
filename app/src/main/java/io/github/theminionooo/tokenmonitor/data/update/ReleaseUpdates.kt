@@ -1,5 +1,6 @@
 package io.github.theminionooo.tokenmonitor.data.update
 
+import kotlinx.serialization.json.contentOrNull
 import io.github.theminionooo.tokenmonitor.R
 import io.github.theminionooo.tokenmonitor.ui.appText
 import android.content.Context
@@ -42,6 +43,8 @@ internal data class AppRelease(
     val apkName: String,
     val sizeBytes: Long,
     val sha256: String,
+    /** This version and any others published since the installed one, newest first. */
+    val changes: List<ReleaseNotes> = emptyList(),
 )
 
 internal sealed interface UpdateCheck {
@@ -62,8 +65,22 @@ internal object ReleaseUpdates {
         val metadataUrl = assetUrl(release, manifestAsset)
             ?: return@withContext UpdateCheck.BrowserOnly(tag)
         val metadata = Json.parseToJsonElement(readText(metadataUrl, 32 * 1024)).jsonObject
-        UpdateCheck.Available(parseManifest(release, metadata, installedCode))
+        val available = parseManifest(release, metadata, installedCode)
+        // Someone who skipped versions gets the notes of each. Without the list, the newest notes still show.
+        val changes = runCatching {
+            publishedNotes(readText("https://api.github.com/repos/$repository/releases?per_page=20", 1024 * 1024), current, tag)
+        }.getOrDefault(emptyList()).ifEmpty { listOf(ReleaseNotes.parse(tag, available.notes)) }
+        UpdateCheck.Available(available.copy(changes = changes))
     }
+
+    /** The notes of every full release after [installed], up to [latest]. */
+    internal fun publishedNotes(raw: String, installed: String, latest: String): List<ReleaseNotes> =
+        Json.parseToJsonElement(raw).jsonArray.map { it.jsonObject }
+            .filter { it["draft"]?.jsonPrimitive?.content == "false" && it["prerelease"]?.jsonPrimitive?.content == "false" }
+            .filter { release -> release.string("tag_name").let { releaseTag.matches(it) && compareTags(it, installed) > 0 && compareTags(it, latest) <= 0 } }
+            .sortedWith { first, second -> compareTags(second.string("tag_name"), first.string("tag_name")) }
+            .map { ReleaseNotes.parse(it.string("tag_name"), it["body"]?.jsonPrimitive?.contentOrNull.orEmpty()) }
+            .filter { it.sections.isNotEmpty() }
 
     suspend fun download(context: Context, release: AppRelease): File = withContext(Dispatchers.IO) {
         val directory = File(context.cacheDir, "updates").apply { mkdirs() }

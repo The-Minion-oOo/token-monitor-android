@@ -12,7 +12,7 @@ Open **Settings → App language**, **Display currency**, **Tools and quotas**
 or **Live throughput** for the local choices. Language starts with the phone
 setting, currency starts in USD and live rates start Off. Automatic rates use
 public exchange-rate services while the app is visible; manual rates avoid that
-request. **Preview diagnostic report** shows exactly what will be copied/shared.
+request. **Preview diagnostic report**, under **Settings → Help and feedback**, shows exactly what will be copied/shared.
 No report is sent automatically.
 
 ## Copy a theme from desktop

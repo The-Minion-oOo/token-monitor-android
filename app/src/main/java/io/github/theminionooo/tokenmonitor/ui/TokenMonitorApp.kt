@@ -30,11 +30,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import io.github.theminionooo.tokenmonitor.ui.leaderboard.LeaderboardActions
+import io.github.theminionooo.tokenmonitor.ui.leaderboard.LeaderboardScreen
+import io.github.theminionooo.tokenmonitor.ui.leaderboard.LeaderboardState
 import io.github.theminionooo.tokenmonitor.domain.FixedRangePublication
 import io.github.theminionooo.tokenmonitor.domain.FixedRangeTotals
 import androidx.compose.runtime.Composable
@@ -76,6 +76,7 @@ internal fun TokenMonitorApp(viewModel: DashboardViewModel) {
     val form by viewModel.connectionForm.collectAsState()
     val displayOptions by viewModel.displayOptions.collectAsState()
     val serviceStatus by viewModel.serviceStatus.collectAsState()
+    val leaderboard by viewModel.leaderboardState.collectAsState()
     val discovery by viewModel.discovery.collectAsState()
     val homeNetworks by viewModel.homeNetworkConfirmation.collectAsState()
     val uriHandler = LocalUriHandler.current
@@ -118,7 +119,7 @@ internal fun TokenMonitorApp(viewModel: DashboardViewModel) {
             LocalRefreshRates provides refreshRates,
             LocalRateStatus provides rateStatus,
             LocalPalette provides palette,
-            LocalColorfulToolMarks provides displayOptions.colorfulToolMarks,
+            LocalColorfulToolMarks provides displayOptions.toolMarksInColor,
             LocalToolIcons provides displayOptions.showToolIcons,
             LocalInteractionMotion provides interactionMotionEnabled(displayOptions.reduceMotion, systemAnimationsEnabled),
             LocalTokenNumberAnimation provides displayOptions.tokenNumberAnimation,
@@ -126,22 +127,14 @@ internal fun TokenMonitorApp(viewModel: DashboardViewModel) {
             LocalSessionTitles provides displayOptions.showSessionTitles,
         ) {
             if (homeNetworks.isNotEmpty()) {
-                AlertDialog(
-                    onDismissRequest = { viewModel.answerHomeNetworkConfirmation(false) },
-                    title = { Text(appText(R.string.home_network_confirm, "Confirm home network")) },
-                    text = { Text(appText(R.string.home_network_confirm_detail,
+                ConfirmSheet(
+                    title = appText(R.string.home_network_confirm, "Confirm home network"),
+                    detail = appText(R.string.home_network_confirm_detail,
                         "Remember this Wi-Fi or Ethernet network for these Hub addresses? A matching network can refresh your widgets after restart. Use this only on a network you trust.\n\n%1\$s",
-                        homeNetworks.joinToString("\n"))) },
-                    confirmButton = {
-                        TextButton(onClick = { viewModel.answerHomeNetworkConfirmation(true) }) {
-                            Text(appText(R.string.home_network_confirm, "Confirm home network"))
-                        }
-                    },
-                    dismissButton = {
-                        TextButton(onClick = { viewModel.answerHomeNetworkConfirmation(false) }) {
-                            Text(appText(R.string.ui_cancel_77dfd, "Cancel"))
-                        }
-                    },
+                        homeNetworks.joinToString("\n")),
+                    confirm = appText(R.string.home_network_confirm, "Confirm home network"),
+                    onConfirm = { viewModel.answerHomeNetworkConfirmation(true) },
+                    onDismiss = { viewModel.answerHomeNetworkConfirmation(false) },
                 )
             }
             Box(
@@ -205,7 +198,10 @@ internal fun TokenMonitorApp(viewModel: DashboardViewModel) {
                     onAllowLocalNetwork = { withLocalNetworkAccess(true, viewModel::onResume) },
                     onConfirmHomeNetwork = { withLocalNetworkAccess(true, viewModel::confirmSavedHomeNetwork) },
                     readFixedRanges = viewModel::readFixedRanges,
+                    readAllTimeProjects = viewModel::readAllTimeProjects,
                     onOpenRecap = { recapRange = it },
+                    leaderboard = leaderboard,
+                    leaderboardActions = viewModel.leaderboardActions,
                     onDisablePublicHttps = viewModel::disablePublicHttps,
                     profileActions = HubProfileActions(
                         add = { url, fallback, secret, local, internet, name ->
@@ -230,6 +226,14 @@ internal fun TokenMonitorApp(viewModel: DashboardViewModel) {
     }
 }
 
+/** The view a swipe leads to. Swiping on from the last one goes round to Home; swiping back stops at the first. */
+internal fun swipeTarget(views: List<DashboardDestination>, index: Int, forward: Boolean): DashboardDestination? = when {
+    index !in views.indices -> null
+    !forward -> views.getOrNull(index - 1)
+    index < views.lastIndex -> views[index + 1]
+    else -> (if (DashboardDestination.Home in views) DashboardDestination.Home else views.first()).takeIf { it != views[index] }
+}
+
 @Composable
 internal fun DashboardScaffold(
     state: HubRepositoryState,
@@ -252,7 +256,10 @@ internal fun DashboardScaffold(
     onDisablePublicHttps: () -> Unit = {},
     profileActions: HubProfileActions? = null,
     readFixedRanges: suspend (List<FixedRangePublication>) -> Map<FixedRangePublication, List<FixedRangeTotals>> = { emptyMap() },
+    readAllTimeProjects: suspend (List<io.github.theminionooo.tokenmonitor.domain.ProjectPublication>) -> Map<String, List<io.github.theminionooo.tokenmonitor.domain.ProjectUsage>> = { emptyMap() },
     onOpenRecap: ((String) -> Unit)? = null,
+    leaderboard: LeaderboardState = LeaderboardState(),
+    leaderboardActions: LeaderboardActions = LeaderboardActions(),
 ) {
     var periodName by rememberSaveable { mutableStateOf(displayOptions.defaultPeriod) }
     // The default steers the period only when the setting changes; a rotation or theme switch must keep the period picked in the header.
@@ -267,6 +274,7 @@ internal fun DashboardScaffold(
     val period = DashboardPeriod.entries.firstOrNull { it.name == periodName } ?: DashboardPeriod.Today
     val settingsOpen = destination == DashboardDestination.Settings
     val fixedRanges = rememberFixedRanges(state, active = period.statsKey == null && !settingsOpen && state.streamActive, readFixedRanges)
+    val allTimeProjects = rememberAllTimeProjects(state, active = destination == DashboardDestination.Projects && period == DashboardPeriod.AllTime, readAllTimeProjects)
     LaunchedEffect(displayOptions.defaultPeriod) {
         if (displayOptions.defaultPeriod != appliedDefaultPeriod) {
             appliedDefaultPeriod = displayOptions.defaultPeriod
@@ -288,8 +296,8 @@ internal fun DashboardScaffold(
     var dragX by remember { mutableFloatStateOf(0f) }
     val dragTarget = when {
         !swipeEnabled -> null
-        dragX < 0f -> swipeViews.getOrNull(swipeIndex + 1)
-        dragX > 0f -> swipeViews.getOrNull(swipeIndex - 1)
+        dragX < 0f -> swipeTarget(swipeViews, swipeIndex, forward = true)
+        dragX > 0f -> swipeTarget(swipeViews, swipeIndex, forward = false)
         else -> null
     }
     val swipeThreshold = with(LocalDensity.current) { 72.dp.toPx() }
@@ -307,6 +315,7 @@ internal fun DashboardScaffold(
                     onPeriodChange = { periodName = it.name },
                     onGoHome = { chooseDestination(DashboardDestination.Home) },
                     total = headerTotals[destination],
+                    showPeriod = destination.usesPeriod,
                 )
             }
         },
@@ -333,8 +342,8 @@ internal fun DashboardScaffold(
                         onDragCancel = { dragX = 0f },
                         onDragEnd = {
                             val target = when {
-                                dragX <= -swipeThreshold -> swipeViews.getOrNull(swipeIndex + 1)?.let { it to 1 }
-                                dragX >= swipeThreshold -> swipeViews.getOrNull(swipeIndex - 1)?.let { it to -1 }
+                                dragX <= -swipeThreshold -> swipeTarget(swipeViews, swipeIndex, forward = true)?.let { it to 1 }
+                                dragX >= swipeThreshold -> swipeTarget(swipeViews, swipeIndex, forward = false)?.let { it to -1 }
                                 else -> null
                             }
                             dragX = 0f
@@ -361,6 +370,8 @@ internal fun DashboardScaffold(
                 onAllowLocalNetwork = onAllowLocalNetwork,
                 onConfirmHomeNetwork = onConfirmHomeNetwork,
             )
+        } else if (visibleDestination == DashboardDestination.Leaderboard) {
+            LeaderboardScreen(leaderboard, leaderboardActions, Modifier.padding(contentPadding))
         } else {
             // A period switch replaces every reading at once, so rolling totals sweep instead of ticking.
             CompositionLocalProvider(LocalTokenRollPeriod provides period,
@@ -371,6 +382,7 @@ internal fun DashboardScaffold(
                     destination = visibleDestination,
                     period = period,
                     fixedRanges = fixedRanges,
+                    allTimeProjects = allTimeProjects,
                     onChoose = chooseDestination,
                     onRefresh = onRefresh,
                     homeReturnVisible = homeReturnVisible,

@@ -76,6 +76,8 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    // The release pages, so the app can show what changed without a connection.
+    sourceSets.getByName("main").assets.directories.add("../docs/releases")
     sourceSets.getByName("androidTest").assets.directories.add("src/test/resources")
 
     buildFeatures {

@@ -105,7 +105,8 @@ internal class HubApiClient(
         val bodies = coroutineScope {
             val permits = Semaphore(2)
             val group = RequestGroup()
-            val paths = listOf("/api/stats", "/api/devices", "/api/history", "/api/subscriptions")
+            // Only the devices' history is used, so v0.115 Hubs can leave their sessions out. Older Hubs ignore the option.
+            val paths = listOf("/api/stats", "/api/devices?sessions=0", "/api/history", "/api/subscriptions")
             try {
                 paths.mapIndexed { index, path ->
                     async(Dispatchers.IO) {
@@ -158,6 +159,12 @@ internal class HubApiClient(
 
     fun getFixedRangeIndex(connection: HubConnection, deviceId: String): String? =
         getOptional(connection, "/api/fixed-ranges?daily=1&deviceId=${java.net.URLEncoder.encode(deviceId, "UTF-8")}")
+
+    fun getProjectPageIndex(connection: HubConnection, deviceId: String): String? =
+        getOptional(connection, "/api/all-time-projects?deviceId=${java.net.URLEncoder.encode(deviceId, "UTF-8")}")
+
+    fun getProjectPage(connection: HubConnection, deviceId: String, revision: String, page: Int): String? =
+        getOptional(connection, "/api/all-time-projects?deviceId=${java.net.URLEncoder.encode(deviceId, "UTF-8")}&revision=$revision&page=$page")
 
     /** Reads the changing aggregate only; detailed history remains in the initial snapshot. */
     fun getStats(connection: HubConnection): String = get(connection, "/api/stats")

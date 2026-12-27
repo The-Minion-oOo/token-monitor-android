@@ -45,7 +45,9 @@
     <string name="ui_paste_a_code_from_the_desktop_s_appearance_settings_48759">Paste a code from the desktop\'s Appearance settings. TM2 also carries its chart color.</string>
     <string name="ui_apply_4433c">APPLY</string>
     <string name="ui_follow_phone_light_and_dark_9547b">Follow phone light and dark</string>
-    <string name="ui_porcelain_while_the_phone_is_in_light_mode_1_s_at_ni_4330f">Porcelain while the phone is in light mode, %1$s at night. Widgets follow at their next update.</string>
+    <string name="ui_follow_phone_themes">%1$s while the phone is in light mode, %2$s at night. Widgets follow at their next update.</string>
+    <string name="ui_theme_light">Light</string>
+    <string name="ui_theme_dark">Dark</string>
     <string name="ui_live_indicator_0ff7b">Live indicator</string>
     <string name="ui_show_the_small_dot_beside_the_while_the_stream_is_li_64bff">Show the small dot beside the Σ while the stream is live.</string>
     <string name="ui_tool_icons_eeb37">Tool icons</string>

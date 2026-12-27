@@ -1,0 +1,281 @@
+package io.github.theminionooo.tokenmonitor.ui.leaderboard
+
+import android.content.Context
+import androidx.core.content.edit
+import io.github.theminionooo.tokenmonitor.data.network.LeaderboardClient
+import io.github.theminionooo.tokenmonitor.data.network.LeaderboardException
+import io.github.theminionooo.tokenmonitor.domain.LeaderboardPeriod
+import io.github.theminionooo.tokenmonitor.domain.LeaderboardPerson
+import io.github.theminionooo.tokenmonitor.domain.LeaderboardProfile
+import io.github.theminionooo.tokenmonitor.domain.LeaderboardRow
+import io.github.theminionooo.tokenmonitor.domain.LeaderboardSort
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+internal enum class LeaderboardScope { Everyone, Near, Following }
+internal enum class LeaderboardProblem { Offline, Busy, Gone }
+
+internal data class LeaderboardProfileState(
+    val person: LeaderboardPerson,
+    val profile: LeaderboardProfile? = null,
+    /** The places right above and below, for the distance to each. */
+    val neighbours: List<LeaderboardRow> = emptyList(),
+    val problem: LeaderboardProblem? = null,
+)
+
+internal data class LeaderboardState(
+    /** Nothing is requested until this is on. */
+    val allowed: Boolean = false,
+    /** The profile this phone's user picked as their own. Kept on the phone only. */
+    val me: LeaderboardPerson? = null,
+    val following: Set<Long> = emptySet(),
+    val scope: LeaderboardScope = LeaderboardScope.Everyone,
+    val period: LeaderboardPeriod = LeaderboardPeriod.Month,
+    val sort: LeaderboardSort = LeaderboardSort.Tokens,
+    val loading: Boolean = false,
+    val rows: List<LeaderboardRow> = emptyList(),
+    val mine: LeaderboardRow? = null,
+    val people: Int = 0,
+    val builtAt: Long = 0,
+    /** False until an answer for the current choices has arrived. */
+    val loaded: Boolean = false,
+    val more: Boolean = false,
+    /** Set while the next page loads, rather than the ranking itself. */
+    val paging: Boolean = false,
+    val problem: LeaderboardProblem? = null,
+    val moreProblem: LeaderboardProblem? = null,
+    val query: String? = null,
+    val searchProblem: LeaderboardProblem? = null,
+    val found: List<LeaderboardPerson>? = null,
+    val profile: LeaderboardProfileState? = null,
+)
+
+/** What the leaderboard remembers on this phone: the permission, the picked profile and the follow list. */
+internal interface LeaderboardMemory {
+    fun load(): LeaderboardState
+    fun save(state: LeaderboardState)
+}
+
+internal class LeaderboardStore(context: Context) : LeaderboardMemory {
+    private val saved = context.getSharedPreferences("leaderboard", Context.MODE_PRIVATE)
+
+    override fun load() = LeaderboardState(
+        allowed = saved.getBoolean("allowed", false),
+        me = saved.getLong("me", 0).takeIf { it > 0 }?.let { LeaderboardPerson(it, saved.getString("me_login", "").orEmpty(), saved.getString("me_name", "").orEmpty()) },
+        following = saved.getString("following", "").orEmpty().split(',').mapNotNull { it.toLongOrNull()?.takeIf { id -> id > 0 } }.take(LeaderboardClient.MAX_IDS).toSet(),
+    )
+
+    override fun save(state: LeaderboardState) = saved.edit {
+        putBoolean("allowed", state.allowed)
+        putLong("me", state.me?.id ?: 0)
+        putString("me_login", state.me?.login)
+        putString("me_name", state.me?.name)
+        putString("following", state.following.joinToString(","))
+    }
+}
+
+/** Loads the ranking while its page is open. Every request starts here, so [LeaderboardState.allowed] is checked in one place. */
+internal class LeaderboardController(
+    private val scope: CoroutineScope,
+    private val store: LeaderboardMemory,
+    private val client: LeaderboardClient = LeaderboardClient(),
+    private val now: () -> Long = System::currentTimeMillis,
+) {
+    private val _state = MutableStateFlow(store.load())
+    val state: StateFlow<LeaderboardState> = _state.asStateFlow()
+    private var visible = false
+    private var loadedAt = 0L
+    private var version = 0L
+    /** Where the next page starts. The service leaves some places out of a page, so counting rows would ask for the same page again. */
+    private var nextOffset = 0
+    /** The list asked for its next page while the app was in the background. */
+    private var wantsMore = false
+    private var boardJob: Job? = null
+    private var profileJob: Job? = null
+    private var searchJob: Job? = null
+
+    fun setVisible(value: Boolean) {
+        if (visible == value) return
+        visible = value
+        if (value) {
+            if (!_state.value.loaded || now() - loadedAt > FRESH_MS) reload() else if (wantsMore) loadMore()
+            // Leaving the page stopped a profile or search that was still loading.
+            val left = _state.value
+            left.profile?.takeIf { it.profile == null }?.let { openProfile(it.person) }
+            if (!left.query.isNullOrBlank() && left.found == null && left.searchProblem == null) search(left.query)
+        }
+        else listOf(boardJob, profileJob, searchJob).forEach { it?.cancel() }.also { _state.update { it.copy(loading = false, paging = false) } }
+    }
+
+    fun allow() {
+        change { copy(allowed = true) }
+        reload()
+    }
+
+    /** Hiding the page takes the permission back, so showing it again asks again. */
+    fun forbid() {
+        listOf(boardJob, profileJob, searchJob).forEach { it?.cancel() }
+        change { LeaderboardState(allowed = false, me = me, following = following) }
+    }
+
+    fun choose(scope: LeaderboardScope = _state.value.scope, period: LeaderboardPeriod = _state.value.period, sort: LeaderboardSort = _state.value.sort) {
+        val current = _state.value
+        if (scope == current.scope && period == current.period && sort == current.sort) return
+        _state.update { it.copy(scope = scope, period = period, sort = sort, rows = emptyList(), mine = null, loaded = false, more = false, moreProblem = null) }
+        reload()
+    }
+
+    fun reload() {
+        val asked = _state.value
+        if (!asked.allowed || !visible) return
+        boardJob?.cancel()
+        wantsMore = false
+        _state.update { it.copy(loading = true, paging = false, problem = null, moreProblem = null) }
+        boardJob = launchLoad(onProblem = { problem -> _state.update { it.copy(loading = false, problem = problem) } }) {
+            coroutineScope {
+                val me = asked.me?.id
+                val mine = async {
+                    if (me == null || asked.scope != LeaderboardScope.Everyone) null
+                    else attempt { client.people(listOf(me), asked.period, asked.sort).rows.firstOrNull() }
+                }
+                val page = when (asked.scope) {
+                    LeaderboardScope.Everyone -> client.board(asked.period, asked.sort)
+                    LeaderboardScope.Near -> if (me == null) null else try {
+                        client.board(asked.period, asked.sort, near = me)
+                    } catch (error: LeaderboardException) {
+                        // Not ranked in this period is an answer, not a failure.
+                        if (error.status == 404) null else throw error
+                    }
+                    LeaderboardScope.Following -> if (asked.following.isEmpty()) null else client.people(asked.following, asked.period, asked.sort)
+                }
+                val own = mine.await()
+                loadedAt = now()
+                version = page?.version ?: 0
+                nextOffset = PAGE
+                _state.update {
+                    it.copy(
+                        loading = false, loaded = true, rows = page?.rows.orEmpty(), mine = own, people = page?.people ?: it.people, builtAt = page?.builtAt ?: it.builtAt,
+                        more = asked.scope == LeaderboardScope.Everyone && page != null && PAGE < page.people,
+                    )
+                }
+            }
+        }
+    }
+
+    fun loadMore() {
+        val asked = _state.value
+        if (!asked.allowed || !asked.more || asked.loading) return
+        wantsMore = !visible
+        if (!visible) return
+        _state.update { it.copy(loading = true, paging = true, moreProblem = null) }
+        boardJob = launchLoad(onProblem = { problem -> _state.update { it.copy(loading = false, paging = false, moreProblem = problem) } }) {
+            val page = client.board(asked.period, asked.sort, offset = nextOffset)
+            // A new ranking comes out every minute, and its pages don't fit the ones already shown. Read them all again.
+            val pages = if (page.version == version) listOf(page)
+                else (0..nextOffset step PAGE).map { client.board(asked.period, asked.sort, offset = it, fresh = true) }
+            val last = pages.last()
+            version = last.version
+            nextOffset += PAGE
+            _state.update { current ->
+                val rows = ((if (pages.size > 1) emptyList() else current.rows) + pages.flatMap { it.rows }).distinctBy { it.person.id }
+                current.copy(loading = false, paging = false, rows = rows, people = last.people, builtAt = last.builtAt, more = nextOffset < minOf(last.people, MAX_PAGES * PAGE))
+            }
+        }
+    }
+
+    fun search(query: String?) {
+        searchJob?.cancel()
+        _state.update { it.copy(query = query?.take(40), found = null, searchProblem = null) }
+        val text = query?.trim().orEmpty()
+        if (text.isEmpty() || !_state.value.allowed || !visible) return
+        searchJob = launchLoad(onProblem = { problem -> _state.update { it.copy(searchProblem = problem) } }) {
+            delay(SEARCH_PAUSE_MS)
+            val found = client.search(text)
+            _state.update { it.copy(found = found) }
+        }
+    }
+
+    fun openProfile(person: LeaderboardPerson) {
+        val asked = _state.value
+        if (!asked.allowed || !visible) return
+        profileJob?.cancel()
+        _state.update { it.copy(profile = LeaderboardProfileState(person)) }
+        fun set(change: LeaderboardProfileState.() -> LeaderboardProfileState) =
+            _state.update { if (it.profile?.person?.id == person.id) it.copy(profile = it.profile.change()) else it }
+        profileJob = launchLoad(onProblem = { problem -> set { copy(problem = problem) } }) {
+            coroutineScope {
+                val near = async { attempt { client.board(asked.period, asked.sort, near = person.id).rows } }
+                val profile = client.profile(person.id)
+                set { copy(person = profile.person, profile = profile) }
+                val neighbours = near.await().orEmpty()
+                set { copy(neighbours = neighbours) }
+            }
+        }
+    }
+
+    fun closeProfile() {
+        profileJob?.cancel()
+        _state.update { it.copy(profile = null) }
+    }
+
+    fun setMe(person: LeaderboardPerson?) {
+        change { copy(me = person, mine = null) }
+        reload()
+    }
+
+    fun follow(id: Long, following: Boolean) {
+        change { copy(following = if (following) (this.following + id).take(LeaderboardClient.MAX_IDS).toSet() else this.following - id) }
+        if (_state.value.scope == LeaderboardScope.Following) reload()
+    }
+
+    private fun change(block: LeaderboardState.() -> LeaderboardState) {
+        _state.update(block)
+        store.save(_state.value)
+    }
+
+    private fun launchLoad(onProblem: (LeaderboardProblem) -> Unit, block: suspend () -> Unit): Job = scope.launch {
+        try {
+            block()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: LeaderboardException) {
+            // A stopped request can still end in its own error, which must not cover a newer answer.
+            currentCoroutineContext().ensureActive()
+            onProblem(when (error.status) { 404 -> LeaderboardProblem.Gone; 429, 503 -> LeaderboardProblem.Busy; else -> LeaderboardProblem.Offline })
+        } catch (_: Exception) {
+            currentCoroutineContext().ensureActive()
+            onProblem(LeaderboardProblem.Offline)
+        }
+    }
+
+    /** For the extras around a page, which must not take the page down with them. */
+    private suspend fun <T> attempt(block: suspend () -> T): T? = try {
+        block()
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (_: Exception) {
+        currentCoroutineContext().ensureActive()
+        null
+    }
+
+    private companion object {
+        /** The service rebuilds its lists every minute. */
+        const val FRESH_MS = 60_000L
+        const val SEARCH_PAUSE_MS = 350L
+        /** How many rows the service sends at a time. */
+        const val PAGE = 50
+        /** The first thousand places; further down, search and Near you find a person. */
+        const val MAX_PAGES = 20
+    }
+}

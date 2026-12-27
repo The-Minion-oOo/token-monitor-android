@@ -199,10 +199,32 @@ internal fun SessionGroupUsageRow(row: SessionRow, ratio: Float) {
             exit = fadeOut(tween(if (motionEnabled) 100 else 0)) + shrinkVertically(tween(if (motionEnabled) 180 else 0, easing = DesktopEaseOut)),
         ) {
             Column(modifier = Modifier.padding(start = 20.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                row.sessions.map { sessionDevice(it) }.distinct().singleOrNull()?.let {
+                    Text("${appText(R.string.session_device, "Device")}: $it", color = Muted, style = MaterialTheme.typography.labelSmall)
+                }
                 row.members.forEach { member -> SessionMemberLine(member, row.kind, now) }
             }
         }
         HorizontalDivider(color = Line)
+    }
+}
+
+/** Each model's part of a session that used several, largest first. */
+internal fun sessionModelShares(session: SessionUsage, names: io.github.theminionooo.tokenmonitor.domain.ModelNames): List<Pair<String, Long>> =
+    names.fold(session.modelTokens.filterValues { it > 0 }, Long::plus).toList().sortedByDescending { it.second }
+
+@Composable
+private fun SessionModelRows(models: List<Pair<String, Long>>) {
+    val total = models.sumOf { it.second }
+    Text(appText(R.string.ui_models_441ba, "MODELS"), color = Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(start = 20.dp, top = 2.dp))
+    models.forEach { (model, tokens) ->
+        Row(Modifier.padding(start = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+            ModelMark(model, accentFor(model), size = 8.dp)
+            Spacer(Modifier.width(7.dp))
+            Text(model, color = Ink, style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Spacer(Modifier.width(8.dp))
+            Text("${formatCompactTokens(tokens)} · ${formatShare(tokens.toDouble() / total)}", color = Ink, style = MaterialTheme.typography.labelSmall)
+        }
     }
 }
 
@@ -322,7 +344,10 @@ internal fun SessionUsageRow(session: SessionUsage, title: String, meta: String,
             Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 if (session.projectLabel.isNotBlank()) DetailLine(appText(R.string.ui_project_f6f4d, "Project"), session.projectLabel)
                 if (session.startedAt.isNotBlank()) DetailLine(appText(R.string.ui_started_faa9e, "Started"), session.startedAt.shortTime())
-                if (session.modelNames.isNotEmpty()) DetailLine(displayLabel("Models"), session.modelNames.map(LocalModelNames.current::name).distinct().joinToString())
+                sessionDevice(session)?.let { DetailLine(appText(R.string.session_device, "Device"), it) }
+                val models = sessionModelShares(session, LocalModelNames.current)
+                if (models.size > 1) SessionModelRows(models)
+                else if (session.modelNames.isNotEmpty()) DetailLine(displayLabel("Models"), session.modelNames.map(LocalModelNames.current::name).distinct().joinToString())
                 DetailLine(appText(R.string.ui_session_f7f19, "Session"), session.id)
                 if (session.dotsObservedOnly) Text(
                     appText(R.string.ui_dots_usage_covers_observations_while_the_desktop_was_91afa, "Dots usage covers observations while the desktop was connected, not complete history."),

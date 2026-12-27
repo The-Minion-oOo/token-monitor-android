@@ -159,9 +159,10 @@ private fun Counting(player: RecapPlayer, style: TextStyle, modifier: Modifier =
     Text(shown, modifier.clearAndSetSemantics { this.text = AnnotatedString(final) }, style = style, textAlign = align)
 }
 
+/** Full width, because a tightly spaced Hindi or Bengali line measures narrower than it draws and would break its last word. */
 @Composable
 internal fun Big(player: RecapPlayer, seconds: Float = 1.4f, text: (Double) -> String) =
-    Counting(player, recapStyle(34, FontWeight.Black, 1.08f).copy(letterSpacing = (-.02).em), Modifier.arriving(player).semantics { heading() }, seconds, text = text)
+    Counting(player, recapStyle(34, FontWeight.Black, 1.08f).copy(letterSpacing = (-.02).em), Modifier.fillMaxWidth().arriving(player).semantics { heading() }, seconds, text = text)
 
 @Composable
 internal fun Note(player: RecapPlayer, text: String) = Text(text, Modifier.padding(top = 8.dp).arriving(player, .25f), style = recapStyle(16).copy(color = RecapMuted))
@@ -329,7 +330,7 @@ internal fun ChapterHead(player: RecapPlayer) {
             }
             RecapChapter.Streak -> if (player.beat == 0) Big(player) { appText(R.string.recap_streak_head, "You kept showing up") } else {
                 Big(player) { appText(R.string.recap_streak_days, "%1\$s days without a break", d.streak.last - d.streak.first + 1) }
-                Note(player, appText(R.string.recap_streak_note, "%1\$s to %2\$s. Every bead is a day.", d.days[d.streak.first].date.brief(), d.days[d.streak.last].date.brief()))
+                Note(player, appText(R.string.recap_streak_note, "%1\$s to %2\$s. Every bead is a day.", d.days[d.streak.first].date.brief(), d.days[d.streak.last].date.brief().trimEnd('.')))
             }
             RecapChapter.Time -> if (player.beat == 0) Big(player) { appText(R.string.recap_time_head, "All those sessions add up") } else {
                 Big(player, seconds = if (player.beat == 1) 5f else .2f) { appText(R.string.recap_hours, "%1\$s hours", formatTokens((d.hours * it).roundToLong())) }

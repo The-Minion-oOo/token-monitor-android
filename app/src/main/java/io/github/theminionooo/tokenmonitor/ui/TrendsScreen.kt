@@ -78,6 +78,7 @@ internal fun LazyListScope.trendItems(snapshot: HubSnapshot, history: List<Histo
             DesktopDetailRow(monthLabel(point.label), "", formatTokens(point.tokens), displayUsageCost(point.costUsd, point.unpricedTokens), Blue)
         }
     }
+    item { UsageExportButton(history) }
 }
 
 @Composable
@@ -235,8 +236,12 @@ private fun TrendsPanel(history: List<HistoryPoint>) {
     val style = TrendStyle.entries.firstOrNull { it.name == styleName } ?: TrendStyle.Bars
     val range = TrendRange.entries.firstOrNull { it.name == rangeName } ?: TrendRange.Thirty
     val today = currentPresentationDate()
-    val trend = remember(history, range, group, today) {
-        prepareTrends(history, group == TrendGroup.Model, range.days?.let { today.minusDays(it - 1L) }, today)
+    var tools by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    var models by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    val chosen = if (group == TrendGroup.Model) models else tools
+    var choosing by rememberSaveable { mutableStateOf(false) }
+    val trend = remember(history, range, group, today, chosen) {
+        prepareTrends(history, group == TrendGroup.Model, range.days?.let { today.minusDays(it - 1L) }, today, chosen.toSet())
     }
     val total = trend.totalTokens.coerceAtLeast(1L)
 
@@ -255,6 +260,8 @@ private fun TrendsPanel(history: List<HistoryPoint>) {
             onSelect = { rangeName = it },
             modifier = Modifier.fillMaxWidth(),
         )
+        TrendFilterButton(chosen, group == TrendGroup.Model) { choosing = true }
+        if (choosing) TrendFilterDialog(history, group == TrendGroup.Model, chosen, { if (group == TrendGroup.Model) models = it else tools = it }) { choosing = false }
         Row(verticalAlignment = Alignment.Bottom) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(formatCompactTokens(trend.totalTokens), color = Ink, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
@@ -349,4 +356,4 @@ internal fun CandleTrendChart(trend: TrendPresentation, height: androidx.compose
 }
 
 internal fun trendSeriesColor(palette: Palette, index: Int): Color =
-    listOf(Color(0xFF4FA6B5), Color(0xFFCF7C5C), Color(0xFF8B8B87), palette.purple, palette.yellow, palette.blue, palette.success, palette.danger)[index % 8]
+    (if (palette.theme == InterfaceTheme.Colorful) ColorfulBands else listOf(Color(0xFF4FA6B5), Color(0xFFCF7C5C), Color(0xFF8B8B87), palette.purple, palette.yellow, palette.blue, palette.success, palette.danger))[index % 8]

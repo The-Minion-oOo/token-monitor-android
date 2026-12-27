@@ -1,0 +1,150 @@
+{
+  "devices": [
+    {
+      "deviceId": "synthetic-v115-workbuddy",
+      "hostname": "",
+      "platform": "",
+      "updatedAt": "2026-12-27T17:25:54.153Z",
+      "receivedAt": "2026-12-27T17:25:53.747Z",
+      "agentVersion": "",
+      "agentRuntime": "",
+      "periods": {
+        "today": {
+          "capabilities": {
+            "tokenComponents": false,
+            "throughput": false
+          },
+          "totalTokens": 100,
+          "costUsd": 1,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "outputTokens": 0,
+          "unclassifiedTokens": 100,
+          "timedTokens": 0,
+          "timedOutputTokens": 0,
+          "timedDurationMs": 0,
+          "clients": {
+            "workbuddy": 100
+          },
+          "clientCosts": {
+            "workbuddy": 1
+          },
+          "clientCacheReads": {},
+          "clientCacheWrites": {},
+          "clientOutputs": {},
+          "clientUnclassifiedTokens": {
+            "workbuddy": 100
+          },
+          "models": {},
+          "modelCosts": {},
+          "modelCacheReads": {},
+          "modelCacheWrites": {},
+          "modelOutputs": {},
+          "modelUnclassifiedTokens": {},
+          "clientModels": {},
+          "clientModelCosts": {},
+          "projects": {}
+        },
+        "month": {
+          "capabilities": {
+            "tokenComponents": false,
+            "throughput": false
+          },
+          "totalTokens": 100,
+          "costUsd": 1,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "outputTokens": 0,
+          "unclassifiedTokens": 100,
+          "timedTokens": 0,
+          "timedOutputTokens": 0,
+          "timedDurationMs": 0,
+          "clients": {
+            "workbuddy": 100
+          },
+          "clientCosts": {
+            "workbuddy": 1
+          },
+          "clientCacheReads": {},
+          "clientCacheWrites": {},
+          "clientOutputs": {},
+          "clientUnclassifiedTokens": {
+            "workbuddy": 100
+          },
+          "models": {},
+          "modelCosts": {},
+          "modelCacheReads": {},
+          "modelCacheWrites": {},
+          "modelOutputs": {},
+          "modelUnclassifiedTokens": {},
+          "clientModels": {},
+          "clientModelCosts": {},
+          "projects": {}
+        },
+        "allTime": {
+          "capabilities": {
+            "tokenComponents": false,
+            "throughput": false
+          },
+          "totalTokens": 100,
+          "costUsd": 1,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "outputTokens": 0,
+          "unclassifiedTokens": 100,
+          "timedTokens": 0,
+          "timedOutputTokens": 0,
+          "timedDurationMs": 0,
+          "clients": {
+            "workbuddy": 100
+          },
+          "clientCosts": {
+            "workbuddy": 1
+          },
+          "clientCacheReads": {},
+          "clientCacheWrites": {},
+          "clientOutputs": {},
+          "clientUnclassifiedTokens": {
+            "workbuddy": 100
+          },
+          "models": {},
+          "modelCosts": {},
+          "modelCacheReads": {},
+          "modelCacheWrites": {},
+          "modelOutputs": {},
+          "modelUnclassifiedTokens": {},
+          "clientModels": {},
+          "clientModelCosts": {},
+          "projects": {}
+        }
+      },
+      "limits": {
+        "updatedAt": null,
+        "refreshMs": 300000,
+        "providers": []
+      },
+      "trackedClients": [
+        "workbuddy"
+      ],
+      "historyAvailable": true,
+      "history": {
+        "daily": [
+          {
+            "date": "2026-12-27",
+            "tokens": 100,
+            "cost": 1,
+            "perClient": {
+              "workbuddy": {
+                "tokens": 100,
+                "cost": 1
+              }
+            },
+            "perModel": {}
+          }
+        ],
+        "monthly": [],
+        "summary": {}
+      }
+    }
+  ]
+}
