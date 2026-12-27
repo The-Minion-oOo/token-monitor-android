@@ -7,7 +7,7 @@ import kotlinx.serialization.json.doubleOrNull
 
 internal data class UsageCurrency(val code: String = "USD", val rate: Double = 1.0)
 internal val usageCurrencies = listOf(
-    "USD", "AUD", "BRL", "CAD", "CHF", "CNY", "EUR", "GBP", "HKD", "INR", "JPY", "KRW", "SGD", "TWD",
+    "USD", "AUD", "BRL", "CAD", "CHF", "CNY", "EUR", "GBP", "HKD", "INR", "JPY", "KRW", "SGD", "TRY", "TWD",
 )
 internal fun shouldRefreshRates(options: DisplayOptions, now: Long): Boolean {
     if (options.currencyCode == "USD" || options.manualCurrencyRate) return false

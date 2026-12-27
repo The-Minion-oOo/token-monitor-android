@@ -162,6 +162,14 @@ class WidgetDeckDesignTest {
         }
     }
 
+    /** Compose reads compact arc flags such as "0 01.5" that Android's own loader refuses, and the widgets use Android's. */
+    @Test fun everyMarkLoadsOutsideCompose() {
+        val broken = R.drawable::class.java.fields
+            .filter { field -> listOf("upstream_", "view_", "device_", "action_").any(field.name::startsWith) }
+            .filter { runCatching { checkNotNull(context.getDrawable(it.getInt(null))) }.isFailure }
+        assertEquals(emptyList<String>(), broken.map { it.name })
+    }
+
     @Test fun allPagesUseOneExactCanvasSize() {
         val state = io.github.theminionooo.tokenmonitor.widget.loadWidgetDeck(context, AppWidgetManager.INVALID_APPWIDGET_ID)
         instrumentation.runOnMainSync {

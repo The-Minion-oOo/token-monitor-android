@@ -38,7 +38,7 @@ class UsageCurrencyTest {
         assertNull(parseExchangeRates("""{"date":"2026-10-26","usd":{"cny":7}}"""))
         val rates = usageCurrencies.filterNot { it == "USD" }.joinToString(",") { "\"${it.lowercase()}\":2" }
         val parsed = parseExchangeRates("""{"date":"2026-10-26","usd":{$rates}}""")!!.rates
-        assertEquals(14, parsed.size)
+        assertEquals(15, parsed.size)
         val aud = usageCurrency(DisplayOptions(currencyCode = "AUD", exchangeRates = parsed))
         assertEquals(UsageCurrency("AUD", 2.0), aud)
         assertTrue(decodeRates(encodeRates(mapOf("USD" to 1.0, "CNY" to -1.0))).keys == setOf("USD"))

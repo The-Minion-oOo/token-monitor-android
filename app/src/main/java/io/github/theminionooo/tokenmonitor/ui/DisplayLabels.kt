@@ -14,6 +14,8 @@ internal fun displayLabel(key: String): String = when (key) {
     "Status" -> appText(R.string.label_status, "Status")
     "Projects" -> appText(R.string.label_projects, "Projects")
     "Trends" -> appText(R.string.label_trends, "Trends")
+    "Live Flow" -> appText(R.string.label_live_flow, "Live Flow")
+    "Leaderboard" -> appText(R.string.label_leaderboard, "Leaderboard")
     "Settings" -> appText(R.string.label_settings, "Settings")
     "DAY" -> appText(R.string.label_day, "DAY")
     "MONTH" -> appText(R.string.label_month, "MONTH")
@@ -56,9 +58,12 @@ internal fun displayLabel(key: String): String = when (key) {
     else -> key
 }
 
-/** Theme chip and summary names: Default and Custom are words, Obsidian and Porcelain are names and stay. */
+/** Theme chip and summary names: Default, Light, Dark and Custom are words, Obsidian and Porcelain are names and stay. */
 internal fun themeLabel(id: String): String = when (id) {
     "default" -> appText(R.string.ui_r2_theme_default, "Default")
+    "light" -> appText(R.string.ui_theme_light, "Light")
+    "dark" -> appText(R.string.ui_theme_dark, "Dark")
+    "colorful" -> appText(R.string.theme_colorful, "Colorful")
     "custom" -> appText(R.string.ui_r2_theme_custom, "Custom")
     else -> id.replaceFirstChar { it.titlecase(java.util.Locale.US) }
 }

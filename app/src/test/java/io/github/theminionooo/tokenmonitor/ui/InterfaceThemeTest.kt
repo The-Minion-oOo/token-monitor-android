@@ -58,6 +58,9 @@ class InterfaceThemeTest {
         assertEquals(InterfaceTheme.Porcelain, resolveInterfaceTheme(null, followSystem = true, systemDark = false))
         assertEquals(InterfaceTheme.Porcelain, resolveInterfaceTheme(InterfaceTheme.Porcelain.code, followSystem = true, systemDark = false))
         assertEquals(InterfaceTheme.Default, resolveInterfaceTheme(InterfaceTheme.Porcelain.code, followSystem = true, systemDark = true))
+        assertEquals(InterfaceTheme.Light, resolveInterfaceTheme(InterfaceTheme.Dark.code, followSystem = true, systemDark = false))
+        assertEquals(InterfaceTheme.Dark, resolveInterfaceTheme(InterfaceTheme.Light.code, followSystem = true, systemDark = true))
+        assertEquals(InterfaceTheme.Light, resolveInterfaceTheme(InterfaceTheme.Light.code, followSystem = true, systemDark = false))
         val lightCustom = "TM1-2563EB-FFFFFF-101010-777777"
         assertEquals(lightCustom, resolveInterfaceTheme(lightCustom, followSystem = true, systemDark = false).code)
         assertEquals(InterfaceTheme.Default, resolveInterfaceTheme(lightCustom, followSystem = true, systemDark = true))
@@ -75,5 +78,18 @@ class InterfaceThemeTest {
         assertTrue(light.line.red < 0.2f)
         assertTrue(light.recessed.red > 0.99f)
         assertTrue(light.success.green < dark.success.green)
+    }
+
+    @Test
+    fun theNeutralPairIsFlatAndMatchesTheDesktopCodes() {
+        assertEquals("TM1-1F1E1C-FFFFFF-1F1E1C-54524E", InterfaceTheme.Light.code)
+        assertEquals("TM1-ECEBE8-121212-ECEBE8-A3A19F", InterfaceTheme.Dark.code)
+        assertEquals("light", InterfaceTheme.idOf(InterfaceTheme.Light))
+        for (theme in listOf(InterfaceTheme.Light, InterfaceTheme.Dark)) {
+            val palette = Palette.from(theme)
+            assertEquals(palette.shell, palette.gradientTop)
+            assertEquals(palette.shell, palette.gradientBottom)
+        }
+        assertTrue(Palette.from(InterfaceTheme.Porcelain).let { it.gradientBottom != it.shell })
     }
 }

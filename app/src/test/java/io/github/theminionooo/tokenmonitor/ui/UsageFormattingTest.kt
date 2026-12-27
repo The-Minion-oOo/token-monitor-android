@@ -45,6 +45,12 @@ class UsageFormattingTest {
         assertEquals("1000.0T", formatCompactTokens(999_999_999_999_000))
     }
 
+    @Test fun liraUsesItsSymbolLikeTheDesktop() {
+        val lira = io.github.theminionooo.tokenmonitor.data.storage.UsageCurrency("TRY", 50.0)
+        assertEquals("₺1,250.00", formatUsageCost(25.0, currency = lira))
+        assertEquals("₺15.0K", formatShortCost(300.0, currency = lira))
+    }
+
     @Test fun uniqueKeysLeaveDistinctKeysAloneAndSuffixRepeats() {
         assertEquals(listOf("a", "b", "c"), uniqueKeys(listOf("a", "b", "c")) { it })
         assertEquals(listOf("a", "a#2", "b", "a#3"), uniqueKeys(listOf("a", "a", "b", "a")) { it })

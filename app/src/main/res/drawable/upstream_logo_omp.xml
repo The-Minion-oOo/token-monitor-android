@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Adapted from Token Monitor v0.115.0 assets/icons/omp.svg; see THIRD_PARTY_NOTICES.md. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M0 0h24v4.8h-6.667V24H12V4.8H8v13.2H2.667V4.8H0z" />
+</vector>

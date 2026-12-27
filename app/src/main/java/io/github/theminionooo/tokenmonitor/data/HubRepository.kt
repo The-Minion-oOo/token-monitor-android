@@ -47,6 +47,8 @@ import io.github.theminionooo.tokenmonitor.data.storage.LEGACY_HUB_PROFILE
 import io.github.theminionooo.tokenmonitor.data.storage.SerialDiskQueue
 import io.github.theminionooo.tokenmonitor.data.storage.SnapshotCache
 import io.github.theminionooo.tokenmonitor.domain.FixedRangePublication
+import io.github.theminionooo.tokenmonitor.domain.ProjectPublication
+import io.github.theminionooo.tokenmonitor.domain.ProjectUsage
 import io.github.theminionooo.tokenmonitor.domain.FixedRangeTotals
 import io.github.theminionooo.tokenmonitor.domain.fixedRangePublications
 import io.github.theminionooo.tokenmonitor.domain.HubConnection
@@ -1096,6 +1098,34 @@ internal class HubRepository(
             }
             // Each index matched its own revision and observation, so an upload during the read leaves it valid.
             if (token == generation && _state.value.streamActive && activeUrl == route.baseUrl) ranges else emptyMap()
+        }
+
+    /** All-time projects by device. A device whose pages changed or failed midway is left out. */
+    suspend fun readAllTimeProjects(publications: List<ProjectPublication>): Map<String, List<ProjectUsage>> =
+        fixedRangeReadLock.withLock {
+            val saved = connection ?: return@withLock emptyMap()
+            val api = activeApi ?: return@withLock emptyMap()
+            val route = saved.copy(baseUrl = activeUrl ?: return@withLock emptyMap())
+            val token = generation
+            if (!_state.value.streamActive || desiredWorkMode != HubWorkMode.DashboardStreaming) return@withLock emptyMap()
+            val projects = withContext(Dispatchers.IO) {
+                buildMap {
+                    for ((deviceId, revision) in publications) try {
+                        val count = api.getProjectPageIndex(route, deviceId)?.let { HubProtocolParser.decodeProjectPageCount(it, revision) } ?: continue
+                        val rows = mutableListOf<ProjectUsage>()
+                        for (page in 0 until count) {
+                            ensureActive()
+                            rows += HubProtocolParser.decodeProjectPage(api.getProjectPage(route, deviceId, revision, page) ?: error("Project page missing"))
+                        }
+                        put(deviceId, rows)
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
+                        // The Hub's shorter list and its notice stay.
+                    }
+                }
+            }
+            if (token == generation && _state.value.streamActive && activeUrl == route.baseUrl) projects else emptyMap()
         }
 
     private fun refreshSubscriptions(saved: HubConnection, api: HubApiClient, token: Long) {

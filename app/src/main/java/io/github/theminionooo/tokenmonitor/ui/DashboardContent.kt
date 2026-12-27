@@ -1,5 +1,7 @@
 package io.github.theminionooo.tokenmonitor.ui
 
+import io.github.theminionooo.tokenmonitor.domain.allTimeProjects
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.foundation.clickable
@@ -44,6 +46,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.github.theminionooo.tokenmonitor.ui.live.LiveFlowPanel
 import io.github.theminionooo.tokenmonitor.R
 import io.github.theminionooo.tokenmonitor.data.HubRepositoryState
 import io.github.theminionooo.tokenmonitor.data.storage.DisplayOptions
@@ -79,6 +82,7 @@ internal fun DashboardContent(
     onShowPeriod: (DashboardPeriod) -> Unit = {},
     homeNetwork: HomeNetworkRequest? = null,
     fixedRanges: Map<FixedRangePublication, List<FixedRangeTotals>> = emptyMap(),
+    allTimeProjects: Map<String, List<io.github.theminionooo.tokenmonitor.domain.ProjectUsage>> = emptyMap(),
     onOpenRecap: ((String) -> Unit)? = null,
 ) {
     val snapshot = state.snapshot
@@ -143,7 +147,7 @@ internal fun DashboardContent(
         }
     }
     val shownCost = if (filteredTool != null) spending?.costUsd else usage.costUsd
-    val headerTotal = if (totalScrolledAway) HeaderTotal(modelUsage.totalTokens,
+    val headerTotal = if (totalScrolledAway && destination != DashboardDestination.LiveFlow) HeaderTotal(modelUsage.totalTokens,
         if (shownCost != null || modelUsage.unpricedTokens > 0) displayShortCost(shownCost ?: 0.0, modelUsage.unpricedTokens) else appText(R.string.ui_spending_cost_unavailable, "Cost not reported")) else null
     LaunchedEffect(destination, headerTotal) { onHeaderTotal(destination, headerTotal) }
     DisposableEffect(destination) { onDispose { onHeaderTotal(destination, null) } }
@@ -174,9 +178,15 @@ internal fun DashboardContent(
             }
         }
     } else null
+    val listed = if (destination == DashboardDestination.Projects && period == DashboardPeriod.AllTime) {
+        remember(ReferenceKey(snapshot.stats), allTimeProjects) { snapshot.stats.allTimeProjects(allTimeProjects) }
+    } else null
+    val pageProjects = listed?.projects ?: usage.projects
+    val deviceLists = snapshot.stats.devices
+    val sessionDevices = if (destination == DashboardDestination.Sessions) remember(ReferenceKey(deviceLists)) { sessionDeviceNames(deviceLists) } else emptyMap()
     val recapOffer = if (destination == DashboardDestination.Home && onOpenRecap != null) rememberRecapOffer(snapshot, names) else null
     val pullState = rememberPullToRefreshState()
-    PullToRefreshBox(
+    CompositionLocalProvider(LocalSessionDevices provides sessionDevices) { PullToRefreshBox(
         isRefreshing = state.refreshing,
         onRefresh = onRefresh,
         state = pullState,
@@ -198,14 +208,15 @@ internal fun DashboardContent(
             bottom = FooterClearance + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()),
         verticalArrangement = Arrangement.spacedBy(if (destination in listOf(DashboardDestination.Models, DashboardDestination.Projects, DashboardDestination.Tools)) 4.dp else 10.dp),
     ) {
-        item {
+        val showsTotal = destination != DashboardDestination.LiveFlow
+        if (showsTotal) item {
             TotalPanel(
                 modelUsage,
                 displayOptions.compactTokenTotal,
                 reportedCost = shownCost,
             )
         }
-        if (displayOptions.liveRateMode != io.github.theminionooo.tokenmonitor.data.storage.LiveRateMode.Off) item {
+        if (showsTotal && displayOptions.liveRateMode != io.github.theminionooo.tokenmonitor.data.storage.LiveRateMode.Off) item {
             LiveRatePanel(snapshot, displayOptions, state.streamActive, state.connectionUrl)
         }
         if (destination == DashboardDestination.Models && filteredTool != null) item {
@@ -239,7 +250,7 @@ internal fun DashboardContent(
             if (homeNetwork != null) HomeNetworkNotice(homeNetwork) else StatusMessage(state.message, state.snapshot.stale)
         }
         if (destination != DashboardDestination.Home && homeReturnVisible && modelFilter == null) item { BackToHomeRow { onChoose(DashboardDestination.Home) } }
-        if ((destination == DashboardDestination.Sessions && usage.sessions.isNotEmpty()) || (destination == DashboardDestination.Projects && usage.projects.isNotEmpty())) {
+        if ((destination == DashboardDestination.Sessions && usage.sessions.isNotEmpty()) || (destination == DashboardDestination.Projects && pageProjects.isNotEmpty())) {
             item { CompactSearchField(search, { search = it }, if (destination == DashboardDestination.Sessions) {
                 if (showSessionTitles) appText(R.string.ui_search_title_id_tool_model_or_project_63387, "Search title, ID, tool, model, or project") else appText(R.string.ui_search_id_tool_model_or_project_b45a9, "Search ID, tool, model, or project")
             } else appText(R.string.ui_search_project_id_or_tool_0bdf0, "Search project, ID, or tool")) }
@@ -307,14 +318,14 @@ internal fun DashboardContent(
                 modelQuery = search,
             )
             DashboardDestination.Projects -> {
-                val partial = period == DashboardPeriod.AllTime && snapshot.stats.projectsIncomplete
-                val projects = usage.projects.filter { it.matchesSearch(search) }
+                val partial = listed?.complete == false
+                val projects = pageProjects.filter { it.matchesSearch(search) }
                 if (partial) {
                     item { MutedCopy(appText(R.string.ui_projects_all_time_incomplete,
                         "Some all-time project details are missing from the Hub snapshot.")) }
                 }
                 if (!partial || projects.isNotEmpty() || search.isNotBlank()) {
-                    projectItems(projects, period, search.isNotBlank() && usage.projects.isNotEmpty(), onShowPeriod)
+                    projectItems(projects, period, search.isNotBlank() && pageProjects.isNotEmpty(), onShowPeriod)
                 }
             }
             DashboardDestination.Sessions -> {
@@ -325,11 +336,13 @@ internal fun DashboardContent(
             DashboardDestination.Limits -> limitItems(snapshot, displayOptions, accountPresentation)
             DashboardDestination.Trends -> if (trendHistory == null) item { MutedCopy(appText(R.string.ui_loading_activity_4c959, "Loading activity…")) }
                 else trendItems(snapshot, trendHistory, onOpenRecap)
-            DashboardDestination.Settings -> Unit
+            DashboardDestination.LiveFlow -> item { LiveFlowPanel(snapshot, state.streamActive, state.connectionUrl, onChoose) }
+            // The leaderboard is a page of its own, and Settings a screen.
+            DashboardDestination.Leaderboard, DashboardDestination.Settings -> Unit
         }
         item { Spacer(Modifier.height(8.dp)) }
     }
-    }
+    } }
 }
 
 @Composable

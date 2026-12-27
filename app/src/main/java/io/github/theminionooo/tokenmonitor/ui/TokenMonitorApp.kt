@@ -35,6 +35,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import io.github.theminionooo.tokenmonitor.ui.leaderboard.LeaderboardActions
+import io.github.theminionooo.tokenmonitor.ui.leaderboard.LeaderboardScreen
+import io.github.theminionooo.tokenmonitor.ui.leaderboard.LeaderboardState
 import io.github.theminionooo.tokenmonitor.domain.FixedRangePublication
 import io.github.theminionooo.tokenmonitor.domain.FixedRangeTotals
 import androidx.compose.runtime.Composable
@@ -76,6 +79,7 @@ internal fun TokenMonitorApp(viewModel: DashboardViewModel) {
     val form by viewModel.connectionForm.collectAsState()
     val displayOptions by viewModel.displayOptions.collectAsState()
     val serviceStatus by viewModel.serviceStatus.collectAsState()
+    val leaderboard by viewModel.leaderboardState.collectAsState()
     val discovery by viewModel.discovery.collectAsState()
     val homeNetworks by viewModel.homeNetworkConfirmation.collectAsState()
     val uriHandler = LocalUriHandler.current
@@ -205,7 +209,10 @@ internal fun TokenMonitorApp(viewModel: DashboardViewModel) {
                     onAllowLocalNetwork = { withLocalNetworkAccess(true, viewModel::onResume) },
                     onConfirmHomeNetwork = { withLocalNetworkAccess(true, viewModel::confirmSavedHomeNetwork) },
                     readFixedRanges = viewModel::readFixedRanges,
+                    readAllTimeProjects = viewModel::readAllTimeProjects,
                     onOpenRecap = { recapRange = it },
+                    leaderboard = leaderboard,
+                    leaderboardActions = viewModel.leaderboardActions,
                     onDisablePublicHttps = viewModel::disablePublicHttps,
                     profileActions = HubProfileActions(
                         add = { url, fallback, secret, local, internet, name ->
@@ -252,7 +259,10 @@ internal fun DashboardScaffold(
     onDisablePublicHttps: () -> Unit = {},
     profileActions: HubProfileActions? = null,
     readFixedRanges: suspend (List<FixedRangePublication>) -> Map<FixedRangePublication, List<FixedRangeTotals>> = { emptyMap() },
+    readAllTimeProjects: suspend (List<io.github.theminionooo.tokenmonitor.domain.ProjectPublication>) -> Map<String, List<io.github.theminionooo.tokenmonitor.domain.ProjectUsage>> = { emptyMap() },
     onOpenRecap: ((String) -> Unit)? = null,
+    leaderboard: LeaderboardState = LeaderboardState(),
+    leaderboardActions: LeaderboardActions = LeaderboardActions(),
 ) {
     var periodName by rememberSaveable { mutableStateOf(displayOptions.defaultPeriod) }
     // The default steers the period only when the setting changes; a rotation or theme switch must keep the period picked in the header.
@@ -267,6 +277,7 @@ internal fun DashboardScaffold(
     val period = DashboardPeriod.entries.firstOrNull { it.name == periodName } ?: DashboardPeriod.Today
     val settingsOpen = destination == DashboardDestination.Settings
     val fixedRanges = rememberFixedRanges(state, active = period.statsKey == null && !settingsOpen && state.streamActive, readFixedRanges)
+    val allTimeProjects = rememberAllTimeProjects(state, active = destination == DashboardDestination.Projects && period == DashboardPeriod.AllTime, readAllTimeProjects)
     LaunchedEffect(displayOptions.defaultPeriod) {
         if (displayOptions.defaultPeriod != appliedDefaultPeriod) {
             appliedDefaultPeriod = displayOptions.defaultPeriod
@@ -307,6 +318,7 @@ internal fun DashboardScaffold(
                     onPeriodChange = { periodName = it.name },
                     onGoHome = { chooseDestination(DashboardDestination.Home) },
                     total = headerTotals[destination],
+                    showPeriod = destination.usesPeriod,
                 )
             }
         },
@@ -361,6 +373,8 @@ internal fun DashboardScaffold(
                 onAllowLocalNetwork = onAllowLocalNetwork,
                 onConfirmHomeNetwork = onConfirmHomeNetwork,
             )
+        } else if (visibleDestination == DashboardDestination.Leaderboard) {
+            LeaderboardScreen(leaderboard, leaderboardActions, Modifier.padding(contentPadding))
         } else {
             // A period switch replaces every reading at once, so rolling totals sweep instead of ticking.
             CompositionLocalProvider(LocalTokenRollPeriod provides period,
@@ -371,6 +385,7 @@ internal fun DashboardScaffold(
                     destination = visibleDestination,
                     period = period,
                     fixedRanges = fixedRanges,
+                    allTimeProjects = allTimeProjects,
                     onChoose = chooseDestination,
                     onRefresh = onRefresh,
                     homeReturnVisible = homeReturnVisible,

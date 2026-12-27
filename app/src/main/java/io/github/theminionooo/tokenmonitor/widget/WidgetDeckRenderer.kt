@@ -524,12 +524,17 @@ private class DeckCanvas(
      * Widget figures: one decimal below 100K and 100M, none above, so number columns stay narrow.
      * Thresholds sit where rounding reaches the next step, so 999,600 reads 1.0M rather than 1000K.
      */
-    private fun compactFigure(value: Long): String = when {
+    private fun compactFigure(value: Long): String = localFigure(value) ?: when {
         value >= 99_950_000L -> "${(value / 1_000_000.0).roundToInt()}M"
         value >= 999_500L -> String.format(Locale.US, "%.1fM", value / 1_000_000.0)
         value >= 99_950L -> "${(value / 1_000.0).roundToInt()}K"
         else -> formatCompactTokens(value)
     }
+
+    private fun localFigure(value: Long): String? =
+        if (value < 10_000L || !io.github.theminionooo.tokenmonitor.ui.useLocalTokenUnits) null
+        else io.github.theminionooo.tokenmonitor.ui.localTokenUnits(io.github.theminionooo.tokenmonitor.ui.AppLanguage.locale())
+            ?.let { io.github.theminionooo.tokenmonitor.ui.formatLocalTokens(value, it, narrow = true) }
 
     /** Draws the long caption when it fits the column, otherwise the short one. */
     private fun fitCaption(long: String, short: String, x: Float, maxWidth: Float) {
@@ -548,6 +553,7 @@ private class DeckCanvas(
     }
 
     private fun axisLabel(value: Double): String = when {
+        value >= 10_000 && io.github.theminionooo.tokenmonitor.ui.useLocalTokenUnits -> io.github.theminionooo.tokenmonitor.ui.formatCompactTokens(value.toLong())
         value >= 1_000_000_000_000 -> trim(value / 1_000_000_000_000) + "T"
         value >= 1_000_000_000 -> trim(value / 1_000_000_000) + "B"
         value >= 1_000_000 -> trim(value / 1_000_000) + "M"

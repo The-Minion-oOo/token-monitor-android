@@ -5,6 +5,19 @@
 - I updated the desktop compatibility baseline to v0.115.0. The app asks the Hub for devices without their sessions, which it already gets from the main stats, so connecting downloads less.
 - Recap headings in Hindi and Bengali no longer wrap early or split a word, and Portuguese has a single full stop on the streak page.
 - Spanish times such as "hace 5 min" start in lowercase, and very large totals use T for trillions.
+- I added Live Flow, which shows the device, project and session at work right now, with live speed.
+- I added a view of the desktop's community leaderboard, with profiles, search and a follow list. It contacts the service only after you allow it, and it sends none of your usage.
+- Home can list every account and limit with bars. Devices explains why a tool shows no usage or old numbers. Trends exports your daily usage as a CSV file.
+- Limits has a subscription summary with monthly, yearly and total cost, a 12-month chart and the value of your usage. It also shows Claude's prepaid credit with its expiry and MiMo's gift and cash balances.
+- App updates shows full release notes, including skipped versions, and what changed in the installed one.
+- Sessions name their computer and split tokens by model. Projects under Total reads the full list from the Hub. Trends can chart only the tools or models you choose.
+- I added Colorful, a theme with livelier icons and charts on the Default look. The Recap card says where to find it later.
+- Chinese, Japanese and Korean can shorten large numbers with their own units.
+- Every desktop tool and quota provider has its own icon, including GitHub Copilot, Kiro, Amp and Antigravity. ERNIE models have one too, and newer Hunyuan, Kimi and Muse names are recognized.
+- I fixed five icons that Android's widgets couldn't load. The Pages widget stopped updating on a page that showed Gemini CLI, Goose, LongCat or Manus.
+- I added the desktop's neutral Light and Dark themes. With "Follow phone light and dark" on, they switch with each other.
+- An account name that is an email address is shortened while account emails are hidden.
+- Costs can be shown in Turkish lira, and Tools calls Claude by the desktop's name. The theme and currency choices highlight only the one you picked.
 
 ## v0.114.0 r2 — 2026-12-25
 

@@ -1,0 +1,212 @@
+package io.github.theminionooo.tokenmonitor.ui.leaderboard
+
+import io.github.theminionooo.tokenmonitor.data.network.LeaderboardClient
+import io.github.theminionooo.tokenmonitor.domain.LeaderboardParser
+import io.github.theminionooo.tokenmonitor.domain.LeaderboardPerson
+import io.github.theminionooo.tokenmonitor.domain.LeaderboardPeriod
+import io.github.theminionooo.tokenmonitor.domain.LeaderboardSort
+import java.io.ByteArrayInputStream
+import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CountDownLatch
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class LeaderboardControllerTest {
+    private val requests = CopyOnWriteArrayList<String>()
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    @Volatile private var answer: (String) -> Pair<Int, String> = { 200 to page(1..50) }
+
+    private class Memory(var state: LeaderboardState = LeaderboardState()) : LeaderboardMemory {
+        override fun load() = state
+        override fun save(state: LeaderboardState) { this.state = state }
+    }
+
+    private inner class Connection(private val address: String) : HttpURLConnection(URL(address)) {
+        private val reply by lazy { requests += address.substringAfter("/v1/"); answer(address.substringAfter("/v1/")) }
+        override fun connect() = Unit
+        override fun disconnect() = Unit
+        override fun usingProxy() = false
+        override fun getResponseCode() = reply.first
+        override fun getInputStream() = ByteArrayInputStream(reply.second.toByteArray())
+    }
+
+    private fun page(ranks: IntRange, version: Int = 1, people: Int = 120) =
+        """{"builtAt":1,"version":$version,"people":$people,"rows":[${ranks.joinToString(",") { """{"id":$it,"login":"person-$it","name":"","rank":$it,"tokens":${1000 - it},"cost":1.5,"tools":[{"name":"codex","tokens":5}]}""" }}]}"""
+
+    private fun controller(memory: Memory = Memory(LeaderboardState(allowed = true))) = LeaderboardController(scope, memory, LeaderboardClient { Connection(it) })
+    private fun LeaderboardController.until(done: (LeaderboardState) -> Boolean) = runBlocking { withTimeout(5_000) { while (!done(state.value)) delay(5) } }
+
+    @After fun stop() = scope.cancel()
+
+    @Test fun `nothing is requested before the page is allowed`() {
+        val memory = Memory()
+        val board = controller(memory)
+        board.setVisible(true)
+        board.reload()
+        board.choose(period = LeaderboardPeriod.Day)
+        board.search("someone")
+        board.openProfile(LeaderboardPerson(4, "person-4", ""))
+        board.loadMore()
+        board.setMe(LeaderboardPerson(4, "person-4", ""))
+        runBlocking { delay(600) }
+        assertEquals(emptyList<String>(), requests)
+        board.allow()
+        board.until { it.loaded }
+        assertTrue(memory.state.allowed)
+        assertTrue(requests.all { it.startsWith("board?period=day") || it.startsWith("people?ids=4&") })
+    }
+
+    @Test fun `hiding the page stops requests and asks again next time`() {
+        val memory = Memory(LeaderboardState(allowed = true, following = setOf(7)))
+        val board = controller(memory)
+        board.setVisible(true)
+        board.until { it.loaded }
+        board.forbid()
+        val before = requests.size
+        board.reload()
+        board.setVisible(false)
+        board.setVisible(true)
+        runBlocking { delay(100) }
+        assertEquals(before, requests.size)
+        assertFalse(memory.state.allowed)
+        assertEquals("The follow list survives", setOf(7L), memory.state.following)
+    }
+
+    @Test fun `a hidden page requests nothing`() {
+        val board = controller()
+        board.reload()
+        board.search("someone")
+        runBlocking { delay(500) }
+        assertEquals(emptyList<String>(), requests)
+    }
+
+    @Test fun `pages join, and a new ranking in between is read again from the top`() {
+        answer = { path -> 200 to if ("offset=50" in path) page(51..100) else page(1..50) }
+        val board = controller()
+        board.setVisible(true)
+        board.until { it.loaded }
+        board.loadMore()
+        board.until { it.rows.size == 100 }
+        assertEquals((1..100).toList(), board.state.value.rows.map { it.rank })
+        // The third page belongs to version 2, so every page is read again without the cache.
+        answer = { path -> 200 to when { "offset=100" in path -> page(101..120, 2); "offset=50" in path -> page(51..100, 2); else -> page(1..50, 2) } }
+        requests.clear()
+        board.loadMore()
+        board.until { it.rows.size == 120 && !it.loading }
+        assertFalse(board.state.value.more)
+        assertEquals(3, requests.count { "refresh=1" in it })
+    }
+
+    @Test fun `not being ranked near you is an answer and a busy service a problem`() {
+        answer = { path -> if ("near=" in path) 404 to "{}" else 200 to page(1..50) }
+        val board = controller(Memory(LeaderboardState(allowed = true, me = LeaderboardPerson(900, "me", ""))))
+        board.setVisible(true)
+        board.until { it.loaded }
+        board.choose(scope = LeaderboardScope.Near)
+        board.until { it.loaded }
+        assertNull(board.state.value.problem)
+        assertEquals(0, board.state.value.rows.size)
+        answer = { 503 to "{}" }
+        board.choose(sort = LeaderboardSort.Cost, scope = LeaderboardScope.Everyone)
+        board.until { it.problem != null }
+        assertEquals(LeaderboardProblem.Busy, board.state.value.problem)
+        answer = { 302 to "" }
+        board.reload()
+        board.until { it.problem == LeaderboardProblem.Offline }
+    }
+
+    @Test fun `other people's names can't garble a row and broken rows are left out`() {
+        val rows = LeaderboardParser.page("""{"people":3,"rows":[
+            {"id":1,"login":"good-one","name":"Ana\u202Egnp\u0000 \n","rank":1,"tokens":5,"cost":2},
+            {"id":2,"login":"bad login","name":"x","rank":2,"tokens":5},{"id":-3,"login":"c","rank":3,"tokens":5},
+            {"id":4,"login":"no-rank","tokens":5},{"id":5,"login":"minus","rank":5,"tokens":-1},{"id":1,"login":"twice","rank":6,"tokens":1},"text"]}""").rows
+        assertEquals(listOf("Anagnp"), rows.map { it.person.name })
+        assertEquals("good-one", rows.single().person.login)
+    }
+
+    @Test fun `a profile keeps each ranking apart`() {
+        val profile = LeaderboardParser.profile("""{"id":9,"login":"nine","name":"Nine","today":"2026-12-27","joined":"2026-12",
+            "periods":{"tokens":{"month":{"rank":4,"tokens":50,"cost":1.5,"people":10}},"cost":{"month":{"rank":7,"tokens":50,"cost":1.5,"people":10}}},
+            "tools":[{"name":"claude","tokens":90}],"mixes":{"month":{"tools":[{"name":"codex","tokens":50}]}},"activeDays":3,"streak":{"current":2,"longest":3},
+            "days":[["2026-12-26",30,1,1,[],[],[]],["bad",1],["2026-12-27",20]],"trend":{"tokens":{"month":[["2026-12-25",9],["2026-12-26",4]]}}}""")!!
+        assertEquals(4, profile.standings.getValue(LeaderboardSort.Tokens).getValue(LeaderboardPeriod.Month).rank)
+        assertEquals(7, profile.standings.getValue(LeaderboardSort.Cost).getValue(LeaderboardPeriod.Month).rank)
+        assertEquals("codex", profile.tools.getValue(LeaderboardPeriod.Month).single().name)
+        assertEquals("claude", profile.tools.getValue(LeaderboardPeriod.All).single().name)
+        assertEquals(listOf(9, 4), profile.trend.getValue(LeaderboardSort.Tokens).getValue(LeaderboardPeriod.Month))
+        assertEquals(2, profile.days.size)
+        val levels = activityLevels(profile.days, profile.today!!, weeks = 2)
+        // 27 December 2026 is a Sunday, the last cell of the last week.
+        assertEquals(listOf(0, 0, 0, 0, 0, 3, 1), levels.last())
+        assertNull(LeaderboardParser.profile("""{"id":0,"login":"nobody"}"""))
+    }
+
+    @Test fun `a stopped request that fails late does not cover the newer ranking`() {
+        val release = CountDownLatch(1)
+        answer = { path -> if ("period=month" in path) { while (true) try { release.await(); break } catch (_: InterruptedException) { }; throw IOException("late") } else 200 to page(1..50) }
+        val board = controller()
+        board.setVisible(true)
+        runBlocking { withTimeout(5_000) { while (requests.isEmpty()) delay(5) } }
+        board.choose(period = LeaderboardPeriod.Week)
+        board.until { it.loaded }
+        release.countDown()
+        runBlocking { delay(200) }
+        assertNull(board.state.value.problem)
+        assertFalse(board.state.value.loading)
+    }
+
+    @Test fun `places left out of a page don't make it load again`() {
+        answer = { path -> 200 to if ("offset=50" in path) page(51..58, people = 60) else page(1..49, people = 60) }
+        val board = controller()
+        board.setVisible(true)
+        board.until { it.loaded }
+        assertTrue(board.state.value.more)
+        board.loadMore()
+        board.until { it.rows.size == 57 }
+        assertFalse(board.state.value.more)
+        assertTrue(requests.last().contains("offset=50"))
+    }
+
+    @Test fun `a failed page or search leaves the ranking alone`() {
+        val board = controller()
+        board.setVisible(true)
+        board.until { it.loaded }
+        answer = { 503 to "{}" }
+        board.loadMore()
+        board.until { it.moreProblem == LeaderboardProblem.Busy }
+        assertNull(board.state.value.problem)
+        assertEquals(50, board.state.value.rows.size)
+        board.search("someone")
+        board.until { it.searchProblem == LeaderboardProblem.Busy }
+        board.search(null)
+        assertNull(board.state.value.searchProblem)
+        assertNull(board.state.value.problem)
+    }
+
+    @Test fun `returning to the page finishes the search and the next page`() {
+        answer = { path -> 200 to if ("search" in path) """{"people":[]}""" else if ("offset=50" in path) page(51..100) else page(1..50) }
+        val board = controller()
+        board.setVisible(true)
+        board.until { it.loaded }
+        board.search("someone")
+        board.setVisible(false)
+        board.loadMore()
+        assertEquals(1, requests.size)
+        board.setVisible(true)
+        board.until { it.found != null && it.rows.size == 100 }
+    }
+}

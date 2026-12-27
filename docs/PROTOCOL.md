@@ -932,5 +932,16 @@ WorkBuddy subagents carry the existing `parentSessionId` field. I ran the
 released collector on a synthetic transcript and checked that both Hubs keep the
 link and that Android groups the subagent under its parent.
 
+Each device in `/api/stats` lists its own sessions. Live Flow uses that to show
+which device a session runs on. `devices[].clientHealth` gives Android the reason
+a tracked tool shows no usage or old numbers.
+
+A device with a large project list sets `allTimeProjectsOmitted`, and the Hub
+serves that list in pages. While Projects shows Total, Android reads
+`/api/all-time-projects?deviceId=…` for the page count, then each page with the
+revision from `allTimeProjectRevisions`. It merges the devices by project label
+and reads a device again after five minutes. The notice about missing projects
+stays when any device's list is incomplete.
+
 The community leaderboard runs on its own service, not through the Hub. Android
-doesn't contact it.
+reads its public ranking after you allow it. See [Security](SECURITY.md).

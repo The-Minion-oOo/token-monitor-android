@@ -332,15 +332,22 @@ internal fun ConnectionScreen(
                 row {
                     val currentTheme = displayOptions.themeCode?.let(InterfaceTheme::fromCode) ?: InterfaceTheme.Default
                     val themeId = InterfaceTheme.idOf(currentTheme)
+                    fun followedTheme(night: Boolean) = themeLabel(InterfaceTheme.idOf(resolveInterfaceTheme(currentTheme.code, followSystem = true, systemDark = night)))
                     var themeCodeInput by rememberSaveable(currentTheme.code) { mutableStateOf(currentTheme.code) }
                     var themeCodeInvalid by remember { mutableStateOf(false) }
                     SettingsGroup(appText(R.string.ui_appearance_41def, "Appearance"), icon = R.drawable.settings_appearance, summary = "${if (displayOptions.followSystemTheme) appText(R.string.ui_r2_follows_phone, "Follows phone") else themeLabel(themeId)} · ${displayLabel(displayOptions.textScale.name)}") {
                         Text(appText(R.string.ui_interface_theme_f47f8, "Interface theme"), color = Ink, style = MaterialTheme.typography.bodyMedium)
-                        ChoiceGroup(
-                            options = InterfaceTheme.presets.keys.map { themeLabel(it).uppercase(AppLanguage.locale()) to it },
-                            selected = themeId,
-                            onSelect = { id -> displayActions.onThemeCodeChange(if (id == "default") null else InterfaceTheme.presets[id]?.code) },
-                        )
+                        InterfaceTheme.presets.keys.chunked(3).forEach { row ->
+                            ChoiceGroup(
+                                options = row.map { themeLabel(it).uppercase(AppLanguage.locale()) to it },
+                                selected = themeId,
+                                onSelect = { id ->
+                                    displayActions.onThemeCodeChange(if (id == "default") null else InterfaceTheme.presets[id]?.code)
+                                    // Colorful tool icons belong to this theme, so they start on. The switch below still turns them off.
+                                    if (id == "colorful") displayActions.onColorfulToolMarksChange(true)
+                                },
+                            )
+                        }
                         OutlinedTextField(
                             value = themeCodeInput,
                             onValueChange = {
@@ -363,11 +370,17 @@ internal fun ConnectionScreen(
                             },
                             singleLine = true,
                         )
-                        SettingsToggle(appText(R.string.ui_follow_phone_light_and_dark_9547b, "Follow phone light and dark"), appText(R.string.ui_porcelain_while_the_phone_is_in_light_mode_1_s_at_ni_4330f, "Porcelain while the phone is in light mode, %1\$s at night. Widgets follow at their next update.", if (currentTheme.isLight) themeLabel("default") else themeLabel(themeId)), displayOptions.followSystemTheme, displayActions.onFollowSystemThemeChange)
+                        SettingsToggle(appText(R.string.ui_follow_phone_light_and_dark_9547b, "Follow phone light and dark"), appText(R.string.ui_follow_phone_themes, "%1\$s while the phone is in light mode, %2\$s at night. Widgets follow at their next update.", followedTheme(false), followedTheme(true)), displayOptions.followSystemTheme, displayActions.onFollowSystemThemeChange)
                         SettingsToggle(appText(R.string.ui_live_indicator_0ff7b, "Live indicator"), appText(R.string.ui_show_the_small_dot_beside_the_while_the_stream_is_li_64bff, "Show the small dot beside the Σ while the stream is live."), displayOptions.showLiveIndicator, displayActions.onShowLiveIndicatorChange)
                         SettingsToggle(appText(R.string.ui_tool_icons_eeb37, "Tool icons"), appText(R.string.ui_show_provider_marks_beside_tools_and_models_instead_ffa03, "Show provider marks beside tools and models instead of plain dots."), displayOptions.showToolIcons, displayActions.onShowToolIconsChange)
                         SettingsToggle(appText(R.string.ui_colorful_tool_marks_9e679, "Colorful tool marks"), appText(R.string.ui_use_original_provider_colors_instead_of_monochrome_m_ec3aa, "Use original provider colors instead of monochrome marks."), displayOptions.colorfulToolMarks, displayActions.onColorfulToolMarksChange)
                         SettingsToggle(appText(R.string.ui_compact_token_total_11da1, "Compact token total"), appText(R.string.ui_use_abbreviated_totals_such_as_214_9m_in_the_main_he_e4b29, "Use abbreviated totals such as 214.9M in the main header."), displayOptions.compactTokenTotal, displayActions.onCompactTokenTotalChange)
+                        localTokenUnits(AppLanguage.locale())?.let { units ->
+                            val change = LocalDisplayChange.current
+                            SettingsToggle(appText(R.string.local_token_units, "Local number units"),
+                                appText(R.string.local_token_units_detail, "Shorten large numbers with %1\$s and %2\$s instead of K, M and B.", units[0], units[1]),
+                                displayOptions.localTokenUnits) { change(displayOptions.copy(localTokenUnits = it)) }
+                        }
                         Text(appText(R.string.ui_text_size_3cc6e, "Text size"), color = Ink, style = MaterialTheme.typography.bodyMedium)
                         ChoiceGroup(
                             options = TextScale.entries.map { displayLabel(it.name).uppercase(AppLanguage.locale()) to it.name },
@@ -432,6 +445,12 @@ internal fun ConnectionScreen(
                             )
                             if (module in DisplayOptions.defaultHomeListCounts && module in displayOptions.visibleHomeModules) {
                                 HomeListCountControl(module, displayOptions.homeListCount(module)) { displayActions.onHomeListCountChange(module, it) }
+                            }
+                            if (module == "Limits" && module in displayOptions.visibleHomeModules) {
+                                val change = LocalDisplayChange.current
+                                SettingsToggle(appText(R.string.home_every_limit, "Every limit on Home"),
+                                    appText(R.string.home_every_limit_detail, "List all accounts and their limits with bars, instead of three accounts with two limits each."),
+                                    displayOptions.showEveryHomeLimit) { change(displayOptions.copy(showEveryHomeLimit = it)) }
                             }
                         }
                     }

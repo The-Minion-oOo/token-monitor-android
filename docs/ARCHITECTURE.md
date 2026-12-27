@@ -33,7 +33,7 @@ domain/     HubSnapshot, UsagePeriod, DeviceUsage, LimitAccount, HistoryPoint, .
 data/       HubRepository
   protocol/ HubDtos, HubProtocolParser          complete wire → domain
              HubStreamProtocol                  SSE event → complete wire
-  network/  HubApiClient, HubAddressValidator, EndpointFailover, HubDiscovery, BackoffPolicy, ServiceStatusClient
+  network/  HubApiClient, HubAddressValidator, EndpointFailover, HubDiscovery, BackoffPolicy, ServiceStatusClient, LeaderboardClient
   storage/  SecureConnectionStore, SnapshotCache, DisplayPreferences
   update/   ReleaseUpdates (published GitHub release check and verified APK)
 widget/     Responsive RemoteViews, cached-snapshot pages, explicit Live service and controls
@@ -422,6 +422,31 @@ dashboard screens do not prepare a hidden Home heatmap. Home and Trends merge
 daily history on a background dispatcher, retaining the last result while new
 usage is prepared. Their cache inputs include attribution and the source date,
 but exclude session changes and transport timestamps within that date.
+
+## Release notes and subscription spending
+
+The build packs `docs/releases` into the app, so **What's new** needs no
+connection. An update check that finds a newer version also reads the public
+release list and shows the notes of every version in between.
+`ReleaseNotes.parse` reads headings, bullets, bold text and links, and leaves
+out the sections about installing. Keep release pages within that format.
+
+`subscriptionSpend` follows the desktop's rules for plan changes, moved renewals
+and yearly plans. Usage value appears only when history covers the same time as
+the payments. A currency without an exchange rate is named and left out.
+
+## Live Flow and the leaderboard
+
+`ui/live` draws devices, projects and sessions from the ordinary live stats.
+The Hub's sessions don't name their device, so `sessionOwners` uses each
+device's own list. A session that two devices report has no owner. Speeds come
+from the same matched counters as Live throughput. The moving lines are drawn
+without recomposing the cards and stop with reduced motion.
+
+`ui/leaderboard` is separate from the Hub. `LeaderboardController` starts every
+request and checks the permission first. The service publishes a new ranking
+every minute, so a page from another version makes the app read the pages again
+without the service's cache.
 
 ## Recap
 

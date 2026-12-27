@@ -42,7 +42,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.theminionooo.tokenmonitor.R
 import io.github.theminionooo.tokenmonitor.data.storage.DisplayOptions
+import io.github.theminionooo.tokenmonitor.data.storage.LimitBarMetric
 import io.github.theminionooo.tokenmonitor.data.storage.RankingMetric
+import io.github.theminionooo.tokenmonitor.domain.accountNameFor
 import io.github.theminionooo.tokenmonitor.domain.DeviceUsage
 import io.github.theminionooo.tokenmonitor.domain.HistoryPoint
 import io.github.theminionooo.tokenmonitor.domain.HubSnapshot
@@ -64,9 +66,11 @@ internal fun LazyListScope.homeItems(
     displayOptions.visibleHomeModules.forEach { module ->
         when (module) {
             "Limits" -> item {
-                DesktopModule(appText(R.string.ui_limits_83fa9, "LIMITS"), DashboardDestination.Limits, onChoose) {
-                    val accounts = snapshot.stats.limits.providers
-                    HomeLimits(presentation?.applyNames(accounts) ?: accounts, displayOptions)
+                val accounts = snapshot.stats.limits.providers.let { presentation?.applyNames(it) ?: it }
+                val shown = homeLimitAccounts(accounts, displayOptions).size
+                DesktopModule(appText(R.string.ui_limits_83fa9, "LIMITS"), DashboardDestination.Limits, onChoose,
+                    meta = if (displayOptions.showEveryHomeLimit && shown > 1) appText(R.string.home_limit_accounts, "%1\$s accounts", shown) else null) {
+                    HomeLimits(accounts, displayOptions)
                 }
             }
             "Tools" -> item {
@@ -133,11 +137,16 @@ internal fun DesktopModule(
     }
 }
 
+/** The accounts Home lists, tightest first: every one with a reading when the setting asks for it, otherwise three. */
+internal fun homeLimitAccounts(accounts: List<LimitAccount>, displayOptions: DisplayOptions): List<LimitAccount> =
+    prioritizeAvailableLimits(dashboardLimitAccounts(accounts, displayOptions)
+        .filter { account -> account.windows.any { it.remainingPercent != null || it.usedPercent != null || it.remaining != null || limitReportedAmount(account.provider, it) != null || codexTopUpValue(account.provider, it) != null } })
+        .let { if (displayOptions.showEveryHomeLimit) it else it.take(3) }
+
 @Composable
 internal fun HomeLimits(accounts: List<LimitAccount>, displayOptions: DisplayOptions) {
-    val visible = prioritizeAvailableLimits(dashboardLimitAccounts(accounts, displayOptions)
-        .filter { account -> account.windows.any { it.remainingPercent != null || it.usedPercent != null || it.remaining != null || limitReportedAmount(account.provider, it) != null || codexTopUpValue(account.provider, it) != null } })
-        .take(3)
+    val visible = homeLimitAccounts(accounts, displayOptions)
+    val everyLimit = displayOptions.showEveryHomeLimit
     if (visible.isEmpty()) {
         MutedCopy(appText(R.string.ui_no_account_limits_available_9054f, "No account limits available"))
         return
@@ -150,7 +159,7 @@ internal fun HomeLimits(accounts: List<LimitAccount>, displayOptions: DisplayOpt
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(TitleSubtitleGap)) {
                     Text(limitDisplayProvider(account).ifBlank { appText(R.string.ui_provider_7ceee, "Provider") }.providerLabel(), color = Ink, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     val email = account.accountEmail.takeIf { displayOptions.showAccountEmails }.orEmpty()
-                    val meta = listOf(account.productLabel, account.accountName, account.plan, alibabaRegionLabel(account), email).filterNotNull().filter { it.isNotBlank() }.joinToString(" · ")
+                    val meta = listOf(account.productLabel, accountNameFor(account.accountName, displayOptions.showAccountEmails), account.plan, alibabaRegionLabel(account), email).filterNotNull().filter { it.isNotBlank() }.joinToString(" · ")
                     if (meta.isNotBlank()) Text(meta, color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 if (account.hasUnavailableAntigravityCliQuota()) {
@@ -162,7 +171,7 @@ internal fun HomeLimits(accounts: List<LimitAccount>, displayOptions: DisplayOpt
                 MutedCopy(appText(R.string.ui_no_quota_windows_reported_e8041, "No quota windows reported"), modifier = Modifier.padding(start = 14.dp))
             } else {
                 val (topUps, quotaWindows) = account.windows.partition { it.isCodexTopUp(account.provider) }
-                for (windows in (quotaWindows.take(2) + topUps).chunked(2)) {
+                for (windows in ((if (everyLimit) quotaWindows else quotaWindows.take(2)) + topUps).chunked(2)) {
                     Row(modifier = Modifier.padding(start = 14.dp).height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(LimitColumnGap)) {
                         windows.forEachIndexed { index, window ->
                             if (index > 0) LimitColumnDivider()
@@ -186,6 +195,8 @@ internal fun HomeLimits(accounts: List<LimitAccount>, displayOptions: DisplayOpt
                                     }
                                     Text(amount, color = quotaTextColor(risk), style = MaterialTheme.typography.labelSmall)
                                 }
+                                // Home always reads what is left, so its bars do too.
+                                if (everyLimit) LimitWindowMeter(account.provider, window, LimitBarMetric.Remaining)
                                 formatBoundary(window.resetsAt, window.boundaryKind, LocalNow.current).takeIf { it.isNotBlank() }?.let { Text(it, color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1) }
                             }
                         }

@@ -120,6 +120,7 @@ Hub access uses these reads.
 - `GET /api/history`
 - `GET /api/subscriptions`
 - `GET /api/stats/stream`
+- `GET /api/fixed-ranges` for rolling ranges and `GET /api/all-time-projects` while Projects shows Total
 - `GET /api/sync/settings/modelAliases` while the dashboard is visible
 
 It does not call ingest, subscription mutation, or device deletion routes.
@@ -133,6 +134,26 @@ Two optional connection features operate only within private address ranges:
   Ethernet connection (never mobile data or a VPN) for a Hub by reading the
   unauthenticated `/api/health` endpoint. It runs only when tapped, never sends
   the secret, and stops as soon as one Hub answers.
+
+The **Leaderboard** view reads the desktop's public community ranking. It
+requests nothing until you tap **Show the leaderboard**, and hiding the view in
+Settings takes that permission back. After that, and only while the view is
+open, it reads:
+
+- `https://leaderboard.javis-ai.com/v1/`: rankings, public profiles and name search
+- `https://avatars.githubusercontent.com/`: profile pictures by GitHub account number
+
+These requests carry no Hub address, secret or usage. The service receives your
+search text and the GitHub account numbers of the people you follow and of the
+profile you pick as yours. Like any website, both hosts see the phone's internet
+address. The app keeps the follow list and your picked profile in app-private
+storage, which stays out of backups, and pictures only in memory. Redirects are
+refused. Joining the ranking makes usage public, so only the desktop does that.
+
+**Export usage** in Trends writes a CSV file to the app's cache and opens
+Android's share sheet. The file has dates, tool or model names, tokens and cost,
+with no device, account, project or session names. Files older than a day are
+removed at the next export or report.
 
 The Status view reads public service-health feeds while it is visible, with
 up to four requests in flight. The requests carry neither Hub credentials

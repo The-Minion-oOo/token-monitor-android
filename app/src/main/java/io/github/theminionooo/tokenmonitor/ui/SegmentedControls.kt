@@ -130,6 +130,8 @@ internal fun <T> TactileSegmentedControl(
 ) {
     val motionEnabled = LocalInteractionMotion.current
     val haptic = LocalHapticFeedback.current
+    // A choice split over several rows is chosen in only one of them, and a custom theme in none.
+    val chosen = options.any { it.second == selected }
     val selectedIndex = options.indexOfFirst { it.second == selected }.coerceAtLeast(0)
     val indicatorPosition by animateFloatAsState(
         targetValue = selectedIndex.toFloat(),
@@ -164,7 +166,7 @@ internal fun <T> TactileSegmentedControl(
                 val from = indicatorPosition.toInt().coerceIn(widths.indices)
                 val to = (from + 1).coerceAtMost(widths.lastIndex)
                 val between = (indicatorPosition - from).coerceIn(0f, 1f)
-                Surface(
+                if (chosen) Surface(
                     color = if (light) Color.White else Color.White.copy(alpha = 0.06f),
                     shape = RoundedCornerShape(6.dp),
                     border = BorderStroke(1.dp, Ink.copy(alpha = if (light) 0.16f else 0.13f)),

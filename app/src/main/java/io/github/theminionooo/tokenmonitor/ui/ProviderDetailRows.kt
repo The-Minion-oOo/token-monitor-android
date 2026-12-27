@@ -14,11 +14,31 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
 import io.github.theminionooo.tokenmonitor.domain.LimitAccount
 
+/** Prepaid money: what is left, where it came from and when each part runs out. */
+@Composable
+private fun CreditRows(credit: io.github.theminionooo.tokenmonitor.domain.LimitCredit) {
+    val balances = listOfNotNull(
+        credit.amount?.let { appText(R.string.credit_prepaid, "Prepaid balance: %1\$s", formatWindowAmount(it, credit.currency)) },
+        credit.gift?.let { appText(R.string.credit_gift, "Gift balance: %1\$s", formatWindowAmount(it, credit.currency)) },
+        credit.cash?.let { appText(R.string.credit_cash, "Cash balance: %1\$s", formatWindowAmount(it, credit.currency)) },
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        if (balances.isNotEmpty()) Text(balances.joinToString(" · "), color = Ink, style = MaterialTheme.typography.bodySmall)
+        val grants = credit.grants.sortedBy { it.expiresAt.ifBlank { "9999" } }
+        grants.take(5).forEach { grant ->
+            val expiry = formatBoundary(grant.expiresAt, "expiry", LocalNow.current).ifBlank { appText(R.string.credit_no_expiry, "No expiry") }
+            Text("${formatWindowAmount(grant.amount, grant.currency)} · $expiry", color = Muted, style = MaterialTheme.typography.labelSmall)
+        }
+        if (grants.size > 5) Text("+${grants.size - 5}", color = Muted, style = MaterialTheme.typography.labelSmall)
+    }
+}
+
 @Composable
 internal fun ProviderDetailRows(account: LimitAccount) {
     var expanded by rememberSaveable(limitAccountIdentity(account)) { mutableStateOf(false) }
     val credits = account.resetCredits
     val usage = account.usageSummary
+    account.credit?.let { CreditRows(it) }
     if (credits == null && usage == null) return
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (credits != null) {

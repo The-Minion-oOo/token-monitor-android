@@ -36,10 +36,15 @@ internal data class InterfaceTheme(
 
     companion object {
         val Default = InterfaceTheme(accent = "#b7ead4", bg = "#303438", text = "#eef5fb", muted = "#a3adbb")
+        /** The desktop's neutral pair since v0.102. Its surfaces apply to any theme that keeps the background. */
+        val Light = InterfaceTheme(accent = "#1f1e1c", bg = "#ffffff", text = "#1f1e1c", muted = "#54524e")
+        val Dark = InterfaceTheme(accent = "#ecebe8", bg = "#121212", text = "#ecebe8", muted = "#a3a19f")
         val Obsidian = InterfaceTheme(accent = "#e6e8ec", bg = "#0b0c0e", text = "#eceef2", muted = "#8f949c")
+        /** The Default look with livelier icons, bars and charts. Its surfaces and text stay the same. */
+        val Colorful = InterfaceTheme(accent = "#b3a8ff", bg = "#303438", text = "#eef5fb", muted = "#a3adbb", chart = "#4aa8ff")
         val Porcelain = InterfaceTheme(accent = "#2563eb", bg = "#f6f7f9", text = "#1c1f26", muted = "#5b626d")
 
-        val presets: Map<String, InterfaceTheme> = linkedMapOf("default" to Default, "obsidian" to Obsidian, "porcelain" to Porcelain)
+        val presets: Map<String, InterfaceTheme> = linkedMapOf("default" to Default, "light" to Light, "dark" to Dark, "obsidian" to Obsidian, "porcelain" to Porcelain, "colorful" to Colorful)
 
         private val codePattern = Regex("^TM([12])-([0-9a-f]{6})-([0-9a-f]{6})-([0-9a-f]{6})-([0-9a-f]{6})(?:-([0-9a-f]{6}))?$", RegexOption.IGNORE_CASE)
 
@@ -102,20 +107,28 @@ internal data class Palette(
 ) {
     companion object {
         fun from(theme: InterfaceTheme): Palette {
+            if (theme == InterfaceTheme.Colorful) return colorful
+            return resolve(theme)
+        }
+
+        private fun resolve(theme: InterfaceTheme): Palette {
             val light = theme.isLight
             val shell = hex(theme.bg)
             val ink = hex(theme.text)
-            val overlayBase = if (light) Color(0xFF0F1218) else Color.White
-            val lineBase = if (light) Color(0xFF181C24) else Color(0xFFE8EEF4)
+            // The neutral pair is flat and hue-free, so its own surfaces replace the blue-tinted ones.
+            val neutral = theme.bg.lowercase(Locale.US).let { it == InterfaceTheme.Light.bg || it == InterfaceTheme.Dark.bg }
+            val neutralInk = hex(if (light) InterfaceTheme.Light.text else InterfaceTheme.Dark.text)
+            val overlayBase = if (neutral) neutralInk else if (light) Color(0xFF0F1218) else Color.White
+            val lineBase = if (neutral) neutralInk else if (light) Color(0xFF181C24) else Color(0xFFE8EEF4)
             val blue = Color(0xFF73BDF5)
             return Palette(
                 theme = theme,
                 isLight = light,
                 shell = shell,
-                gradientTop = if (light) lerp(shell, Color.White, 0.5f) else lerp(shell, Color(0xFF6B8AB8), 0.16f),
-                gradientBottom = if (light) lerp(shell, Color.Black, 0.05f) else lerp(shell, Color.Black, 0.45f),
-                recessed = if (light) Color.White else Color(0xFF10151E),
-                sunken = if (light) Color(0xFFBCC4CE) else Color(0xFF04080D),
+                gradientTop = if (neutral) shell else if (light) lerp(shell, Color.White, 0.5f) else lerp(shell, Color(0xFF6B8AB8), 0.16f),
+                gradientBottom = if (neutral) shell else if (light) lerp(shell, Color.Black, 0.05f) else lerp(shell, Color.Black, 0.45f),
+                recessed = if (light) Color.White else if (neutral) Color(0xFF1E1E1E) else Color(0xFF10151E),
+                sunken = if (neutral) (if (light) Color(0xFFBFBFBF) else Color(0xFF060606)) else if (light) Color(0xFFBCC4CE) else Color(0xFF04080D),
                 overlay = overlayBase.copy(alpha = 0.05f),
                 line = lineBase.copy(alpha = 0.138f),
                 strongLine = lineBase.copy(alpha = 0.238f),
@@ -146,6 +159,18 @@ internal data class Palette(
             )
         }
 
+        private val colorful by lazy {
+            resolve(InterfaceTheme.Colorful).copy(
+                success = Color(0xFF63D6A7),
+                blue = Color(0xFF4AA8FF),
+                orange = Color(0xFFFF9D6B),
+                orangeText = Color(0xFFFF9D6B),
+                purple = Color(0xFFA59BFF),
+                // Blue through violet to orange, each step brighter than the last.
+                heat = listOf(lerp(hex(InterfaceTheme.Colorful.bg), Color.Black, 0.35f), Color(0xFF2F5F96), Color(0xFF4A8FE8), Color(0xFFA59BFF), Color(0xFFFFB38A)),
+            )
+        }
+
         private fun hex(value: String): Color {
             val v = value.removePrefix("#")
             return Color(0xFF000000.toInt() or v.toLong(16).toInt())
@@ -155,19 +180,21 @@ internal data class Palette(
 
 /**
  * The theme to draw with. A saved code (or the Default preset) is the base. With follow-system on,
- * the phone's light mode takes Porcelain unless the base is already light, and its dark mode keeps
- * the base unless the base is light, in which case Default stands in. Two dark presets stay
- * possible that way: whichever one is chosen is the one night mode uses.
+ * Light and Dark stand in for each other. Any other dark base takes Porcelain by day, and any other
+ * light base takes Default at night, so whichever dark preset is chosen is the one night mode uses.
  */
 internal fun resolveInterfaceTheme(themeCode: String?, followSystem: Boolean, systemDark: Boolean): InterfaceTheme {
     val base = themeCode?.let(InterfaceTheme::fromCode) ?: InterfaceTheme.Default
     if (!followSystem) return base
     return when {
-        systemDark && base.isLight -> InterfaceTheme.Default
-        !systemDark && !base.isLight -> InterfaceTheme.Porcelain
+        systemDark && base.isLight -> if (base == InterfaceTheme.Light) InterfaceTheme.Dark else InterfaceTheme.Default
+        !systemDark && !base.isLight -> if (base == InterfaceTheme.Dark) InterfaceTheme.Light else InterfaceTheme.Porcelain
         else -> base
     }
 }
+
+/** Chart bands of [InterfaceTheme.Colorful], in order of size. */
+internal val ColorfulBands = listOf(Color(0xFFA59BFF), Color(0xFFFF9D6B), Color(0xFF63D6A7), Color(0xFF4AA8FF), Color(0xFFF1D973), Color(0xFFF47788), Color(0xFFD8D2FF), Color(0xFF3FD0E0))
 
 internal val LocalPalette = staticCompositionLocalOf { Palette.from(InterfaceTheme.Default) }
 

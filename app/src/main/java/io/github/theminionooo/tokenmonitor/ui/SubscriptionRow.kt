@@ -17,6 +17,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import io.github.theminionooo.tokenmonitor.domain.accountNameFor
 import io.github.theminionooo.tokenmonitor.domain.Subscription
 import java.time.LocalDate
 
@@ -42,7 +43,7 @@ internal fun SubscriptionRow(subscription: Subscription, showEmail: Boolean = fa
             Text("$label: ${boundary.format(longDateFormat)}", color = Muted, style = MaterialTheme.typography.labelSmall)
         }
         if (!subscription.autoRenew && !topUp) Text(appText(R.string.ui_auto_renew_off_836e5, "Auto-renew off"), color = Muted, style = MaterialTheme.typography.labelSmall)
-        val identity = listOf(subscription.customAccountName, subscription.binding.profileName, subscription.binding.accountEmail.takeIf { showEmail }.orEmpty()).filter(String::isNotBlank).joinToString(" · ")
+        val identity = listOf(accountNameFor(subscription.customAccountName, showEmail), accountNameFor(subscription.binding.profileName, showEmail), subscription.binding.accountEmail.takeIf { showEmail }.orEmpty()).filter(String::isNotBlank).joinToString(" · ")
         if (identity.isNotBlank()) Text(identity, color = Muted, style = MaterialTheme.typography.labelSmall)
         TextButton(onClick = { expanded = !expanded }) { Text(if (expanded) appText(R.string.ui_hide_payment_details_ed3a2, "Hide payment details") else appText(R.string.ui_show_payment_details_740d1, "Show payment details")) }
         if (expanded) {

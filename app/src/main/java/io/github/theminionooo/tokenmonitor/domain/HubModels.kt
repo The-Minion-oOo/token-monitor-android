@@ -140,7 +140,19 @@ data class DeviceUsage(
     val trackedClients: List<String>,
     val periods: Map<String, UsagePeriod>,
     val deviceKind: String = "computer",
+    /** Why each tracked tool shows what it shows, by tool id. Empty when the desktop doesn't report it. */
+    val toolHealth: Map<String, ToolHealth> = emptyMap(),
+    /** The device's all-time projects were too large for the ordinary answer; the Hub serves them in pages. */
+    val allTimeProjectsOmitted: Boolean = false,
+    /** The Hub itself has only some of them. */
+    val allTimeProjectsIncomplete: Boolean = false,
+    val projectsEnabled: Boolean = true,
 )
+
+/** The desktop collector's own verdict on one tool. [code] is the first reason it gives, if any. */
+data class ToolHealth(val state: State, val code: String = "", val lastSuccessAt: String = "") {
+    enum class State { Healthy, Waiting, Attention, Unavailable, Unknown }
+}
 
 data class LimitWindow(
     val kind: String,
@@ -177,7 +189,12 @@ data class LimitAccount(
     val source: String = "",
     val region: String = "",
     val stale: Boolean = false,
+    val credit: LimitCredit? = null,
 )
+
+/** Prepaid money behind an account. [amount] is set only when no quota window shows it already. */
+data class LimitCredit(val currency: String, val amount: Double? = null, val gift: Double? = null, val cash: Double? = null, val grants: List<CreditGrant> = emptyList())
+data class CreditGrant(val amount: Double, val currency: String, val expiresAt: String)
 
 data class ResetCredits(val availableCount: Long?, val nextExpiresAt: String, val expirations: List<String>, val grants: List<ResetGrant>)
 data class ResetGrant(val id: String, val label: String, val resetsLeft: Long?, val resetsTotal: Long?, val startsAt: String,
@@ -279,6 +296,11 @@ data class SubscriptionPeriod(
     val endDate: String,
     val amountMinor: Long?,
     val currency: String,
+    /** Blank or zero in records from before desktop kept these per plan. */
+    val interval: String = "",
+    val intervalCount: Int = 0,
+    val autoRenew: Boolean = true,
+    val nextRenewalOverride: String = "",
 )
 
 data class HubSubscriptions(
@@ -298,6 +320,7 @@ data class HubStats(
     val staleAfterMs: Long? = null,
     val limitAccountPresentationRevision: Long? = null,
     val projectsIncomplete: Boolean = false,
+    val allTimeProjectRevisions: Map<String, String> = emptyMap(),
 )
 
 data class HubSnapshot(

@@ -29,9 +29,11 @@ import androidx.compose.ui.unit.dp
 import io.github.theminionooo.tokenmonitor.R
 import io.github.theminionooo.tokenmonitor.data.storage.DisplayOptions
 import io.github.theminionooo.tokenmonitor.data.storage.LimitBarMetric
+import io.github.theminionooo.tokenmonitor.domain.accountNameFor
 import io.github.theminionooo.tokenmonitor.domain.HubSnapshot
 import io.github.theminionooo.tokenmonitor.domain.LimitAccount
 import io.github.theminionooo.tokenmonitor.domain.LimitAccountPresentation
+import io.github.theminionooo.tokenmonitor.domain.LimitWindow
 
 /*
  * Limits and Subscriptions lists.
@@ -54,6 +56,7 @@ internal fun LazyListScope.limitItems(
     }
     if (snapshot.subscriptions.entries.isNotEmpty()) {
         item { Text(appText(R.string.ui_subscriptions_5c8f4, "SUBSCRIPTIONS"), color = Ink, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 8.dp)) }
+        item { SubscriptionSummary(snapshot, displayOptions) }
         val subscriptions = snapshot.subscriptions.entries
         val keys = uniqueKeys(subscriptions) { it.id }
         itemsIndexed(subscriptions, key = { index, _ -> keys[index] }) { _, subscription -> SubscriptionRow(subscription, displayOptions.showAccountEmails) }
@@ -83,7 +86,7 @@ internal fun LimitAccountRow(account: LimitAccount, displayOptions: DisplayOptio
                 val email = account.accountEmail.takeIf { displayOptions.showAccountEmails }.orEmpty()
                 val source = account.sourceDeviceId.takeIf { displayOptions.showLimitSource && it.isNotBlank() }?.let { appText(R.string.ui_source_1_s_ab512, "Source %1\$s", it.displayName()) }
                 val updated = account.updatedAt.relativeAge(LocalNow.current).takeIf { it.isNotBlank() }?.let { appText(R.string.ui_updated_1_s_62d23, "Updated %1\$s", it) }
-                val meta = listOf(account.productLabel, account.accountName, account.plan, alibabaRegionLabel(account), email, source, updated).filterNotNull().filter { it.isNotBlank() }.joinToString(" · ")
+                val meta = listOf(account.productLabel, accountNameFor(account.accountName, displayOptions.showAccountEmails), account.plan, alibabaRegionLabel(account), email, source, updated).filterNotNull().filter { it.isNotBlank() }.joinToString(" · ")
                 if (meta.isNotBlank()) Text(meta, color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             if (account.windows.isEmpty() || account.hasUnavailableAntigravityCliQuota()) {
@@ -97,7 +100,6 @@ internal fun LimitAccountRow(account: LimitAccount, displayOptions: DisplayOptio
                     windows.forEachIndexed { index, window ->
                         if (index > 0) LimitColumnDivider()
                         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                            val remaining = window.remainingPercent ?: window.usedPercent?.let { 100.0 - it }
                             val usedPercent = window.usedPercent ?: window.remainingPercent?.let { 100.0 - it }
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 val additionalTokens = museAdditionalTokens(account, window)
@@ -120,15 +122,7 @@ internal fun LimitAccountRow(account: LimitAccount, displayOptions: DisplayOptio
                                 }
                                 Text(display, color = quotaTextColor(textRisk), style = MaterialTheme.typography.labelSmall)
                             }
-                            val balance = balanceMeterPercent(account.provider, window)
-                            val meterPercent = if (displayOptions.limitBarMetric == LimitBarMetric.Remaining) remaining ?: balance else usedPercent ?: balance?.let { 100.0 - it }
-                            val meter = (meterPercent ?: 0.0).coerceIn(0.0, 100.0).toFloat() / 100f
-                            val risk = (((usedPercent ?: balance?.let { 100.0 - it }) ?: 0.0).coerceIn(0.0, 100.0) / 100.0).toFloat()
-                            // Like the desktop, a meter takes its provider's colour on a 16% track; risk tones take over once the window runs low.
-                            if (window.showMeter != false && meterPercent != null) {
-                                val vendor = accentFor(account.provider)
-                                UsageBar(meter, if (quotaColor(risk) == Success) vendor else quotaColor(risk), track = vendor.copy(alpha = 0.16f))
-                            }
+                            LimitWindowMeter(account.provider, window, displayOptions.limitBarMetric)
                             if (window.detail.isNotBlank() && !window.isCodexTopUp(account.provider)) Text(window.detail, color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
                             formatBoundary(window.resetsAt, window.boundaryKind, LocalNow.current).takeIf { it.isNotBlank() }?.let { Text(it, color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1) }
                         }
@@ -148,6 +142,18 @@ internal fun LimitAccountRow(account: LimitAccount, displayOptions: DisplayOptio
         }
         HorizontalDivider(color = Line)
     }
+}
+
+/** Like the desktop, a meter takes its provider's colour on a 16% track; risk tones take over once the window runs low. */
+@Composable
+internal fun LimitWindowMeter(provider: String, window: LimitWindow, metric: LimitBarMetric) {
+    if (window.showMeter == false) return
+    val left = window.remainingPercent ?: window.usedPercent?.let { 100.0 - it } ?: balanceMeterPercent(provider, window) ?: return
+    val used = 100.0 - left
+    val tone = quotaColor((used.coerceIn(0.0, 100.0) / 100.0).toFloat())
+    val vendor = accentFor(provider)
+    UsageBar(((if (metric == LimitBarMetric.Remaining) left else used).coerceIn(0.0, 100.0) / 100.0).toFloat(),
+        if (tone == Success) vendor else tone, track = vendor.copy(alpha = 0.16f))
 }
 
 /** Space between two limit windows on one line, with a hairline in the middle so each percentage sits with its own window. */
