@@ -18,7 +18,7 @@ I adapted the Junie and OpenCodeReview marks from
 The Ollama mark is adapted from
 [Token Monitor v0.111.0](https://github.com/Javis603/token-monitor/blob/v0.111.0/assets/icons/ollama.svg).
 I adapted the Gemini CLI and LongCat marks from
-[Token Monitor v0.114.0](https://github.com/Javis603/token-monitor/tree/v0.114.0/assets/icons).
+[Token Monitor v0.115.0](https://github.com/Javis603/token-monitor/tree/v0.115.0/assets/icons).
 I adapted the marks for Hermes, OpenClaw, Antigravity, Amp, Factory Droid, GitHub Copilot,
 Pi, Oh My Pi, OmO Native, Kilo, Command Code, Kiro, CodeBuddy, Proma, CatPaw, Qoder,
 Reasonix, DeepSeek Harness, Cherry Studio, LM Studio, Unsloth, Prime Agent, Jcode, Raven,

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v0.115.0 r1 — 2026-12-27
+
 - I updated the desktop compatibility baseline to v0.115.0. The app asks the Hub for devices without their sessions, which it already gets from the main stats, so connecting downloads less.
 - Recap headings in Hindi and Bengali no longer wrap early or split a word, and Portuguese has a single full stop on the streak page.
 - Spanish times such as "hace 5 min" start in lowercase, and very large totals use T for trillions.
