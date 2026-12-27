@@ -1,5 +1,10 @@
 package io.github.theminionooo.tokenmonitor.ui
 
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import io.github.theminionooo.tokenmonitor.domain.SubscriptionSpend
+import io.github.theminionooo.tokenmonitor.data.storage.paymentRates
+import androidx.compose.runtime.produceState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -42,10 +47,14 @@ internal fun SubscriptionSummary(snapshot: HubSnapshot, displayOptions: DisplayO
     var scopeName by rememberSaveable { mutableStateOf(SpendScope.Month.name) }
     val scope = SpendScope.entries.firstOrNull { it.name == scopeName } ?: SpendScope.Month
     val today = currentPresentationDate()
-    val rates = displayOptions.exchangeRates + if (displayOptions.manualCurrencyRate) displayOptions.manualRates.filterKeys { it == displayOptions.currencyCode } else emptyMap()
-    val spend = remember(snapshot.subscriptions, scope, today, rates, snapshot.month.clientCosts, ReferenceKey(snapshot.history)) {
-        subscriptionSpend(snapshot.subscriptions.entries, scope, today, rates, snapshot.month.clientCosts, snapshot.history.monthly, snapshot.history.daily)
+    val rates = remember(displayOptions) { paymentRates(displayOptions) }
+    // Reads up to a year of history, so it stays off the main thread while live updates arrive.
+    val result by produceState<Pair<SpendScope, SubscriptionSpend>?>(null, snapshot.subscriptions, scope, today, rates, snapshot.month.clientCosts, ReferenceKey(snapshot.history)) {
+        value = withContext(Dispatchers.Default) {
+            scope to subscriptionSpend(snapshot.subscriptions.entries, scope, today, rates, snapshot.month.clientCosts, snapshot.history.monthly, snapshot.history.daily)
+        }
     }
+    val (shown, spend) = result ?: return
     // Free plans alone have nothing to add up.
     if (spend.since == null && spend.unconverted.isEmpty()) return
     Column(modifier.fillMaxWidth().padding(bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -54,13 +63,13 @@ internal fun SubscriptionSummary(snapshot: HubSnapshot, displayOptions: DisplayO
             selected = scope.name, onSelect = { scopeName = it }, modifier = Modifier.fillMaxWidth(),
         )
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(when (scope) {
+            Text(when (shown) {
                 SpendScope.Month -> appText(R.string.spend_month_title, "PLANS PER MONTH")
                 SpendScope.Year -> appText(R.string.spend_year_title, "PAID THIS YEAR")
                 SpendScope.All -> spend.since?.let { appText(R.string.spend_all_title, "PAID SINCE %1\$s", it.format(monthYearFormat)) } ?: appText(R.string.ui_total_paid_3c6c3, "Total paid")
             }, color = Muted, style = MaterialTheme.typography.labelSmall)
             Text(displayUsageCost(spend.totalUsd), color = Ink, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 1)
-            Text(if (scope == SpendScope.Month) listOfNotNull(
+            Text(if (shown == SpendScope.Month) listOfNotNull(
                 appText(R.string.spend_annual, "About %1\$s a year", displayUsageCost(spend.totalUsd * 12)).takeIf { spend.totalUsd > 0 },
                 appText(R.string.spend_active, "Active plans: %1\$s", spend.active),
                 spend.ledgers.takeIf { it > 0 }?.let { appText(R.string.spend_ledgers, "Top-up accounts: %1\$s", it) },
@@ -68,7 +77,7 @@ internal fun SubscriptionSummary(snapshot: HubSnapshot, displayOptions: DisplayO
         }
         if (spend.services.isNotEmpty()) {
             StackedUsageBar(1f, spend.services.map { serviceColor(it.key) to it.usd.toFloat() })
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) { spend.services.take(6).forEach { ServiceRow(it) } }
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) { spend.services.forEach { ServiceRow(it) } }
         }
         spend.value?.let { value ->
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {

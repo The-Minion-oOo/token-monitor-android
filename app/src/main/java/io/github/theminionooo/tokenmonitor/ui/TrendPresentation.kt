@@ -31,10 +31,11 @@ internal data class TrendPresentation(
     fun dayOffset(date: LocalDate): Long = ChronoUnit.DAYS.between(start, date)
 }
 
-/** One day of the chosen names. A breakdown that conflicts with its day can't say what they used, so that day stays a gap. */
+/** One day of the chosen names. A breakdown that conflicts with its day can't say what they used, so that day stays a gap, like one without a breakdown. */
 private fun HistoryPoint.trendDayOf(only: Set<String>, byModel: Boolean): TrendDay? {
     val entries = if (byModel) perModel else perClient
     var left = tokens.coerceAtLeast(0)
+    if (left > 0 && entries.isEmpty()) return null
     if (entries.values.any { value -> (value.tokens < 0 || value.tokens > left).also { left -= value.tokens } }) return null
     val chosen = entries.filterKeys { it in only }
     return TrendDay(LocalDate.parse(label.take(10)), chosen.values.sumOf { it.tokens }, chosen.values.sumOf { it.costUsd },

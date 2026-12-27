@@ -1,5 +1,7 @@
 package io.github.theminionooo.tokenmonitor.ui
 
+import io.github.theminionooo.tokenmonitor.domain.AllTimeProjects
+import androidx.compose.runtime.produceState
 import io.github.theminionooo.tokenmonitor.domain.allTimeProjects
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.derivedStateOf
@@ -179,11 +181,17 @@ internal fun DashboardContent(
         }
     } else null
     val listed = if (destination == DashboardDestination.Projects && period == DashboardPeriod.AllTime) {
-        remember(ReferenceKey(snapshot.stats), allTimeProjects) { snapshot.stats.allTimeProjects(allTimeProjects) }
+        // These lists are paged because they are long, so joining them stays off the main thread.
+        val joined by produceState<AllTimeProjects?>(null, ReferenceKey(snapshot.stats), allTimeProjects) {
+            value = withContext(Dispatchers.Default) { snapshot.stats.allTimeProjects(allTimeProjects) }
+        }
+        joined ?: AllTimeProjects(usage.projects, !snapshot.stats.projectsIncomplete)
     } else null
     val pageProjects = listed?.projects ?: usage.projects
     val deviceLists = snapshot.stats.devices
-    val sessionDevices = if (destination == DashboardDestination.Sessions) remember(ReferenceKey(deviceLists)) { sessionDeviceNames(deviceLists) } else emptyMap()
+    val sessionDevices by produceState(emptyMap<String, String>(), destination == DashboardDestination.Sessions, ReferenceKey(deviceLists)) {
+        value = if (destination == DashboardDestination.Sessions) withContext(Dispatchers.Default) { sessionDeviceNames(deviceLists) } else emptyMap()
+    }
     val recapOffer = if (destination == DashboardDestination.Home && onOpenRecap != null) rememberRecapOffer(snapshot, names) else null
     val pullState = rememberPullToRefreshState()
     CompositionLocalProvider(LocalSessionDevices provides sessionDevices) { PullToRefreshBox(

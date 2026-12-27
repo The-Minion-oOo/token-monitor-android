@@ -1,5 +1,6 @@
 package io.github.theminionooo.tokenmonitor.data.update
 
+import kotlinx.serialization.json.contentOrNull
 import io.github.theminionooo.tokenmonitor.R
 import io.github.theminionooo.tokenmonitor.ui.appText
 import android.content.Context
@@ -78,7 +79,7 @@ internal object ReleaseUpdates {
             .filter { it["draft"]?.jsonPrimitive?.content == "false" && it["prerelease"]?.jsonPrimitive?.content == "false" }
             .filter { release -> release.string("tag_name").let { releaseTag.matches(it) && compareTags(it, installed) > 0 && compareTags(it, latest) <= 0 } }
             .sortedWith { first, second -> compareTags(second.string("tag_name"), first.string("tag_name")) }
-            .map { ReleaseNotes.parse(it.string("tag_name"), it["body"]?.jsonPrimitive?.content.orEmpty()) }
+            .map { ReleaseNotes.parse(it.string("tag_name"), it["body"]?.jsonPrimitive?.contentOrNull.orEmpty()) }
             .filter { it.sections.isNotEmpty() }
 
     suspend fun download(context: Context, release: AppRelease): File = withContext(Dispatchers.IO) {

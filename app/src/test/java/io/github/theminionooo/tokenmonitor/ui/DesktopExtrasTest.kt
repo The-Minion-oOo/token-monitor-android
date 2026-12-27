@@ -80,4 +80,34 @@ class DesktopExtrasTest {
         assertEquals(InterfaceTheme.Colorful, InterfaceTheme.fromCode(InterfaceTheme.Colorful.code))
         assertEquals("colorful", InterfaceTheme.idOf(InterfaceTheme.Colorful))
     }
+
+    @Test fun `project pages are read again only after a change and later after failures`() {
+        val schedule = ProjectPageSchedule()
+        fun published(revision: String) = listOf(io.github.theminionooo.tokenmonitor.domain.ProjectPublication("big", revision))
+        assertEquals(published("a"), schedule.due(published("a"), 0))
+        schedule.record(published("a"), emptySet(), 0)
+        assertEquals("A failure waits even without a new upload", 2_000L, schedule.next(published("a"), 0))
+        schedule.record(published("a"), emptySet(), 2_000)
+        assertEquals("A new upload doesn't shorten the wait", emptyList<Any>(), schedule.due(published("b"), 5_000))
+        assertEquals(published("b"), schedule.due(published("b"), 12_000))
+        schedule.record(published("b"), setOf("big"), 12_000)
+        assertEquals("Nothing new to read", null, schedule.next(published("b"), 900_000))
+        assertEquals("A change inside the five minutes is read when they end", 300_000L, schedule.next(published("c"), 12_000))
+        assertEquals(published("c"), schedule.due(published("c"), 312_000))
+    }
+
+    @Test fun `Colorful starts with coloured marks and gives the old choice back`() {
+        val plain = io.github.theminionooo.tokenmonitor.data.storage.DisplayOptions()
+        val colorful = plain.copy(themeCode = InterfaceTheme.Colorful.code)
+        assertEquals(false, plain.toolMarksInColor)
+        assertEquals(true, colorful.toolMarksInColor)
+        assertEquals(false, colorful.copy(colorfulThemeMarks = false).toolMarksInColor)
+        assertEquals(false, colorful.copy(themeCode = null).toolMarksInColor)
+    }
+
+    @Test fun `a filtered day without a breakdown is a gap`() {
+        val day = java.time.LocalDate.of(2026, 12, 1)
+        val history = listOf(io.github.theminionooo.tokenmonitor.domain.HistoryPoint("2026-12-01", 100, 1.0), io.github.theminionooo.tokenmonitor.domain.HistoryPoint("2026-12-02", 0, 0.0))
+        assertEquals(listOf(day.plusDays(1)), prepareTrends(history, false, day, day.plusDays(1), setOf("codex")).days.map { it.date })
+    }
 }

@@ -47,6 +47,7 @@ class ReleaseNotesTest {
         fun release(tag: String, draft: Boolean = false, body: String = "- x") = """{"tag_name":"$tag","draft":$draft,"prerelease":false,"body":"$body"}"""
         val raw = "[" + listOf(release("android-v0.114.0-r2"), release("android-v0.115.0-r1"), release("android-v0.116.0-r1", draft = true), release("android-v0.114.0-r1"),
             release("android-v0.113.0-r1"), release("other"), """{"tag_name":"android-v0.115.0-r2","draft":false,"prerelease":false,"body":null}""").joinToString(",") + "]"
+        assertEquals("An empty page has no notes", listOf("android-v0.115.0-r1"), ReleaseUpdates.publishedNotes(raw, "android-v0.114.0-r2", "android-v0.115.0-r2").map { it.tag })
         assertEquals(listOf("android-v0.115.0-r1", "android-v0.114.0-r2"),
             ReleaseUpdates.publishedNotes(raw, "android-v0.114.0-r1", "android-v0.115.0-r1").map { it.tag })
     }

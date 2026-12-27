@@ -154,6 +154,8 @@ internal fun subscriptionSpend(
         return months.keys.any { it <= first } && months.none { (month, point) -> month >= first && month < thisMonth && point.costUsd > 0 && point.perClient.isEmpty() }
     }
     val value = if (scope != SpendScope.Month && monthly.isEmpty()) null else subscriptions.filter { !it.isCustom && it.provider.isNotBlank() }.groupBy { it.serviceKey }.mapNotNull { (provider, records) ->
+        // Without a rate for one of its plans, a service would look cheaper than it is.
+        if (records.any { record -> record.currency in unconverted || record.periods.any { it.currency in unconverted } }) return@mapNotNull null
         val first = firstPaid(records)
         val start = when (scope) {
             SpendScope.Month -> today.withDayOfMonth(1)

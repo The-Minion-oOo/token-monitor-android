@@ -154,9 +154,9 @@ class DesktopV115InteractionTest {
             TrendFilterButton(chosen, byModel = false) {}
             TrendFilterDialog(listOf(point), false, chosen, { chosen = it }) {}
         } }
-        compose.onAllNodesWithText("$100.00").assertCountEquals(2)
+        compose.waitUntil("the total is worked out", 10_000) { compose.onAllNodesWithText("$100.00").fetchSemanticsNodes().size == 2 }
         compose.onNodeWithText("ALL").performClick()
-        compose.onAllNodesWithText("$300.00").assertCountEquals(2)
+        compose.waitUntil("every payment is added up", 10_000) { compose.onAllNodesWithText("$300.00").fetchSemanticsNodes().size == 2 }
         compose.onNodeWithText("Payments: 3").assertExists()
         compose.onNodeWithText("Codex").performClick()
         compose.waitForIdle()

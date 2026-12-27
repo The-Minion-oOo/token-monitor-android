@@ -23,6 +23,8 @@ internal enum class AppFont { System, JetBrainsMono }
 /** Mobile-owned presentation choices. Hub credentials remain in [SecureConnectionStore]. */
 internal data class DisplayOptions(
     val colorfulToolMarks: Boolean = false,
+    /** The same choice while the Colorful theme is used, which starts with it on. */
+    val colorfulThemeMarks: Boolean = true,
     val compactTokenTotal: Boolean = false,
     val reduceMotion: ReduceMotionMode = ReduceMotionMode.System,
     val tokenNumberAnimation: TokenNumberAnimation = TokenNumberAnimation.Roll,
@@ -62,6 +64,9 @@ internal data class DisplayOptions(
     /** Compact totals in 万/億/조 style units; only Chinese, Japanese and Korean have them. */
     val localTokenUnits: Boolean = false,
 ) {
+    val usesColorfulTheme: Boolean get() = themeCode == io.github.theminionooo.tokenmonitor.ui.InterfaceTheme.Colorful.code
+    val toolMarksInColor: Boolean get() = if (usesColorfulTheme) colorfulThemeMarks else colorfulToolMarks
+
     fun homeListCount(module: String): Int =
         (homeListCounts[module] ?: defaultHomeListCounts[module] ?: 5).coerceIn(1, 50)
 
@@ -83,7 +88,7 @@ internal class DisplayPreferences(context: Context) {
 
     fun setOptions(options: DisplayOptions) = update { options }
 
-    fun setColorfulToolMarks(enabled: Boolean) = update { copy(colorfulToolMarks = enabled) }
+    fun setColorfulToolMarks(enabled: Boolean) = update { if (usesColorfulTheme) copy(colorfulThemeMarks = enabled) else copy(colorfulToolMarks = enabled) }
     fun setCompactTokenTotal(enabled: Boolean) = update { copy(compactTokenTotal = enabled) }
     fun setReduceMotion(mode: ReduceMotionMode) = update { copy(reduceMotion = mode) }
     fun setTokenNumberAnimation(animation: TokenNumberAnimation) = update { copy(tokenNumberAnimation = animation) }
@@ -119,6 +124,7 @@ internal class DisplayPreferences(context: Context) {
         val next = _options.value.block()
         preferences.edit {
             putBoolean(colorfulToolMarksKey, next.colorfulToolMarks)
+            putBoolean("colorful_theme_marks", next.colorfulThemeMarks)
             putBoolean(compactTokenTotalKey, next.compactTokenTotal)
             putString(reduceMotionKey, next.reduceMotion.name)
             putString(tokenNumberAnimationKey, next.tokenNumberAnimation.name)
@@ -161,6 +167,7 @@ internal class DisplayPreferences(context: Context) {
 
     private fun load(): DisplayOptions = DisplayOptions(
         colorfulToolMarks = preferences.getBoolean(colorfulToolMarksKey, false),
+        colorfulThemeMarks = preferences.getBoolean("colorful_theme_marks", true),
         compactTokenTotal = preferences.getBoolean(compactTokenTotalKey, false),
         reduceMotion = preferences.getString(reduceMotionKey, null).enumOrDefault(ReduceMotionMode.System),
         tokenNumberAnimation = preferences.getString(tokenNumberAnimationKey, null).enumOrDefault(TokenNumberAnimation.Roll),

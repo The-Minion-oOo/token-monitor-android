@@ -341,11 +341,7 @@ internal fun ConnectionScreen(
                             ChoiceGroup(
                                 options = row.map { themeLabel(it).uppercase(AppLanguage.locale()) to it },
                                 selected = themeId,
-                                onSelect = { id ->
-                                    displayActions.onThemeCodeChange(if (id == "default") null else InterfaceTheme.presets[id]?.code)
-                                    // Colorful tool icons belong to this theme, so they start on. The switch below still turns them off.
-                                    if (id == "colorful") displayActions.onColorfulToolMarksChange(true)
-                                },
+                                onSelect = { id -> displayActions.onThemeCodeChange(if (id == "default") null else InterfaceTheme.presets[id]?.code) },
                             )
                         }
                         OutlinedTextField(
@@ -373,7 +369,7 @@ internal fun ConnectionScreen(
                         SettingsToggle(appText(R.string.ui_follow_phone_light_and_dark_9547b, "Follow phone light and dark"), appText(R.string.ui_follow_phone_themes, "%1\$s while the phone is in light mode, %2\$s at night. Widgets follow at their next update.", followedTheme(false), followedTheme(true)), displayOptions.followSystemTheme, displayActions.onFollowSystemThemeChange)
                         SettingsToggle(appText(R.string.ui_live_indicator_0ff7b, "Live indicator"), appText(R.string.ui_show_the_small_dot_beside_the_while_the_stream_is_li_64bff, "Show the small dot beside the Σ while the stream is live."), displayOptions.showLiveIndicator, displayActions.onShowLiveIndicatorChange)
                         SettingsToggle(appText(R.string.ui_tool_icons_eeb37, "Tool icons"), appText(R.string.ui_show_provider_marks_beside_tools_and_models_instead_ffa03, "Show provider marks beside tools and models instead of plain dots."), displayOptions.showToolIcons, displayActions.onShowToolIconsChange)
-                        SettingsToggle(appText(R.string.ui_colorful_tool_marks_9e679, "Colorful tool marks"), appText(R.string.ui_use_original_provider_colors_instead_of_monochrome_m_ec3aa, "Use original provider colors instead of monochrome marks."), displayOptions.colorfulToolMarks, displayActions.onColorfulToolMarksChange)
+                        SettingsToggle(appText(R.string.ui_colorful_tool_marks_9e679, "Colorful tool marks"), appText(R.string.ui_use_original_provider_colors_instead_of_monochrome_m_ec3aa, "Use original provider colors instead of monochrome marks."), displayOptions.toolMarksInColor, displayActions.onColorfulToolMarksChange)
                         SettingsToggle(appText(R.string.ui_compact_token_total_11da1, "Compact token total"), appText(R.string.ui_use_abbreviated_totals_such_as_214_9m_in_the_main_he_e4b29, "Use abbreviated totals such as 214.9M in the main header."), displayOptions.compactTokenTotal, displayActions.onCompactTokenTotalChange)
                         localTokenUnits(AppLanguage.locale())?.let { units ->
                             val change = LocalDisplayChange.current

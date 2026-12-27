@@ -122,7 +122,7 @@ internal fun TokenMonitorApp(viewModel: DashboardViewModel) {
             LocalRefreshRates provides refreshRates,
             LocalRateStatus provides rateStatus,
             LocalPalette provides palette,
-            LocalColorfulToolMarks provides displayOptions.colorfulToolMarks,
+            LocalColorfulToolMarks provides displayOptions.toolMarksInColor,
             LocalToolIcons provides displayOptions.showToolIcons,
             LocalInteractionMotion provides interactionMotionEnabled(displayOptions.reduceMotion, systemAnimationsEnabled),
             LocalTokenNumberAnimation provides displayOptions.tokenNumberAnimation,

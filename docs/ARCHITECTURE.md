@@ -433,7 +433,8 @@ out the sections about installing. Keep release pages within that format.
 
 `subscriptionSpend` follows the desktop's rules for plan changes, moved renewals
 and yearly plans. Usage value appears only when history covers the same time as
-the payments. A currency without an exchange rate is named and left out.
+the payments. Other currencies convert at the last fetched rate, or at the
+desktop's built-in one until a rate is fetched.
 
 ## Live Flow and the leaderboard
 
