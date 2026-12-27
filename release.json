@@ -4,16 +4,16 @@
   "packageName": "io.github.theminionooo.tokenmonitor",
   "signingCertificateSha256": "eed5a820371ac158c038e5a55243b2e4e7f10ffdf764963b2808d152d3821c2c",
   "candidate": {
-    "status": "candidate",
+    "status": "published",
     "tag": "android-v0.115.0-r2",
     "versionName": "v0.115.0",
     "versionCode": 1150002
   },
   "published": {
-    "tag": "android-v0.115.0-r1",
+    "tag": "android-v0.115.0-r2",
     "versionName": "v0.115.0",
-    "versionCode": 1150001,
-    "sourceCommit": "18a322998d52502afbe6035fb1f14aff0e4424ac"
+    "versionCode": 1150002,
+    "sourceCommit": "d191fae825955be01316246a5b68dec1eb8bb31d"
   },
   "requiredChecks": [
     {
