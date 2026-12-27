@@ -31,8 +31,8 @@
 </p>
 
 > [!TIP]
-> **New in v0.115.0 r1:** Live Flow shows what is running right now, Limits sums up your subscriptions, and you can look through the community leaderboard. Popups have a new style, and release notes are in the app.
-> [Release notes](docs/releases/android-v0.115.0-r1.md).
+> **New in v0.115.0 r2:** Calm dark and Calm light are two new themes with raised cards, soft light and quiet colors. Pick one in Settings under Appearance.
+> [Release notes](docs/releases/android-v0.115.0-r2.md).
 
 ## The desktop dashboard, made mobile
 
@@ -186,7 +186,7 @@ or read prompt and response bodies itself.
 
 | | |
 | --- | --- |
-| Current release | [Android v0.115.0 r1](https://github.com/The-Minion-oOo/token-monitor-android/releases/tag/android-v0.115.0-r1) (`1150001`) |
+| Current release | [Android v0.115.0 r2](https://github.com/The-Minion-oOo/token-monitor-android/releases/tag/android-v0.115.0-r2) (`1150002`) |
 | Desktop baseline | [Token Monitor v0.115.0](https://github.com/Javis603/token-monitor/releases/tag/v0.115.0) |
 | Minimum Android version | Android 8.0 |
 

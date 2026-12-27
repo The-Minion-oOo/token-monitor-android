@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v0.115.0 r2 — 2026-12-27
+
 - I added Calm dark and Calm light, two themes with raised cards, soft light behind the page and quiet colors. Each tool keeps one color in its icon, bars and charts. They switch with each other when "Follow phone light and dark" is on.
 - They replace Colorful. A phone that used it now shows Calm dark.
 

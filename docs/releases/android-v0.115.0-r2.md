@@ -14,7 +14,7 @@ This update adds two calm, colorful themes and retires the first Colorful, which
 
 ## Updating
 
-Open **Settings → App updates** to install the signed APK, then pick a theme in **Settings → Appearance**. I checked the new themes on Android 8, 16 and 17 emulators. I haven't tested this update on my phone.
+Open **Settings → App updates** to install the signed APK, then pick a theme in **Settings → Appearance**. I installed this update over v0.115.0 r1 on an Android 17 emulator. The saved pairing carried over, and Colorful became Calm dark. I also checked the new themes on Android 8 and 16 emulators. I haven't tested this update on my phone.
 
 This version still matches desktop Token Monitor v0.115.0.
 

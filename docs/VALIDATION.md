@@ -3,35 +3,36 @@
 I keep one record for each release. Emulator results and phone checks describe
 the builds and scenarios they name; neither establishes battery savings.
 
-## Current release: v0.115.0 r1
+## Current release: v0.115.0 r2
 
-I published source `18a322998d52502afbe6035fb1f14aff0e4424ac` with [compatibility PR #346](https://github.com/The-Minion-oOo/token-monitor-android/pull/346).
+I published source `d191fae825955be01316246a5b68dec1eb8bb31d` with [theme PR #349](https://github.com/The-Minion-oOo/token-monitor-android/pull/349).
 Desktop v0.115.0 stays pinned at `1544f4b311ba9b39c7d5f9ad854a8037cfa73289`.
 All five required jobs passed on the tagged commit.
-[Build](https://github.com/The-Minion-oOo/token-monitor-android/actions/runs/52177137288) · [API 36, 37 and 26](https://github.com/The-Minion-oOo/token-monitor-android/actions/runs/52177137274) ·
-[Hub and Worker contract](https://github.com/The-Minion-oOo/token-monitor-android/actions/runs/52177137338).
+[Build](https://github.com/The-Minion-oOo/token-monitor-android/actions/runs/52187141877) · [API 36, 37 and 26](https://github.com/The-Minion-oOo/token-monitor-android/actions/runs/52187141888) ·
+[Hub and Worker contract](https://github.com/The-Minion-oOo/token-monitor-android/actions/runs/52187141890).
 
-The checks cover 660 JVM tests, 213 interactions each on API 36 and 37, lint, and
-debug and optimized release builds. I viewed Live Flow and the leaderboard's
-first page in all 12 languages. I checked the new sheets in light and dark, with
-the keyboard open, and in Tamil at large text. The nine tests for this version's
-features also passed on API 26 and on a 360 dp wide screen.
+The checks cover 666 JVM tests, 214 interactions each on API 36 and 37, lint, and
+debug and optimized release builds. Unit tests hold text at 4.5:1 and icons at 3:1
+on every surface of the Calm themes. On API 36 I viewed every page, a popup, the
+menu and Settings in both themes with made-up data, and Home in Tamil on a narrow
+screen at large text. I drew the widgets in both. On API 26 I viewed the pairing
+page, and the new page test passed.
 
-I installed the signed APK over v0.114.0 r2 on an API 37 emulator before
-publishing. The saved pairing and theme carried over, and the two new views joined
-the list. After publishing, v0.114.0 r2 offered this update under App updates. I
-haven't tested this build on my phone.
+I installed the signed APK over v0.115.0 r1 on an API 37 emulator before
+publishing. The installed APK matched the release hash, the saved pairing carried
+over, and Colorful became Calm dark. After publishing, v0.115.0 r1 offered this
+update under App updates. I haven't tested this build on my phone.
 
 | Release asset | Value |
 | --- | --- |
-| APK | `token-monitor-android-v0.115.0-r1.apk` |
-| Package and version code | `io.github.theminionooo.tokenmonitor` · `1150001` |
-| Size | 4,468,708 bytes |
-| APK SHA-256 | `380036229973954050d589801b4746c92495da2e0d149191fbc85357f74c67ef` |
+| APK | `token-monitor-android-v0.115.0-r2.apk` |
+| Package and version code | `io.github.theminionooo.tokenmonitor` · `1150002` |
+| Size | 4,487,035 bytes |
+| APK SHA-256 | `5cedd0a629bc494f294e11e195228b2792dd88690379b3e0431ca0ad69363812` |
 | Signing certificate SHA-256 | `eed5a820371ac158c038e5a55243b2e4e7f10ffdf764963b2808d152d3821c2c` |
 
 The draft and public downloads matched the signed APK, checksum and update
-manifest. GitHub serves [Android v0.115.0 r1](https://github.com/The-Minion-oOo/token-monitor-android/releases/tag/android-v0.115.0-r1) as Latest.
+manifest. GitHub serves [Android v0.115.0 r2](https://github.com/The-Minion-oOo/token-monitor-android/releases/tag/android-v0.115.0-r2) as Latest.
 
 ## Release checks and limits
 
@@ -55,6 +56,7 @@ build on my phone. Builds before v0.60.0 r7 are recorded in the
 
 | Release | Date | Desktop baseline | Main checks | Phone check |
 | --- | --- | --- | --- | --- |
+| v0.115.0 r2 | 2026-12-27 | v0.115.0 | Calm dark and Calm light themes in place of Colorful. 666 JVM, 214 per API 36 and 37, optimized API 26, signed API 37 upgrade | No |
 | v0.115.0 r1 | 2026-12-27 | v0.115.0 | Live Flow, leaderboard view, subscription summary, in-app release notes and one popup style. 660 JVM, 213 per API 36 and 37, optimized API 26, signed API 37 upgrade | No |
 | v0.114.0 r2 | 2026-12-25 | v0.114.0 | Recap, a 3D story of a year or a month. 610 JVM, 203 per API 36 and 37, optimized API 26, signed API 37 upgrade | No |
 | v0.114.0 r1 | 2026-12-24 | v0.114.0 | WorkBuddy credit packages, range details from a sleeping desktop, LongCat and Gemini CLI icons. 598 JVM, 198 per API 36 and 37, signed API 26 and 37 upgrades | No |
