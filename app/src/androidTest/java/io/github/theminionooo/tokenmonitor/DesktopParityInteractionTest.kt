@@ -128,8 +128,8 @@ class DesktopParityInteractionTest {
         compose.onNodeWithText("Preview diagnostic report").performClick()
         compose.onNodeWithText("private-marker", substring = true).assertDoesNotExist()
         compose.onNodeWithText("SECRET_MARKER", substring = true).assertDoesNotExist()
-        compose.onNodeWithText("Copy report").performScrollTo().performClick()
-        compose.onNodeWithText("Copied").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Copy report").assertIsDisplayed().performClick()
+        compose.onNodeWithText("Copied").assertIsDisplayed()
         compose.onNodeWithContentDescription("Close").performClick()
         compose.onNodeWithText("Share report").assertDoesNotExist()
     }
