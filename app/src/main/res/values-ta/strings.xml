@@ -1036,4 +1036,9 @@
     <string name="trend_show_all">அனைத்தையும் காட்டு</string>
     <string name="theme_colorful">வண்ணமயம்</string>
     <string name="sheet_done">முடிந்தது</string>
+    <string name="help_title">உதவி மற்றும் கருத்து</string>
+    <string name="help_summary">பிழையைத் தெரிவிக்கவும் அல்லது வசதியைப் பரிந்துரைக்கவும்</string>
+    <string name="help_bug">பிழையைத் தெரிவி</string>
+    <string name="help_idea">வசதியைப் பரிந்துரை</string>
+    <string name="help_note">இவை GitHub-இல் ஒரு படிவத்தைத் திறக்கும். இலவச GitHub கணக்கு தேவை; நீங்கள் இடுவது பொதுவில் தெரியும். செயலி தனது பதிப்பையும் உங்கள் Android பதிப்பையும் மட்டுமே நிரப்பும்; நீங்கள் சமர்ப்பிக்கும் வரை எதுவும் அனுப்பப்படாது.</string>
 </resources>

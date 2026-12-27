@@ -1036,4 +1036,9 @@
     <string name="trend_show_all">すべて表示</string>
     <string name="theme_colorful">カラフル</string>
     <string name="sheet_done">完了</string>
+    <string name="help_title">ヘルプとフィードバック</string>
+    <string name="help_summary">不具合の報告や機能の提案</string>
+    <string name="help_bug">不具合を報告</string>
+    <string name="help_idea">機能を提案</string>
+    <string name="help_note">GitHub のフォームが開きます。無料の GitHub アカウントが必要で、投稿内容は公開されます。アプリが入力するのはアプリと Android のバージョンだけで、送信するまで何も送られません。</string>
 </resources>

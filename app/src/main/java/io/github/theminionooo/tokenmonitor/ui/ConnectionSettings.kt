@@ -223,11 +223,10 @@ internal fun ConnectionScreen(
             canRepairHomeAddress = !addingProfile && hasConnection && fallbackUrl.isNotBlank() && fallbackUrl != state.fallbackUrl,
             onRepairHomeAddress = { onRepairHomeAddress(fallbackUrl) },
         )
-        DiagnosticActions(state, displayOptions)
         if (!hasConnection) LanguageSettings()
     }
     if (!hasConnection) {
-        WelcomeSetup(modifier = modifier, fields = fields, onOpenReleasePage = onOpenReleasePage, savedHubs = {
+        WelcomeSetup(modifier = modifier, fields = fields, onOpenReleasePage = onOpenReleasePage, help = { HelpSettings(state, displayOptions) }, savedHubs = {
             if (profileActions != null && state.profiles.isNotEmpty()) {
                 HubProfilesPanel(state, form, profileActions, onAdd = null)
             }
@@ -512,6 +511,9 @@ internal fun ConnectionScreen(
                         AppUpdatesPanel(onOpenReleasePage)
                     }
                 }
+                row {
+                    HelpSettings(state, displayOptions)
+                }
             }
             Text(appText(R.string.ui_the_dashboard_streams_immediately_while_visible_widg_cb815, "The dashboard streams immediately while visible. Widget Live uses a lighter 30-second refresh and stops after one hour."), color = Muted, style = MaterialTheme.typography.bodySmall, lineHeight = 18.sp)
         }
@@ -610,6 +612,7 @@ private fun WelcomeSetup(
     modifier: Modifier,
     fields: @Composable ColumnScope.(String) -> Unit,
     onOpenReleasePage: () -> Unit,
+    help: @Composable () -> Unit,
     savedHubs: @Composable () -> Unit,
 ) {
     Column(
@@ -638,6 +641,7 @@ private fun WelcomeSetup(
         SettingsGroup(appText(R.string.ui_r2_app_updates, "App updates"), icon = R.drawable.settings_updates, summary = "${BuildConfig.VERSION_NAME} r${BuildConfig.VERSION_CODE % 1000}") {
             AppUpdatesPanel(onOpenReleasePage)
         }
+        help()
     }
 }
 

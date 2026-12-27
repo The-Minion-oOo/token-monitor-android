@@ -12,6 +12,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -28,6 +31,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
+import io.github.theminionooo.tokenmonitor.data.HubRepositoryState
 import io.github.theminionooo.tokenmonitor.data.protocol.HubProtocolParser
 import io.github.theminionooo.tokenmonitor.data.storage.DisplayOptions
 import io.github.theminionooo.tokenmonitor.data.storage.DisplayPreferences
@@ -42,6 +46,7 @@ import io.github.theminionooo.tokenmonitor.domain.LimitAccount
 import io.github.theminionooo.tokenmonitor.domain.Subscription
 import io.github.theminionooo.tokenmonitor.ui.AppSheet
 import io.github.theminionooo.tokenmonitor.ui.DashboardDestination
+import io.github.theminionooo.tokenmonitor.ui.HelpSettings
 import io.github.theminionooo.tokenmonitor.ui.HomeLimits
 import io.github.theminionooo.tokenmonitor.ui.InterfaceTheme
 import io.github.theminionooo.tokenmonitor.ui.LocalInteractionMotion
@@ -183,9 +188,10 @@ class DesktopV115InteractionTest {
         var closed by mutableStateOf(0)
         var open by mutableStateOf(true)
         var width by mutableStateOf(320.dp)
+        var focused by mutableStateOf(false)
         show { Column {
             Box(Modifier.width(width)) { SheetActions { SheetButton("Cancel", {}, SheetButtonKind.Plain); SheetButton("Confirm home network", {}) } }
-            if (open) AppSheet("Sample", onDismiss = { closed++; open = false }) { Text("Body") }
+            if (open) AppSheet("Sample", onDismiss = { closed++; open = false }) { focused = LocalWindowInfo.current.isWindowFocused; Text("Body") }
         } }
         fun reopen() { open = true; compose.onNodeWithText("Body").assertIsDisplayed() }
         compose.onNodeWithContentDescription("Close").performClick()
@@ -197,7 +203,9 @@ class DesktopV115InteractionTest {
         compose.onNodeWithText("Sample").performTouchInput { swipeDown(startY = centerY, endY = centerY + 900f, durationMillis = 200) }
         compose.runOnIdle { assertEquals("A swipe down closes it", 3, closed) }
         reopen()
-        androidx.test.espresso.Espresso.pressBack()
+        // The key goes to whichever window has the focus, which a slow device gives to the sheet late.
+        compose.waitUntil("the sheet has the focus", 20_000) { focused }
+        InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
         compose.waitUntil("back closes it", 5_000) { closed == 4 }
         val cancel = { compose.onNodeWithText("Cancel").getUnclippedBoundsInRoot() }
         val confirm = { compose.onNodeWithText("Confirm home network").getUnclippedBoundsInRoot() }
@@ -205,6 +213,21 @@ class DesktopV115InteractionTest {
         width = 700.dp
         compose.waitForIdle()
         assertEquals("With room they share a line", cancel().top, confirm().top)
+    }
+
+    @Test fun helpOpensTheGitHubForms() {
+        val opened = mutableListOf<String>()
+        val browser = object : UriHandler { override fun openUri(uri: String) { opened += uri } }
+        show { CompositionLocalProvider(LocalUriHandler provides browser) { Column { HelpSettings(HubRepositoryState(connectionUrl = "https://private-marker.example.com"), DisplayOptions()) } } }
+        compose.onNodeWithText("HELP AND FEEDBACK").performClick()
+        compose.onNodeWithText("Preview diagnostic report").assertIsDisplayed()
+        compose.onNodeWithText("Report a bug").performClick()
+        compose.onNodeWithText("Suggest a feature").performClick()
+        compose.runOnIdle {
+            assertTrue(opened[0].contains("template=bug_report.yml"))
+            assertTrue(opened[1].endsWith("template=feature_request.yml"))
+            assertFalse("The Hub address stays on the phone", opened.any { "private-marker" in it })
+        }
     }
 
     @Test fun homeShowsEveryLimitOnlyWhenAsked() {

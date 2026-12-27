@@ -1036,4 +1036,9 @@
     <string name="trend_show_all">सभी दिखाएँ</string>
     <string name="theme_colorful">रंगीन</string>
     <string name="sheet_done">हो गया</string>
+    <string name="help_title">सहायता और सुझाव</string>
+    <string name="help_summary">बग की रिपोर्ट करें या सुविधा सुझाएँ</string>
+    <string name="help_bug">बग की रिपोर्ट करें</string>
+    <string name="help_idea">सुविधा सुझाएँ</string>
+    <string name="help_note">ये GitHub पर एक फ़ॉर्म खोलते हैं। इसके लिए मुफ़्त GitHub खाता चाहिए और आपकी पोस्ट सार्वजनिक होती है। ऐप केवल अपना और आपके Android का संस्करण भरता है, और आपके सबमिट करने तक कुछ नहीं भेजा जाता।</string>
 </resources>

@@ -1036,4 +1036,9 @@
     <string name="trend_show_all">সব দেখান</string>
     <string name="theme_colorful">রঙিন</string>
     <string name="sheet_done">সম্পন্ন</string>
+    <string name="help_title">সহায়তা ও মতামত</string>
+    <string name="help_summary">ত্রুটি জানান বা সুবিধার প্রস্তাব দিন</string>
+    <string name="help_bug">ত্রুটি জানান</string>
+    <string name="help_idea">সুবিধার প্রস্তাব দিন</string>
+    <string name="help_note">এগুলো GitHub-এ একটি ফর্ম খোলে। একটি বিনামূল্যের GitHub অ্যাকাউন্ট লাগবে এবং আপনার পোস্ট সবাই দেখতে পাবে। অ্যাপ শুধু নিজের ও আপনার Android-এর সংস্করণ পূরণ করে, আর আপনি জমা না দেওয়া পর্যন্ত কিছুই পাঠানো হয় না।</string>
 </resources>

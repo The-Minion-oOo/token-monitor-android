@@ -155,6 +155,10 @@ Android's share sheet. The file has dates, tool or model names, tokens and cost,
 with no device, account, project or session names. Files older than a day are
 removed at the next export or report.
 
+**Report a bug** and **Suggest a feature** in Settings open a GitHub form in the
+browser. The address carries only the app version and the Android version. The
+app sends nothing itself, and what you submit on GitHub is public.
+
 The Status view reads public service-health feeds while it is visible, with
 up to four requests in flight. The requests carry neither Hub credentials
 nor Token Monitor usage data.

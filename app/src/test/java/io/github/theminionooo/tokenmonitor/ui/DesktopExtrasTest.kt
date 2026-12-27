@@ -121,4 +121,13 @@ class DesktopExtrasTest {
         assertEquals(null, swipeTarget(listOf(DashboardDestination.Trends, DashboardDestination.Home), 1, forward = true))
         assertEquals(null, swipeTarget(views, -1, forward = true))
     }
+
+    @Test fun `a bug report starts with the versions and nothing else`() {
+        assertEquals("https://github.com/The-Minion-oOo/token-monitor-android/issues/new?template=bug_report.yml&version=Android+app+v0.115.0+r1%2C+desktop+&device=Android+16%2C+",
+            bugReportUrl("v0.115.0 r1", "16"))
+        // GitHub fills a form by its field names, so these have to exist there.
+        val form = java.io.File("../.github/ISSUE_TEMPLATE/bug_report.yml").readText()
+        listOf("id: version", "id: device").forEach { org.junit.Assert.assertTrue(it, it in form) }
+        org.junit.Assert.assertTrue(java.io.File("../.github/ISSUE_TEMPLATE/feature_request.yml").isFile)
+    }
 }

@@ -13,6 +13,7 @@ I updated Android for desktop Token Monitor v0.115.0 and added features that wer
 - **Usage export** in Trends saves your daily usage by tool or model as a CSV file.
 - **New themes**: the desktop's neutral Light and Dark can follow your phone, and Colorful brings livelier icons and charts to the Default look.
 - **Every limit on Home** lists all accounts and limits with bars. Turn it on in **Settings → Main dashboard**.
+- **Help and feedback** in Settings opens the GitHub forms for a bug report or a feature idea. The diagnostic report is there too.
 - **Turkish lira** joins the display currencies.
 - **Local number units** shorten large numbers in Chinese, Japanese and Korean.
 
@@ -38,7 +39,7 @@ I updated Android for desktop Token Monitor v0.115.0 and added features that wer
 
 ## Updating
 
-Open **Settings → App updates** to install the signed APK. The two new pages join your list of views after an update. You can move or hide them in **Settings → Main dashboard**.
+Open **Settings → App updates** to install the signed APK. The two new pages join your list of views after an update. You can move or hide them in **Settings → Main dashboard**. I tested this version on emulators. I haven't tested it on my phone.
 
 [Install and update](https://github.com/The-Minion-oOo/token-monitor-android/blob/main/docs/INSTALL.md) ·
 [Privacy](https://github.com/The-Minion-oOo/token-monitor-android/blob/main/docs/SECURITY.md) ·

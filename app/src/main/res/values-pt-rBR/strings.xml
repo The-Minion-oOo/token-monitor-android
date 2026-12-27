@@ -1036,4 +1036,9 @@
     <string name="trend_show_all">Mostrar tudo</string>
     <string name="theme_colorful">Colorido</string>
     <string name="sheet_done">Concluído</string>
+    <string name="help_title">Ajuda e feedback</string>
+    <string name="help_summary">Relatar um erro ou sugerir um recurso</string>
+    <string name="help_bug">Relatar um erro</string>
+    <string name="help_idea">Sugerir um recurso</string>
+    <string name="help_note">Abre um formulário no GitHub. Você precisa de uma conta gratuita do GitHub, e o que publicar fica público. O aplicativo preenche apenas a própria versão e a do Android, e nada é enviado até você confirmar.</string>
 </resources>
