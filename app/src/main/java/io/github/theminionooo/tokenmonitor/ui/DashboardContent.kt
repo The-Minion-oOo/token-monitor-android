@@ -194,7 +194,7 @@ internal fun DashboardContent(
     }
     val recapOffer = if (destination == DashboardDestination.Home && onOpenRecap != null) rememberRecapOffer(snapshot, names) else null
     // The layered themes draw the last month under Home's total.
-    val recentDays = if (destination == DashboardDestination.Home && LocalPalette.current.depth != null) rememberUsageHistory(snapshot, LocalModelNames.current)?.takeLast(30)?.map { it.tokens }.orEmpty() else emptyList()
+    val recentDays = if (destination == DashboardDestination.Home && LocalPalette.current.depth != null) rememberUsageHistory(snapshot, LocalModelNames.current)?.let { recentDailyTokens(it, currentPresentationDate()) }.orEmpty() else emptyList()
     val pullState = rememberPullToRefreshState()
     CompositionLocalProvider(LocalSessionDevices provides sessionDevices) { PullToRefreshBox(
         isRefreshing = state.refreshing,

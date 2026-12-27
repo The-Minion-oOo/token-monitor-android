@@ -77,6 +77,13 @@ class CalmThemeTest {
         assertEquals(Color(0xFF4FA6B5), trendSeriesColors(Palette.from(InterfaceTheme.Default), series)[0])
     }
 
+    @Test fun `the line under the total counts idle days`() {
+        val today = java.time.LocalDate.parse("2026-12-27")
+        fun day(date: String, tokens: Long) = io.github.theminionooo.tokenmonitor.domain.HistoryPoint(date, tokens, 0.0)
+        assertEquals(listOf(0L, 7L, 0L, 0L, 5L), recentDailyTokens(listOf(day("2026-11-01", 9), day("2026-12-24", 7), day("2026-12-27", 5)), today, 5))
+        assertEquals(emptyList<Long>(), recentDailyTokens(listOf(day("2026-11-01", 9)), today))
+    }
+
     @Test fun `the pair follows the phone`() {
         assertEquals(InterfaceTheme.CalmLight, resolveInterfaceTheme(InterfaceTheme.CalmDark.code, followSystem = true, systemDark = false))
         assertEquals(InterfaceTheme.CalmDark, resolveInterfaceTheme(InterfaceTheme.CalmLight.code, followSystem = true, systemDark = true))
