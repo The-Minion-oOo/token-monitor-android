@@ -134,7 +134,7 @@ returns it to the explicit widget session's polling mode.
 When a dashboard becomes visible the repository:
 
 1. Reads a full snapshot: `/api/health` (unauthenticated identity check), then
-   `/api/stats`, `/api/devices`, `/api/history`, `/api/subscriptions` with the
+   `/api/stats`, `/api/devices?sessions=0`, `/api/history`, `/api/subscriptions` with the
    bearer secret. After identity succeeds, those four independent responses use
    at most two concurrent GETs. They all finish before one complete snapshot is
    decoded and published. Every GET retains its own route/ownership checks;

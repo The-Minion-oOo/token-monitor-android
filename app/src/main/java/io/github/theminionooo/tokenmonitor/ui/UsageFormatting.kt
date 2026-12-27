@@ -42,7 +42,7 @@ internal fun monthLabel(value: String): String = runCatching { java.time.YearMon
 
 internal fun formatTokens(tokens: Long): String = wholeNumberFormat.format(tokens)
 
-private val compactUnits = listOf(1_000L to "K", 1_000_000L to "M", 1_000_000_000L to "B")
+private val compactUnits = listOf(1_000L to "K", 1_000_000L to "M", 1_000_000_000L to "B", 1_000_000_000_000L to "T")
 
 /** [tokens] in tenths of [unit], rounded half up in whole numbers so the unit check below sees the rounded value. */
 private fun tenthsOf(tokens: Long, unit: Long): Long {

@@ -105,7 +105,8 @@ internal class HubApiClient(
         val bodies = coroutineScope {
             val permits = Semaphore(2)
             val group = RequestGroup()
-            val paths = listOf("/api/stats", "/api/devices", "/api/history", "/api/subscriptions")
+            // Only the devices' history is used, so v0.115 Hubs can leave their sessions out. Older Hubs ignore the option.
+            val paths = listOf("/api/stats", "/api/devices?sessions=0", "/api/history", "/api/subscriptions")
             try {
                 paths.mapIndexed { index, path ->
                     async(Dispatchers.IO) {

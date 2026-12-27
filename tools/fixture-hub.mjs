@@ -1,20 +1,23 @@
 import http from "node:http";
 import https from "node:https";
+import { existsSync, readdirSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createShowcaseResponses } from "./showcase-data.mjs";
 
 const protocolRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "app", "src", "test", "resources", "protocol");
-const fixture = async (version, name) => readFile(join(protocolRoot, version, name), "utf8");
-const upstream = JSON.parse(await readFile(new URL("../upstream.json", import.meta.url), "utf8"));
-if (!/^v\d+\.\d+\.\d+$/.test(upstream.tag)) throw new Error("Invalid upstream fixture version");
+// Recent versions store only what changed, so use the newest folder that has every read endpoint.
+const version = readdirSync(protocolRoot)
+    .filter(name => /^v\d+\.\d+\.\d+$/.test(name) && existsSync(join(protocolRoot, name, "health.json")))
+    .sort((a, b) => a.localeCompare(b, "en", { numeric: true })).at(-1);
+const fixture = name => readFile(join(protocolRoot, version, name), "utf8");
 let responses = {
-    "/api/health": await fixture(upstream.tag, "health.json"),
-    "/api/stats": await fixture(upstream.tag, "stats.json"),
-    "/api/devices": await fixture(upstream.tag, "devices.json"),
-    "/api/history": await fixture(upstream.tag, "history.json"),
-    "/api/subscriptions": await fixture(upstream.tag, "subscriptions.json"),
+    "/api/health": await fixture("health.json"),
+    "/api/stats": await fixture("stats.json"),
+    "/api/devices": await fixture("devices.json"),
+    "/api/history": await fixture("history.json"),
+    "/api/subscriptions": await fixture("subscriptions.json"),
 };
 
 const showcaseMode = process.env.TOKEN_MONITOR_SHOWCASE === "1";
@@ -39,14 +42,15 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
 }
 
 const handle = (request, response) => {
+    const path = request.url.split("?")[0];
     if (request.method !== "GET") {
         response.writeHead(405, { Allow: "GET", "Content-Type": "application/json" });
         response.end('{"error":"method_not_allowed"}');
         return;
     }
-    if (request.url === "/api/health") {
+    if (path === "/api/health") {
         response.writeHead(200, { "Content-Type": "application/json" });
-        response.end(responses[request.url]);
+        response.end(responses[path]);
         return;
     }
     if (request.headers.authorization !== `Bearer ${secret}`) {
@@ -54,7 +58,7 @@ const handle = (request, response) => {
         response.end('{"error":"unauthorized"}');
         return;
     }
-    if (request.url === "/api/stats/stream") {
+    if (path === "/api/stats/stream") {
         response.writeHead(200, {
             "Cache-Control": "no-cache",
             Connection: "keep-alive",
@@ -69,9 +73,9 @@ const handle = (request, response) => {
         request.on("close", () => clearInterval(heartbeat));
         return;
     }
-    if (responses[request.url]) {
+    if (responses[path]) {
         response.writeHead(200, { "Content-Type": "application/json" });
-        response.end(responses[request.url]);
+        response.end(responses[path]);
         return;
     }
     response.writeHead(404, { "Content-Type": "application/json" });

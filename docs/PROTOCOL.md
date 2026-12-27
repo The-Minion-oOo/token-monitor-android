@@ -41,7 +41,7 @@ never prints it.
 | --- | --- | --- |
 | `GET /api/health` | No | Verify that the target identifies itself as a Hub. |
 | `GET /api/stats` | Bearer secret | Main snapshot: periods, limits, devices, projects, sessions, and history preview. |
-| `GET /api/devices` | Bearer secret | Device periods, platform metadata, tracked tools, cadence, and retained per-device history. |
+| `GET /api/devices` | Bearer secret | Retained per-device history. Android adds `?sessions=0`, which v0.115 and newer Hubs use to leave sessions out. |
 | `GET /api/history` | Bearer secret | Daily/monthly totals and per-tool/per-model trend attribution. |
 | `GET /api/subscriptions` | Bearer secret | Subscription dashboard. |
 | `GET /api/sync/settings/modelAliases` | Bearer secret | Optional revisioned desktop display settings, fetched only by the visible dashboard. |
@@ -920,3 +920,17 @@ A sleeping desktop's fixed-range index ends on its last day. Android reads that
 index up to that day and counts nothing after it, so a rolling range keeps its
 model details past midnight. If dated history has a later row, Android uses
 history for that device.
+
+## Desktop v0.115.0
+
+`GET /api/devices?sessions=0` leaves out each period's sessions. Android uses
+only the device history from this response and reads sessions from
+`/api/stats`, so it sends the option every time. Older Hubs ignore it and return
+the full list. I checked on both released Hubs that nothing else changes.
+
+WorkBuddy subagents carry the existing `parentSessionId` field. I ran the
+released collector on a synthetic transcript and checked that both Hubs keep the
+link and that Android groups the subagent under its parent.
+
+The community leaderboard runs on its own service, not through the Hub. Android
+doesn't contact it.

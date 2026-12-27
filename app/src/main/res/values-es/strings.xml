@@ -487,7 +487,7 @@
     <string name="ui_last_update_time_unavailable_fac67">Hora de la última actualización no disponible</string>
     <string name="ui_last_updated_cb5f4">Última actualización</string>
     <string name="ui_less_than_a_minute_ago_abff0">hace menos de un minuto</string>
-    <string name="ui_1_s_ago_1d3b1">Hace %1$s</string>
+    <string name="ui_1_s_ago_1d3b1">hace %1$s</string>
     <string name="ui_1_s_2_s_3_s_left_f1c0b">%1$s %2$s %3$s%% libre</string>
     <string name="ui_widget_updates_for_one_hour_f38cd">Actualizaciones de widgets durante una hora</string>
     <string name="ui_refreshing_token_monitor_82285">Actualizando Token Monitor</string>
@@ -582,8 +582,8 @@
     <string name="format_changes">Cambia en %1$s</string>
     <string name="format_changes_now">Cambia ahora</string>
     <string name="format_just_now">ahora mismo</string>
-    <string name="format_seconds_ago">Hace %1$s s</string>
-    <string name="format_duration_ago">Hace %1$s</string>
+    <string name="format_seconds_ago">hace %1$s s</string>
+    <string name="format_duration_ago">hace %1$s</string>
     <string name="format_unknown_time">un tiempo desconocido</string>
     <string name="format_recently">recientemente</string>
     <string name="label_left">libre</string>

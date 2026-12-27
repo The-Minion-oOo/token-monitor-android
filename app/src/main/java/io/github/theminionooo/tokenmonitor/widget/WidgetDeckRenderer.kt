@@ -548,6 +548,7 @@ private class DeckCanvas(
     }
 
     private fun axisLabel(value: Double): String = when {
+        value >= 1_000_000_000_000 -> trim(value / 1_000_000_000_000) + "T"
         value >= 1_000_000_000 -> trim(value / 1_000_000_000) + "B"
         value >= 1_000_000 -> trim(value / 1_000_000) + "M"
         value >= 1_000 -> trim(value / 1_000) + "K"
