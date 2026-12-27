@@ -39,7 +39,7 @@ I updated Android for desktop Token Monitor v0.115.0 and added features that wer
 
 ## Updating
 
-Open **Settings → App updates** to install the signed APK. The two new pages join your list of views after an update. You can move or hide them in **Settings → Main dashboard**. I tested this version on emulators. I haven't tested it on my phone.
+Open **Settings → App updates** to install the signed APK. The two new pages join your list of views after an update. You can move or hide them in **Settings → Main dashboard**. I installed this update over v0.114.0 r2 on an Android 17 emulator, and the saved pairing and theme carried over. I also checked it on Android 8 and 16 emulators. I haven't tested it on my phone.
 
 [Install and update](https://github.com/The-Minion-oOo/token-monitor-android/blob/main/docs/INSTALL.md) ·
 [Privacy](https://github.com/The-Minion-oOo/token-monitor-android/blob/main/docs/SECURITY.md) ·

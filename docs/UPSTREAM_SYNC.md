@@ -2,8 +2,8 @@
 
 ## Version rule
 
-Android v0.114.0 r2 targets desktop tag `v0.114.0`, peeled commit
-`cac270ee22f9eb05eaf0a7a5612773624da51dd7`, in Gradle and `upstream.json`.
+Android v0.115.0 r1 targets desktop tag `v0.115.0`, peeled commit
+`1544f4b311ba9b39c7d5f9ad854a8037cfa73289`, in Gradle and `upstream.json`.
 I checked WorkBuddy credit packages and trimmed uploads against both released
 Hubs.
 I checked live updates from the released Hub and verified the Muse Web quota
@@ -75,7 +75,7 @@ The v0.81.0 r2 release introduced Android-only route, stream and
 background-refresh hardening from #106. Those protections are retained.
 
 The latest published release is
-[`android-v0.114.0-r2`](https://github.com/The-Minion-oOo/token-monitor-android/releases/tag/android-v0.114.0-r2),
+[`android-v0.115.0-r1`](https://github.com/The-Minion-oOo/token-monitor-android/releases/tag/android-v0.115.0-r1),
 recorded with its source commit in `release.json`.
 It retains opt-in HTTPS, optional background widget refresh and the
 r5 physical-network check underneath Tailscale. Earlier phone evidence applies
