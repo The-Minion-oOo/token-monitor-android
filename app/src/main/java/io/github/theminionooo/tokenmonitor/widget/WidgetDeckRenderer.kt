@@ -188,8 +188,8 @@ private class DeckCanvas(
             )
         })
         if (!palette.isLight) {
-            glow(width * 0.12f, 0f, width * 0.46f, palette.blue.copy(alpha = 0.22f), card, radius)
-            glow(width * 0.88f, height * 0.05f, width * 0.34f, palette.accent.copy(alpha = 0.18f), card, radius)
+            glow(width * 0.12f, 0f, width * 0.46f, palette.depth?.glows?.first?.copy(alpha = 0.7f) ?: palette.blue.copy(alpha = 0.22f), card, radius)
+            glow(width * 0.88f, height * 0.05f, width * 0.34f, palette.depth?.glows?.second?.copy(alpha = 0.7f) ?: palette.accent.copy(alpha = 0.18f), card, radius)
         }
         canvas.drawRoundRect(card, radius, radius, Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = if (palette.isLight) strongLine else lerp(palette.strongLine.compositeOver(palette.shell), palette.blue, 0.38f).toArgb()

@@ -331,7 +331,8 @@ internal fun ConnectionScreen(
                     var themeCodeInvalid by remember { mutableStateOf(false) }
                     SettingsGroup(appText(R.string.ui_appearance_41def, "Appearance"), icon = R.drawable.settings_appearance, summary = "${if (displayOptions.followSystemTheme) appText(R.string.ui_r2_follows_phone, "Follows phone") else themeLabel(themeId)} · ${displayLabel(displayOptions.textScale.name)}") {
                         Text(appText(R.string.ui_interface_theme_f47f8, "Interface theme"), color = Ink, style = MaterialTheme.typography.bodyMedium)
-                        InterfaceTheme.presets.keys.chunked(3).forEach { row ->
+                        // The Calm pair has a row of its own.
+                        InterfaceTheme.presets.keys.partition { !it.startsWith("calm-") }.let { (flat, calm) -> flat.chunked(3).plusElement(calm) }.forEach { row ->
                             ChoiceGroup(
                                 options = row.map { themeLabel(it).uppercase(AppLanguage.locale()) to it },
                                 selected = themeId,
@@ -634,7 +635,8 @@ private fun WelcomeSetup(
         WelcomeStep(1, appText(R.string.ui_install_tailscale_on_the_desktop_and_this_phone_11bc0, "Install Tailscale on the desktop and this phone"), appText(R.string.ui_sign_both_into_the_same_tailnet_personal_use_is_free_27772, "Sign both into the same tailnet. Personal use is free."))
         WelcomeStep(2, appText(R.string.ui_host_the_hub_on_the_desktop_23e47, "Host the Hub on the desktop"), appText(R.string.ui_token_monitor_settings_multi_device_sync_host_hub_708d1, "Token Monitor → Settings → Multi-device Sync → Host Hub."))
         WelcomeStep(3, appText(R.string.ui_type_the_address_that_starts_with_100_a2c12, "Type the address that starts with 100."), appText(R.string.ui_just_the_numbers_from_the_desktop_s_list_tap_find_fo_9ff84, "Just the numbers from the desktop's list. Tap Find for the home address, paste the secret, and connect."))
-        Surface(color = Recessed.copy(alpha = 0.76f), border = BorderStroke(1.dp, Line), shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
+        val layered = LocalPalette.current.depth != null
+        Surface(color = if (layered) Color.Transparent else Recessed.copy(alpha = 0.76f), border = if (layered) null else BorderStroke(1.dp, Line), shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth().padding(top = 4.dp).layerCard()) {
             Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { fields(appText(R.string.ui_connect_6e288, "CONNECT")) }
         }
         Text(appText(R.string.ui_connect_privately_with_tailscale_recommended_or_enab_6df72, "Connect privately with Tailscale (recommended), or enable an existing internet Hub over HTTPS. App update checks contact GitHub."), color = Muted, style = MaterialTheme.typography.labelSmall, lineHeight = 15.sp)
@@ -677,7 +679,8 @@ internal fun SettingsSection(title: String, build: SettingsSectionRows.() -> Uni
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(title.uppercase(AppLanguage.locale()), color = Muted, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold,
             letterSpacing = 1.sp, modifier = Modifier.padding(start = 4.dp, top = 4.dp).semantics { heading() })
-        Surface(color = Recessed.copy(alpha = 0.76f), border = BorderStroke(1.dp, Line), shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth()) {
+        val layered = LocalPalette.current.depth != null
+        Surface(color = if (layered) Color.Transparent else Recessed.copy(alpha = 0.76f), border = if (layered) null else BorderStroke(1.dp, Line), shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth().layerCard()) {
             Column {
                 CompositionLocalProvider(LocalInSettingsSection provides true) {
                     rows.forEachIndexed { index, row ->
@@ -688,6 +691,17 @@ internal fun SettingsSection(title: String, build: SettingsSectionRows.() -> Uni
             }
         }
     }
+}
+
+/** Neighbouring settings get different colours, and each keeps its own. */
+private fun settingHue(icon: Int?): Int = when (icon) {
+    R.drawable.settings_connection, R.drawable.settings_currency, R.drawable.settings_compatibility -> 0
+    R.drawable.settings_pair, R.drawable.settings_language, R.drawable.settings_widget -> 1
+    R.drawable.settings_alerts, R.drawable.settings_presentation -> 2
+    R.drawable.settings_main, R.drawable.settings_help, R.drawable.settings_throughput -> 3
+    R.drawable.settings_hub_status, R.drawable.settings_updates, R.drawable.view_limits -> 4
+    R.drawable.settings_appearance -> 5
+    else -> 0
 }
 
 @Composable
@@ -707,11 +721,13 @@ internal fun SettingsGroup(
     val motionEnabled = LocalInteractionMotion.current
     // Inside a section the container draws the edge and dividers; the row only tints itself while open.
     val inSection = LocalInSettingsSection.current
+    val depth = LocalPalette.current.depth
+    val tone = depth?.hue(settingHue(icon)) ?: Accent
     Surface(
-        color = if (inSection) (if (expanded && collapsible) Accent.copy(alpha = 0.05f) else Color.Transparent) else Recessed.copy(alpha = 0.76f),
-        border = if (inSection) null else BorderStroke(1.dp, if (expanded && collapsible) Accent.copy(alpha = 0.44f) else Line),
+        color = if (inSection || depth != null) (if (expanded && collapsible) Accent.copy(alpha = 0.05f) else Color.Transparent) else Recessed.copy(alpha = 0.76f),
+        border = if (inSection || depth != null) null else BorderStroke(1.dp, if (expanded && collapsible) Accent.copy(alpha = 0.44f) else Line),
         shape = if (inSection) androidx.compose.ui.graphics.RectangleShape else MaterialTheme.shapes.medium,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().then(if (inSection) Modifier else Modifier.layerCard()),
     ) {
         Column {
             val header = Modifier.fillMaxWidth()
@@ -723,7 +739,8 @@ internal fun SettingsGroup(
                     .padding(horizontal = 12.dp, vertical = 10.dp),
             ) {
                 if (icon != null) {
-                    Box(
+                    if (depth != null) IconTile(tone, 34.dp) { Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(18.dp), tint = tone) }
+                    else Box(
                         modifier = Modifier.size(34.dp)
                             .background(Accent.copy(alpha = if (expanded) 0.16f else 0.09f), MaterialTheme.shapes.small),
                         contentAlignment = Alignment.Center,

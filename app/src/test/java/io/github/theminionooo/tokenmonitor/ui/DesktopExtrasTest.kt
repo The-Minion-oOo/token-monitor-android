@@ -73,14 +73,6 @@ class DesktopExtrasTest {
         assertEquals(listOf("b" to 7L, "a" to 3L), sessionModelShares(session, io.github.theminionooo.tokenmonitor.domain.ModelNames()))
     }
 
-    @Test fun `Colorful keeps the default surfaces`() {
-        val base = Palette.from(InterfaceTheme.Default)
-        val colorful = Palette.from(InterfaceTheme.Colorful)
-        assertEquals(listOf(base.shell, base.gradientTop, base.gradientBottom, base.recessed, base.ink, base.muted), listOf(colorful.shell, colorful.gradientTop, colorful.gradientBottom, colorful.recessed, colorful.ink, colorful.muted))
-        assertEquals(InterfaceTheme.Colorful, InterfaceTheme.fromCode(InterfaceTheme.Colorful.code))
-        assertEquals("colorful", InterfaceTheme.idOf(InterfaceTheme.Colorful))
-    }
-
     @Test fun `project pages are read again only after a change and later after failures`() {
         val schedule = ProjectPageSchedule()
         fun published(revision: String) = listOf(io.github.theminionooo.tokenmonitor.domain.ProjectPublication("big", revision))
@@ -96,13 +88,13 @@ class DesktopExtrasTest {
         assertEquals(published("c"), schedule.due(published("c"), 312_000))
     }
 
-    @Test fun `Colorful starts with coloured marks and gives the old choice back`() {
+    @Test fun `the Calm themes start with coloured marks and give the old choice back`() {
         val plain = io.github.theminionooo.tokenmonitor.data.storage.DisplayOptions()
-        val colorful = plain.copy(themeCode = InterfaceTheme.Colorful.code)
+        val calm = plain.copy(themeCode = InterfaceTheme.CalmDark.code)
         assertEquals(false, plain.toolMarksInColor)
-        assertEquals(true, colorful.toolMarksInColor)
-        assertEquals(false, colorful.copy(colorfulThemeMarks = false).toolMarksInColor)
-        assertEquals(false, colorful.copy(themeCode = null).toolMarksInColor)
+        assertEquals(true, calm.toolMarksInColor)
+        assertEquals(false, calm.copy(colorfulThemeMarks = false).toolMarksInColor)
+        assertEquals(false, calm.copy(themeCode = null).toolMarksInColor)
     }
 
     @Test fun `a filtered day without a breakdown is a gap`() {

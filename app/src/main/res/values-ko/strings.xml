@@ -1034,11 +1034,12 @@
     <string name="trend_choose_tools">도구 선택</string>
     <string name="trend_choose_models">모델 선택</string>
     <string name="trend_show_all">모두 표시</string>
-    <string name="theme_colorful">컬러풀</string>
     <string name="sheet_done">완료</string>
     <string name="help_title">도움말 및 의견</string>
     <string name="help_summary">버그 신고 또는 기능 제안</string>
     <string name="help_bug">버그 신고</string>
     <string name="help_idea">기능 제안</string>
     <string name="help_note">GitHub 양식이 열립니다. 무료 GitHub 계정이 필요하며 게시한 내용은 공개됩니다. 앱은 앱 버전과 Android 버전만 입력하며, 제출하기 전에는 아무것도 전송되지 않습니다.</string>
+    <string name="theme_calm_dark">차분한 다크</string>
+    <string name="theme_calm_light">차분한 라이트</string>
 </resources>

@@ -119,21 +119,23 @@ internal fun DesktopModule(
     meta: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val depth = LocalPalette.current.depth
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .layerCard()
             .clickable(onClickLabel = appText(R.string.ui_open_1_s_416b5, "Open %1\$s", destination.displayTitle)) { onChoose(destination) }
-            .padding(bottom = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(7.dp),
+            .then(if (depth == null) Modifier.padding(bottom = 12.dp) else Modifier.padding(horizontal = 14.dp, vertical = 13.dp)),
+        verticalArrangement = Arrangement.spacedBy(if (depth == null) 7.dp else 11.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(title, color = Ink, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             meta?.let { Text(it, color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1) }
             Spacer(Modifier.width(7.dp))
-            Icon(painterResource(destination.iconRes()), contentDescription = null, tint = Muted, modifier = Modifier.size(13.dp))
+            Icon(painterResource(destination.iconRes()), contentDescription = null, tint = depth?.hue(destination.ordinal) ?: Muted, modifier = Modifier.size(if (depth == null) 13.dp else 16.dp))
         }
         content()
-        HorizontalDivider(color = Line)
+        RowDivider()
     }
 }
 
@@ -154,7 +156,7 @@ internal fun HomeLimits(accounts: List<LimitAccount>, displayOptions: DisplayOpt
     Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
         visible.forEach { account ->
             Row(verticalAlignment = Alignment.CenterVertically) {
-                UpstreamToolMark(account.provider, Blue, size = 6.dp, limitProvider = true)
+                UpstreamToolMark(account.provider, if (LocalPalette.current.depth == null) Blue else accentFor(account.provider), size = 6.dp, limitProvider = true, tile = true)
                 Spacer(Modifier.width(8.dp))
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(TitleSubtitleGap)) {
                     Text(limitDisplayProvider(account).ifBlank { appText(R.string.ui_provider_7ceee, "Provider") }.providerLabel(), color = Ink, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -196,7 +198,7 @@ internal fun HomeLimits(accounts: List<LimitAccount>, displayOptions: DisplayOpt
                                     Text(amount, color = quotaTextColor(risk), style = MaterialTheme.typography.labelSmall)
                                 }
                                 // Home always reads what is left, so its bars do too.
-                                if (everyLimit) LimitWindowMeter(account.provider, window, LimitBarMetric.Remaining)
+                                if (everyLimit || LocalPalette.current.depth != null) LimitWindowMeter(account.provider, window, LimitBarMetric.Remaining)
                                 formatBoundary(window.resetsAt, window.boundaryKind, LocalNow.current).takeIf { it.isNotBlank() }?.let { Text(it, color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1) }
                             }
                         }
@@ -239,6 +241,7 @@ internal fun HomeBreakdown(
                 secondary = breakdownCostDetail(name, costs, unpriced, codexIncludesOllama).orEmpty(),
                 upstreamName = name,
                 modelRow = modelRows,
+                share = (count.toDouble() / total).toFloat(),
                 trailing = {
                     Text(
                         formatShare(count.toDouble() / total),
@@ -289,8 +292,14 @@ internal fun HomeListRow(
     modelRow: Boolean = false,
     literalName: Boolean = false,
     deviceKind: String? = null,
+    /** Drawn as a bar in a layered theme. */
+    share: Float? = null,
     trailing: (@Composable () -> Unit)? = null,
 ) {
+    if (LocalPalette.current.depth != null) {
+        LayeredHomeRow(name, primary, secondary, color, upstreamName, modelRow, literalName, deviceKind, share, trailing)
+        return
+    }
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         when {
             deviceKind != null -> DeviceHardwareMark(deviceKind, color, size = 12.dp)
@@ -308,6 +317,31 @@ internal fun HomeListRow(
     }
 }
 
+/** The same facts with a tinted icon, and the share as a bar under the name. */
+@Composable
+private fun LayeredHomeRow(
+    name: String, primary: String, secondary: String, color: Color, upstreamName: String?, modelRow: Boolean, literalName: Boolean, deviceKind: String?,
+    share: Float?, trailing: (@Composable () -> Unit)?,
+) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        when {
+            deviceKind != null -> DeviceHardwareMark(deviceKind, color, size = 12.dp, tile = true)
+            upstreamName == null -> StatusDot(color, size = 8.dp)
+            modelRow -> ModelMark(upstreamName, accentFor(upstreamName), size = 8.dp, tile = true)
+            else -> UpstreamToolMark(upstreamName, accentFor(upstreamName), size = 8.dp, tile = true)
+        }
+        Spacer(Modifier.width(11.dp))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(if (literalName || modelRow) name else name.displayName(), color = Ink, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                Text(primary, color = Ink, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                trailing?.invoke()
+            }
+            if (share != null) UsageBar(share, accentFor(upstreamName ?: name))
+            if (secondary.isNotBlank()) Text(secondary, color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
 
 @Composable
 internal fun HomeActivity(activity: ActivityHeatmap, history: List<HistoryPoint>) {

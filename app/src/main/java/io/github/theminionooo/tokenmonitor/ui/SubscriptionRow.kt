@@ -28,14 +28,14 @@ internal fun SubscriptionRow(subscription: Subscription, showEmail: Boolean = fa
     val topUp = subscription.isTopUp()
     val amount = if (topUp) topUpTotalMinor(subscription) else subscription.amountMinor.takeIf { subscription.amountReported && subscription.kind == "subscription" }
     val boundary = subscriptionBoundary(subscription, LocalDate.now())
-    Column(Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(Modifier.fillMaxWidth().then(if (LocalPalette.current.depth == null) Modifier.padding(bottom = 8.dp) else Modifier.layerCard().cardInset()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Column(Modifier.clickable(onClickLabel = appText(R.string.ui_show_payment_details_740d1, "Show payment details")) { expanded = !expanded }) {
             DesktopDetailRow(
                 label = subscription.customName.ifBlank { subscription.provider.providerLabel() },
                 subtitle = subscription.planName.ifBlank { if (topUp) appText(R.string.ui_top_ups_3d9e3, "Top-ups") else appText(R.string.ui_subscription_8fde4, "Subscription") },
                 value = amount?.let { formatSubscriptionAmount(it, subscription.currency) } ?: appText(R.string.ui_not_reported_98e85, "Not reported"),
                 detail = if (topUp) appText(R.string.ui_total_paid_3c6c3, "Total paid") else subscriptionCadence(subscription),
-                color = Purple, upstreamName = subscription.provider,
+                color = Purple, upstreamName = subscription.provider, card = false,
             )
         }
         if (boundary != null) {

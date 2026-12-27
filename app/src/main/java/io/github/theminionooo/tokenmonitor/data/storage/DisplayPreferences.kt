@@ -23,7 +23,7 @@ internal enum class AppFont { System, JetBrainsMono }
 /** Mobile-owned presentation choices. Hub credentials remain in [SecureConnectionStore]. */
 internal data class DisplayOptions(
     val colorfulToolMarks: Boolean = false,
-    /** The same choice while the Colorful theme is used, which starts with it on. */
+    /** The same choice while a colourful theme is used, which starts with it on. */
     val colorfulThemeMarks: Boolean = true,
     val compactTokenTotal: Boolean = false,
     val reduceMotion: ReduceMotionMode = ReduceMotionMode.System,
@@ -64,7 +64,7 @@ internal data class DisplayOptions(
     /** Compact totals in 万/億/조 style units; only Chinese, Japanese and Korean have them. */
     val localTokenUnits: Boolean = false,
 ) {
-    val usesColorfulTheme: Boolean get() = themeCode == io.github.theminionooo.tokenmonitor.ui.InterfaceTheme.Colorful.code
+    val usesColorfulTheme: Boolean get() = themeCode in io.github.theminionooo.tokenmonitor.ui.InterfaceTheme.coloredMarkCodes
     val toolMarksInColor: Boolean get() = if (usesColorfulTheme) colorfulThemeMarks else colorfulToolMarks
 
     fun homeListCount(module: String): Int =
@@ -78,6 +78,13 @@ internal data class DisplayOptions(
         val addedViews = listOf("Live Flow", "Leaderboard")
         val defaultHomeModules = listOf("Limits", "Tools", "Models", "Sessions", "Devices", "Activity")
     }
+}
+
+/** The theme a saved code stands for today. */
+internal fun currentThemeCode(saved: String?): String? = when {
+    saved.isNullOrBlank() -> null
+    saved.equals(io.github.theminionooo.tokenmonitor.ui.InterfaceTheme.retiredColorfulCode, ignoreCase = true) -> io.github.theminionooo.tokenmonitor.ui.InterfaceTheme.CalmDark.code
+    else -> saved
 }
 
 /** Stores non-sensitive display choices locally. Pairing secrets are never stored here. */
@@ -173,7 +180,7 @@ internal class DisplayPreferences(context: Context) {
         tokenNumberAnimation = preferences.getString(tokenNumberAnimationKey, null).enumOrDefault(TokenNumberAnimation.Roll),
         textScale = preferences.getString(textScaleKey, null).enumOrDefault(TextScale.Comfortable),
         appFont = preferences.getString(appFontKey, null).enumOrDefault(AppFont.System),
-        themeCode = preferences.getString(themeCodeKey, null)?.takeIf { it.isNotBlank() },
+        themeCode = currentThemeCode(preferences.getString(themeCodeKey, null)),
         followSystemTheme = preferences.getBoolean(followSystemThemeKey, false),
         showLiveIndicator = preferences.getBoolean(showLiveIndicatorKey, true),
         showToolIcons = preferences.getBoolean(showToolIconsKey, true),

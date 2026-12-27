@@ -271,7 +271,7 @@ That comparison helps separate the job's impact from unrelated phone activity.
 - **The count uses smaller type:** full comma-separated numbers shrink to fit. A
   wider widget gives them room; the count is never abbreviated.
 - **Changing colors:** choose a theme in Settings → Appearance. Widgets follow
-  Default, Light, Dark, Obsidian, Porcelain, Colorful and pasted desktop theme codes, and saved widgets
+  Default, Light, Dark, Obsidian, Porcelain, Calm dark, Calm light and pasted desktop theme codes, and saved widgets
   recolor without a new fetch. With **Follow phone light and dark** on, a widget
   picks up a day/night switch at its next update: opening the app, Refresh, Live,
   or the phone changing mode while the app process is alive. The launcher picker

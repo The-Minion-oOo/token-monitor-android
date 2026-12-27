@@ -193,6 +193,8 @@ internal fun DashboardContent(
         value = if (destination == DashboardDestination.Sessions) withContext(Dispatchers.Default) { sessionDeviceNames(deviceLists) } else emptyMap()
     }
     val recapOffer = if (destination == DashboardDestination.Home && onOpenRecap != null) rememberRecapOffer(snapshot, names) else null
+    // The layered themes draw the last month under Home's total.
+    val recentDays = if (destination == DashboardDestination.Home && LocalPalette.current.depth != null) rememberUsageHistory(snapshot, LocalModelNames.current)?.takeLast(30)?.map { it.tokens }.orEmpty() else emptyList()
     val pullState = rememberPullToRefreshState()
     CompositionLocalProvider(LocalSessionDevices provides sessionDevices) { PullToRefreshBox(
         isRefreshing = state.refreshing,
@@ -214,7 +216,7 @@ internal fun DashboardContent(
         state = listState,
         contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 4.dp,
             bottom = FooterClearance + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()),
-        verticalArrangement = Arrangement.spacedBy(if (destination in listOf(DashboardDestination.Models, DashboardDestination.Projects, DashboardDestination.Tools)) 4.dp else 10.dp),
+        verticalArrangement = Arrangement.spacedBy(if (LocalPalette.current.depth == null && destination in listOf(DashboardDestination.Models, DashboardDestination.Projects, DashboardDestination.Tools)) 4.dp else 10.dp),
     ) {
         val showsTotal = destination != DashboardDestination.LiveFlow
         if (showsTotal) item {
@@ -222,6 +224,7 @@ internal fun DashboardContent(
                 modelUsage,
                 displayOptions.compactTokenTotal,
                 reportedCost = shownCost,
+                recentDays = recentDays,
             )
         }
         if (showsTotal && displayOptions.liveRateMode != io.github.theminionooo.tokenmonitor.data.storage.LiveRateMode.Off) item {
@@ -354,12 +357,12 @@ internal fun DashboardContent(
 }
 
 @Composable
-internal fun TotalPanel(usage: UsagePeriod, compact: Boolean, reportedCost: Double? = usage.costUsd) {
+internal fun TotalPanel(usage: UsagePeriod, compact: Boolean, reportedCost: Double? = usage.costUsd, recentDays: List<Long> = emptyList()) {
     // Digit roll changes only the glyphs that differ; Count up keeps the earlier counting total and cost.
     val roll = LocalTokenNumberAnimation.current == TokenNumberAnimation.Roll
     val tokens = if (roll) usage.totalTokens else rememberRollingValue(usage.totalTokens.toDouble()).roundToLong()
     val cost = if (roll) reportedCost ?: 0.0 else rememberRollingValue(reportedCost ?: 0.0)
-    Column(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+    Column(modifier = Modifier.fillMaxWidth().layerCard().cardInset(horizontal = 16.dp, vertical = 12.dp).padding(vertical = 4.dp)) {
         Text(appText(R.string.ui_total_tokens_7ea54, "TOTAL TOKENS"), color = Muted, style = MaterialTheme.typography.labelMedium)
         RollingTokenText(
             value = tokens,
@@ -375,6 +378,7 @@ internal fun TotalPanel(usage: UsagePeriod, compact: Boolean, reportedCost: Doub
         val costText = if (reportedCost != null || usage.unpricedTokens > 0) displayUsageCost(cost, usage.unpricedTokens)
             else appText(R.string.ui_spending_cost_unavailable, "Cost not reported")
         Text(costText, color = Muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp))
+        if (recentDays.size > 1) { Spacer(Modifier.height(8.dp)); RecentDaysLine(recentDays) }
     }
 }
 

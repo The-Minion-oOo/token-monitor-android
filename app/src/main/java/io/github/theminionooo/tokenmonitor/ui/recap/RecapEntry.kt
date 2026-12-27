@@ -1,5 +1,8 @@
 package io.github.theminionooo.tokenmonitor.ui.recap
 
+import androidx.compose.ui.graphics.Color
+import io.github.theminionooo.tokenmonitor.ui.LocalPalette
+import io.github.theminionooo.tokenmonitor.ui.layerCard
 import android.content.Context
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -82,7 +85,8 @@ internal fun rememberRecapOffer(snapshot: HubSnapshot, names: ModelNames): Recap
 @Composable
 internal fun RecapInvite(offer: RecapOffer, onOpen: (String) -> Unit) {
     val range = offer.range
-    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp), color = Recessed, border = BorderStroke(1.dp, Line)) {
+    val flat = LocalPalette.current.depth == null
+    Surface(Modifier.fillMaxWidth().layerCard(), shape = RoundedCornerShape(12.dp), color = if (flat) Recessed else Color.Transparent, border = if (flat) BorderStroke(1.dp, Line) else null) {
         Column(Modifier.padding(start = 14.dp, end = 8.dp, top = 12.dp, bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(appText(R.string.recap_ready, "Your %1\$s recap is ready", range.longTitle()), color = Ink, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
             Text(appText(R.string.recap_ready_note, "See your days, tools and models in 3D, now or any time in Trends."), color = io.github.theminionooo.tokenmonitor.ui.Muted, style = MaterialTheme.typography.bodySmall)

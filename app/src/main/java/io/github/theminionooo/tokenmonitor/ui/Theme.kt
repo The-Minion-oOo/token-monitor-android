@@ -40,11 +40,17 @@ internal data class InterfaceTheme(
         val Light = InterfaceTheme(accent = "#1f1e1c", bg = "#ffffff", text = "#1f1e1c", muted = "#54524e")
         val Dark = InterfaceTheme(accent = "#ecebe8", bg = "#121212", text = "#ecebe8", muted = "#a3a19f")
         val Obsidian = InterfaceTheme(accent = "#e6e8ec", bg = "#0b0c0e", text = "#eceef2", muted = "#8f949c")
-        /** The Default look with livelier icons, bars and charts. Its surfaces and text stay the same. */
-        val Colorful = InterfaceTheme(accent = "#b3a8ff", bg = "#303438", text = "#eef5fb", muted = "#a3adbb", chart = "#4aa8ff")
+        /** The first Colorful theme, dropped after v0.115.0 r1. A phone that saved it now shows [CalmDark]. */
+        const val retiredColorfulCode = "TM2-B3A8FF-303438-EEF5FB-A3ADBB-4AA8FF"
+        /** The layered pair: raised cards, soft light and quiet colours, by night and by day. */
+        val CalmDark = InterfaceTheme(accent = "#a5e0c8", bg = "#1f2a35", text = "#eef4f8", muted = "#b9c7d4", chart = "#93d6ba")
+        val CalmLight = InterfaceTheme(accent = "#1a6a53", bg = "#eef3f5", text = "#1d2833", muted = "#526070", chart = "#2f9a7b")
         val Porcelain = InterfaceTheme(accent = "#2563eb", bg = "#f6f7f9", text = "#1c1f26", muted = "#5b626d")
 
-        val presets: Map<String, InterfaceTheme> = linkedMapOf("default" to Default, "light" to Light, "dark" to Dark, "obsidian" to Obsidian, "porcelain" to Porcelain, "colorful" to Colorful)
+        val presets: Map<String, InterfaceTheme> = linkedMapOf("default" to Default, "light" to Light, "dark" to Dark, "obsidian" to Obsidian, "porcelain" to Porcelain, "calm-dark" to CalmDark, "calm-light" to CalmLight)
+
+        /** Themes that start with coloured tool icons. */
+        val coloredMarkCodes: Set<String> = setOf(CalmDark, CalmLight).map { it.code }.toSet()
 
         private val codePattern = Regex("^TM([12])-([0-9a-f]{6})-([0-9a-f]{6})-([0-9a-f]{6})-([0-9a-f]{6})(?:-([0-9a-f]{6}))?$", RegexOption.IGNORE_CASE)
 
@@ -104,10 +110,13 @@ internal data class Palette(
     val dangerText: Color = danger,
     /** Five-step activity ramp, index 0 is an inactive day. */
     val heat: List<Color>,
+    /** Null for the flat themes. */
+    val depth: Depth? = null,
 ) {
     companion object {
         fun from(theme: InterfaceTheme): Palette {
-            if (theme == InterfaceTheme.Colorful) return colorful
+            if (theme == InterfaceTheme.CalmDark) return calmDark
+            if (theme == InterfaceTheme.CalmLight) return calmLight
             return resolve(theme)
         }
 
@@ -159,15 +168,35 @@ internal data class Palette(
             )
         }
 
-        private val colorful by lazy {
-            resolve(InterfaceTheme.Colorful).copy(
-                success = Color(0xFF63D6A7),
-                blue = Color(0xFF4AA8FF),
-                orange = Color(0xFFFF9D6B),
-                orangeText = Color(0xFFFF9D6B),
-                purple = Color(0xFFA59BFF),
-                // Blue through violet to orange, each step brighter than the last.
-                heat = listOf(lerp(hex(InterfaceTheme.Colorful.bg), Color.Black, 0.35f), Color(0xFF2F5F96), Color(0xFF4A8FE8), Color(0xFFA59BFF), Color(0xFFFFB38A)),
+        private val calmDark by lazy {
+            val hues = listOf(0xFF93D6BA, 0xFF8DBDEC, 0xFFE8A98D, 0xFFE9CF91, 0xFFBCAEEC, 0xFFEEA2B0).map { Color(it) }
+            resolve(InterfaceTheme.CalmDark).copy(
+                gradientTop = Color(0xFF264A50), gradientBottom = Color(0xFF1B2631), recessed = Color(0xFF293643), sunken = Color(0xFF0B121A),
+                overlay = Color.White.copy(alpha = 0.07f), line = Color.White.copy(alpha = 0.10f), strongLine = Color.White.copy(alpha = 0.17f),
+                success = hues[0], blue = hues[1], purple = hues[4], orangeText = Color(0xFFFFC19C), dangerText = Color(0xFFFFB4C0),
+                heat = listOf(Color(0xFF26333F), Color(0xFF3C5F60), Color(0xFF578A80), Color(0xFF75B39F), Color(0xFFA5E0C8)),
+                depth = Depth(
+                    glows = Color(0xFF25535A) to Color(0xFF3A3D74), cardTop = Color(0xFF364554), cardBottom = Color(0xFF2C3947),
+                    edge = Color.White.copy(alpha = 0.22f), line = Color.White.copy(alpha = 0.05f), shadow = Color(0xFF03070D),
+                    track = Color(0xFF18222C), thumbTop = Color(0xFFB2E8D3), thumbBottom = Color(0xFF8ACFB5), onThumb = Color(0xFF10302A),
+                    hues = hues, calm = Color(0xFFD3DEE8), calmBy = 0.42f,
+                ),
+            )
+        }
+
+        private val calmLight by lazy {
+            val hues = listOf(0xFF2F9A7B, 0xFF3F82C4, 0xFFC9694A, 0xFFA87A1C, 0xFF7763C4, 0xFFC04A63).map { Color(it) }
+            resolve(InterfaceTheme.CalmLight).copy(
+                gradientTop = Color(0xFFD9ECE7), gradientBottom = Color(0xFFE4EDF2), recessed = Color.White, sunken = Color(0xFFC0CED7),
+                overlay = Color(0xFF28465A).copy(alpha = 0.05f), line = Color(0xFF28465A).copy(alpha = 0.12f), strongLine = Color(0xFF28465A).copy(alpha = 0.20f),
+                success = Color(0xFF1F7A60), blue = hues[1], purple = hues[4], yellow = hues[3], orange = hues[2], danger = hues[5],
+                heat = listOf(Color(0xFFE1E9ED), Color(0xFFBCE0D3), Color(0xFF8CCAB5), Color(0xFF55AF93), Color(0xFF2A8C6E)),
+                depth = Depth(
+                    glows = Color(0xFFC9E8DE) to Color(0xFFDDDBF6), cardTop = Color.White, cardBottom = Color(0xFFFAFCFD),
+                    edge = Color.White, line = Color(0xFF28465A).copy(alpha = 0.10f), shadow = Color(0xFF4A6B82),
+                    track = Color(0xFFDCE5EA), thumbTop = Color(0xFF29806A), thumbBottom = Color(0xFF1E6B55), onThumb = Color.White,
+                    hues = hues, calm = Color(0xFF37505F), calmBy = 0.24f,
+                ),
             )
         }
 
@@ -180,21 +209,18 @@ internal data class Palette(
 
 /**
  * The theme to draw with. A saved code (or the Default preset) is the base. With follow-system on,
- * Light and Dark stand in for each other. Any other dark base takes Porcelain by day, and any other
+ * Light and Dark, and the Calm pair, stand in for each other. Any other dark base takes Porcelain by day, and any other
  * light base takes Default at night, so whichever dark preset is chosen is the one night mode uses.
  */
 internal fun resolveInterfaceTheme(themeCode: String?, followSystem: Boolean, systemDark: Boolean): InterfaceTheme {
     val base = themeCode?.let(InterfaceTheme::fromCode) ?: InterfaceTheme.Default
     if (!followSystem) return base
     return when {
-        systemDark && base.isLight -> if (base == InterfaceTheme.Light) InterfaceTheme.Dark else InterfaceTheme.Default
-        !systemDark && !base.isLight -> if (base == InterfaceTheme.Dark) InterfaceTheme.Light else InterfaceTheme.Porcelain
+        systemDark && base.isLight -> when (base) { InterfaceTheme.Light -> InterfaceTheme.Dark; InterfaceTheme.CalmLight -> InterfaceTheme.CalmDark; else -> InterfaceTheme.Default }
+        !systemDark && !base.isLight -> when (base) { InterfaceTheme.Dark -> InterfaceTheme.Light; InterfaceTheme.CalmDark -> InterfaceTheme.CalmLight; else -> InterfaceTheme.Porcelain }
         else -> base
     }
 }
-
-/** Chart bands of [InterfaceTheme.Colorful], in order of size. */
-internal val ColorfulBands = listOf(Color(0xFFA59BFF), Color(0xFFFF9D6B), Color(0xFF63D6A7), Color(0xFF4AA8FF), Color(0xFFF1D973), Color(0xFFF47788), Color(0xFFD8D2FF), Color(0xFF3FD0E0))
 
 internal val LocalPalette = staticCompositionLocalOf { Palette.from(InterfaceTheme.Default) }
 
@@ -250,8 +276,11 @@ internal fun accentFor(name: String): Color = LocalPalette.current.toolColor(nam
 internal fun Palette.toolColor(name: String): Color {
     val key = name.trim().lowercase(Locale.US)
     val fallback = listOf(success, blue, orange, purple, yellow)[key.hashCode().absoluteValue % 5]
-    return originalToolColor(name, fallback)
+    return markColor(originalToolColor(name, fallback))
 }
+
+/** A vendor colour as this theme draws it. */
+internal fun Palette.markColor(color: Color): Color = depth?.soft(color) ?: color
 
 internal fun tokenMonitorColors(palette: Palette): ColorScheme {
     val base = if (palette.isLight) lightColorScheme() else darkColorScheme()

@@ -83,13 +83,15 @@ internal fun ProjectUsageRow(project: ProjectUsage, ratio: Float) {
     var modelShares by rememberSaveable(project.id) { mutableStateOf(false) }
     val motionEnabled = LocalInteractionMotion.current
     Column(
-        modifier = Modifier.fillMaxWidth().then(
+        modifier = Modifier.fillMaxWidth().layerCard().then(
             if (expandable) Modifier.clickable { expanded = !expanded } else Modifier,
-        ).padding(vertical = 2.dp),
+        ).cardInset().padding(vertical = 2.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(painterResource(R.drawable.view_project), contentDescription = null, tint = Muted, modifier = Modifier.size(12.dp))
+            val hue = LocalPalette.current.depth?.hue(1)
+            if (hue != null) IconTile(hue) { Icon(painterResource(R.drawable.view_project), contentDescription = null, tint = hue, modifier = Modifier.size(18.dp)) }
+            else Icon(painterResource(R.drawable.view_project), contentDescription = null, tint = Muted, modifier = Modifier.size(12.dp))
             Spacer(Modifier.width(8.dp))
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(TitleSubtitleGap)) {
                 Text(project.label.ifBlank { project.id }, color = Ink, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -133,7 +135,7 @@ internal fun ProjectUsageRow(project: ProjectUsage, ratio: Float) {
                 }
             }
         }
-        HorizontalDivider(color = Line)
+        RowDivider()
     }
 }
 
@@ -166,11 +168,11 @@ internal fun SessionGroupUsageRow(row: SessionRow, ratio: Float) {
     val labels = sessionRowPresentation(row, LocalSessionTitles.current, LocalModelNames.current)
     val client = row.display.client
     Column(
-        modifier = Modifier.fillMaxWidth().clickable { expanded = !expanded }.padding(vertical = 4.dp),
+        modifier = Modifier.fillMaxWidth().layerCard().clickable { expanded = !expanded }.cardInset().padding(vertical = 4.dp),
         verticalArrangement = Arrangement.spacedBy(5.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            UpstreamToolMark(client, accentFor(client), size = 12.dp)
+            UpstreamToolMark(client, accentFor(client), size = 12.dp, tile = true)
             Spacer(Modifier.width(8.dp))
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(TitleSubtitleGap)) {
                 Text(labels.title, color = Ink, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -205,7 +207,7 @@ internal fun SessionGroupUsageRow(row: SessionRow, ratio: Float) {
                 row.members.forEach { member -> SessionMemberLine(member, row.kind, now) }
             }
         }
-        HorizontalDivider(color = Line)
+        RowDivider()
     }
 }
 
@@ -297,11 +299,11 @@ internal fun SessionUsageRow(session: SessionUsage, title: String, meta: String,
     val activity = sessionActivityState(session, now)
     val context = sessionContextForRow(session, now)
     Column(
-        modifier = Modifier.fillMaxWidth().clickable { expanded = !expanded }.padding(vertical = 4.dp),
+        modifier = Modifier.fillMaxWidth().layerCard().clickable { expanded = !expanded }.cardInset().padding(vertical = 4.dp),
         verticalArrangement = Arrangement.spacedBy(5.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            UpstreamToolMark(session.client, accentFor(session.client), size = 12.dp)
+            UpstreamToolMark(session.client, accentFor(session.client), size = 12.dp, tile = true)
             Spacer(Modifier.width(8.dp))
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(TitleSubtitleGap)) {
                 Text(title, color = Ink, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -362,6 +364,6 @@ internal fun SessionUsageRow(session: SessionUsage, title: String, meta: String,
                 )
             }
         }
-        HorizontalDivider(color = Line)
+        RowDivider()
     }
 }

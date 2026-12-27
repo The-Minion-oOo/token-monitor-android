@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- I added Calm dark and Calm light, two themes with raised cards, soft light behind the page and quiet colors. Each tool keeps one color in its icon, bars and charts. They switch with each other when "Follow phone light and dark" is on.
+- They replace Colorful. A phone that used it now shows Calm dark.
+
 ## v0.115.0 r1 — 2026-12-27
 
 - I updated the desktop compatibility baseline to v0.115.0. The app asks the Hub for devices without their sessions, which it already gets from the main stats, so connecting downloads less.

@@ -57,7 +57,7 @@ internal fun SubscriptionSummary(snapshot: HubSnapshot, displayOptions: DisplayO
     val (shown, spend) = result ?: return
     // Free plans alone have nothing to add up.
     if (spend.since == null && spend.unconverted.isEmpty()) return
-    Column(modifier.fillMaxWidth().padding(bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(modifier.fillMaxWidth().then(if (LocalPalette.current.depth == null) Modifier.padding(bottom = 10.dp) else Modifier.layerCard().cardInset(vertical = 13.dp)), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         ChoiceGroup(
             options = listOf(displayLabel("MONTH") to SpendScope.Month.name, appText(R.string.spend_year, "THIS YEAR") to SpendScope.Year.name, appText(R.string.ui_all_6b428, "ALL") to SpendScope.All.name),
             selected = scope.name, onSelect = { scopeName = it }, modifier = Modifier.fillMaxWidth(),

@@ -1034,11 +1034,12 @@
     <string name="trend_choose_tools">選擇工具</string>
     <string name="trend_choose_models">選擇模型</string>
     <string name="trend_show_all">全部顯示</string>
-    <string name="theme_colorful">多彩</string>
     <string name="sheet_done">完成</string>
     <string name="help_title">說明與意見回饋</string>
     <string name="help_summary">回報錯誤或建議新功能</string>
     <string name="help_bug">回報錯誤</string>
     <string name="help_idea">建議新功能</string>
     <string name="help_note">將在 GitHub 上開啟表單。您需要一個免費的 GitHub 帳號，發布的內容是公開的。應用程式只會填寫自身版本和 Android 版本，在您提交之前不會傳送任何內容。</string>
+    <string name="theme_calm_dark">柔和深色</string>
+    <string name="theme_calm_light">柔和淺色</string>
 </resources>

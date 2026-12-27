@@ -71,7 +71,8 @@ internal fun ServiceStatusSummary(providers: List<ServiceProviderStatus>, checke
     val counts = listOf(
         ServiceHealth.Outage to Danger, ServiceHealth.Degraded to Yellow, ServiceHealth.Ok to Success, ServiceHealth.Unknown to Muted,
     ).mapNotNull { (health, tone) -> providers.count { it.health == health }.takeIf { it > 0 }?.let { Triple(health, tone, it) } }
-    Surface(color = Overlay, shape = RoundedCornerShape(10.dp), border = BorderStroke(1.dp, Line), modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
+    val flat = LocalPalette.current.depth == null
+    Surface(color = if (flat) Overlay else Color.Transparent, shape = RoundedCornerShape(10.dp), border = if (flat) BorderStroke(1.dp, Line) else null, modifier = Modifier.fillMaxWidth().then(if (flat) Modifier.padding(bottom = 12.dp) else Modifier.layerCard())) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (checkedAt > 0) Text(appText(R.string.ui_updated_1_s_62d23, "Updated %1\$s", formatRelativeAge(checkedAt, LocalNow.current)), color = Muted, style = MaterialTheme.typography.labelSmall)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -120,11 +121,11 @@ internal fun ServiceStatusRow(provider: ServiceProviderStatus, onOpenServicePage
         if (summaryCheckedAt <= 0 || age != formatRelativeAge(summaryCheckedAt, now)) add(age)
     }.joinToString(" · ")
     Column(
-        modifier = Modifier.fillMaxWidth().clickable { onOpenServicePage(provider.pageUrl) }.padding(bottom = 11.dp),
+        modifier = Modifier.fillMaxWidth().layerCard().clickable { onOpenServicePage(provider.pageUrl) }.then(if (LocalPalette.current.depth == null) Modifier.padding(bottom = 11.dp) else Modifier.cardInset()),
         verticalArrangement = Arrangement.spacedBy(5.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            UpstreamToolMark(provider.id, tone, size = 14.dp)
+            UpstreamToolMark(provider.id, if (LocalPalette.current.depth != null && provider.health == ServiceHealth.Ok) accentFor(provider.id) else tone, size = 14.dp, tile = true)
             Spacer(Modifier.width(7.dp))
             Text(localizedStatusLabel(provider.label), color = Ink, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             Surface(color = Color.Transparent, border = BorderStroke(1.dp, tone.copy(alpha = 0.4f)), shape = MaterialTheme.shapes.small) {
@@ -133,7 +134,7 @@ internal fun ServiceStatusRow(provider: ServiceProviderStatus, onOpenServicePage
         }
         Text(localizedStatusDescription(provider.description), color = Ink.copy(alpha = 0.88f), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(details, color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        HorizontalDivider(color = Line)
+        RowDivider()
     }
 }
 
