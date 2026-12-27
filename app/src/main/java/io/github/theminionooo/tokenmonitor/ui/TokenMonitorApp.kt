@@ -226,6 +226,14 @@ internal fun TokenMonitorApp(viewModel: DashboardViewModel) {
     }
 }
 
+/** The view a swipe leads to. Swiping on from the last one goes round to Home; swiping back stops at the first. */
+internal fun swipeTarget(views: List<DashboardDestination>, index: Int, forward: Boolean): DashboardDestination? = when {
+    index !in views.indices -> null
+    !forward -> views.getOrNull(index - 1)
+    index < views.lastIndex -> views[index + 1]
+    else -> (if (DashboardDestination.Home in views) DashboardDestination.Home else views.first()).takeIf { it != views[index] }
+}
+
 @Composable
 internal fun DashboardScaffold(
     state: HubRepositoryState,
@@ -288,8 +296,8 @@ internal fun DashboardScaffold(
     var dragX by remember { mutableFloatStateOf(0f) }
     val dragTarget = when {
         !swipeEnabled -> null
-        dragX < 0f -> swipeViews.getOrNull(swipeIndex + 1)
-        dragX > 0f -> swipeViews.getOrNull(swipeIndex - 1)
+        dragX < 0f -> swipeTarget(swipeViews, swipeIndex, forward = true)
+        dragX > 0f -> swipeTarget(swipeViews, swipeIndex, forward = false)
         else -> null
     }
     val swipeThreshold = with(LocalDensity.current) { 72.dp.toPx() }
@@ -334,8 +342,8 @@ internal fun DashboardScaffold(
                         onDragCancel = { dragX = 0f },
                         onDragEnd = {
                             val target = when {
-                                dragX <= -swipeThreshold -> swipeViews.getOrNull(swipeIndex + 1)?.let { it to 1 }
-                                dragX >= swipeThreshold -> swipeViews.getOrNull(swipeIndex - 1)?.let { it to -1 }
+                                dragX <= -swipeThreshold -> swipeTarget(swipeViews, swipeIndex, forward = true)?.let { it to 1 }
+                                dragX >= swipeThreshold -> swipeTarget(swipeViews, swipeIndex, forward = false)?.let { it to -1 }
                                 else -> null
                             }
                             dragX = 0f

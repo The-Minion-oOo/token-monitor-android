@@ -85,7 +85,7 @@ internal fun RecapInvite(offer: RecapOffer, onOpen: (String) -> Unit) {
     Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp), color = Recessed, border = BorderStroke(1.dp, Line)) {
         Column(Modifier.padding(start = 14.dp, end = 8.dp, top = 12.dp, bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(appText(R.string.recap_ready, "Your %1\$s recap is ready", range.longTitle()), color = Ink, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-            MutedCopy(appText(R.string.recap_ready_note, "See your days, tools and models in 3D, now or any time in Trends."))
+            Text(appText(R.string.recap_ready_note, "See your days, tools and models in 3D, now or any time in Trends."), color = io.github.theminionooo.tokenmonitor.ui.Muted, style = MaterialTheme.typography.bodySmall)
             Row(Modifier.align(Alignment.End)) {
                 TextButton(offer.dismiss) { Text(appText(R.string.recap_dismiss, "Not now")) }
                 TextButton({ onOpen(range.id) }) { Text(appText(R.string.recap_open, "Watch")) }

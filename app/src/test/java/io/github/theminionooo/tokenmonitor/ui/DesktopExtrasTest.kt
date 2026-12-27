@@ -110,4 +110,15 @@ class DesktopExtrasTest {
         val history = listOf(io.github.theminionooo.tokenmonitor.domain.HistoryPoint("2026-12-01", 100, 1.0), io.github.theminionooo.tokenmonitor.domain.HistoryPoint("2026-12-02", 0, 0.0))
         assertEquals(listOf(day.plusDays(1)), prepareTrends(history, false, day, day.plusDays(1), setOf("codex")).days.map { it.date })
     }
+
+    @Test fun `swiping on from the last view goes round to Home`() {
+        val views = listOf(DashboardDestination.Home, DashboardDestination.Trends, DashboardDestination.Leaderboard)
+        assertEquals(DashboardDestination.Trends, swipeTarget(views, 0, forward = true))
+        assertEquals(DashboardDestination.Home, swipeTarget(views, 2, forward = true))
+        assertEquals(DashboardDestination.Trends, swipeTarget(views, 2, forward = false))
+        assertEquals(null, swipeTarget(views, 0, forward = false))
+        // Home can be moved to the end, where it has nowhere further to go.
+        assertEquals(null, swipeTarget(listOf(DashboardDestination.Trends, DashboardDestination.Home), 1, forward = true))
+        assertEquals(null, swipeTarget(views, -1, forward = true))
+    }
 }

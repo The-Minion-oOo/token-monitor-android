@@ -21,6 +21,8 @@ I updated Android for desktop Token Monitor v0.115.0 and added features that wer
 - Session details show which computer a session ran on and how many tokens each model used.
 - Projects under Total shows the full list when a computer has too many projects for the Hub's short answer.
 - Limits shows Claude's prepaid balance with its expiry dates, and MiMo's gift and cash balances.
+- Popups share one style: a sheet that slides up from the bottom and closes with a swipe down.
+- Swiping on from the last page brings you round to Home.
 - The Recap card on Home says you can also watch it any time in Trends.
 - Every desktop tool has its own icon, including GitHub Copilot, Kiro and Amp.
 - WorkBuddy subagents appear under the conversation that started them.

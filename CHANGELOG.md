@@ -11,6 +11,7 @@
 - Limits has a subscription summary with monthly, yearly and total cost, a 12-month chart and the value of your usage. It also shows Claude's prepaid credit with its expiry and MiMo's gift and cash balances.
 - App updates shows full release notes, including skipped versions, and what changed in the installed one.
 - Sessions name their computer and split tokens by model. Projects under Total reads the full list from the Hub. Trends can chart only the tools or models you choose.
+- Every popup is now a sheet from the bottom of the screen, with a close button, a swipe down and full-width buttons. Swiping on from the last page goes round to Home.
 - I added Colorful, a theme with livelier icons and charts on the Default look. The Recap card says where to find it later.
 - Chinese, Japanese and Korean can shorten large numbers with their own units.
 - Every desktop tool and quota provider has its own icon, including GitHub Copilot, Kiro, Amp and Antigravity. ERNIE models have one too, and newer Hunyuan, Kimi and Muse names are recognized.
