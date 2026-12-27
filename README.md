@@ -156,7 +156,7 @@ phone reaches it:
 | Live Flow | Which device works on which project and session right now, with recent speed |
 | Community leaderboard | The public ranking from the desktop app, view-only and off until you allow it |
 | Accounts and services | Provider allowances, reported spend and wallet balances, subscriptions and service status |
-| Appearance | Default, Light, Dark, Obsidian, Porcelain and Colorful themes, desktop theme codes, text size and motion controls |
+| Appearance | Default, Light, Dark, Obsidian, Porcelain, Calm dark and Calm light themes, desktop theme codes, text size and motion controls |
 | Dashboard layout | Reorderable views you can swipe between, Home modules, tool filters and adjustable row counts |
 
 Missing prices remain explicit rather than silently becoming zero. Details

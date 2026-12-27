@@ -1,5 +1,6 @@
 package io.github.theminionooo.tokenmonitor.ui
 
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -180,10 +181,12 @@ internal fun StatusDot(color: Color, size: Dp) {
 }
 
 @Composable
-internal fun UpstreamToolMark(name: String, color: Color, size: Dp, limitProvider: Boolean = false) {
+internal fun UpstreamToolMark(name: String, color: Color, size: Dp, limitProvider: Boolean = false, tile: Boolean = false) {
     val sourceAsset = if (LocalToolIcons.current) upstreamToolAsset(name, limitProvider) else null
-    val resolvedColor = if (LocalColorfulToolMarks.current) originalToolColor(name, color) else Ink
-    if (sourceAsset == null) {
+    val resolvedColor = if (LocalColorfulToolMarks.current) LocalPalette.current.markColor(originalToolColor(name, color)) else Ink
+    if (tile && LocalPalette.current.depth != null) {
+        IconTile(resolvedColor) { if (sourceAsset == null) StatusDot(resolvedColor, 9.dp) else Icon(painterResource(sourceAsset), contentDescription = null, tint = resolvedColor, modifier = Modifier.size(18.dp)) }
+    } else if (sourceAsset == null) {
         StatusDot(resolvedColor, size)
     } else {
         Icon(
@@ -196,11 +199,13 @@ internal fun UpstreamToolMark(name: String, color: Color, size: Dp, limitProvide
 }
 
 @Composable
-internal fun ModelMark(name: String, color: Color, size: Dp) {
+internal fun ModelMark(name: String, color: Color, size: Dp, tile: Boolean = false) {
     val source = LocalModelNames.current.source(name)
     val sourceAsset = if (LocalToolIcons.current) upstreamToolAsset(source) ?: R.drawable.view_model else null
-    val resolvedColor = if (LocalColorfulToolMarks.current) originalToolColor(source, color) else Ink
-    if (sourceAsset == null) {
+    val resolvedColor = if (LocalColorfulToolMarks.current) LocalPalette.current.markColor(originalToolColor(source, color)) else Ink
+    if (tile && LocalPalette.current.depth != null) {
+        IconTile(resolvedColor) { if (sourceAsset == null) StatusDot(resolvedColor, 9.dp) else Icon(painterResource(sourceAsset), contentDescription = null, tint = resolvedColor, modifier = Modifier.size(18.dp)) }
+    } else if (sourceAsset == null) {
         StatusDot(resolvedColor, size)
     } else {
         Icon(
@@ -235,8 +240,9 @@ internal fun deviceHardwareIcon(kind: String): Int = when (kind) {
 }
 
 @Composable
-internal fun DeviceHardwareMark(kind: String, color: Color, size: Dp) {
-    Icon(painterResource(deviceHardwareIcon(kind)), contentDescription = null, tint = color, modifier = Modifier.size(size))
+internal fun DeviceHardwareMark(kind: String, color: Color, size: Dp, tile: Boolean = false) {
+    if (tile && LocalPalette.current.depth != null) IconTile(color) { Icon(painterResource(deviceHardwareIcon(kind)), contentDescription = null, tint = color, modifier = Modifier.size(18.dp)) }
+    else Icon(painterResource(deviceHardwareIcon(kind)), contentDescription = null, tint = color, modifier = Modifier.size(size))
 }
 
 internal fun DashboardDestination.iconRes(): Int = when (this) {

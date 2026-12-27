@@ -14,6 +14,12 @@ import java.time.ZoneId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+/** Tokens for each of the last [days] calendar days, with zero for a day without a record. Empty when none has any. */
+internal fun recentDailyTokens(history: List<HistoryPoint>, today: LocalDate, days: Int = 30): List<Long> {
+    val byDate = history.associate { it.label.take(10) to it.tokens }
+    return (days - 1 downTo 0).map { byDate[today.minusDays(it.toLong()).toString()] ?: 0L }.takeIf { list -> list.any { it > 0 } }.orEmpty()
+}
+
 @Composable
 internal fun currentPresentationDate(): LocalDate =
     Instant.ofEpochMilli(LocalNow.current).atZone(ZoneId.systemDefault()).toLocalDate()

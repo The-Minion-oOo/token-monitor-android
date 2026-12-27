@@ -1,5 +1,7 @@
 package io.github.theminionooo.tokenmonitor.ui.live
 
+import io.github.theminionooo.tokenmonitor.ui.layerCard
+import io.github.theminionooo.tokenmonitor.ui.cardInset
 import android.os.SystemClock
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -120,7 +122,7 @@ internal fun LiveFlowPanel(snapshot: HubSnapshot, active: Boolean, source: Strin
         }
         val models = rates.total?.models.orEmpty().filter { it.model.isNotBlank() && (if (burn) it.tokensPerMinute else it.outputPerSecond) > 0 }
             .sortedByDescending { if (burn) it.tokensPerMinute else it.outputPerSecond }.take(5)
-        if (models.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+        if (models.isNotEmpty()) Column(Modifier.layerCard().cardInset(), verticalArrangement = Arrangement.spacedBy(9.dp)) {
             Text(appText(R.string.flow_model_speed, "SPEED BY MODEL"), color = Ink, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
             val top = models.sumOf { if (burn) it.tokensPerMinute else it.outputPerSecond }
             models.forEach { model ->
@@ -247,7 +249,7 @@ private fun FlowTier(label: String, linked: Boolean = false, cards: @Composable 
 private fun FlowCard(modifier: Modifier, accent: Color?, onClick: () -> Unit, joined: String = "", content: @Composable ColumnScope.() -> Unit) {
     val palette = LocalPalette.current
     val shape = RoundedCornerShape(12.dp)
-    Surface(color = palette.overlay.compositeOver(palette.recessed), shape = shape, border = BorderStroke(1.dp, accent ?: palette.strongLine), modifier = modifier.fillMaxHeight()) {
+    Surface(color = palette.depth?.cardBottom ?: palette.overlay.compositeOver(palette.recessed), shape = shape, border = BorderStroke(1.dp, accent ?: palette.strongLine), modifier = modifier.fillMaxHeight()) {
         Box(Modifier.clip(shape).clickable(onClick = onClick).semantics { if (joined.isNotEmpty()) stateDescription = joined }) {
             Column(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 10.dp, vertical = 9.dp), verticalArrangement = Arrangement.spacedBy(4.dp), content = content)
         }

@@ -159,7 +159,7 @@ internal fun AppSheet(
             Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { close() } }.clearAndSetSemantics { })
             Surface(
                 color = palette.shell, contentColor = palette.ink, border = BorderStroke(1.dp, palette.strongLine),
-                shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+                shape = (if (palette.depth == null) 20.dp else 26.dp).let { RoundedCornerShape(topStart = it, topEnd = it) },
                 modifier = Modifier.padding(top = 24.dp).widthIn(max = 560.dp).fillMaxWidth()
                     .onSizeChanged { height = it.height }
                     .offset { IntOffset(0, if (entered) shift.value.roundToInt() else 20_000) }

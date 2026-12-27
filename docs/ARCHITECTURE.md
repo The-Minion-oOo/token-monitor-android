@@ -352,6 +352,10 @@ and settings. Shared presentation rules live alongside them in focused files:
   A custom chart color changes K-line up candles, seven-day widget bars and
   active heat steps, not attributed bar-series or vendor colors. Default chart
   codes retain each preset's established bar color and heat ramp.
+- **Layered themes.** `Depth.kt` holds what Calm dark and Calm light add: corner
+  light, raised cards, tinted icon tiles and quiet colors. `Palette.depth` is null
+  for every other theme, and each helper there then changes nothing, so a shared
+  row or panel is written once for both looks.
 - **Time.** `LocalNow` is a composition local updated every thirty seconds.
   Countdowns (`formatReset`) and relative ages (`formatRelativeAge`) read it,
   so labels stay accurate between Hub events without per-row timers.

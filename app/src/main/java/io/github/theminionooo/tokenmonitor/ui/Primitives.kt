@@ -1,5 +1,6 @@
 package io.github.theminionooo.tokenmonitor.ui
 
+import androidx.compose.ui.graphics.lerp
 import io.github.theminionooo.tokenmonitor.R
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -83,10 +84,13 @@ internal fun UsageBar(ratio: Float, color: Color, track: Color? = null) {
         label = "usage bar",
     )
     val palette = LocalPalette.current
-    Canvas(modifier = Modifier.fillMaxWidth().height(6.dp)) {
+    val depth = palette.depth
+    Canvas(modifier = Modifier.fillMaxWidth().height(if (depth == null) 6.dp else 8.dp)) {
         val radius = CornerRadius(size.height / 2f, size.height / 2f)
-        drawRoundRect(track ?: palette.sunken.copy(alpha = 0.55f), cornerRadius = radius)
-        drawRoundRect(color, size = Size(size.width * animatedRatio.coerceIn(0.02f, 1f), size.height), cornerRadius = radius)
+        drawRoundRect(if (depth != null) palette.sunken.copy(alpha = 0.5f) else track ?: palette.sunken.copy(alpha = 0.55f), cornerRadius = radius)
+        val filled = Size(size.width * animatedRatio.coerceIn(0.02f, 1f), size.height)
+        if (depth == null) drawRoundRect(color, size = filled, cornerRadius = radius)
+        else drawRoundRect(Brush.horizontalGradient(listOf(lerp(color, depth.cardBottom, 0.32f), color), endX = filled.width), size = filled, cornerRadius = radius)
     }
 }
 
@@ -128,6 +132,21 @@ internal fun TrendChart(values: List<Long>, height: androidx.compose.ui.unit.Dp,
             drawCircle(palette.shell, radius = 4.5.dp.toPx(), center = peak)
             drawCircle(lineColor, radius = 3.dp.toPx(), center = peak)
         }
+    }
+}
+
+/** The last days as one soft line, without axes: Activity and Trends have the figures. */
+@Composable
+internal fun RecentDaysLine(values: List<Long>) {
+    val color = LocalPalette.current.chart
+    Canvas(Modifier.fillMaxWidth().height(44.dp)) {
+        val top = values.max().coerceAtLeast(1L).toFloat()
+        val inset = 3.dp.toPx()
+        val points = values.mapIndexed { index, value -> Offset(size.width * index / (values.size - 1), size.height - inset - (size.height - inset * 2) * value / top) }
+        val line = smoothPath(points)
+        val area = Path().apply { addPath(line); lineTo(size.width, size.height); lineTo(0f, size.height); close() }
+        drawPath(area, Brush.verticalGradient(listOf(color.copy(alpha = 0.34f), color.copy(alpha = 0f))))
+        drawPath(line, color, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
     }
 }
 
@@ -220,7 +239,7 @@ private fun HubProblemCard(
     secondary: Pair<String, () -> Unit>?,
 ) {
     Box(modifier.fillMaxSize().padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
-        Surface(color = Overlay, shape = RoundedCornerShape(10.dp), border = BorderStroke(1.dp, StrongLine), modifier = Modifier.fillMaxWidth()) {
+        Surface(color = Overlay, shape = RoundedCornerShape(10.dp), border = BorderStroke(1.dp, StrongLine), modifier = Modifier.fillMaxWidth().layerCard()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(icon, contentDescription = null, tint = tone, modifier = Modifier.size(20.dp))

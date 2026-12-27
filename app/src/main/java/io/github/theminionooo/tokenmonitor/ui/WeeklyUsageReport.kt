@@ -136,6 +136,7 @@ private fun UsageReportCard(report: TrendPresentation, title: String, cached: Bo
         )
         if (report.series.isNotEmpty()) {
             Text(appText(R.string.ui_by_tool_c2917, "BY TOOL"), color = Ink, style = MaterialTheme.typography.labelMedium)
+            val colors = trendSeriesColors(palette, report.series)
             for ((index, series) in report.series.withIndex()) {
                 val label = when {
                     series.other -> appText(R.string.ui_other_tools_e9c83, "Other tools")
@@ -144,7 +145,7 @@ private fun UsageReportCard(report: TrendPresentation, title: String, cached: Bo
                 }
                 val total = report.days.sumOf { it.segments[series] ?: 0L }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    StatusDot(if (series.name == null) palette.muted else trendSeriesColor(palette, index), size = 8.dp)
+                    StatusDot(colors[index], size = 8.dp)
                     Text(label, modifier = Modifier.weight(1f), color = Ink, style = MaterialTheme.typography.bodySmall)
                     Text(percents.format(total.toDouble() / report.totalTokens.coerceAtLeast(1L)), color = Ink, style = MaterialTheme.typography.bodySmall)
                 }

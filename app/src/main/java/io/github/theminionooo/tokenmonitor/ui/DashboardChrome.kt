@@ -198,6 +198,7 @@ internal fun DesktopFooter(
             color = footerControlColor(Overlay),
             shape = MaterialTheme.shapes.small,
             border = BorderStroke(1.dp, Line),
+            shadowElevation = if (LocalPalette.current.depth == null) 0.dp else 5.dp,
             modifier = Modifier.size(FooterControlHeight),
         ) {
             IconButton(onClick = { onChoose(DashboardDestination.Settings) }) {
@@ -220,6 +221,7 @@ internal fun DesktopViewSwitcher(
             color = footerControlColor(if (expanded) Accent.copy(alpha = 0.08f) else Overlay),
             shape = MaterialTheme.shapes.small,
             border = BorderStroke(1.dp, if (expanded) Accent.copy(alpha = 0.24f) else StrongLine),
+            shadowElevation = if (LocalPalette.current.depth == null) 0.dp else 5.dp,
             modifier = Modifier.height(FooterControlHeight).width(190.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -251,7 +253,7 @@ internal fun DesktopViewSwitcher(
 
 /** The usual translucent [tint] made solid over the footer's own colour, so no list text reads through a control. */
 @Composable
-private fun footerControlColor(tint: Color): Color = tint.compositeOver(LocalPalette.current.gradientBottom)
+private fun footerControlColor(tint: Color): Color = tint.compositeOver(LocalPalette.current.let { it.depth?.cardBottom ?: it.gradientBottom })
 
 /** Footer controls are thumb-sized, like the widgets' 48 dp targets. */
 internal val FooterControlHeight = 44.dp

@@ -63,7 +63,8 @@ internal fun themeLabel(id: String): String = when (id) {
     "default" -> appText(R.string.ui_r2_theme_default, "Default")
     "light" -> appText(R.string.ui_theme_light, "Light")
     "dark" -> appText(R.string.ui_theme_dark, "Dark")
-    "colorful" -> appText(R.string.theme_colorful, "Colorful")
+    "calm-dark" -> appText(R.string.theme_calm_dark, "Calm dark")
+    "calm-light" -> appText(R.string.theme_calm_light, "Calm light")
     "custom" -> appText(R.string.ui_r2_theme_custom, "Custom")
     else -> id.replaceFirstChar { it.titlecase(java.util.Locale.US) }
 }

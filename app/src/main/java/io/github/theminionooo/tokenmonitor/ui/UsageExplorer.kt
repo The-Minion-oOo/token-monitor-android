@@ -31,7 +31,7 @@ internal fun UsageComparisonPanel(history: List<HistoryPoint>) {
     var days by rememberSaveable { mutableIntStateOf(7) }
     val today = currentPresentationDate()
     val comparison = remember(history, days, today) { compareUsage(history, today, days) }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = if (LocalPalette.current.depth == null) Modifier.padding(vertical = 12.dp) else Modifier.layerCard().cardInset(vertical = 13.dp)) {
         val currentTokens = comparison.current.sumOf { it.tokens }
         val previousTokens = comparison.previous.sumOf { it.tokens }
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -56,7 +56,7 @@ internal fun UsageComparisonPanel(history: List<HistoryPoint>) {
         } else {
             Text(appText(R.string.ui_incomplete_history_1_s_2_s_and_3_s_4_s_days_recorded_e9ac0, "Incomplete history: %1\$s/%2\$s and %3\$s/%4\$s days recorded. Missing days are not treated as zero; percentage change is unavailable.", comparison.current.size, days, comparison.previous.size, days), color = Muted, style = MaterialTheme.typography.bodySmall)
         }
-        HorizontalDivider(color = Line)
+        RowDivider()
     }
 }
 
@@ -84,7 +84,7 @@ internal fun UsageExplorer(history: List<HistoryPoint>) {
             .groupBy { it.key }.mapValues { (_, entries) -> entries.sumOf { it.value.tokens } }
             .filterKeys { it.contains(query, ignoreCase = true) }.entries.sortedByDescending { it.value }
     }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.layerCard().cardInset(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(appText(R.string.ui_explore_usage_60fda, "EXPLORE USAGE"), color = Ink, style = MaterialTheme.typography.labelMedium)
         Text(appText(R.string.ui_tap_a_tool_or_model_to_see_its_recorded_daily_usage_f6ec4, "Tap a tool or model to see its recorded daily usage."), color = Muted, style = MaterialTheme.typography.bodySmall)
         ChoiceGroup(listOf(appText(R.string.ui_by_model_5d75a, "BY MODEL") to "model", appText(R.string.ui_by_tool_c2917, "BY TOOL") to "tool"), if (models) "model" else "tool", { models = it == "model" })
@@ -172,7 +172,8 @@ internal fun CompactSearchField(value: String, onValueChange: (String) -> Unit, 
     var focused by remember { mutableStateOf(false) }
     val textStyle = MaterialTheme.typography.bodySmall.copy(color = Ink)
     val border = if (focused) Accent else Line
-    Surface(color = Overlay, shape = RoundedCornerShape(10.dp), border = BorderStroke(1.dp, border)) {
+    val depth = LocalPalette.current.depth
+    Surface(color = depth?.track ?: Overlay, shape = RoundedCornerShape(if (depth == null) 10.dp else 14.dp), border = BorderStroke(1.dp, border)) {
         BasicTextField(value, onValueChange, singleLine = true, textStyle = textStyle, cursorBrush = SolidColor(Accent),
             modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).onFocusChanged { focused = it.isFocused }.semantics { contentDescription = hint },
             decorationBox = { inner ->

@@ -1034,11 +1034,12 @@
     <string name="trend_choose_tools">Elegir herramientas</string>
     <string name="trend_choose_models">Elegir modelos</string>
     <string name="trend_show_all">Mostrar todo</string>
-    <string name="theme_colorful">Colorido</string>
     <string name="sheet_done">Listo</string>
     <string name="help_title">Ayuda y comentarios</string>
     <string name="help_summary">Informar de un error o sugerir una función</string>
     <string name="help_bug">Informar de un error</string>
     <string name="help_idea">Sugerir una función</string>
     <string name="help_note">Se abre un formulario en GitHub. Necesita una cuenta gratuita de GitHub y lo que publique será público. La aplicación solo rellena su versión y la de Android, y no se envía nada hasta que usted lo confirme.</string>
+    <string name="theme_calm_dark">Calma oscuro</string>
+    <string name="theme_calm_light">Calma claro</string>
 </resources>

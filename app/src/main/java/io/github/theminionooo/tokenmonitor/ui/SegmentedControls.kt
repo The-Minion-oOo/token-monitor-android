@@ -1,5 +1,8 @@
 package io.github.theminionooo.tokenmonitor.ui
 
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.background
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -140,9 +143,10 @@ internal fun <T> TactileSegmentedControl(
     )
     val sizes = rememberSegmentSizes(options.map { it.first })
     val light = LocalPalette.current.isLight
+    val depth = LocalPalette.current.depth
     // Desktop tints the track and indicator from the theme's overlay colour, which turns dark on light themes.
     Surface(
-        color = if (light) Color(0xFF0F1218).copy(alpha = 0.045f) else Color.White.copy(alpha = 0.026f),
+        color = if (depth != null) depth.track else if (light) Color(0xFF0F1218).copy(alpha = 0.045f) else Color.White.copy(alpha = 0.026f),
         shape = RoundedCornerShape(10.dp),
         border = BorderStroke(1.dp, Ink.copy(alpha = if (light) 0.15f else 0.09f)),
         modifier = modifier.height(maxOf(36.dp, sizes.labelHeight + 14.dp)),
@@ -166,12 +170,15 @@ internal fun <T> TactileSegmentedControl(
                 val from = indicatorPosition.toInt().coerceIn(widths.indices)
                 val to = (from + 1).coerceAtMost(widths.lastIndex)
                 val between = (indicatorPosition - from).coerceIn(0f, 1f)
-                if (chosen) Surface(
+                val thumb = Modifier.offset(x = lerp(starts[from], starts[to], between)).width(lerp(widths[from], widths[to], between)).fillMaxHeight()
+                if (chosen && depth != null) Box(thumb.shadow(3.dp, RoundedCornerShape(8.dp), ambientColor = depth.shadow, spotColor = depth.shadow)
+                    .background(Brush.verticalGradient(listOf(depth.thumbTop, depth.thumbBottom)), RoundedCornerShape(8.dp)))
+                else if (chosen) Surface(
                     color = if (light) Color.White else Color.White.copy(alpha = 0.06f),
                     shape = RoundedCornerShape(6.dp),
                     border = BorderStroke(1.dp, Ink.copy(alpha = if (light) 0.16f else 0.13f)),
                     shadowElevation = if (light) 1.dp else 0.dp,
-                    modifier = Modifier.offset(x = lerp(starts[from], starts[to], between)).width(lerp(widths[from], widths[to], between)).fillMaxHeight(),
+                    modifier = thumb,
                 ) {}
                 Row(horizontalArrangement = Arrangement.spacedBy(SegmentGap), modifier = Modifier.fillMaxHeight().selectableGroup()) {
                     options.forEachIndexed { index, (label, value) ->
@@ -192,7 +199,7 @@ internal fun <T> TactileSegmentedControl(
                         ) {
                             Text(
                                 label,
-                                color = if (active) Accent else Muted,
+                                color = if (active) depth?.onThumb ?: Accent else Muted,
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
                                 textAlign = TextAlign.Center,

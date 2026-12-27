@@ -76,13 +76,13 @@ internal fun DeviceUsageRow(
     val motionEnabled = LocalInteractionMotion.current
     val tone = if (device.stale) Muted else Blue
     Column(
-        modifier = Modifier.fillMaxWidth().then(
+        modifier = Modifier.fillMaxWidth().layerCard().then(
             if (expandable) Modifier.clickable { expanded = !expanded } else Modifier,
-        ).padding(vertical = 4.dp),
+        ).cardInset().padding(vertical = 4.dp),
         verticalArrangement = Arrangement.spacedBy(5.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            DeviceHardwareMark(deviceMarkKind(device.deviceKind, device.platform), if (device.stale) Muted else Ink, size = 13.dp)
+            DeviceHardwareMark(deviceMarkKind(device.deviceKind, device.platform), if (device.stale) Muted else if (LocalPalette.current.depth != null) tone else Ink, size = 13.dp, tile = true)
             Spacer(Modifier.width(8.dp))
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(TitleSubtitleGap)) {
                 Text(device.hostname.ifBlank { device.id }, color = Ink, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -150,7 +150,7 @@ internal fun DeviceUsageRow(
                 )
             }
         }
-        HorizontalDivider(color = Line)
+        RowDivider()
     }
 }
 

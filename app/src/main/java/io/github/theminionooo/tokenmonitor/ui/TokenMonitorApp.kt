@@ -140,15 +140,7 @@ internal fun TokenMonitorApp(viewModel: DashboardViewModel) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(
-                        Brush.linearGradient(
-                            colorStops = arrayOf(
-                                0f to palette.gradientTop,
-                                0.38f to palette.shell,
-                                1f to palette.gradientBottom,
-                            ),
-                        ),
-                    ),
+                    .pageBackground(palette),
             ) {
                 // Recap covers the app, so readers should not find the page behind it.
                 Box(if (recapSnapshot != null) Modifier.clearAndSetSemantics { } else Modifier) { DashboardScaffold(

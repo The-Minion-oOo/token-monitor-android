@@ -77,9 +77,9 @@ internal fun limitStatusLabel(status: String): String = when (status) {
 
 @Composable
 internal fun LimitAccountRow(account: LimitAccount, displayOptions: DisplayOptions) {
-    Column(modifier = Modifier.fillMaxWidth().padding(bottom = 13.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+    Column(modifier = Modifier.fillMaxWidth().then(if (LocalPalette.current.depth == null) Modifier.padding(bottom = 13.dp) else Modifier.layerCard().cardInset(vertical = 13.dp)), verticalArrangement = Arrangement.spacedBy(9.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            UpstreamToolMark(account.provider, Blue, size = 10.dp, limitProvider = true)
+            UpstreamToolMark(account.provider, if (LocalPalette.current.depth == null) Blue else accentFor(account.provider), size = 10.dp, limitProvider = true, tile = true)
             Spacer(Modifier.width(8.dp))
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(TitleSubtitleGap)) {
                 Text(limitDisplayProvider(account).ifBlank { appText(R.string.ui_provider_7ceee, "Provider") }.providerLabel(), color = Ink, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -140,7 +140,7 @@ internal fun LimitAccountRow(account: LimitAccount, displayOptions: DisplayOptio
                 Text(appText(R.string.ui_tracked_since_1_s_3065e, "Tracked since %1\$s", spend.trackingSince), color = Muted, style = MaterialTheme.typography.labelSmall)
             }
         }
-        HorizontalDivider(color = Line)
+        RowDivider()
     }
 }
 

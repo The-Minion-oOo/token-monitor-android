@@ -105,16 +105,16 @@ internal fun DesktopUsageRow(
     var expanded by rememberSaveable(name) { mutableStateOf(false) }
     val motionEnabled = LocalInteractionMotion.current
     val rowModifier = if (onToolSelected != null) {
-        Modifier.fillMaxWidth().clickable(onClickLabel = appText(R.string.ui_models_used_through_1_s_0366e, "Models used through %1\$s", name)) { onToolSelected(name) }.padding(vertical = 2.dp)
+        Modifier.fillMaxWidth().layerCard().clickable(onClickLabel = appText(R.string.ui_models_used_through_1_s_0366e, "Models used through %1\$s", name)) { onToolSelected(name) }.cardInset().padding(vertical = 2.dp)
     } else if (hasBreakdown) {
-        Modifier.fillMaxWidth().clickable { expanded = !expanded }.padding(vertical = 2.dp)
+        Modifier.fillMaxWidth().layerCard().clickable { expanded = !expanded }.cardInset().padding(vertical = 2.dp)
     } else {
-        Modifier.fillMaxWidth().padding(vertical = 2.dp)
+        Modifier.fillMaxWidth().layerCard().cardInset().padding(vertical = 2.dp)
     }
     Column(modifier = rowModifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            if (modelRow) ModelMark(name, accentFor(name), size = 10.dp)
-            else UpstreamToolMark(name, accentFor(name), size = 10.dp)
+            if (modelRow) ModelMark(name, accentFor(name), size = 10.dp, tile = true)
+            else UpstreamToolMark(name, accentFor(name), size = 10.dp, tile = true)
             Spacer(Modifier.width(8.dp))
             Text(if (modelRow) name else name.displayName(), color = Ink, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.width(10.dp))
@@ -145,7 +145,7 @@ internal fun DesktopUsageRow(
                 unclassifiedTokens = unclassifiedTokens,
             )
         }
-        HorizontalDivider(color = Line)
+        RowDivider()
     }
 }
 
@@ -185,7 +185,7 @@ internal fun TokenComponentBreakdown(
 internal fun ToolShareSummary(tools: List<Pair<String, Long>>) {
     val total = tools.sumOf { it.second }.coerceAtLeast(1L)
     val shown = tools.take(4)
-    Column(modifier = Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier = Modifier.fillMaxWidth().then(if (LocalPalette.current.depth == null) Modifier.padding(top = 2.dp, bottom = 10.dp) else Modifier.layerCard().cardInset(vertical = 14.dp)), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         StackedUsageBar(1f, tools.map { (name, count) -> accentFor(name) to count.toFloat() }, height = 8.dp)
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
             shown.forEach { (name, count) ->
