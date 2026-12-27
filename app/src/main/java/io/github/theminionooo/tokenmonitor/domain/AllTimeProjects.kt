@@ -31,7 +31,8 @@ internal fun HubStats.allTimeProjects(pages: Map<String, List<ProjectUsage>>): A
             )
         }
     }
-    val complete = devices.none { device ->
+    // Something is missing until the pages account for it.
+    val complete = paged.isNotEmpty() && devices.none { device ->
         device.allTimeProjectsIncomplete || (device.allTimeProjectsOmitted && device.id !in pages) ||
             (!device.projectsEnabled && (device.periods["allTime"]?.totalTokens ?: 0) > 0)
     }

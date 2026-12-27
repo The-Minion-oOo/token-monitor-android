@@ -32,6 +32,7 @@ class AllTimeProjectsTest {
         val pages = mapOf("big" to emptyList<ProjectUsage>())
         assertFalse(stats(""",{"deviceId":"old","allTimeProjectsIncomplete":true}""").allTimeProjects(pages).complete)
         assertFalse(stats(""",{"deviceId":"off","projectsEnabled":false,"periods":{"allTime":{"totalTokens":4}}}""").allTimeProjects(pages).complete)
+        assertFalse("The Hub doesn't say which device", HubProtocolParser.decodeStats("""{"projectsIncomplete":true,"devices":[{"deviceId":"small"}]}""").allTimeProjects(emptyMap()).complete)
         assertTrue(stats(""",{"deviceId":"off","projectsEnabled":false}""").allTimeProjects(pages).complete)
     }
 
