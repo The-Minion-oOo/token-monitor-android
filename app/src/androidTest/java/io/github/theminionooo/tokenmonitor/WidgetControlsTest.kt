@@ -168,7 +168,7 @@ class WidgetControlsTest {
                     socket.use {
                         runCatching {
                             val reader = socket.getInputStream().bufferedReader()
-                            val path = reader.readLine().split(' ')[1]
+                            val path = reader.readLine().split(' ')[1].substringBefore('?')
                             while (true) {
                                 val header = reader.readLine() ?: break
                                 if (header.isEmpty()) break
