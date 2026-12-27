@@ -3,7 +3,7 @@ package io.github.theminionooo.tokenmonitor
 import android.content.Context
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -190,7 +190,7 @@ class DesktopV115InteractionTest {
         var width by mutableStateOf(320.dp)
         var focused by mutableStateOf(false)
         show { Column {
-            Box(Modifier.width(width)) { SheetActions { SheetButton("Cancel", {}, SheetButtonKind.Plain); SheetButton("Confirm home network", {}) } }
+            Box(Modifier.requiredWidth(width)) { SheetActions { SheetButton("Cancel", {}, SheetButtonKind.Plain); SheetButton("Confirm home network", {}) } }
             if (open) AppSheet("Sample", onDismiss = { closed++; open = false }) { focused = LocalWindowInfo.current.isWindowFocused; Text("Body") }
         } }
         fun reopen() { open = true; compose.onNodeWithText("Body").assertIsDisplayed() }
