@@ -644,7 +644,7 @@ class DashboardInteractionTest {
         compose.onNodeWithText("60").assertIsDisplayed()
         compose.onNodeWithText("gpt-4").assertDoesNotExist()
         compose.onNodeWithText("900").assertDoesNotExist()
-        compose.onNodeWithText("CLOSE").assertDoesNotExist()
+        compose.onNodeWithText("Done").assertDoesNotExist()
         compose.onNodeWithText("TOTAL").performClick()
         compose.onNodeWithText("Codex · Models").assertIsDisplayed()
         compose.onNodeWithText("200").assertIsDisplayed()

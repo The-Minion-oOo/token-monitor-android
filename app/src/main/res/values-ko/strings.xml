@@ -1035,4 +1035,5 @@
     <string name="trend_choose_models">모델 선택</string>
     <string name="trend_show_all">모두 표시</string>
     <string name="theme_colorful">컬러풀</string>
+    <string name="sheet_done">완료</string>
 </resources>

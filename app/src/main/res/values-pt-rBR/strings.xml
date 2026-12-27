@@ -1035,4 +1035,5 @@
     <string name="trend_choose_models">Escolher modelos</string>
     <string name="trend_show_all">Mostrar tudo</string>
     <string name="theme_colorful">Colorido</string>
+    <string name="sheet_done">Concluído</string>
 </resources>

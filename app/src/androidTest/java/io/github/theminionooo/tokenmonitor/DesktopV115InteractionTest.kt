@@ -1,15 +1,20 @@
 package io.github.theminionooo.tokenmonitor
 
 import android.content.Context
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -19,6 +24,9 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
+import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.theminionooo.tokenmonitor.data.protocol.HubProtocolParser
 import io.github.theminionooo.tokenmonitor.data.storage.DisplayOptions
@@ -32,6 +40,7 @@ import io.github.theminionooo.tokenmonitor.domain.LeaderboardRow
 import io.github.theminionooo.tokenmonitor.domain.LeaderboardShare
 import io.github.theminionooo.tokenmonitor.domain.LimitAccount
 import io.github.theminionooo.tokenmonitor.domain.Subscription
+import io.github.theminionooo.tokenmonitor.ui.AppSheet
 import io.github.theminionooo.tokenmonitor.ui.DashboardDestination
 import io.github.theminionooo.tokenmonitor.ui.HomeLimits
 import io.github.theminionooo.tokenmonitor.ui.InterfaceTheme
@@ -39,6 +48,9 @@ import io.github.theminionooo.tokenmonitor.ui.LocalInteractionMotion
 import io.github.theminionooo.tokenmonitor.ui.LocalNow
 import io.github.theminionooo.tokenmonitor.ui.LocalPalette
 import io.github.theminionooo.tokenmonitor.ui.Palette
+import io.github.theminionooo.tokenmonitor.ui.SheetActions
+import io.github.theminionooo.tokenmonitor.ui.SheetButton
+import io.github.theminionooo.tokenmonitor.ui.SheetButtonKind
 import io.github.theminionooo.tokenmonitor.ui.SubscriptionSummary
 import io.github.theminionooo.tokenmonitor.ui.TrendFilterButton
 import io.github.theminionooo.tokenmonitor.ui.TrendFilterDialog
@@ -162,9 +174,37 @@ class DesktopV115InteractionTest {
         compose.waitForIdle()
         assertEquals(listOf("codex"), chosen)
         compose.onNodeWithText("Showing: Codex").assertExists()
-        compose.onNodeWithText("SHOW ALL").performClick()
+        compose.onNodeWithText("Show all").performClick()
         compose.waitForIdle()
         compose.onNodeWithText("Showing: All tools").assertExists()
+    }
+
+    @Test fun aSheetClosesEveryWayAndItsButtonsStackWhenTheyNeedRoom() {
+        var closed by mutableStateOf(0)
+        var open by mutableStateOf(true)
+        var width by mutableStateOf(320.dp)
+        show { Column {
+            Box(Modifier.width(width)) { SheetActions { SheetButton("Cancel", {}, SheetButtonKind.Plain); SheetButton("Confirm home network", {}) } }
+            if (open) AppSheet("Sample", onDismiss = { closed++; open = false }) { Text("Body") }
+        } }
+        fun reopen() { open = true; compose.onNodeWithText("Body").assertIsDisplayed() }
+        compose.onNodeWithContentDescription("Close").performClick()
+        compose.runOnIdle { assertEquals(1, closed) }
+        reopen()
+        compose.onNodeWithText("Done").performClick()
+        compose.runOnIdle { assertEquals(2, closed) }
+        reopen()
+        compose.onNodeWithText("Sample").performTouchInput { swipeDown(startY = centerY, endY = centerY + 900f, durationMillis = 200) }
+        compose.runOnIdle { assertEquals("A swipe down closes it", 3, closed) }
+        reopen()
+        androidx.test.espresso.Espresso.pressBack()
+        compose.waitUntil("back closes it", 5_000) { closed == 4 }
+        val cancel = { compose.onNodeWithText("Cancel").getUnclippedBoundsInRoot() }
+        val confirm = { compose.onNodeWithText("Confirm home network").getUnclippedBoundsInRoot() }
+        assertTrue("The long label needs its own line", confirm().bottom <= cancel().top)
+        width = 700.dp
+        compose.waitForIdle()
+        assertEquals("With room they share a line", cancel().top, confirm().top)
     }
 
     @Test fun homeShowsEveryLimitOnlyWhenAsked() {

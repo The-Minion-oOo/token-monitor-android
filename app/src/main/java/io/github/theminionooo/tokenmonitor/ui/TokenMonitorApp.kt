@@ -30,9 +30,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import io.github.theminionooo.tokenmonitor.ui.leaderboard.LeaderboardActions
@@ -130,22 +127,14 @@ internal fun TokenMonitorApp(viewModel: DashboardViewModel) {
             LocalSessionTitles provides displayOptions.showSessionTitles,
         ) {
             if (homeNetworks.isNotEmpty()) {
-                AlertDialog(
-                    onDismissRequest = { viewModel.answerHomeNetworkConfirmation(false) },
-                    title = { Text(appText(R.string.home_network_confirm, "Confirm home network")) },
-                    text = { Text(appText(R.string.home_network_confirm_detail,
+                ConfirmSheet(
+                    title = appText(R.string.home_network_confirm, "Confirm home network"),
+                    detail = appText(R.string.home_network_confirm_detail,
                         "Remember this Wi-Fi or Ethernet network for these Hub addresses? A matching network can refresh your widgets after restart. Use this only on a network you trust.\n\n%1\$s",
-                        homeNetworks.joinToString("\n"))) },
-                    confirmButton = {
-                        TextButton(onClick = { viewModel.answerHomeNetworkConfirmation(true) }) {
-                            Text(appText(R.string.home_network_confirm, "Confirm home network"))
-                        }
-                    },
-                    dismissButton = {
-                        TextButton(onClick = { viewModel.answerHomeNetworkConfirmation(false) }) {
-                            Text(appText(R.string.ui_cancel_77dfd, "Cancel"))
-                        }
-                    },
+                        homeNetworks.joinToString("\n")),
+                    confirm = appText(R.string.home_network_confirm, "Confirm home network"),
+                    onConfirm = { viewModel.answerHomeNetworkConfirmation(true) },
+                    onDismiss = { viewModel.answerHomeNetworkConfirmation(false) },
                 )
             }
             Box(

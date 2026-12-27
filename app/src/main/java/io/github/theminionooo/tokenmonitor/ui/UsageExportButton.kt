@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,8 +42,8 @@ private fun UsageExportDialog(history: List<HistoryPoint>, onDismiss: () -> Unit
     var choice by rememberSaveable { mutableStateOf(UsageExport.Tools.name) }
     var sharing by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
-    UsageDetailDialog(title, onDismiss, actions = {
-        TextButton(enabled = !sharing, onClick = {
+    AppSheet(title, onDismiss, actions = {
+        SheetActions { SheetButton(appText(R.string.ui_share_09ca5, "Share"), enabled = !sharing, onClick = {
             sharing = true
             failed = false
             val export = UsageExport.valueOf(choice)
@@ -60,7 +59,7 @@ private fun UsageExportDialog(history: List<HistoryPoint>, onDismiss: () -> Unit
                     sharing = false
                 }
             }
-        }) { Text(appText(R.string.ui_share_09ca5, "Share")) }
+        }) }
     }) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             ChoiceGroup(

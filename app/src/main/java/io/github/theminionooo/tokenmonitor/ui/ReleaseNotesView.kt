@@ -22,7 +22,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -92,7 +91,7 @@ internal fun boldParts(text: String) = buildAnnotatedString {
 internal fun WhatsNewDialog(onDismiss: () -> Unit) {
     val context = LocalContext.current
     val versions by produceState<List<ReleaseNotes>?>(null) { value = withContext(Dispatchers.IO) { runCatching { ReleaseNotes.installed(context) }.getOrDefault(emptyList()) } }
-    UsageDetailDialog(appText(R.string.notes_title, "What's new"), onDismiss) {
+    AppSheet(appText(R.string.notes_title, "What's new"), onDismiss) {
         versions?.let { ReleaseNotesList(it) }
     }
 }

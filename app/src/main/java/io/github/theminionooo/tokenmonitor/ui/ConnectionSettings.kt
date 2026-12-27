@@ -60,15 +60,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -524,30 +519,11 @@ internal fun ConnectionScreen(
 }
 
 @Composable
-private fun InternetAccessOffDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
-    val cancelFocus = remember { FocusRequester() }
-    Dialog(onDismissRequest = onDismiss) {
-        val windowFocused = LocalWindowInfo.current.isWindowFocused
-        Surface(color = Shell, contentColor = Ink, shape = RoundedCornerShape(12.dp), border = BorderStroke(1.dp, StrongLine)) {
-            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(appText(R.string.ui_turn_off_internet_access_545ce, "Turn off internet access?"), color = Ink, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                HorizontalDivider(color = Line)
-                Text(appText(R.string.ui_this_phone_will_stop_connecting_to_your_internet_hub_01019, "This phone will stop connecting to your internet Hub. To turn it back on, you'll need to enter the Hub secret again."),
-                    color = Ink, style = MaterialTheme.typography.bodyMedium)
-                HorizontalDivider(color = Line)
-                Row(Modifier.align(Alignment.End), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextButton(onClick = onDismiss, modifier = Modifier.focusProperties { canFocus = true }.focusRequester(cancelFocus)) {
-                        Text(appText(R.string.ui_cancel_77dfd, "Cancel"), color = Accent, style = MaterialTheme.typography.labelMedium)
-                    }
-                    TextButton(onClick = onConfirm) {
-                        Text(appText(R.string.ui_turn_off_8807c, "Turn off"), color = Accent, style = MaterialTheme.typography.labelMedium)
-                    }
-                }
-            }
-        }
-        LaunchedEffect(windowFocused) { if (windowFocused) cancelFocus.requestFocus() }
-    }
-}
+private fun InternetAccessOffDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) = ConfirmSheet(
+    title = appText(R.string.ui_turn_off_internet_access_545ce, "Turn off internet access?"),
+    detail = appText(R.string.ui_this_phone_will_stop_connecting_to_your_internet_hub_01019, "This phone will stop connecting to your internet Hub. To turn it back on, you'll need to enter the Hub secret again."),
+    confirm = appText(R.string.ui_turn_off_8807c, "Turn off"), onConfirm = onConfirm, onDismiss = onDismiss, danger = true,
+)
 
 @Composable
 private fun ColumnScope.ConnectionFields(

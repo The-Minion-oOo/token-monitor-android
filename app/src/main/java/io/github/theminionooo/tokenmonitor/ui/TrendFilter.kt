@@ -12,7 +12,6 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -49,8 +48,11 @@ internal fun TrendFilterDialog(history: List<HistoryPoint>, byModel: Boolean, ch
             .filterValues { it > 0 }.entries.sortedByDescending { it.value }.map { it.key to it.value }
     }
     fun label(name: String) = if (byModel) name else name.displayName()
-    UsageDetailDialog(if (byModel) appText(R.string.trend_choose_models, "Choose models") else appText(R.string.trend_choose_tools, "Choose tools"), onDismiss, actions = {
-        TextButton(onClick = { onChange(emptyList()) }, enabled = chosen.isNotEmpty()) { Text(appText(R.string.trend_show_all, "SHOW ALL")) }
+    AppSheet(if (byModel) appText(R.string.trend_choose_models, "Choose models") else appText(R.string.trend_choose_tools, "Choose tools"), onDismiss, actions = { close ->
+        SheetActions {
+            SheetButton(appText(R.string.trend_show_all, "Show all"), { onChange(emptyList()) }, SheetButtonKind.Plain, enabled = chosen.isNotEmpty())
+            SheetButton(appText(R.string.sheet_done, "Done"), close)
+        }
     }) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             CompactSearchField(query, { query = it }, appText(R.string.ui_find_a_tool_or_model_c5588, "Find a tool or model"))

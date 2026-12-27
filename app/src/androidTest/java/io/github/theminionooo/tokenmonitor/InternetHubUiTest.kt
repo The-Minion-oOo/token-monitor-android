@@ -231,9 +231,8 @@ class InternetHubUiTest {
         onView(isRootView()).inRoot(isDialogWindow()).perform(GeneralClickAction(Tap.SINGLE, { view ->
             val origin = IntArray(2)
             view.getLocationOnScreen(origin)
-            // Stay outside the native dialog window, away from the screen's gesture edge.
-            if (origin[0] > 10) floatArrayOf(origin[0] - 10f, origin[1] + view.height / 2f)
-            else floatArrayOf(origin[0] + view.width / 2f, origin[1] - 10f)
+            // The dimmed page above the sheet, clear of the status bar.
+            floatArrayOf(origin[0] + view.width / 2f, origin[1] + view.height * 0.2f)
         }, Press.FINGER))
         compose.waitForIdle()
         assertPairingUnchanged(initial)

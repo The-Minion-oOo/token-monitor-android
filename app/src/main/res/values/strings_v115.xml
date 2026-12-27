@@ -102,6 +102,7 @@
     <string name="trend_all_models">All models</string>
     <string name="trend_choose_tools">Choose tools</string>
     <string name="trend_choose_models">Choose models</string>
-    <string name="trend_show_all">SHOW ALL</string>
+    <string name="trend_show_all">Show all</string>
     <string name="theme_colorful">Colorful</string>
+    <string name="sheet_done">Done</string>
 </resources>

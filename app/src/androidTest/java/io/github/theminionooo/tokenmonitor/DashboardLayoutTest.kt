@@ -102,10 +102,10 @@ class DashboardLayoutTest {
         compose.onNodeWithText("demo-model-1").assertDoesNotExist()
         compose.onNodeWithText("demo-model-8").performClick()
         compose.onNodeWithText("8,000 tokens across 1 recorded day").assertIsDisplayed()
-        compose.onNodeWithText("CLOSE").assertIsDisplayed()
+        compose.onNodeWithText("Done").assertIsDisplayed()
         val bitmap = compose.onNode(isDialog()).captureToImage().asAndroidBitmap()
         instrumentation.targetContext.openFileOutput("details.png", 0).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
-        compose.onNodeWithText("CLOSE").performClick()
+        compose.onNodeWithContentDescription("Close").performClick()
         compose.onNodeWithContentDescription("Find a tool or model").assertIsDisplayed()
     }
 
