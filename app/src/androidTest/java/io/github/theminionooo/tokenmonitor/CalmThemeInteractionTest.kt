@@ -9,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
@@ -21,6 +22,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.theminionooo.tokenmonitor.data.HubRepositoryState
@@ -88,8 +90,9 @@ class CalmThemeInteractionTest {
         compose.setContent {
             val palette = Palette.from(InterfaceTheme.CalmDark)
             MaterialTheme(colorScheme = tokenMonitorColors(palette), typography = tokenMonitorTypography(1)) {
-                CompositionLocalProvider(LocalPalette provides palette, LocalInteractionMotion provides false, LocalNow provides captured) {
-                    Box(Modifier.requiredWidth(363.dp)) {
+                // A 380 dp phone, less the page's edges. Its density is fixed too, because text widths round to whole pixels.
+                CompositionLocalProvider(LocalPalette provides palette, LocalInteractionMotion provides false, LocalNow provides captured, LocalDensity provides Density(2.43f, 1f)) {
+                    Box(Modifier.requiredWidth(352.dp)) {
                         if (onHome) HomeSessionsModule(HomeSessionInputs(listOf(session), listOf(session)), onChoose = {})
                         else SessionUsageRow(session, title, "Claude · claude-sonnet-4-5 · high", 1f)
                     }

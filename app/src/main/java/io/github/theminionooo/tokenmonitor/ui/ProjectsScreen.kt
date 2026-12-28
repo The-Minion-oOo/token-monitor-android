@@ -276,11 +276,11 @@ private fun SessionActivityLine(activity: SessionActivityState, meta: String) {
     }
 }
 
-/** The icon, title, state and figures of a session or a group. A layered theme gives the title the whole first line. */
+/** The icon, title, state and figures of a session or a group. A layered theme gives the title lines of its own. */
 @Composable
 private fun SessionHead(client: String, title: String, activity: SessionActivityState, meta: String, tokens: Long, cost: String, expanded: Boolean, action: String) {
     val layered = LocalPalette.current.depth != null
-    @Composable fun Title(modifier: Modifier = Modifier) = Text(title, modifier = modifier, color = Ink, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    @Composable fun Title(modifier: Modifier = Modifier) = Text(title, modifier = modifier, color = Ink, style = MaterialTheme.typography.bodyMedium, maxLines = rowNameLines(), overflow = TextOverflow.Ellipsis)
     @Composable fun Figures() = Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(TitleSubtitleGap)) {
         RowTokenValue(tokens)
         Text(cost, color = Muted, style = MaterialTheme.typography.labelSmall)
