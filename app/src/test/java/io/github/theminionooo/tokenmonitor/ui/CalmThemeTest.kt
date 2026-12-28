@@ -77,11 +77,34 @@ class CalmThemeTest {
         assertEquals(Color(0xFF4FA6B5), trendSeriesColors(Palette.from(InterfaceTheme.Default), series)[0])
     }
 
-    @Test fun `the line under the total counts idle days`() {
-        val today = java.time.LocalDate.parse("2026-12-27")
-        fun day(date: String, tokens: Long) = io.github.theminionooo.tokenmonitor.domain.HistoryPoint(date, tokens, 0.0)
-        assertEquals(listOf(0L, 7L, 0L, 0L, 5L), recentDailyTokens(listOf(day("2026-11-01", 9), day("2026-12-24", 7), day("2026-12-27", 5)), today, 5))
-        assertEquals(emptyList<Long>(), recentDailyTokens(listOf(day("2026-11-01", 9)), today))
+    private fun point(date: String, tokens: Long) = io.github.theminionooo.tokenmonitor.domain.HistoryPoint(date, tokens, 0.0)
+
+    @Test fun `the line under the total follows the period and counts idle days`() {
+        val today = java.time.LocalDate.parse("2026-12-04")
+        val daily = listOf(point("2026-11-27", 9), point("2026-11-28", 1), point("2026-12-01", 7), point("2026-12-03", 3), point("2026-12-04", 5))
+        fun line(period: DashboardPeriod) = periodLine(period, daily, emptyList(), 15, today)!!
+        assertEquals(listOf(1L, 0L, 0L, 7L, 0L, 3L, 5L), line(DashboardPeriod.Today).values)
+        assertEquals(listOf(9L, 1L, 0L, 0L, 7L, 0L, 3L), line(DashboardPeriod.Yesterday).values)
+        assertEquals(listOf(7L, 0L, 3L, 5L), line(DashboardPeriod.Month).values)
+        assertEquals(line(DashboardPeriod.Today).values, line(DashboardPeriod.Last7).values)
+        assertEquals(30, line(DashboardPeriod.Last30).values.size)
+        assertEquals("Only a single day's total is one point of its line", listOf(DashboardPeriod.Today, DashboardPeriod.Yesterday),
+            DashboardPeriod.entries.filter { line(it).marksLast })
+        val first = periodLine(DashboardPeriod.Month, daily, emptyList(), 7, java.time.LocalDate.parse("2026-12-01"))!!
+        assertEquals("The first of a month ends the week before it", listOf(0L, 0L, 9L, 1L, 0L, 0L, 7L), first.values)
+        assertTrue(first.marksLast)
+        assertNull(periodLine(DashboardPeriod.Today, listOf(point("2026-10-01", 9)), emptyList(), 0, today))
+    }
+
+    @Test fun `Total is drawn by month, or by day while the history is short`() {
+        val today = java.time.LocalDate.parse("2026-12-04")
+        val months = listOf(point("2026-08", 4), point("2026-10", 6), point("2026-12", 2))
+        val long = periodLine(DashboardPeriod.AllTime, emptyList(), months, 3, today)!!
+        assertEquals("A month without usage is zero, and this month is the live one", listOf(4L, 0L, 6L, 0L, 3L), long.values)
+        assertTrue(long.byMonth)
+        val short = periodLine(DashboardPeriod.AllTime, listOf(point("2026-12-02", 1), point("2026-12-04", 2)), listOf(point("2026-12", 3)), 3, today)!!
+        assertEquals(listOf(1L, 0L, 2L), short.values)
+        assertEquals(false, short.byMonth)
     }
 
     @Test fun `the pair follows the phone`() {

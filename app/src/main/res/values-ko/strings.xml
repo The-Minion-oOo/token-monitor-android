@@ -1042,4 +1042,6 @@
     <string name="help_note">GitHub 양식이 열립니다. 무료 GitHub 계정이 필요하며 게시한 내용은 공개됩니다. 앱은 앱 버전과 Android 버전만 입력하며, 제출하기 전에는 아무것도 전송되지 않습니다.</string>
     <string name="theme_calm_dark">차분한 다크</string>
     <string name="theme_calm_light">차분한 라이트</string>
+    <string name="home_line_by_month">월별</string>
+    <string name="home_line_by_day">일별</string>
 </resources>

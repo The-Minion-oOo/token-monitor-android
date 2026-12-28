@@ -1042,4 +1042,6 @@
     <string name="help_note">এগুলো GitHub-এ একটি ফর্ম খোলে। একটি বিনামূল্যের GitHub অ্যাকাউন্ট লাগবে এবং আপনার পোস্ট সবাই দেখতে পাবে। অ্যাপ শুধু নিজের ও আপনার Android-এর সংস্করণ পূরণ করে, আর আপনি জমা না দেওয়া পর্যন্ত কিছুই পাঠানো হয় না।</string>
     <string name="theme_calm_dark">শান্ত গাঢ়</string>
     <string name="theme_calm_light">শান্ত হালকা</string>
+    <string name="home_line_by_month">মাস অনুযায়ী</string>
+    <string name="home_line_by_day">দিন অনুযায়ী</string>
 </resources>

@@ -1042,4 +1042,6 @@
     <string name="help_note">இவை GitHub-இல் ஒரு படிவத்தைத் திறக்கும். இலவச GitHub கணக்கு தேவை; நீங்கள் இடுவது பொதுவில் தெரியும். செயலி தனது பதிப்பையும் உங்கள் Android பதிப்பையும் மட்டுமே நிரப்பும்; நீங்கள் சமர்ப்பிக்கும் வரை எதுவும் அனுப்பப்படாது.</string>
     <string name="theme_calm_dark">அமைதி இருள்</string>
     <string name="theme_calm_light">அமைதி ஒளி</string>
+    <string name="home_line_by_month">மாத வாரியாக</string>
+    <string name="home_line_by_day">நாள் வாரியாக</string>
 </resources>

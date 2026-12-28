@@ -135,18 +135,40 @@ internal fun TrendChart(values: List<Long>, height: androidx.compose.ui.unit.Dp,
     }
 }
 
-/** The last days as one soft line, without axes: Activity and Trends have the figures. */
+/** What the line under the total covers. */
 @Composable
-internal fun RecentDaysLine(values: List<Long>) {
+internal fun periodLineLabel(period: DashboardPeriod, line: PeriodLine): String = when {
+    line.byMonth -> appText(R.string.home_line_by_month, "By month")
+    period == DashboardPeriod.AllTime -> appText(R.string.home_line_by_day, "By day")
+    period == DashboardPeriod.Yesterday -> appText(R.string.ui_7_days_0a8dd, "7 days")
+    line.marksLast -> displayLabel("Last 7 days")
+    else -> periodRangeLabel(period)
+}
+
+/** One soft line without an axis: its range is written below, and Activity and Trends have the figures. */
+@Composable
+internal fun PeriodLineChart(line: PeriodLine, label: String) {
     val color = LocalPalette.current.chart
-    Canvas(Modifier.fillMaxWidth().height(44.dp)) {
-        val top = values.max().coerceAtLeast(1L).toFloat()
-        val inset = 3.dp.toPx()
-        val points = values.mapIndexed { index, value -> Offset(size.width * index / (values.size - 1), size.height - inset - (size.height - inset * 2) * value / top) }
-        val line = smoothPath(points)
-        val area = Path().apply { addPath(line); lineTo(size.width, size.height); lineTo(0f, size.height); close() }
+    val card = LocalPalette.current.depth?.cardBottom ?: LocalPalette.current.shell
+    Canvas(Modifier.padding(top = 8.dp).fillMaxWidth().height(44.dp)) {
+        val top = line.values.max().coerceAtLeast(1L).toFloat()
+        val inset = 5.dp.toPx()
+        val points = line.values.mapIndexed { index, value ->
+            Offset(inset + (size.width - inset * 2) * index / (line.values.size - 1), size.height - inset - (size.height - inset * 2) * value / top)
+        }
+        val path = smoothPath(points)
+        val area = Path().apply { addPath(path); lineTo(points.last().x, size.height); lineTo(points.first().x, size.height); close() }
         drawPath(area, Brush.verticalGradient(listOf(color.copy(alpha = 0.34f), color.copy(alpha = 0f))))
-        drawPath(line, color, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+        drawPath(path, color, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+        if (line.marksLast) {
+            drawCircle(card, 5.dp.toPx(), points.last())
+            drawCircle(color, 3.5.dp.toPx(), points.last())
+        }
+    }
+    Row(Modifier.fillMaxWidth().padding(top = 3.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(label, color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        Text(if (line.byMonth) "${monthLabel(line.start.toString())} – ${monthLabel(line.end.toString())}" else "${shortDate(line.start.toString())} – ${shortDate(line.end.toString())}",
+            color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1)
     }
 }
 

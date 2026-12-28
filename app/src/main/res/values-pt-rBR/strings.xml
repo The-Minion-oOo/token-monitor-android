@@ -1042,4 +1042,6 @@
     <string name="help_note">Abre um formulário no GitHub. Você precisa de uma conta gratuita do GitHub, e o que publicar fica público. O aplicativo preenche apenas a própria versão e a do Android, e nada é enviado até você confirmar.</string>
     <string name="theme_calm_dark">Calmo escuro</string>
     <string name="theme_calm_light">Calmo claro</string>
+    <string name="home_line_by_month">Por mês</string>
+    <string name="home_line_by_day">Por dia</string>
 </resources>
