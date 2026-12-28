@@ -9,6 +9,7 @@ import androidx.test.espresso.action.GeneralClickAction
 import androidx.test.espresso.action.Press
 import androidx.test.espresso.action.Tap
 import androidx.test.espresso.matcher.RootMatchers.isDialog as isDialogWindow
+import android.view.WindowManager
 import androidx.test.espresso.matcher.ViewMatchers.isRoot as isRootView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -158,17 +159,30 @@ class InternetHubUiTest {
         context.openFileOutput("https-dialog-$name.png", 0).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
+    private fun keyboardShowing(inDialog: Boolean = true): Boolean {
+        var showing = false
+        onView(isRootView()).let { if (inDialog) it.inRoot(isDialogWindow()) else it }.check { view, error ->
+            if (error != null) throw error
+            showing = ViewCompat.getRootWindowInsets(view)?.isVisible(WindowInsetsCompat.Type.ime()) != false
+        }
+        return showing
+    }
+
     private fun waitForDialogFocus() {
         compose.waitUntil(timeoutMillis = 5_000) {
-            if (compose.onAllNodes(hasText("Cancel") and isFocused()).fetchSemanticsNodes().isEmpty()) false
-            else {
-                var keyboardVisible = false
-                onView(isRootView()).inRoot(isDialogWindow()).check { view, error ->
-                    if (error != null) throw error
-                    keyboardVisible = ViewCompat.getRootWindowInsets(view)?.isVisible(WindowInsetsCompat.Type.ime()) != false
-                }
-                !keyboardVisible
-            }
+            compose.onAllNodes(hasText("Cancel") and isFocused()).fetchSemanticsNodes().isNotEmpty() && !keyboardShowing()
+        }
+        // Android can still move focus or bring the keyboard back while the window settles; neither may stick.
+        repeat(5) {
+            android.os.SystemClock.sleep(100)
+            compose.waitForIdle()
+            compose.onNodeWithText("Cancel").assertIsFocused()
+            assertFalse("The keyboard is showing over the dialog", keyboardShowing())
+        }
+        onView(isRootView()).inRoot(isDialogWindow()).check { view, error ->
+            if (error != null) throw error
+            val mode = (view.layoutParams as WindowManager.LayoutParams).softInputMode
+            assertEquals(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN, mode and WindowManager.LayoutParams.SOFT_INPUT_MASK_STATE)
         }
     }
 
@@ -219,6 +233,32 @@ class InternetHubUiTest {
         captureDialog("light")
         pressBack()
         assertPairingUnchanged(initial)
+    }
+
+    private fun shell(command: String): String = android.os.ParcelFileDescriptor.AutoCloseInputStream(
+        InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(command)).bufferedReader().use { it.readText().trim() }
+
+    @Test fun theDialogTakesFocusFromAFieldWithItsKeyboardOpen() {
+        // Emulators have a hardware keyboard, which otherwise keeps the soft one away.
+        val setting = "secure show_ime_with_hard_keyboard"
+        val before = shell("settings get $setting")
+        shell("settings put $setting 1")
+        try {
+            val initial = internetPairing()
+            screen(initial)
+            openConnection()
+            repeat(3) {
+                compose.onNodeWithText(initial.connectionUrl!!).performScrollTo().performClick().assertIsFocused()
+                compose.waitUntil("The field's keyboard opens", 10_000) { keyboardShowing(inDialog = false) }
+                toggle().performScrollTo().performClick()
+                compose.onNodeWithText(dialogTitle).assertIsDisplayed()
+                waitForDialogFocus()
+                compose.onNodeWithText("Cancel").performClick()
+                assertPairingUnchanged(initial)
+            }
+        } finally {
+            if (before == "null") shell("settings delete $setting") else shell("settings put $setting $before")
+        }
     }
 
     @Test fun outsideTapDismissesWithoutChangingPairing() {

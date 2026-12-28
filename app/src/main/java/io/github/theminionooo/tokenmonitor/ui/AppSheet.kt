@@ -53,6 +53,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -234,17 +235,35 @@ internal fun SheetActions(buttons: @Composable () -> Unit) = Layout(buttons, Mod
     }
 }
 
-/** A short question. Cancel has the focus, so a keyboard's Enter never confirms by accident. */
+/** A short question. Cancel has the focus, so a keyboard's Enter never confirms by accident, and an open on-screen keyboard goes away. */
 @Composable
 internal fun ConfirmSheet(title: String, detail: String, confirm: String, onConfirm: () -> Unit, onDismiss: () -> Unit, danger: Boolean = false) {
     val cancelFocus = remember { FocusRequester() }
     AppSheet(title, onDismiss, actions = { close ->
         val windowFocused = LocalWindowInfo.current.isWindowFocused
+        val window = (LocalView.current.parent as? DialogWindowProvider)?.window
+        // The keyboard of a field on the page behind must not follow the focus into this window.
+        val keepKeyboardHidden: () -> Unit = {
+            window?.run {
+                setSoftInputMode((attributes.softInputMode and WindowManager.LayoutParams.SOFT_INPUT_MASK_STATE.inv()) or
+                    WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN)
+            }
+        }
+        SideEffect { keepKeyboardHidden() }
         SheetActions {
             SheetButton(appText(R.string.ui_cancel_77dfd, "Cancel"), close, SheetButtonKind.Plain, modifier = Modifier.focusProperties { canFocus = true }.focusRequester(cancelFocus))
             SheetButton(confirm, onConfirm, if (danger) SheetButtonKind.Danger else SheetButtonKind.Primary)
         }
-        LaunchedEffect(windowFocused) { if (windowFocused) cancelFocus.requestFocus() }
+        LaunchedEffect(windowFocused) {
+            // Compose sets the window up again after it opens, so the SideEffect alone can be undone.
+            keepKeyboardHidden()
+            cancelFocus.requestFocus()
+            if (windowFocused) {
+                // Android restores its own idea of focus as the window becomes active, so ask once more after it.
+                withFrameNanos { }
+                cancelFocus.requestFocus()
+            }
+        }
     }) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(detail, color = Muted, style = MaterialTheme.typography.bodyMedium)
