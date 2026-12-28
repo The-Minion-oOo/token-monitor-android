@@ -1,5 +1,7 @@
 package io.github.theminionooo.tokenmonitor.ui
 
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.material3.ButtonDefaults
 import io.github.theminionooo.tokenmonitor.R
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -45,7 +47,7 @@ internal fun SubscriptionRow(subscription: Subscription, showEmail: Boolean = fa
         if (!subscription.autoRenew && !topUp) Text(appText(R.string.ui_auto_renew_off_836e5, "Auto-renew off"), color = Muted, style = MaterialTheme.typography.labelSmall)
         val identity = listOf(accountNameFor(subscription.customAccountName, showEmail), accountNameFor(subscription.binding.profileName, showEmail), subscription.binding.accountEmail.takeIf { showEmail }.orEmpty()).filter(String::isNotBlank).joinToString(" · ")
         if (identity.isNotBlank()) Text(identity, color = Muted, style = MaterialTheme.typography.labelSmall)
-        TextButton(onClick = { expanded = !expanded }) { Text(if (expanded) appText(R.string.ui_hide_payment_details_ed3a2, "Hide payment details") else appText(R.string.ui_show_payment_details_740d1, "Show payment details")) }
+        TextButton(onClick = { expanded = !expanded }, contentPadding = if (LocalPalette.current.depth == null) ButtonDefaults.TextButtonContentPadding else PaddingValues(vertical = 8.dp)) { Text(if (expanded) appText(R.string.ui_hide_payment_details_ed3a2, "Hide payment details") else appText(R.string.ui_show_payment_details_740d1, "Show payment details")) }
         if (expanded) {
             if (subscription.startDate.isNotBlank() && !topUp) Text(appText(R.string.ui_started_1_s_3245b, "Started: %1\$s", longDate(subscription.startDate)), color = Muted, style = MaterialTheme.typography.labelSmall)
             if (subscription.note.isNotBlank()) Text(subscription.note, color = Muted, style = MaterialTheme.typography.bodySmall)

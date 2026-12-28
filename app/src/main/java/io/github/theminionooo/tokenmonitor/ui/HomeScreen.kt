@@ -170,11 +170,11 @@ internal fun HomeLimits(accounts: List<LimitAccount>, displayOptions: DisplayOpt
                 }
             }
             if (account.windows.isEmpty()) {
-                MutedCopy(appText(R.string.ui_no_quota_windows_reported_e8041, "No quota windows reported"), modifier = Modifier.padding(start = 14.dp))
+                MutedCopy(appText(R.string.ui_no_quota_windows_reported_e8041, "No quota windows reported"), modifier = Modifier.padding(start = if (LocalPalette.current.depth == null) 14.dp else 0.dp))
             } else {
                 val (topUps, quotaWindows) = account.windows.partition { it.isCodexTopUp(account.provider) }
                 for (windows in ((if (everyLimit) quotaWindows else quotaWindows.take(2)) + topUps).chunked(2)) {
-                    Row(modifier = Modifier.padding(start = 14.dp).height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(LimitColumnGap)) {
+                    Row(modifier = Modifier.padding(start = if (LocalPalette.current.depth == null) 14.dp else 0.dp).height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(LimitColumnGap)) {
                         windows.forEachIndexed { index, window ->
                             if (index > 0) LimitColumnDivider()
                             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(TitleSubtitleGap)) {
@@ -330,11 +330,15 @@ private fun LayeredHomeRow(
             modelRow -> ModelMark(upstreamName, accentFor(upstreamName), size = 8.dp, tile = true)
             else -> UpstreamToolMark(upstreamName, accentFor(upstreamName), size = 8.dp, tile = true)
         }
-        Spacer(Modifier.width(11.dp))
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        // A dot row lines up with the plain lines below it and keeps their smaller name; a tile row has no such lines.
+        val dot = deviceKind == null && upstreamName == null
+        val nameStyle = if (dot) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium
+        Spacer(Modifier.width(if (dot) 8.dp else 11.dp))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(if (dot) TitleSubtitleGap else 4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(if (literalName || modelRow) name else name.displayName(), color = Ink, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                Text(primary, color = Ink, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                Text(if (literalName || modelRow) name else name.displayName(), color = Ink, style = nameStyle, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                Spacer(Modifier.width(8.dp))
+                Text(primary, color = Ink, style = nameStyle, fontWeight = FontWeight.SemiBold, maxLines = 1)
                 trailing?.invoke()
             }
             if (share != null) UsageBar(share, accentFor(upstreamName ?: name))

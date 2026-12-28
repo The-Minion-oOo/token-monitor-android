@@ -344,7 +344,7 @@ internal val TitleSubtitleGap = 3.dp
  * their weights, with a 1 dp gap between them, over the same track as [UsageBar].
  */
 @Composable
-internal fun StackedUsageBar(ratio: Float, parts: List<Pair<Color, Float>>, height: androidx.compose.ui.unit.Dp = 6.dp) {
+internal fun StackedUsageBar(ratio: Float, parts: List<Pair<Color, Float>>, height: androidx.compose.ui.unit.Dp = if (LocalPalette.current.depth == null) 6.dp else 8.dp) {
     val motionEnabled = LocalInteractionMotion.current
     val animatedRatio by animateFloatAsState(
         targetValue = ratio.coerceIn(0f, 1f),

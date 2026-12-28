@@ -65,10 +65,26 @@ internal fun Modifier.depthCard(depth: Depth, shape: Shape = CardShape, elevatio
 @Composable
 internal fun Modifier.layerCard(): Modifier = LocalPalette.current.depth?.let { depthCard(it) } ?: this
 
+/** The same card in a list that leaves no space between its rows. */
+@Composable
+internal fun Modifier.listCard(): Modifier = if (LocalPalette.current.depth != null) padding(bottom = 8.dp).layerCard() else this
+
 /** The room inside such a card. */
 @Composable
 internal fun Modifier.cardInset(horizontal: Dp = 13.dp, vertical: Dp = 11.dp): Modifier =
     if (LocalPalette.current.depth != null) padding(horizontal = horizontal, vertical = vertical) else this
+
+/** Where the lines under a row's bar begin: below the name in the flat themes, at the card's own edge beside the larger icon tile. */
+@Composable
+internal fun rowIndent(): Dp = if (LocalPalette.current.depth == null) 20.dp else 0.dp
+
+/** A card and its tile leave a name less room than a flat row, so a long one may take a second line beside the two figures. */
+@Composable
+internal fun rowNameLines(): Int = if (LocalPalette.current.depth == null) 1 else 2
+
+/** Wraps "a b · c d" only between its parts, never inside one. */
+internal fun wrapBetweenParts(text: String): String =
+    text.split(" · ").joinToString("\u00A0· ") { it.replace(' ', '\u00A0') }
 
 /** The line under a row. Cards already end by themselves. */
 @Composable
