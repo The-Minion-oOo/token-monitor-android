@@ -116,7 +116,7 @@ internal fun DesktopUsageRow(
             if (modelRow) ModelMark(name, accentFor(name), size = 10.dp, tile = true)
             else UpstreamToolMark(name, accentFor(name), size = 10.dp, tile = true)
             Spacer(Modifier.width(8.dp))
-            Text(if (modelRow) name else name.displayName(), color = Ink, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(if (modelRow) name else name.displayName(), color = Ink, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f), maxLines = rowNameLines(), overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.width(10.dp))
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(TitleSubtitleGap)) {
                 RowTokenValue(totalTokens)
@@ -170,7 +170,7 @@ internal fun TokenComponentBreakdown(
         add(Triple(appText(R.string.ui_output_4bed3, "Output"), output, null))
         if (unclassified > 0) add(Triple(appText(R.string.ui_unclassified_390c4, "Unclassified"), unclassified, null))
     }
-    Column(modifier = Modifier.padding(start = 20.dp, end = 2.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+    Column(modifier = Modifier.padding(start = rowIndent(), end = 2.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
         rows.forEach { (label, value, percent) ->
             Row {
                 Text(label, color = Muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))

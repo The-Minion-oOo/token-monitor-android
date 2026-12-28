@@ -3,6 +3,7 @@ package io.github.theminionooo.tokenmonitor.ui
 import io.github.theminionooo.tokenmonitor.R
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -27,7 +28,7 @@ internal fun LimitAttentionPanel(snapshot: HubSnapshot) {
     val notes = limitAttention(snapshot, LocalNow.current)
     var aboutOpen by rememberSaveable { mutableStateOf(false) }
     val noWindows = snapshot.stats.limits.providers.none { it.windows.isNotEmpty() }
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(vertical = 8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = if (LocalPalette.current.depth == null) Modifier.padding(vertical = 8.dp) else Modifier.fillMaxWidth().layerCard().cardInset()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(appText(R.string.ui_quota_at_a_glance_d7262, "QUOTA AT A GLANCE"), color = Ink, style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1f))
             // The estimates disclaimer is one tap away instead of a sentence on every visit.

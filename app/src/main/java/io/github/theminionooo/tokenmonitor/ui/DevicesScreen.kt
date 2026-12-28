@@ -85,7 +85,7 @@ internal fun DeviceUsageRow(
             DeviceHardwareMark(deviceMarkKind(device.deviceKind, device.platform), if (device.stale) Muted else if (LocalPalette.current.depth != null) tone else Ink, size = 13.dp, tile = true)
             Spacer(Modifier.width(8.dp))
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(TitleSubtitleGap)) {
-                Text(device.hostname.ifBlank { device.id }, color = Ink, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(device.hostname.ifBlank { device.id }, color = Ink, style = MaterialTheme.typography.bodyMedium, maxLines = rowNameLines(), overflow = TextOverflow.Ellipsis)
                 // A device that hasn't uploaded for over an hour gets an orange dot and orange sync time.
                 val now = LocalNow.current
                 val behind = !device.stale && runCatching { now - java.time.Instant.parse(device.updatedAt).toEpochMilli() > 3_600_000L }.getOrDefault(false)
@@ -122,7 +122,7 @@ internal fun DeviceUsageRow(
             Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 val total = usage.totalTokens.coerceAtLeast(1L)
                 usage.clients.entries.sortedByDescending { it.value }.forEach { (client, tokens) ->
-                    Row(modifier = Modifier.padding(start = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(modifier = Modifier.padding(start = rowIndent()), verticalAlignment = Alignment.CenterVertically) {
                         UpstreamToolMark(client, accentFor(client), size = 8.dp)
                         Spacer(Modifier.width(7.dp))
                         Text(client.displayName(), color = Muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
@@ -130,11 +130,11 @@ internal fun DeviceUsageRow(
                     }
                 }
                 if (usage.models.isNotEmpty()) {
-                    HorizontalDivider(color = Line, modifier = Modifier.padding(start = 20.dp, top = 6.dp, bottom = 4.dp))
-                    Text(appText(R.string.ui_top_models_on_this_device_fd9dc, "TOP MODELS ON THIS DEVICE"), color = Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(start = 20.dp))
+                    HorizontalDivider(color = Line, modifier = Modifier.padding(start = rowIndent(), top = 6.dp, bottom = 4.dp))
+                    Text(appText(R.string.ui_top_models_on_this_device_fd9dc, "TOP MODELS ON THIS DEVICE"), color = Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(start = rowIndent()))
                 }
                 usage.models.entries.sortedByDescending { it.value }.take(4).forEach { (model, tokens) ->
-                    Row(modifier = Modifier.padding(start = 20.dp, top = 3.dp, bottom = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(modifier = Modifier.padding(start = rowIndent(), top = 3.dp, bottom = 3.dp), verticalAlignment = Alignment.CenterVertically) {
                         ModelMark(model, accentFor(model), size = 8.dp)
                         Spacer(Modifier.width(7.dp))
                         Text(model, color = Ink, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -146,7 +146,7 @@ internal fun DeviceUsageRow(
                     listOf(syncCadence, if (device.historyAvailable == true) appText(R.string.ui_history_available_f6cf4, "History available") else null).filterNotNull().joinToString(" · "),
                     color = Muted,
                     style = MaterialTheme.typography.labelSmall,
-                    modifier = Modifier.padding(start = 20.dp, top = 2.dp),
+                    modifier = Modifier.padding(start = rowIndent(), top = 2.dp),
                 )
             }
         }
@@ -161,11 +161,11 @@ private fun ToolHealthRows(device: DeviceUsage) {
         .sortedWith(compareBy({ it.value.state != ToolHealth.State.Attention }, { it.key.displayName() }))
     val missing = device.toolHealth.values.count { it.state == ToolHealth.State.Unavailable }
     if (rows.isEmpty() && missing == 0) return
-    HorizontalDivider(color = Line, modifier = Modifier.padding(start = 20.dp, top = 6.dp, bottom = 4.dp))
-    Text(appText(R.string.tool_health_title, "TOOL HEALTH"), color = Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(start = 20.dp))
+    HorizontalDivider(color = Line, modifier = Modifier.padding(start = rowIndent(), top = 6.dp, bottom = 4.dp))
+    Text(appText(R.string.tool_health_title, "TOOL HEALTH"), color = Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(start = rowIndent()))
     rows.forEach { (client, health) ->
         val attention = health.state == ToolHealth.State.Attention
-        Row(Modifier.padding(start = 20.dp, top = 3.dp, bottom = 3.dp)) {
+        Row(Modifier.padding(start = rowIndent(), top = 3.dp, bottom = 3.dp)) {
             Row(Modifier.padding(top = 4.dp)) { UpstreamToolMark(client, accentFor(client), size = 8.dp) }
             Spacer(Modifier.width(7.dp))
             Column(verticalArrangement = Arrangement.spacedBy(TitleSubtitleGap)) {
@@ -177,7 +177,7 @@ private fun ToolHealthRows(device: DeviceUsage) {
         }
     }
     if (missing > 0) Text(appText(R.string.tool_health_missing, "Tracked tools not found on this device: %1\$s", missing), color = Muted,
-        style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(start = 20.dp, top = 2.dp))
+        style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(start = rowIndent(), top = 2.dp))
 }
 
 internal fun toolHealthReason(health: ToolHealth): String = when (health.code) {

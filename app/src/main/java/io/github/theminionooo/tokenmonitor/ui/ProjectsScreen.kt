@@ -1,5 +1,6 @@
 package io.github.theminionooo.tokenmonitor.ui
 
+import androidx.compose.foundation.layout.Box
 import io.github.theminionooo.tokenmonitor.domain.ModelNames
 
 import androidx.compose.animation.AnimatedVisibility
@@ -94,7 +95,7 @@ internal fun ProjectUsageRow(project: ProjectUsage, ratio: Float) {
             else Icon(painterResource(R.drawable.view_project), contentDescription = null, tint = Muted, modifier = Modifier.size(12.dp))
             Spacer(Modifier.width(8.dp))
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(TitleSubtitleGap)) {
-                Text(project.label.ifBlank { project.id }, color = Ink, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(project.label.ifBlank { project.id }, color = Ink, style = MaterialTheme.typography.bodyMedium, maxLines = rowNameLines(), overflow = TextOverflow.Ellipsis)
                 val meta = when {
                     project.clients.isNotEmpty() -> project.clients.keys.joinToString { it.displayName() }
                     project.sessionCount > 0 -> appText(R.string.ui_1_s_sessions_5ee6e, "%1\$s sessions", project.sessionCount)
@@ -123,7 +124,7 @@ internal fun ProjectUsageRow(project: ProjectUsage, ratio: Float) {
                     onSelect = { modelShares = it == "models" },
                 )
                 projectShares(project, modelShares, LocalModelNames.current).forEach { share ->
-                    Row(modifier = Modifier.padding(start = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(modifier = Modifier.padding(start = rowIndent()), verticalAlignment = Alignment.CenterVertically) {
                         if (share.unknown) StatusDot(Muted, size = 8.dp)
                         else if (modelShares) ModelMark(share.name, Purple, size = 8.dp)
                         else UpstreamToolMark(share.name, accentFor(share.name), size = 8.dp)
@@ -171,36 +172,20 @@ internal fun SessionGroupUsageRow(row: SessionRow, ratio: Float) {
         modifier = Modifier.fillMaxWidth().layerCard().clickable { expanded = !expanded }.cardInset().padding(vertical = 4.dp),
         verticalArrangement = Arrangement.spacedBy(5.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            UpstreamToolMark(client, accentFor(client), size = 12.dp, tile = true)
-            Spacer(Modifier.width(8.dp))
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(TitleSubtitleGap)) {
-                Text(labels.title, color = Ink, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                SessionActivityLine(activity, labels.meta)
-            }
-            Spacer(Modifier.width(10.dp))
-            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(TitleSubtitleGap)) {
-                RowTokenValue(row.totalTokens)
-                Text(displayUsageCost(row.costUsd, row.unpricedTokens), color = Muted, style = MaterialTheme.typography.labelSmall)
-            }
-            Spacer(Modifier.width(4.dp))
-            Icon(
-                imageVector = Icons.Outlined.KeyboardArrowDown,
-                contentDescription = if (expanded) appText(R.string.ui_collapse_grouped_sessions_fcc39, "Collapse grouped sessions") else appText(R.string.ui_expand_grouped_sessions_ae201, "Expand grouped sessions"),
-                tint = Muted,
-                modifier = Modifier.size(16.dp).rotate(rememberChevronRotation(expanded)),
-            )
-        }
+        SessionHead(
+            client, labels.title, activity, labels.meta, row.totalTokens, displayUsageCost(row.costUsd, row.unpricedTokens), expanded,
+            if (expanded) appText(R.string.ui_collapse_grouped_sessions_fcc39, "Collapse grouped sessions") else appText(R.string.ui_expand_grouped_sessions_ae201, "Expand grouped sessions"),
+        )
         UsageBar(ratio, accentFor(client))
         sessionRowMetricLabels(row, now).takeIf { it.isNotBlank() }?.let {
-            Text(it, color = Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(start = 20.dp))
+            Text(if (LocalPalette.current.depth == null) it else wrapBetweenParts(it), color = Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(start = rowIndent()))
         }
         AnimatedVisibility(
             visible = expanded,
             enter = fadeIn(tween(if (motionEnabled) 160 else 0)) + expandVertically(tween(if (motionEnabled) 240 else 0, easing = DesktopEaseOut)),
             exit = fadeOut(tween(if (motionEnabled) 100 else 0)) + shrinkVertically(tween(if (motionEnabled) 180 else 0, easing = DesktopEaseOut)),
         ) {
-            Column(modifier = Modifier.padding(start = 20.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+            Column(modifier = Modifier.padding(start = rowIndent()), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 row.sessions.map { sessionDevice(it) }.distinct().singleOrNull()?.let {
                     Text("${appText(R.string.session_device, "Device")}: $it", color = Muted, style = MaterialTheme.typography.labelSmall)
                 }
@@ -218,9 +203,9 @@ internal fun sessionModelShares(session: SessionUsage, names: io.github.theminio
 @Composable
 private fun SessionModelRows(models: List<Pair<String, Long>>) {
     val total = models.sumOf { it.second }
-    Text(appText(R.string.ui_models_441ba, "MODELS"), color = Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(start = 20.dp, top = 2.dp))
+    Text(appText(R.string.ui_models_441ba, "MODELS"), color = Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(start = rowIndent(), top = 2.dp))
     models.forEach { (model, tokens) ->
-        Row(Modifier.padding(start = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(start = rowIndent()), verticalAlignment = Alignment.CenterVertically) {
             ModelMark(model, accentFor(model), size = 8.dp)
             Spacer(Modifier.width(7.dp))
             Text(model, color = Ink, style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -248,7 +233,7 @@ private fun SessionMemberLine(member: SessionMember, kind: SessionGroupKind?, no
             Text(displayUsageCost(session.costUsd, session.unpricedTokens), color = Muted, style = MaterialTheme.typography.labelSmall)
         }
         // Lines the figures up with the group's, which leave room for the chevron.
-        Spacer(Modifier.width(20.dp))
+        if (LocalPalette.current.depth == null) Spacer(Modifier.width(20.dp))
     }
 }
 
@@ -291,6 +276,48 @@ private fun SessionActivityLine(activity: SessionActivityState, meta: String) {
     }
 }
 
+/** The icon, title, state and figures of a session or a group. A layered theme gives the title the whole first line. */
+@Composable
+private fun SessionHead(client: String, title: String, activity: SessionActivityState, meta: String, tokens: Long, cost: String, expanded: Boolean, action: String) {
+    val layered = LocalPalette.current.depth != null
+    @Composable fun Title(modifier: Modifier = Modifier) = Text(title, modifier = modifier, color = Ink, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    @Composable fun Figures() = Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(TitleSubtitleGap)) {
+        RowTokenValue(tokens)
+        Text(cost, color = Muted, style = MaterialTheme.typography.labelSmall)
+    }
+    @Composable fun Chevron() = Icon(
+        imageVector = Icons.Outlined.KeyboardArrowDown, contentDescription = action, tint = Muted,
+        modifier = Modifier.size(16.dp).rotate(rememberChevronRotation(expanded)),
+    )
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        UpstreamToolMark(client, accentFor(client), size = 12.dp, tile = true)
+        Spacer(Modifier.width(8.dp))
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(TitleSubtitleGap)) {
+            if (layered) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Title(Modifier.weight(1f))
+                    Spacer(Modifier.width(4.dp))
+                    Chevron()
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f)) { SessionActivityLine(activity, meta) }
+                    Spacer(Modifier.width(10.dp))
+                    Figures()
+                }
+            } else {
+                Title()
+                SessionActivityLine(activity, meta)
+            }
+        }
+        if (!layered) {
+            Spacer(Modifier.width(10.dp))
+            Figures()
+            Spacer(Modifier.width(4.dp))
+            Chevron()
+        }
+    }
+}
+
 @Composable
 internal fun SessionUsageRow(session: SessionUsage, title: String, meta: String, ratio: Float) {
     var expanded by rememberSaveable(session.client, session.id) { mutableStateOf(false) }
@@ -302,29 +329,13 @@ internal fun SessionUsageRow(session: SessionUsage, title: String, meta: String,
         modifier = Modifier.fillMaxWidth().layerCard().clickable { expanded = !expanded }.cardInset().padding(vertical = 4.dp),
         verticalArrangement = Arrangement.spacedBy(5.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            UpstreamToolMark(session.client, accentFor(session.client), size = 12.dp, tile = true)
-            Spacer(Modifier.width(8.dp))
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(TitleSubtitleGap)) {
-                Text(title, color = Ink, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                SessionActivityLine(activity, meta)
-            }
-            Spacer(Modifier.width(10.dp))
-            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(TitleSubtitleGap)) {
-                RowTokenValue(session.totalTokens)
-                Text(displayUsageCost(session.costUsd, session.unpricedTokens), color = Muted, style = MaterialTheme.typography.labelSmall)
-            }
-            Spacer(Modifier.width(4.dp))
-            Icon(
-                imageVector = Icons.Outlined.KeyboardArrowDown,
-                contentDescription = if (expanded) appText(R.string.ui_collapse_session_details_ad28d, "Collapse session details") else appText(R.string.ui_expand_session_details_24b9f, "Expand session details"),
-                tint = Muted,
-                modifier = Modifier.size(16.dp).rotate(rememberChevronRotation(expanded)),
-            )
-        }
+        SessionHead(
+            session.client, title, activity, meta, session.totalTokens, displayUsageCost(session.costUsd, session.unpricedTokens), expanded,
+            if (expanded) appText(R.string.ui_collapse_session_details_ad28d, "Collapse session details") else appText(R.string.ui_expand_session_details_24b9f, "Expand session details"),
+        )
         UsageBar(ratio, accentFor(session.client))
         sessionMetricLabels(session, now).takeIf { it.isNotBlank() }?.let {
-            Text(it, color = Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(start = 20.dp))
+            Text(if (LocalPalette.current.depth == null) it else wrapBetweenParts(it), color = Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(start = rowIndent()))
         }
         context?.let { reading ->
             val contextColor = when {
@@ -332,7 +343,7 @@ internal fun SessionUsageRow(session: SessionUsage, title: String, meta: String,
                 reading.percentLeft <= 30 -> OrangeText
                 else -> Muted
             }
-            Row(modifier = Modifier.fillMaxWidth().padding(start = 20.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            Row(modifier = Modifier.fillMaxWidth().padding(start = rowIndent()), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(appText(R.string.ui_context_1_s_used_03c26, "Context %1\$s%% used", reading.percentUsed), color = Muted, style = MaterialTheme.typography.labelSmall)
                 Text(appText(R.string.ui_1_s_left_e96f9, "%1\$s%% left", reading.percentLeft), color = contextColor, style = MaterialTheme.typography.labelSmall)
             }
@@ -359,7 +370,7 @@ internal fun SessionUsageRow(session: SessionUsage, title: String, meta: String,
                     appText(R.string.ui_r2_prompt_text_stays_on_desktop, "Prompt and reply text stays on the desktop and is not synchronized by the v%1\$s Hub.", BuildConfig.UPSTREAM_VERSION),
                     color = Muted,
                     style = MaterialTheme.typography.labelSmall,
-                    modifier = Modifier.padding(start = 20.dp, top = 2.dp),
+                    modifier = Modifier.padding(start = rowIndent(), top = 2.dp),
                     lineHeight = 15.sp,
                 )
             }

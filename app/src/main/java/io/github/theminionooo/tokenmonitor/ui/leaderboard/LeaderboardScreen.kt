@@ -270,13 +270,13 @@ private fun LazyListScope.searchItems(state: LeaderboardState, actions: Leaderbo
     if (state.searchProblem != null) item { BoardProblem(state.searchProblem) { actions.search(state.query) } }
     else if (found != null && found.isEmpty()) item { MutedCopy(appText(R.string.board_search_none, "Nobody on the leaderboard matches."), modifier = Modifier.padding(vertical = 14.dp)) }
     items(found.orEmpty(), key = { it.id }) { person ->
-        Column(Modifier.clickable { actions.open(person) }) {
+        Column(Modifier.listCard().clickable { actions.open(person) }.cardInset(vertical = 2.dp)) {
             Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
                 Picture(person, 34.dp)
                 Spacer(Modifier.width(11.dp))
                 PersonNames(person, you = person.id == state.me?.id)
             }
-            HorizontalDivider(color = Line)
+            RowDivider()
         }
     }
 }
@@ -299,7 +299,8 @@ private val PinnedHeight = 88.dp
 @Composable
 private fun PersonRow(row: LeaderboardRow, state: LeaderboardState, divider: Boolean = true, onOpen: () -> Unit) {
     val you = row.person.id == state.me?.id
-    Column(Modifier.clickable(onClick = onOpen)) {
+    // The pinned row sits on a panel of its own, so only the list's rows are cards.
+    Column(if (divider) Modifier.listCard().clickable(onClick = onOpen).cardInset(vertical = 2.dp) else Modifier.clickable(onClick = onOpen)) {
         Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(formatTokens(row.rank.toLong()), color = if (you || row.rank <= 3) Ink else Muted, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.End, maxLines = 1, softWrap = false, modifier = Modifier.widthIn(min = 28.dp))
@@ -316,7 +317,7 @@ private fun PersonRow(row: LeaderboardRow, state: LeaderboardState, divider: Boo
                 ToolMix(row.tools, Modifier.fillMaxWidth())
             }
         }
-        if (divider) HorizontalDivider(color = Line)
+        if (divider) RowDivider()
     }
 }
 

@@ -27,6 +27,12 @@ import io.github.theminionooo.tokenmonitor.data.HubRepositoryState
 import io.github.theminionooo.tokenmonitor.data.protocol.HubProtocolParser
 import io.github.theminionooo.tokenmonitor.data.storage.DisplayOptions
 import io.github.theminionooo.tokenmonitor.ui.*
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.text.TextLayoutResult
+import io.github.theminionooo.tokenmonitor.domain.PromptCache
+import io.github.theminionooo.tokenmonitor.domain.SessionUsage
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import java.time.Instant
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -71,5 +77,41 @@ class CalmThemeInteractionTest {
             val pixels = compose.onNodeWithTag("page").captureToImage()
             assertTrue("$page was drawn", pixels.width > 0)
         }
+    }
+
+    @Test fun aSessionLinesUpAndKeepsItsWholeNameOnANarrowPhone() {
+        val at = Instant.ofEpochMilli(captured - 300_000).toString()
+        val title = "Garden Planner Android - Code Review"
+        val session = SessionUsage("one", title, "claude", "Garden", 380_800_000, 190.0, listOf("claude-sonnet-4-5"), 9, at, at, contextTokens = 102_000, contextWindow = 200_000,
+            inputTokens = 2, cacheReadTokens = 97, cacheWriteTokens = 1, outputTokens = 22_200, timedOutputTokens = 22_200, timedDurationMs = 200_000, promptCache = PromptCache(at, 3600))
+        var onHome by mutableStateOf(true)
+        compose.setContent {
+            val palette = Palette.from(InterfaceTheme.CalmDark)
+            MaterialTheme(colorScheme = tokenMonitorColors(palette), typography = tokenMonitorTypography(1)) {
+                CompositionLocalProvider(LocalPalette provides palette, LocalInteractionMotion provides false, LocalNow provides captured) {
+                    Box(Modifier.requiredWidth(363.dp)) {
+                        if (onHome) HomeSessionsModule(HomeSessionInputs(listOf(session), listOf(session)), onChoose = {})
+                        else SessionUsageRow(session, title, "Claude · claude-sonnet-4-5 · high", 1f)
+                    }
+                }
+            }
+        }
+        fun layout(text: String): Pair<Float, TextLayoutResult> {
+            val node = compose.onNode(hasText(text, substring = true), useUnmergedTree = true).fetchSemanticsNode()
+            val results = mutableListOf<TextLayoutResult>()
+            node.config[SemanticsActions.GetTextLayoutResult].action!!.invoke(results)
+            return node.boundsInRoot.left to results.single()
+        }
+        compose.waitUntil(10_000) { compose.onAllNodesWithText(title, substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        val (nameLeft, name) = layout(title)
+        val (metricsLeft, metrics) = layout("min\u00A0left")
+        assertEquals("The lines below start under the name", nameLeft, metricsLeft, 1f)
+        assertFalse("The name is whole", name.hasVisualOverflow)
+        // Every line starts with a whole part, never with the tail of one.
+        val text = metrics.layoutInput.text.text
+        for (line in 1 until metrics.lineCount) assertEquals("· ", text.substring(metrics.getLineStart(line) - 2, metrics.getLineStart(line)))
+        compose.runOnIdle { onHome = false }
+        compose.waitForIdle()
+        assertFalse("The Sessions page shows it whole too", layout(title).second.hasVisualOverflow)
     }
 }

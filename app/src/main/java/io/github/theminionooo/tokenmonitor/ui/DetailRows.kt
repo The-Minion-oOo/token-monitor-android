@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.dp
  */
 @Composable
 internal fun DetailLine(label: String, value: String) {
-    Row(modifier = Modifier.padding(start = 20.dp)) {
+    Row(modifier = Modifier.padding(start = rowIndent())) {
         Text(label, color = Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(64.dp))
         Text(
             value,

@@ -107,6 +107,12 @@ class CalmThemeTest {
         assertEquals(false, short.byMonth)
     }
 
+    @Test fun `a line breaks between its parts only`() {
+        val wrapped = wrapBetweenParts("Cache hit 97% · Cache estimate ~55 min left")
+        assertEquals("Cache\u00A0hit\u00A097%\u00A0· Cache\u00A0estimate\u00A0~55\u00A0min\u00A0left", wrapped)
+        assertEquals("One place to break", 1, wrapped.count { it == ' ' })
+    }
+
     @Test fun `the pair follows the phone`() {
         assertEquals(InterfaceTheme.CalmLight, resolveInterfaceTheme(InterfaceTheme.CalmDark.code, followSystem = true, systemDark = false))
         assertEquals(InterfaceTheme.CalmDark, resolveInterfaceTheme(InterfaceTheme.CalmLight.code, followSystem = true, systemDark = true))
