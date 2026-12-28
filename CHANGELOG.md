@@ -4,6 +4,7 @@
 
 - In the Calm themes, the line under Home's total now follows the selected period and says what it covers. It showed the last 30 days whichever period was open.
 - The Calm themes line up the details under each session, tool, model, project and device, and long session names are no longer cut short. Leaderboard rows and the quota summary are cards too.
+- A confirmation closes the on-screen keyboard itself and keeps the focus on Cancel.
 
 ## v0.115.0 r2 — 2026-12-27
 
