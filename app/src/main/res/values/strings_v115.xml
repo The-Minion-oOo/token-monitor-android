@@ -111,4 +111,6 @@
     <string name="help_note">These open a form on GitHub. You need a free GitHub account, and what you post is public. The app fills in only its own version and your Android version, and nothing is sent until you submit it.</string>
     <string name="theme_calm_dark">Calm dark</string>
     <string name="theme_calm_light">Calm light</string>
+    <string name="home_line_by_month">By month</string>
+    <string name="home_line_by_day">By day</string>
 </resources>

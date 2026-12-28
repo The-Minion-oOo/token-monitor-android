@@ -1042,4 +1042,6 @@
     <string name="help_note">GitHub のフォームが開きます。無料の GitHub アカウントが必要で、投稿内容は公開されます。アプリが入力するのはアプリと Android のバージョンだけで、送信するまで何も送られません。</string>
     <string name="theme_calm_dark">おだやか ダーク</string>
     <string name="theme_calm_light">おだやか ライト</string>
+    <string name="home_line_by_month">月別</string>
+    <string name="home_line_by_day">日別</string>
 </resources>

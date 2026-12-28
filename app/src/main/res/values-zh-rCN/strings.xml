@@ -1042,4 +1042,6 @@
     <string name="help_note">将在 GitHub 上打开表单。您需要一个免费的 GitHub 账号，发布的内容是公开的。应用只会填写自身版本和 Android 版本，在您提交之前不会发送任何内容。</string>
     <string name="theme_calm_dark">柔和深色</string>
     <string name="theme_calm_light">柔和浅色</string>
+    <string name="home_line_by_month">按月</string>
+    <string name="home_line_by_day">按天</string>
 </resources>

@@ -1042,4 +1042,6 @@
     <string name="help_note">ఇవి GitHubలో ఒక ఫారమ్‌ను తెరుస్తాయి. ఉచిత GitHub ఖాతా అవసరం, మీరు పోస్ట్ చేసేది అందరికీ కనిపిస్తుంది. యాప్ తన వెర్షన్‌ను, మీ Android వెర్షన్‌ను మాత్రమే నింపుతుంది; మీరు సమర్పించే వరకు ఏదీ పంపబడదు.</string>
     <string name="theme_calm_dark">ప్రశాంత ముదురు</string>
     <string name="theme_calm_light">ప్రశాంత లేత</string>
+    <string name="home_line_by_month">నెల వారీగా</string>
+    <string name="home_line_by_day">రోజు వారీగా</string>
 </resources>

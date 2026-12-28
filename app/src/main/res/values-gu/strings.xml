@@ -1042,4 +1042,6 @@
     <string name="help_note">આ GitHub પર ફોર્મ ખોલે છે. તમારે મફત GitHub ખાતું જોઈએ અને તમે જે પોસ્ટ કરો તે જાહેર હોય છે. ઍપ ફક્ત પોતાની અને તમારા Android ની આવૃત્તિ ભરે છે, અને તમે સબમિટ ન કરો ત્યાં સુધી કંઈ મોકલાતું નથી.</string>
     <string name="theme_calm_dark">શાંત ઘેરું</string>
     <string name="theme_calm_light">શાંત આછું</string>
+    <string name="home_line_by_month">મહિના પ્રમાણે</string>
+    <string name="home_line_by_day">દિવસ પ્રમાણે</string>
 </resources>

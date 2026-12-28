@@ -70,12 +70,13 @@ internal enum class DashboardPeriod(private val englishLabel: String, val statsK
         return devices.fold(UsagePeriod()) { sum, (fallback, fixed) -> sum + (fixed ?: fallback) }
     }
 
-    private fun historyRange(date: LocalDate): ClosedRange<LocalDate> = when (this) {
+    internal fun historyRange(date: LocalDate): ClosedRange<LocalDate> = when (this) {
+        Month -> date.withDayOfMonth(1)..date
         Yesterday -> date.minusDays(1).let { it..it }
         Week -> startOfCurrentWeek(date)..date
         Last7 -> date.minusDays(6)..date
         Last30 -> date.minusDays(29)..date
-        else -> error("Only rolling periods use daily history")
+        else -> error("$this has no range of days")
     }
 
     companion object {

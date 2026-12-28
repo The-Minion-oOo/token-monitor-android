@@ -161,7 +161,8 @@ class DesktopV115InteractionTest {
     }
 
     @Test fun subscriptionsAddUpAndTrendsCanBeFiltered() {
-        val today = LocalDate.now()
+        // The page reads the fixed clock above, so the real date would put a payment in its future.
+        val today = Instant.ofEpochMilli(now).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
         val plan = Subscription("a", "claude", "Max", 10_000, "USD", today.minusMonths(2).toString(), "month", true)
         val point = HistoryPoint(today.toString(), 9, 1.0, perClient = mapOf("codex" to HistoryAttribution(6), "claude" to HistoryAttribution(3)))
         val snapshot = HubSnapshot(subscriptions = HubSubscriptions(entries = listOf(plan)))
