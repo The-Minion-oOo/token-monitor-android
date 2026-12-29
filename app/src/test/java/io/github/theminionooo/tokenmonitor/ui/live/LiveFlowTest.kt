@@ -66,6 +66,45 @@ class LiveFlowTest {
         assertTrue("Every line joins two shown cards", flow.links.all { it.from in shown && it.to in shown })
     }
 
+    private fun SessionUsage.under(parent: String) = copy(parentSessionId = parent, parentClient = client)
+
+    @Test fun `subagents branch off their session with their tokens and computer`() {
+        val main = session("main", "App", 1).copy(t3ThreadId = "thread-main")
+        val flow = flow(
+            device("desk", listOf(main, session("near", "App", 1, tokens = 30).under("main"), session("done", "App", 45, tokens = 5).under("main"))),
+            // Another computer names only the T3 thread that handed the work over.
+            device("laptop", listOf(session("far", "App", 2, "claude", tokens = 70).copy(t3ThreadId = "thread-far", t3ParentThreadId = "thread-main"))),
+        )
+        val shown = flow.sessions.single()
+        assertEquals(1, flow.runningCount)
+        assertEquals(setOf("near", "far"), shown.helpers.filter { it.live }.map { it.session.id }.toSet())
+        assertEquals("Finished ones come last", "done", shown.helpers.last().session.id)
+        assertEquals("laptop" to 70L, shown.helpers.single { it.session.id == "far" }.let { it.device to it.tokens })
+        assertEquals("The session belongs to the computer it started on", setOf("desk"), shown.devices)
+        assertTrue("The helping computer is busy too", flow.devices.single { it.device.id == "laptop" }.live)
+        assertTrue(flow.links.single { it.to == "helpers:${shown.row.key}" }.live)
+        assertFalse(flow.links.any { it.from == "device:laptop" && it.live })
+    }
+
+    @Test fun `many subagents fold, but never a single one`() {
+        fun helpers(running: Int, finished: Int) = flow(device("desk", listOf(session("main", "App", 1)) +
+            List(running) { session("r$it", "App", 1).under("main") } + List(finished) { session("f$it", "App", 60).under("main") })).sessions.single().let { it.helpers.size to it.hidden }
+        assertEquals(3 to 7, helpers(1, 9))
+        assertEquals(4 to 0, helpers(1, 3))
+        assertEquals(FlowHelperLimit to 6, helpers(8, 3))
+        assertEquals(0 to 0, helpers(0, 0))
+    }
+
+    @Test fun `running sessions keep their place while their usage changes`() {
+        fun start(minutesAgo: Long) = Instant.ofEpochMilli(now - minutesAgo * 60_000).toString()
+        fun order(first: Long, second: Long, extra: List<SessionUsage> = emptyList()) = flow(device("desk", listOf(
+            session("early", "App", first, tokens = 900).copy(startedAt = start(50)), session("late", "Docs", second).copy(startedAt = start(20))) + extra)).sessions.map { it.row.display.id }
+        assertEquals(listOf("late", "early"), order(1, 3))
+        assertEquals(listOf("late", "early"), order(3, 1))
+        assertEquals("New work goes on top", listOf("new", "late", "early"), order(1, 3, listOf(session("new", "Site", 2).copy(startedAt = start(2)))))
+        assertEquals("Stopping gives the place up", listOf("early", "late"), order(1, 40))
+    }
+
     @Test fun `a session without a project still has a card to join`() {
         val flow = flow(device("desk", listOf(session("x", " ", 1))))
         assertEquals("", flow.projects.single().name)

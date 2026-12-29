@@ -217,6 +217,5 @@ private fun ProfileActivity(profile: LeaderboardProfile) {
                 if (level != null) drawRoundRect(heat[level], Offset(week * (cell + gap), day * (cell + gap)), Size(cell, cell), CornerRadius(cell * 0.2f))
             } }
         }
-        if (profile.joined.isNotEmpty()) Text(appText(R.string.board_joined, "On the leaderboard since %1\$s", monthLabel(profile.joined)), color = Muted, style = MaterialTheme.typography.labelSmall)
     }
 }

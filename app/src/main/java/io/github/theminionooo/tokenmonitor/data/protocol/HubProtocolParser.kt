@@ -283,6 +283,8 @@ object HubProtocolParser {
         modelTokens = positiveLongMap("models"),
         nativeSessionId = string("nativeSessionId").trim(),
         t3ThreadId = string("t3ThreadId").trim(),
+        // The two come as one fact: without its own thread, the delegating one says nothing.
+        t3ParentThreadId = string("t3ParentThreadId").trim().takeIf { string("t3ThreadId").isNotBlank() && it != string("t3ThreadId").trim() }.orEmpty(),
         parentSessionId = string("parentSessionId").trim(),
         parentClient = string("parentClient").trim(),
         liveActivity = objectField("liveActivity")?.let { activity ->
@@ -664,6 +666,7 @@ object HubProtocolParser {
         modelTokens = modelTokens,
         nativeSessionId = nativeSessionId,
         t3ThreadId = t3ThreadId,
+        t3ParentThreadId = t3ParentThreadId,
         parentSessionId = parentSessionId,
         parentClient = parentClient,
         liveActivity = liveActivity?.let { LiveActivity(it.state, it.observedAt) },

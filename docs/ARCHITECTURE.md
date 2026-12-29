@@ -444,14 +444,17 @@ desktop's built-in one until a rate is fetched.
 
 `ui/live` draws devices, projects and sessions from the ordinary live stats.
 The Hub's sessions don't name their device, so `sessionOwners` uses each
-device's own list. A session that two devices report has no owner. Speeds come
-from the same matched counters as Live throughput. The moving lines are drawn
+device's own list. A session that two devices report has no owner. A
+conversation belongs to the device of its main session, and its subagents branch
+below it with the device each one ran on. Running work is ordered by its start,
+so new usage never moves a card. Speeds come from the same matched counters as Live throughput. The moving lines are drawn
 without recomposing the cards and stop with reduced motion.
 
 `ui/leaderboard` is separate from the Hub. `LeaderboardController` starts every
 request and checks the permission first. The service publishes a new ranking
 every minute, so a page from another version makes the app read the pages again
-without the service's cache.
+without the service's cache. The first page brings the picked person's place
+along, and a refresh reads up to five pages again so the list keeps its place.
 
 ## Recap
 

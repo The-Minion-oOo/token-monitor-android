@@ -1,0 +1,140 @@
+{
+  "updatedAt": "2026-12-29T05:50:56.997Z",
+  "periods": {
+    "today": {
+      "totalTokens": 100,
+      "sessions": {
+        "codex:synthetic-v116-main": {
+          "client": "codex",
+          "sessionId": "synthetic-v116-main",
+          "totalTokens": 70,
+          "costUsd": 0,
+          "messageCount": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "reasoningTokens": 0,
+          "timedOutputTokens": 0,
+          "timedDurationMs": 0,
+          "startedAt": "",
+          "lastUsedAt": "2026-12-29T05:50:56.997Z",
+          "contextTokens": 0,
+          "contextWindow": 0,
+          "projectId": "",
+          "projectLabel": "",
+          "title": "",
+          "sessionKind": "",
+          "models": {},
+          "modelCosts": {},
+          "providers": {},
+          "t3ThreadId": "synthetic-v116-thread"
+        },
+        "claude:synthetic-v116-far": {
+          "client": "claude",
+          "sessionId": "synthetic-v116-far",
+          "totalTokens": 30,
+          "costUsd": 0,
+          "messageCount": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "reasoningTokens": 0,
+          "timedOutputTokens": 0,
+          "timedDurationMs": 0,
+          "startedAt": "",
+          "lastUsedAt": "2026-12-29T05:50:56.997Z",
+          "contextTokens": 0,
+          "contextWindow": 0,
+          "projectId": "",
+          "projectLabel": "",
+          "title": "",
+          "sessionKind": "",
+          "models": {},
+          "modelCosts": {},
+          "providers": {},
+          "t3ThreadId": "synthetic-v116-thread-far",
+          "t3ParentThreadId": "synthetic-v116-thread"
+        }
+      }
+    }
+  },
+  "devices": [
+    {
+      "deviceId": "synthetic-v116-desk",
+      "updatedAt": "2026-12-29T05:50:56.997Z",
+      "periods": {
+        "today": {
+          "totalTokens": 70,
+          "sessions": {
+            "codex:synthetic-v116-main": {
+              "client": "codex",
+              "sessionId": "synthetic-v116-main",
+              "totalTokens": 70,
+              "costUsd": 0,
+              "messageCount": 0,
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "reasoningTokens": 0,
+              "timedOutputTokens": 0,
+              "timedDurationMs": 0,
+              "startedAt": "",
+              "lastUsedAt": "2026-12-29T05:50:56.997Z",
+              "contextTokens": 0,
+              "contextWindow": 0,
+              "projectId": "",
+              "projectLabel": "",
+              "title": "",
+              "sessionKind": "",
+              "models": {},
+              "modelCosts": {},
+              "providers": {},
+              "t3ThreadId": "synthetic-v116-thread"
+            }
+          }
+        }
+      }
+    },
+    {
+      "deviceId": "synthetic-v116-laptop",
+      "updatedAt": "2026-12-29T05:50:56.997Z",
+      "periods": {
+        "today": {
+          "totalTokens": 30,
+          "sessions": {
+            "claude:synthetic-v116-far": {
+              "client": "claude",
+              "sessionId": "synthetic-v116-far",
+              "totalTokens": 30,
+              "costUsd": 0,
+              "messageCount": 0,
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "reasoningTokens": 0,
+              "timedOutputTokens": 0,
+              "timedDurationMs": 0,
+              "startedAt": "",
+              "lastUsedAt": "2026-12-29T05:50:56.997Z",
+              "contextTokens": 0,
+              "contextWindow": 0,
+              "projectId": "",
+              "projectLabel": "",
+              "title": "",
+              "sessionKind": "",
+              "models": {},
+              "modelCosts": {},
+              "providers": {},
+              "t3ThreadId": "synthetic-v116-thread-far",
+              "t3ParentThreadId": "synthetic-v116-thread"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

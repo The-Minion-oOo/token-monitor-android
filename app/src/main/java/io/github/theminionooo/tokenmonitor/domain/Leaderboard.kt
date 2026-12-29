@@ -31,13 +31,15 @@ internal data class LeaderboardRow(
 }
 
 /** Pages of one ranking can only be joined while [version] stays the same. */
-internal data class LeaderboardPage(val builtAt: Long, val version: Long, val people: Int, val rows: List<LeaderboardRow>)
+internal data class LeaderboardPage(
+    val builtAt: Long, val version: Long, val people: Int, val rows: List<LeaderboardRow>,
+    /** The places around the asked person, empty when unranked. Null when the service didn't answer that part. */
+    val around: List<LeaderboardRow>? = null,
+)
 
 internal data class LeaderboardStanding(val rank: Int, val tokens: Long, val costUsd: Double, val people: Int)
 internal data class LeaderboardProfile(
     val person: LeaderboardPerson,
-    /** "2026-12", or blank. */
-    val joined: String,
     val standings: Map<LeaderboardSort, Map<LeaderboardPeriod, LeaderboardStanding>>,
     val tools: Map<LeaderboardPeriod, List<LeaderboardShare>>,
     /** Daily rank, oldest first. The service keeps it for the month and all-time rankings only. */
@@ -61,6 +63,7 @@ internal object LeaderboardParser {
             version = root.long("version") ?: 0,
             people = (root.long("people") ?: 0).coerceIn(0, Int.MAX_VALUE.toLong()).toInt(),
             rows = root.list("rows").take(MAX_ROWS).mapNotNull(::row).distinctBy { it.person.id },
+            around = (root["around"] as? JsonObject)?.list("rows")?.take(MAX_ROWS)?.mapNotNull(::row),
         )
     }
 
@@ -75,7 +78,6 @@ internal object LeaderboardParser {
         val trend = root.child("trend")
         return LeaderboardProfile(
             person = person,
-            joined = root.text("joined").takeIf { Regex("\\d{4}-\\d{2}").matches(it) }.orEmpty(),
             standings = LeaderboardSort.entries.associateWith { sort ->
                 byPeriod { period -> standings.child(sort.id)[period.id]?.let(::standing) }
             },

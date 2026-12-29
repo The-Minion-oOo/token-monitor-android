@@ -946,7 +946,6 @@
     <string name="board_internet_title">यह इंटरनेट इस्तेमाल करता है</string>
     <string name="board_join_detail">शामिल होने पर आपका रोज़ का उपयोग सार्वजनिक हो जाता है। यह काम डेस्कटॉप ऐप करता है।</string>
     <string name="board_join_title">डेस्कटॉप पर शामिल हों</string>
-    <string name="board_joined">%1$s से लीडरबोर्ड पर</string>
     <string name="board_lead">#%2$s से %1$s आगे</string>
     <string name="board_loading">रैंकिंग लोड हो रही है…</string>
     <string name="board_loading_more">और लोड हो रहा है…</string>
@@ -1044,4 +1043,5 @@
     <string name="theme_calm_light">शांत हल्का</string>
     <string name="home_line_by_month">महीने के अनुसार</string>
     <string name="home_line_by_day">दिन के अनुसार</string>
+    <string name="flow_more">%1$s और</string>
 </resources>

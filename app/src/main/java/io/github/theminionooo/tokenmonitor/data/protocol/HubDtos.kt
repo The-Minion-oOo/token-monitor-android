@@ -89,6 +89,7 @@ internal data class HubSessionDto(
     val modelTokens: Map<String, Long> = emptyMap(),
     val nativeSessionId: String = "",
     val t3ThreadId: String = "",
+    val t3ParentThreadId: String = "",
     val parentSessionId: String = "",
     val parentClient: String = "",
     val liveActivity: HubLiveActivityDto? = null,

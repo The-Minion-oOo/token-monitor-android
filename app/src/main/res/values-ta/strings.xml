@@ -946,7 +946,6 @@
     <string name="board_internet_title">இது இணையத்தைப் பயன்படுத்துகிறது</string>
     <string name="board_join_detail">சேர்ந்தால் உங்கள் தினசரி பயன்பாடு பொதுவாகும். அதை டெஸ்க்டாப் பயன்பாடு கவனிக்கிறது.</string>
     <string name="board_join_title">டெஸ்க்டாப்பில் சேரவும்</string>
-    <string name="board_joined">%1$s முதல் தரவரிசையில்</string>
     <string name="board_lead">#%2$s-ஐ விட %1$s முன்னிலை</string>
     <string name="board_loading">தரவரிசை ஏற்றப்படுகிறது…</string>
     <string name="board_loading_more">மேலும் ஏற்றப்படுகிறது…</string>
@@ -1044,4 +1043,5 @@
     <string name="theme_calm_light">அமைதி ஒளி</string>
     <string name="home_line_by_month">மாத வாரியாக</string>
     <string name="home_line_by_day">நாள் வாரியாக</string>
+    <string name="flow_more">மேலும் %1$s</string>
 </resources>

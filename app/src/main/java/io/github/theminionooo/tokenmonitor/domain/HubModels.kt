@@ -103,6 +103,8 @@ data class SessionUsage(
     val nativeSessionId: String = "",
     /** T3 Code App thread identity joining continuations and delegated runs. */
     val t3ThreadId: String = "",
+    /** The T3 thread on another device that handed this work over (desktop v0.116). That device alone knows the parent's session. */
+    val t3ParentThreadId: String = "",
     /** The session that started this subagent or background review, in [parentClient]'s id space. */
     val parentSessionId: String = "",
     /** Blank means the child's own client. */

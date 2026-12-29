@@ -3,19 +3,32 @@ package io.github.theminionooo.tokenmonitor.ui.live
 import io.github.theminionooo.tokenmonitor.domain.DeviceUsage
 import io.github.theminionooo.tokenmonitor.domain.SessionUsage
 import io.github.theminionooo.tokenmonitor.ui.SessionActivityState
+import io.github.theminionooo.tokenmonitor.ui.SessionGroupKind
 import io.github.theminionooo.tokenmonitor.ui.SessionRow
+import io.github.theminionooo.tokenmonitor.ui.conversationIdentity
+import io.github.theminionooo.tokenmonitor.ui.sessionActivityState
 import io.github.theminionooo.tokenmonitor.ui.sessionRowActivity
+import java.time.Instant
 
 /** What each tier shows at most, so a phone-width row keeps readable cards. */
 internal const val FlowTierSize = 3
+
+/** The most running subagents named under one session. */
+internal const val FlowHelperLimit = 5
 
 internal data class FlowDevice(val device: DeviceUsage, val live: Boolean)
 
 /** [name] is blank for sessions without a project. */
 internal data class FlowProject(val key: String, val name: String, val tokens: Long, val liveTool: String?)
 
-/** [devices] are the ids of the devices it runs on, when the Hub says so. */
-internal data class FlowSession(val row: SessionRow, val state: SessionActivityState, val project: String, val devices: Set<String>) {
+/** One subagent, however many records it has. [device] is where it ran, when the Hub says so. */
+internal data class FlowHelper(val key: String, val session: SessionUsage, val tokens: Long, val live: Boolean, val device: String?)
+
+/** [devices] are the ids of the devices its own conversation runs on, when the Hub says so. [hidden] subagents are only counted. */
+internal data class FlowSession(
+    val row: SessionRow, val state: SessionActivityState, val project: String, val devices: Set<String>,
+    val helpers: List<FlowHelper> = emptyList(), val hidden: Int = 0,
+) {
     val live: Boolean get() = state == SessionActivityState.Running
 }
 
@@ -30,6 +43,7 @@ internal data class LiveFlow(
     val deviceCount: Int,
     val runningCount: Int,
     val sessionCount: Int,
+    val deviceNames: Map<String, String> = emptyMap(),
 )
 
 private fun SessionUsage.key() = "$client:$id"
@@ -48,15 +62,39 @@ internal fun sessionOwners(devices: List<DeviceUsage>): Map<String, String> {
     return owners.mapNotNull { (key, id) -> id?.let { key to it } }.toMap()
 }
 
+private fun SessionRow.startedAt(): Long =
+    (members.filter { it.main }.map { it.session }.ifEmpty { listOf(display) }).minOf { started(it) }
+
+private fun started(session: SessionUsage): Long =
+    runCatching { Instant.parse(session.startedAt).toEpochMilli() }.getOrDefault(0L)
+
+/** The subagents of a conversation, running ones first. */
+private fun flowHelpers(row: SessionRow, owners: Map<String, String>, now: Long): List<FlowHelper> =
+    row.members.takeIf { row.kind == SessionGroupKind.Conversation }.orEmpty().filterNot { it.main }.map { it.session }
+        .groupBy { it.conversationIdentity() }.map { (key, records) ->
+            FlowHelper(key, records.first(), records.sumOf { it.totalTokens }, records.any { sessionActivityState(it, now) == SessionActivityState.Running }, owners[records.first().key()])
+        }.sortedWith(compareByDescending<FlowHelper> { it.live }.thenByDescending { started(it.session) }.thenBy { it.key })
+
+/** Every running subagent up to [FlowHelperLimit], then finished ones in the few rows left over. Hiding a single one would save nothing. */
+private fun shownHelpers(all: List<FlowHelper>): Pair<List<FlowHelper>, Int> {
+    val running = all.count { it.live }
+    val shown = if (running >= FlowTierSize) minOf(running, FlowHelperLimit) else minOf(all.size, FlowTierSize)
+    return if (all.size - shown <= 1) all to 0 else all.take(shown) to all.size - shown
+}
+
 /** [rows] are Home's grouped sessions, newest first. Running work comes first in every tier. */
 internal fun liveFlow(rows: List<SessionRow>, devices: List<DeviceUsage>, now: Long): LiveFlow {
     val todayKeys = devices.flatMapTo(HashSet()) { device -> device.periods["today"]?.sessions.orEmpty().map { it.key() } }
     val current = rows.map { it to sessionRowActivity(it, now) }.filter { (row, state) ->
         state == SessionActivityState.Running || state == SessionActivityState.Waiting || row.sessions.any { it.key() in todayKeys }
-    }.sortedBy { (_, state) -> when (state) { SessionActivityState.Running -> 0; SessionActivityState.Waiting -> 1; else -> 2 } }
+    }.sortedWith(compareBy<Pair<SessionRow, SessionActivityState>> { (_, state) -> when (state) { SessionActivityState.Running -> 0; SessionActivityState.Waiting -> 1; else -> 2 } }
+        // Usage arrives all the time, so running work is ordered by its start and keeps its place while it runs.
+        .thenByDescending { (row, state) -> if (state == SessionActivityState.Running) row.startedAt() else 0L })
     val owners = sessionOwners(devices)
     val sessions = current.take(FlowTierSize).map { (row, state) ->
-        FlowSession(row, state, row.display.projectLabel.projectKey(), row.sessions.mapNotNull { owners[it.key()] }.toSet())
+        val own = row.members.filter { it.main }.map { it.session }.ifEmpty { listOf(row.display) }
+        val (helpers, hidden) = if (state == SessionActivityState.Idle) emptyList<FlowHelper>() to 0 else shownHelpers(flowHelpers(row, owners, now))
+        FlowSession(row, state, row.display.projectLabel.projectKey(), own.mapNotNull { owners[it.key()] }.toSet(), helpers, hidden)
     }
 
     val used = devices.associate { device -> device.id to device.periods["today"]?.projects.orEmpty().groupBy { it.label.projectKey() } }
@@ -74,8 +112,9 @@ internal fun liveFlow(rows: List<SessionRow>, devices: List<DeviceUsage>, now: L
         FlowProject(key, names[key].orEmpty(), totals[key]?.takeIf { it > 0 } ?: mine.sumOf { it.row.totalTokens }, mine.firstOrNull { it.live }?.row?.display?.client)
     }
 
-    val liveDevices = sessions.filter { it.live }.flatMapTo(HashSet()) { it.devices }
-    val shownDevices = devices.sortedWith(compareBy<DeviceUsage>({ it.id !in liveDevices }, { it.stale }).thenByDescending { it.periods["today"]?.totalTokens ?: 0 })
+    // In the order of the sessions they lead to, so a device moves only when a session does.
+    val liveDevices = sessions.filter { it.live }.flatMap { it.devices } + sessions.flatMap { it.helpers }.filter { it.live }.mapNotNull { it.device }
+    val shownDevices = devices.sortedWith(compareBy<DeviceUsage>({ device -> liveDevices.indexOf(device.id).let { if (it < 0) Int.MAX_VALUE else it } }, { it.stale }).thenByDescending { it.periods["today"]?.totalTokens ?: 0 })
         .take(FlowTierSize).map { FlowDevice(it, it.id in liveDevices) }
 
     val links = buildList {
@@ -87,6 +126,10 @@ internal fun liveFlow(rows: List<SessionRow>, devices: List<DeviceUsage>, now: L
             }
         }
         sessions.forEach { add(FlowLink("project:${it.project}", "session:${it.row.key}", it.row.display.client, it.live)) }
+        sessions.filter { it.helpers.isNotEmpty() }.forEach { session ->
+            add(FlowLink("session:${session.row.key}", "helpers:${session.row.key}", session.row.display.client, session.helpers.any { it.live }))
+        }
     }
-    return LiveFlow(shownDevices, projects, sessions, links, devices.size, current.count { it.second == SessionActivityState.Running }, current.size)
+    return LiveFlow(shownDevices, projects, sessions, links, devices.size, current.count { it.second == SessionActivityState.Running }, current.size,
+        devices.associate { it.id to it.hostname.ifBlank { it.id } })
 }

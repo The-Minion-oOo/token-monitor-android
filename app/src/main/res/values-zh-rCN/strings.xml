@@ -946,7 +946,6 @@
     <string name="board_internet_title">需要联网</string>
     <string name="board_join_detail">加入后，您的每日用量会公开。这一步在桌面端应用中完成。</string>
     <string name="board_join_title">在桌面端加入</string>
-    <string name="board_joined">自 %1$s 起上榜</string>
     <string name="board_lead">领先第 %2$s 名 %1$s</string>
     <string name="board_loading">正在加载排行榜…</string>
     <string name="board_loading_more">正在加载更多…</string>
@@ -1044,4 +1043,5 @@
     <string name="theme_calm_light">柔和浅色</string>
     <string name="home_line_by_month">按月</string>
     <string name="home_line_by_day">按天</string>
+    <string name="flow_more">另有 %1$s 个</string>
 </resources>
