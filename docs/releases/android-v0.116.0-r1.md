@@ -26,7 +26,7 @@ I updated Android for desktop Token Monitor v0.116.0. Live Flow now shows subage
 
 ## Updating
 
-Open **Settings → App updates** to install the signed APK. Your home screen may take a moment to show the new icon. I checked this version on Android 8, 16 and 17 emulators. I haven't tested it on my phone.
+Open **Settings → App updates** to install the signed APK. Your home screen may take a moment to show the new icon. I installed this update over v0.115.0 r2 on an Android 17 emulator, and the saved pairing and theme carried over. I also checked this version on Android 8 and 16 emulators. I haven't tested it on my phone.
 
 [Install and update](https://github.com/The-Minion-oOo/token-monitor-android/blob/main/docs/INSTALL.md) ·
 [Privacy](https://github.com/The-Minion-oOo/token-monitor-android/blob/main/docs/SECURITY.md) ·

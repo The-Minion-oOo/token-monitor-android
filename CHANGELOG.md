@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v0.116.0 r1 — 2026-12-29
+
 - I updated the desktop compatibility baseline to v0.116.0 and checked delegated T3 Code sessions against both released Hubs.
 - Live Flow shows a session's subagents with their tokens and computer, and running sessions keep their place while usage changes. Work that T3 Code hands to another computer sits under its session.
 - The app and widgets use the desktop's new icon.
