@@ -87,6 +87,8 @@ internal class LeaderboardActions(
     val search: (String?) -> Unit = {},
     val open: (LeaderboardPerson) -> Unit = {},
     val close: () -> Unit = {},
+    /** For the open profile only. */
+    val choosePeriod: (LeaderboardPeriod) -> Unit = {},
     val pick: (LeaderboardPerson?) -> Unit = {},
     val follow: (Long, Boolean) -> Unit = { _, _ -> },
 )
@@ -215,12 +217,7 @@ private fun LeaderboardHeading(state: LeaderboardState, actions: LeaderboardActi
 @Composable
 private fun LeaderboardChoices(state: LeaderboardState, actions: LeaderboardActions) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 6.dp)) {
-        ChoiceGroup(
-            options = LeaderboardPeriod.entries.map { boardPeriodLabel(it) to it.name },
-            selected = state.period.name,
-            onSelect = { actions.choose(state.scope, LeaderboardPeriod.valueOf(it), state.sort) },
-            modifier = Modifier.fillMaxWidth(),
-        )
+        PeriodChoice(state.period) { actions.choose(state.scope, it, state.sort) }
         ChoiceGroup(
             options = listOf(
                 appText(R.string.board_everyone, "Everyone") to LeaderboardScope.Everyone.name,
@@ -239,6 +236,14 @@ private fun LeaderboardChoices(state: LeaderboardState, actions: LeaderboardActi
         )
     }
 }
+
+@Composable
+internal fun PeriodChoice(selected: LeaderboardPeriod, onSelect: (LeaderboardPeriod) -> Unit) = ChoiceGroup(
+    options = LeaderboardPeriod.entries.map { boardPeriodLabel(it) to it.name },
+    selected = selected.name,
+    onSelect = { onSelect(LeaderboardPeriod.valueOf(it)) },
+    modifier = Modifier.fillMaxWidth(),
+)
 
 @Composable
 internal fun boardPeriodLabel(period: LeaderboardPeriod): String = when (period) {

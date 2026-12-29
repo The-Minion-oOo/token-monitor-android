@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -65,13 +66,14 @@ internal fun LeaderboardProfileView(state: LeaderboardState, shown: LeaderboardP
                 PersonNames(person, you, Modifier.weight(1f).semantics { heading() })
             }
         }
+        item { PeriodChoice(shown.period, actions.choosePeriod) }
         if (shown.problem != null) item { BoardProblem(shown.problem) { actions.open(person) } }
         val profile = shown.profile
         if (profile == null) { if (shown.problem == null) item { MutedCopy(appText(R.string.board_loading_profile, "Loading the profile…")) } }
         else {
             item { Standing(state, shown, profile) }
-            item { Totals(state, profile) }
-            val tools = profile.tools[state.period].orEmpty()
+            item { Totals(state.sort, shown.period, profile) }
+            val tools = profile.tools[shown.period].orEmpty()
             if (tools.isNotEmpty()) item { ProfileTools(tools) }
             if (profile.days.isNotEmpty()) item { ProfileActivity(profile) }
         }
@@ -91,26 +93,27 @@ internal fun LeaderboardProfileView(state: LeaderboardState, shown: LeaderboardP
 
 @Composable
 private fun Standing(state: LeaderboardState, shown: LeaderboardProfileState, profile: LeaderboardProfile) {
-    val standing = profile.standings[state.sort]?.get(state.period)
-    if (standing == null) { MutedCopy(appText(R.string.board_not_ranked, "Not ranked in this period.")); return }
+    val standing = profile.standings[state.sort]?.get(shown.period)
+    if (standing == null) { MutedCopy(appText(R.string.board_not_ranked, "Not ranked in this period."), modifier = Modifier.fillMaxWidth().layerCard().cardInset(vertical = 14.dp)); return }
     // The service keeps a daily rank for the month and all-time rankings only.
-    val trend = profile.trend[state.sort]?.get(state.period).orEmpty()
+    val trend = profile.trend[state.sort]?.get(shown.period).orEmpty()
     @Composable fun gap(value: Double) = if (state.sort == LeaderboardSort.Tokens) formatCompactTokens(value.toLong()) else displayShortCost(value)
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(Modifier.fillMaxWidth().layerCard().cardInset(vertical = 13.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("#${formatTokens(standing.rank.toLong())}", color = Ink, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
                 val best = trend.minOrNull()
-                Text(listOfNotNull(boardPeriodLabel(state.period), appText(R.string.board_of_people, "of %1\$s people", formatTokens(standing.people.toLong())).takeIf { standing.people > 0 },
+                Text(listOfNotNull(boardPeriodLabel(shown.period), appText(R.string.board_of_people, "of %1\$s people", formatTokens(standing.people.toLong())).takeIf { standing.people > 0 },
                     best?.takeIf { it < standing.rank }?.let { appText(R.string.board_best, "best #%1\$s", formatTokens(it.toLong())) }).joinToString(" · "), color = Muted, style = MaterialTheme.typography.labelSmall)
             }
             Spacer(Modifier.width(10.dp))
-            val own = shown.neighbours.firstOrNull { it.person.id == shown.person.id }
+            val neighbours = shown.neighbours[shown.period].orEmpty()
+            val own = neighbours.firstOrNull { it.person.id == shown.person.id }
             if (own != null) Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp), modifier = Modifier.weight(1f)) {
-                shown.neighbours.firstOrNull { it.rank == own.rank - 1 }?.let {
+                neighbours.firstOrNull { it.rank == own.rank - 1 }?.let {
                     Text(appText(R.string.board_gap, "%1\$s to #%2\$s", gap(it.value(state.sort) - own.value(state.sort)), formatTokens(it.rank.toLong())), color = Accent, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.End)
                 }
-                shown.neighbours.firstOrNull { it.rank == own.rank + 1 }?.let {
+                neighbours.firstOrNull { it.rank == own.rank + 1 }?.let {
                     Text(appText(R.string.board_lead, "%1\$s ahead of #%2\$s", gap(own.value(state.sort) - it.value(state.sort)), formatTokens(it.rank.toLong())), color = Muted, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.End)
                 }
             }
@@ -136,16 +139,18 @@ private fun RankLine(ranks: List<Int>) {
 }
 
 @Composable
-private fun Totals(state: LeaderboardState, profile: LeaderboardProfile) {
-    val standing = profile.standings[state.sort]?.get(state.period)
+private fun Totals(sort: LeaderboardSort, period: LeaderboardPeriod, profile: LeaderboardProfile) {
+    val depth = LocalPalette.current.depth
+    val standing = profile.standings[sort]?.get(period)
+    // A cost such as $4,800.00 is the longest of the three, so its tile is the widest.
     val tiles = listOfNotNull(
-        standing?.let { formatCompactTokens(it.tokens) to displayLabel("Tokens") },
-        standing?.let { displayShortCost(it.costUsd) to displayLabel("Cost") },
-        formatTokens(profile.currentStreak.toLong()) to appText(R.string.board_streak, "Day streak"),
+        standing?.let { Triple(formatCompactTokens(it.tokens), displayLabel("Tokens"), 1f) },
+        standing?.let { Triple(displayShortCost(it.costUsd), displayLabel("Cost"), 1.3f) },
+        Triple(formatTokens(profile.currentStreak.toLong()), appText(R.string.board_streak, "Day streak"), 1.1f),
     )
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        tiles.forEach { (value, label) ->
-            Surface(color = Overlay, shape = RoundedCornerShape(10.dp), modifier = Modifier.weight(1f)) {
+        tiles.forEach { (value, label, share) ->
+            Surface(color = if (depth == null) Overlay else Color.Transparent, shape = RoundedCornerShape(10.dp), modifier = Modifier.weight(share).then(if (depth == null) Modifier else Modifier.depthCard(depth, RoundedCornerShape(14.dp), 5.dp))) {
                 Column(Modifier.padding(horizontal = 11.dp, vertical = 9.dp)) {
                     Text(value, color = Ink, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(label, color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 2)
@@ -158,7 +163,7 @@ private fun Totals(state: LeaderboardState, profile: LeaderboardProfile) {
 @Composable
 private fun ProfileTools(tools: List<io.github.theminionooo.tokenmonitor.domain.LeaderboardShare>) {
     val total = tools.sumOf { it.tokens }.coerceAtLeast(1)
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(Modifier.fillMaxWidth().layerCard().cardInset(vertical = 13.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(appText(R.string.ui_tools_9d0e5, "TOOLS"), color = Ink, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
         tools.sortedByDescending { it.tokens }.take(6).forEach { tool ->
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -200,7 +205,7 @@ private fun ProfileActivity(profile: LeaderboardProfile) {
     val levels = androidx.compose.runtime.remember(profile) { activityLevels(profile.days, today) }
     val heat = LocalPalette.current.heat
     val active = appText(R.string.board_active_days, "Active days: %1\$s", formatTokens(profile.activeDays.toLong()))
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(Modifier.fillMaxWidth().layerCard().cardInset(vertical = 13.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(displayLabel("Activity").uppercase(AppLanguage.locale()), color = Ink, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             Text(active, color = Muted, style = MaterialTheme.typography.labelSmall)

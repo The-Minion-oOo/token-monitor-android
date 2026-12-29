@@ -28,9 +28,11 @@ internal enum class LeaderboardProblem { Offline, Busy, Gone }
 
 internal data class LeaderboardProfileState(
     val person: LeaderboardPerson,
+    /** The profile's own choice. It starts as the list's and leaves that one alone. */
+    val period: LeaderboardPeriod = LeaderboardPeriod.Month,
     val profile: LeaderboardProfile? = null,
-    /** The places right above and below, for the distance to each. */
-    val neighbours: List<LeaderboardRow> = emptyList(),
+    /** The places right above and below in each period looked at so far, for the distance to each. */
+    val neighbours: Map<LeaderboardPeriod, List<LeaderboardRow>> = emptyMap(),
     val problem: LeaderboardProblem? = null,
 )
 
@@ -103,6 +105,7 @@ internal class LeaderboardController(
     private var wantsMore = false
     private var boardJob: Job? = null
     private var profileJob: Job? = null
+    private var neighboursJob: Job? = null
     private var searchJob: Job? = null
 
     fun setVisible(value: Boolean) {
@@ -112,10 +115,10 @@ internal class LeaderboardController(
             if (!_state.value.loaded || now() - loadedAt > FRESH_MS) reload() else if (wantsMore) loadMore()
             // Leaving the page stopped a profile or search that was still loading.
             val left = _state.value
-            left.profile?.takeIf { it.profile == null }?.let { openProfile(it.person) }
+            left.profile?.let { if (it.profile == null) openProfile(it.person) else loadNeighbours() }
             if (!left.query.isNullOrBlank() && left.found == null && left.searchProblem == null) search(left.query)
         }
-        else listOf(boardJob, profileJob, searchJob).forEach { it?.cancel() }.also { _state.update { it.copy(loading = false, paging = false) } }
+        else listOf(boardJob, profileJob, neighboursJob, searchJob).forEach { it?.cancel() }.also { _state.update { it.copy(loading = false, paging = false) } }
     }
 
     fun allow() {
@@ -125,7 +128,7 @@ internal class LeaderboardController(
 
     /** Hiding the page takes the permission back, so showing it again asks again. */
     fun forbid() {
-        listOf(boardJob, profileJob, searchJob).forEach { it?.cancel() }
+        listOf(boardJob, profileJob, neighboursJob, searchJob).forEach { it?.cancel() }
         change { LeaderboardState(allowed = false, me = me, following = following) }
     }
 
@@ -210,22 +213,43 @@ internal class LeaderboardController(
         val asked = _state.value
         if (!asked.allowed || !visible) return
         profileJob?.cancel()
-        _state.update { it.copy(profile = LeaderboardProfileState(person)) }
-        fun set(change: LeaderboardProfileState.() -> LeaderboardProfileState) =
-            _state.update { if (it.profile?.person?.id == person.id) it.copy(profile = it.profile.change()) else it }
-        profileJob = launchLoad(onProblem = { problem -> set { copy(problem = problem) } }) {
-            coroutineScope {
-                val near = async { attempt { client.board(asked.period, asked.sort, near = person.id).rows } }
-                val profile = client.profile(person.id)
-                set { copy(person = profile.person, profile = profile) }
-                val neighbours = near.await().orEmpty()
-                set { copy(neighbours = neighbours) }
-            }
+        // Trying the same person again keeps the period picked there.
+        val period = asked.profile?.takeIf { it.person.id == person.id }?.period ?: asked.period
+        _state.update { it.copy(profile = LeaderboardProfileState(person, period)) }
+        loadNeighbours()
+        profileJob = launchLoad(onProblem = { problem -> changeProfile(person) { copy(problem = problem) } }) {
+            val profile = client.profile(person.id)
+            changeProfile(person) { copy(person = profile.person, profile = profile) }
         }
     }
 
+    /** The profile already holds every period's standing, so only the places around it are asked for. */
+    fun chooseProfilePeriod(period: LeaderboardPeriod) {
+        val shown = _state.value.profile ?: return
+        if (shown.period == period) return
+        changeProfile(shown.person) { copy(period = period) }
+        loadNeighbours()
+    }
+
+    private fun loadNeighbours() {
+        neighboursJob?.cancel()
+        val asked = _state.value
+        val shown = asked.profile ?: return
+        val unranked = shown.profile != null && shown.profile.standings[asked.sort]?.get(shown.period) == null
+        if (!asked.allowed || !visible || unranked || shown.period in shown.neighbours) return
+        neighboursJob = scope.launch {
+            val rows = attempt { client.board(shown.period, asked.sort, near = shown.person.id).rows } ?: return@launch
+            changeProfile(shown.person) { copy(neighbours = neighbours + (shown.period to rows)) }
+        }
+    }
+
+    /** Nothing happens once another profile is open. */
+    private fun changeProfile(person: LeaderboardPerson, change: LeaderboardProfileState.() -> LeaderboardProfileState) =
+        _state.update { if (it.profile?.person?.id == person.id) it.copy(profile = it.profile.change()) else it }
+
     fun closeProfile() {
         profileJob?.cancel()
+        neighboursJob?.cancel()
         _state.update { it.copy(profile = null) }
     }
 
