@@ -67,11 +67,6 @@
         <item name="android:autoSizeMaxTextSize">11sp</item>
         <item name="android:paddingHorizontal">2dp</item>
     </style>
-    <style name="WidgetDeckValue" parent="WidgetRow">
-        <item name="android:textSize">15sp</item>
-        <item name="android:textStyle">bold</item>
-        <item name="android:fontFeatureSettings">tnum</item>
-    </style>
     <style name="Theme.WidgetControl" parent="android:style/Theme.Material.NoActionBar">
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowBackground">@android:color/transparent</item>

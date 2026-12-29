@@ -206,15 +206,10 @@ class LaunchShowcaseTest {
     @Test fun widgetGallery() {
         val data = snapshot()
         instrumentation.runOnMainSync {
-            val preview = android.widget.RemoteViews(context.packageName, R.layout.usage_widget_preview).apply(context, FrameLayout(context))
-            val pixels = (160 * context.resources.displayMetrics.density).toInt()
-            preview.measure(View.MeasureSpec.makeMeasureSpec(pixels, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(pixels, View.MeasureSpec.EXACTLY))
-            preview.layout(0, 0, pixels, pixels)
-            val pickerBitmap = Bitmap.createBitmap(pixels, pixels, Bitmap.Config.ARGB_8888)
-            preview.draw(Canvas(pickerBitmap))
-            save("widget-picker-preview", pickerBitmap)
             val sizes = listOf(Triple(WidgetLayout.Compact, 160, 140), Triple(WidgetLayout.Portrait, 160, 260), Triple(WidgetLayout.Wide, 360, 144), Triple(WidgetLayout.Overview, 360, 280), Triple(WidgetLayout.Large, 360, 400))
-            for ((layout, widthDp, heightDp) in sizes) {
+                .map { it.first.name.lowercase() to it } + ("sample-usage" to Triple(WidgetLayout.Compact, 190, 190))
+            for ((name, shape) in sizes) {
+                val (layout, widthDp, heightDp) = shape
                 val view = UsageWidgetProvider.render(context, data, theme, layout, session = WidgetSession(enabled = true, connected = true, expiresAt = System.currentTimeMillis() + 3_600_000), size = android.util.SizeF(widthDp.toFloat(), heightDp.toFloat()), now = captured).apply(context, FrameLayout(context))
                 val density = context.resources.displayMetrics.density
                 val width = (widthDp * density).toInt()
@@ -223,7 +218,7 @@ class LaunchShowcaseTest {
                 view.layout(0, 0, width, height)
                 val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
                 drawWidget(view, bitmap)
-                save("widget-${layout.name.lowercase()}", bitmap)
+                save("widget-$name", bitmap)
             }
             // The Pages widget Overview in every app language, live at the capture time.
             val deckSession = WidgetSession(enabled = true, connected = true, expiresAt = captured + 3_600_000L)
@@ -235,6 +230,8 @@ class LaunchShowcaseTest {
                     val deck = prepareWidgetDeck(data, deckSession, now = captured, locale = java.util.Locale.forLanguageTag(language))
                     val bitmap = WidgetDeckRenderer.renderBitmap(localized, WidgetDeckPage.Overview, deck, Palette.from(theme), android.util.SizeF(364f, 200f))
                     save("widget-language-$language", bitmap)
+                    // The widget list shows this one as its sample.
+                    if (language == "en") save("widget-sample-pages", bitmap)
                     bitmap.recycle()
                 }
             } finally { AppLanguage.bind(context) }

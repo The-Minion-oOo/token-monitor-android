@@ -157,7 +157,9 @@ class WidgetDeckDesignTest {
             val density = context.resources.displayMetrics.density
             assertEquals((previewSize.width * density).toInt(), preview.width)
             assertEquals((previewSize.height * density).toInt(), preview.height)
-            assertEquals("3,474,544", preview.findViewById<TextView>(R.id.swipe_preview_tokens).text.toString())
+            assertEquals(R.drawable.widget_sample_pages, info.previewImage)
+            val picture = preview.findViewById<ImageView>(R.id.widget_sample).drawable
+            assertEquals("The sample keeps the card's shape", WidgetDeckGrid.ASPECT, picture.intrinsicWidth / picture.intrinsicHeight.toFloat(), 0.01f)
             capture(preview, "widget-deck-picker-preview.png")
         }
     }

@@ -107,6 +107,12 @@ for (const name of ['home', 'filtered-models', 'trends', 'devices', 'projects', 
   await sharp(framed.buffer).png({ compressionLevel: 9 }).toFile(at('framed-' + name));
 }
 
+// The samples in Android's widget list, drawn by the real widgets at three pixels per dp.
+for (const sample of ['usage', 'pages']) {
+  await sharp(at('widget-sample-' + sample)).webp({ quality: 90, alphaQuality: 100, effort: 6 })
+    .toFile(fileURLToPath(new URL(`../app/src/main/res/drawable-xxhdpi/widget_sample_${sample}.webp`, import.meta.url)));
+}
+
 // Widget boards.
 {
   const label = (x, y, value) => text(x, y, value, { size: 16, color: mint, weight: 700, family: mono, spacing: 3 });

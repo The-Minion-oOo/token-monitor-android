@@ -144,7 +144,10 @@ class WidgetControlsTest {
             preview.measure(View.MeasureSpec.makeMeasureSpec(side, View.MeasureSpec.AT_MOST), View.MeasureSpec.makeMeasureSpec(side, View.MeasureSpec.AT_MOST))
             preview.layout(0, 0, preview.measuredWidth, preview.measuredHeight)
             assertEquals(preview.width, preview.height)
-            assertEquals("3,474,544", preview.findViewById<TextView>(R.id.widget_tokens).text.toString())
+            // Older launchers show the picture itself, so it has to be this widget's own.
+            assertEquals(R.drawable.widget_sample_usage, info.previewImage)
+            val picture = preview.findViewById<android.widget.ImageView>(R.id.widget_sample).drawable
+            assertEquals(1f, picture.intrinsicWidth / picture.intrinsicHeight.toFloat(), 0.01f)
             val bitmap = Bitmap.createBitmap(preview.width, preview.height, Bitmap.Config.ARGB_8888)
             drawWidget(preview, bitmap)
             context.openFileOutput("widget-picker-preview.png", 0).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
