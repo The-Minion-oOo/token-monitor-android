@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The icon lines up with the text above it. The target keeps its 48 dp and reaches under the start of the time. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_refresh"
+    android:layout_width="48dp"
+    android:layout_height="48dp">
+    <ImageView
+        android:id="@+id/widget_refresh_image"
+        android:layout_width="20dp"
+        android:layout_height="20dp"
+        android:layout_gravity="start|center_vertical"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_widget_refresh" />
+</FrameLayout>

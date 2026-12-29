@@ -87,6 +87,13 @@ internal fun widgetLayout(width: Int, height: Int, fontScale: Float = 1f): Widge
 
 /** The stats column beside the figure grows the row past the figure once it holds three entries. */
 private const val LARGE_THREE_STATS_DP = 400
+/** Where the reading time starts in a narrow footer: the refresh icon and a gap. */
+private const val NARROW_TIME_START_DP = 28
+/** What a narrow header needs beside the date: the icon, the toggle and their gaps, then a one-sign status. */
+private const val NARROW_HEADER_DP = 84
+private const val NARROW_STATUS_DP = 8
+/** What a narrow quota row needs beside the name and the percentage: the logo and two gaps. */
+private const val NARROW_QUOTA_DP = 26
 private const val OVERVIEW_CHART_DP = 301
 /** From this height the overview has room for the small seven-day chart beside its figure. */
 private const val OVERVIEW_MINI_CHART_DP = 240
@@ -260,6 +267,15 @@ class UsageWidgetProvider : AppWidgetProvider() {
             val accent = palette.accent.toArgb()
             val narrow = layout == WidgetLayout.Compact || layout == WidgetLayout.Portrait
             val heightDp = size.height
+            // The narrow shapes choose words that fit, because half a word or a lone "…" says nothing.
+            val label = Paint().apply { typeface = Typeface.MONOSPACE }
+            fun widthOf(text: String, sp: Float): Float {
+                // A TextView rounds its size to whole pixels, and monospace letters round with it.
+                label.textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, context.resources.displayMetrics).roundToInt().toFloat()
+                return label.measureText(text) / density
+            }
+            fun fits(text: String, sp: Float, widthDp: Float) = widthOf(text, sp) + 1f <= widthDp
+            val contentDp = size.width - 2 * layout.padding
             val views = RemoteViews(context.packageName, layout.resource)
             val locale = AppLanguage.locale()
             val zone = ZoneId.systemDefault()
@@ -280,15 +296,21 @@ class UsageWidgetProvider : AppWidgetProvider() {
             val shortDate = date?.format(DateTimeFormatter.ofPattern("MMM d", AppLanguage.locale()))?.uppercase(AppLanguage.locale()) ?: appText(R.string.widget_today, "TODAY")
             val longDate = date?.format(DateTimeFormatter.ofPattern("EEE, MMM d", AppLanguage.locale()))?.uppercase(AppLanguage.locale()) ?: appText(R.string.widget_today, "TODAY")
             val liveReading = enabled && session.connected
-            if (narrow) views.setTextViewText(R.id.widget_date,
-                if (liveReading && layout == WidgetLayout.Compact && heightDp < 150) savedAt else shortDate)
+            if (narrow) {
+                val numericDate = date?.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "Md"), locale))
+                val shown = if (liveReading && layout == WidgetLayout.Compact && heightDp < 150) listOf(savedAt) else listOfNotNull(shortDate, numericDate)
+                // Live and Saved leave the status empty; the others put one sign beside the toggle.
+                val room = contentDp - NARROW_HEADER_DP - if (liveReading || (!enabled && !session.refreshing && !session.connectionFailed && !session.homeNetworkApprovalRequired && !snapshot.stale)) 0 else NARROW_STATUS_DP
+                views.setTextViewText(R.id.widget_date, shown.firstOrNull { fits(it, 11f, room) }.orEmpty())
+            }
             val history = usageHistory(snapshot)
             val today = history.firstOrNull { it.label.take(10) == date?.toString() }
             val cost = formatUsageCost(snapshot.today.costUsd, snapshot.today.unpricedTokens, compact = true, currency = currency)
             views.setContentDescription(R.id.widget_cost, if (snapshot.today.unpricedTokens > 0)
                 appText(R.string.ui_1_s_estimated_cost_bf81a, "%1\$s estimated cost", formatUsageCost(snapshot.today.costUsd, snapshot.today.unpricedTokens, currency = currency)) else null)
             views.setTextViewText(R.id.widget_cost, when {
-                narrow -> if (today != null && today.messages > 0) appText(R.string.ui_1_s_2_s_msgs_db9eb, "%1\$s · %2\$s msgs", cost, formatCompactTokens(today.messages)) else appText(R.string.ui_1_s_est_cost_50933, "%1\$s est. cost", cost)
+                narrow -> (if (today != null && today.messages > 0) appText(R.string.ui_1_s_2_s_msgs_db9eb, "%1\$s · %2\$s msgs", cost, formatCompactTokens(today.messages)) else appText(R.string.ui_1_s_est_cost_50933, "%1\$s est. cost", cost))
+                    .takeIf { fits(it, 11f, contentDp) } ?: cost
                 layout == WidgetLayout.Wide -> "$cost · $longDate · $savedAt"
                 size.width >= 300 -> "${appText(R.string.ui_1_s_est_cost_50933, "%1\$s est. cost", cost)} · $shortDate · $savedAt"
                 // Too narrow for the words, never for when the reading was taken.
@@ -349,9 +371,12 @@ class UsageWidgetProvider : AppWidgetProvider() {
             if (narrow) {
                 val footer = layout == WidgetLayout.Portrait || heightDp >= 150
                 views.setViewVisibility(R.id.widget_footer, if (footer) View.VISIBLE else View.GONE)
-                views.setTextViewText(R.id.widget_time, if (enabled && !session.connected) {
+                val words = if (enabled && !session.connected) {
                     appText(R.string.ui_until_1_s_5ec80, "Until %1\$s", clock.format(Instant.ofEpochMilli(session.expiresAt)))
-                } else appText(R.string.ui_updated_1_s_62d23, "Updated %1\$s", savedAt))
+                } else appText(R.string.ui_updated_1_s_62d23, "Updated %1\$s", savedAt)
+                // The time of the reading matters more than the word before it. TalkBack always hears both.
+                views.setTextViewText(R.id.widget_time, if (fits(words, 11f, contentDp - NARROW_TIME_START_DP)) words else savedAt)
+                views.setContentDescription(R.id.widget_time, words)
             }
 
             // Tool split
@@ -367,16 +392,20 @@ class UsageWidgetProvider : AppWidgetProvider() {
                     val colored = shares.map { (name, share) -> Triple(name, share, palette.toolColor(name).toArgb()) }
                     views.setImageViewBitmap(R.id.widget_tools_bar, toolsBar(palette, colored, contentWidth, (6 * density).roundToInt().coerceAtLeast(2)))
                     val legend = SpannableStringBuilder()
-                    colored.take(if (narrow) 2 else 3).forEachIndexed { index, (name, share, color) ->
+                    fun entry(name: String, share: Double) = " ${if (narrow) name.displayName().substringBefore(' ') else name.displayName()} ${formatShare(share)}"
+                    // Two tools in slightly smaller type say more than one.
+                    val both = colored.take(2).joinToString("  ") { (name, share, _) -> "●${entry(name, share)}" }
+                    val legendSp = if (!narrow) 11f else listOf(10f, 9f).firstOrNull { fits(both, it, contentDp) }
+                    colored.take(if (!narrow) 3 else if (legendSp == null) 1 else 2).forEachIndexed { index, (name, share, color) ->
                         if (index > 0) legend.append(if (narrow) "  " else "   ")
                         val start = legend.length
                         legend.append("●")
                         legend.setSpan(ForegroundColorSpan(color), start, start + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                        legend.append(" ${if (narrow) name.displayName().substringBefore(' ') else name.displayName()} ${formatShare(share)}")
+                        legend.append(entry(name, share))
                     }
                     views.setTextViewText(R.id.widget_tools_legend, legend)
                     views.setViewVisibility(R.id.widget_tools_legend, if (layout == WidgetLayout.Overview && heightDp < OVERVIEW_LEGEND_DP) View.GONE else View.VISIBLE)
-                    views.setTextViewTextSize(R.id.widget_tools_legend, android.util.TypedValue.COMPLEX_UNIT_SP, if (narrow) 10f else 11f)
+                    views.setTextViewTextSize(R.id.widget_tools_legend, TypedValue.COMPLEX_UNIT_SP, legendSp ?: 10f)
                     views.setTextColor(R.id.widget_tools_legend, ink)
                     views.setContentDescription(R.id.widget_tools, appText(R.string.ui_today_by_tool_68072, "Today by tool: ") + colored.joinToString(", ") { appText(R.string.ui_1_s_2_s_percent_436a1, "%1\$s %2\$s percent", it.first.displayName(), (it.second * 100).roundToInt()) })
                 }
@@ -446,7 +475,14 @@ class UsageWidgetProvider : AppWidgetProvider() {
                     val window = windowTitle(item.window, item.siblings)
                     val remaining = item.remainingPercent
                     val tone = tone(palette, remaining)
-                    views.setTextViewText(row[2], if (narrow) provider else "$provider · $window")
+                    if (narrow) {
+                        val room = contentDp - NARROW_QUOTA_DP - widthOf("${remaining.toInt()}%", 12f)
+                        val (name, sp) = listOf(provider, provider.substringBefore(' ')).firstNotNullOfOrNull { name ->
+                            listOf(12f, 11f, 10f, 9f, 8f, 7f).firstOrNull { fits(name, it, room) }?.let { name to it }
+                        } ?: (provider.substringBefore(' ') to 7f)
+                        views.setTextViewText(row[2], name)
+                        views.setTextViewTextSize(row[2], TypedValue.COMPLEX_UNIT_SP, sp)
+                    } else views.setTextViewText(row[2], "$provider · $window")
                     views.setTextColor(row[2], ink)
                     views.setTextViewText(row[3], if (narrow) "${remaining.toInt()}%" else appText(R.string.ui_1_s_left_e96f9, "%1\$s%% left", remaining.toInt()))
                     views.setTextColor(row[3], if (tone == palette.success) ink else textTone(palette, tone).toArgb())

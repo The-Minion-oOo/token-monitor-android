@@ -26,8 +26,8 @@
         <TextView android:id="@+id/widget_no_limits" style="@style/WidgetLabel" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/widget_no_limits" android:visibility="gone" />
         </LinearLayout>
         <LinearLayout android:id="@+id/widget_footer" android:layout_width="match_parent" android:layout_height="48dp" android:gravity="center_vertical" android:baselineAligned="false">
-            <include layout="@layout/widget_refresh_icon" android:layout_width="48dp" android:layout_height="48dp" />
-            <TextView android:id="@+id/widget_time" style="@style/WidgetLabel" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="4dp" android:text="" />
+            <include layout="@layout/widget_refresh_icon_start" android:layout_width="48dp" android:layout_height="48dp" />
+            <TextView android:id="@+id/widget_time" style="@style/WidgetFooterTime" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginStart="-20dp" android:text="" />
         </LinearLayout>
     </LinearLayout>
     <ImageView android:id="@+id/widget_surface_border" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/widget_border" android:importantForAccessibility="no" />
