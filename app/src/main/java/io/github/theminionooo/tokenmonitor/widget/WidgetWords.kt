@@ -2,8 +2,8 @@ package io.github.theminionooo.tokenmonitor.widget
 
 import android.content.Context
 import android.graphics.Typeface
+import android.graphics.text.LineBreaker
 import android.os.Build
-import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
 import android.util.TypedValue
@@ -39,7 +39,7 @@ internal class WidgetWords(context: Context) {
 
     private fun height(text: String, sp: Float, widthDp: Float, bold: Boolean): Float {
         val layout = StaticLayout.Builder.obtain(text, 0, text.length, paint(sp, bold), (widthDp * metrics.density).toInt().coerceAtLeast(1))
-            .setIncludePad(false).setBreakStrategy(Layout.BREAK_STRATEGY_HIGH_QUALITY)
+            .setIncludePad(false).setBreakStrategy(LineBreaker.BREAK_STRATEGY_HIGH_QUALITY)
             .apply { if (Build.VERSION.SDK_INT >= 28) setUseLineSpacingFromFallbacks(true) }.build()
         return layout.height / metrics.density
     }
