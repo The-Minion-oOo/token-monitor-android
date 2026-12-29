@@ -13,6 +13,10 @@
         <item name="android:textColor">#EEF5FB</item>
         <item name="android:textSize">12sp</item>
     </style>
+    <!-- Some phones draw "%" slightly wider than they measure it, and the view would cut that edge off. -->
+    <style name="WidgetPercent" parent="WidgetRow">
+        <item name="android:paddingEnd">1dp</item>
+    </style>
     <style name="WidgetQuotaBoundary" parent="WidgetLabel">
         <item name="android:textSize">10sp</item>
         <item name="android:autoSizeTextType">uniform</item>

@@ -121,6 +121,7 @@ class WidgetControlsTest {
                         val drawn = line.layout ?: continue
                         if ("…" in line.text || (0 until drawn.lineCount).any { drawn.getEllipsisCount(it) > 0 }) cut += "$language x$scale ${width}x$height $state: ${line.text}"
                     }
+                    for (id in listOf(R.id.widget_percent_1, R.id.widget_percent_2)) view.findViewById<TextView>(id)?.let { assertTrue("The % needs room at its edge", it.paddingEnd >= density.toInt()) }
                     val toggle = view.findViewById<View>(R.id.widget_live_container)
                     if (toggle.visibility == View.VISIBLE) assertTrue("$language x$scale ${width}x$height $state pushes the toggle out: ${toggle.right}",
                         toggle.right <= view.width - view.findViewById<View>(R.id.widget_root).paddingRight * 2 + density)

@@ -99,8 +99,8 @@ private const val NARROW_BUSY_SIGN = "●"
 private const val NARROW_SIGN_DP = 8.5f
 /** What a widget without figures needs around its message: the header, the button and the top padding. */
 private const val EMPTY_CHROME_DP = 100
-/** What a narrow quota row needs beside the name and the percentage: the logo and two gaps. */
-private const val NARROW_QUOTA_DP = 26
+/** What a narrow quota row needs beside the name and the percentage: the logo, two gaps and the edge of the "%". */
+private const val NARROW_QUOTA_DP = 27
 private const val OVERVIEW_CHART_DP = 301
 /** From this height the overview has room for the small seven-day chart beside its figure. */
 private const val OVERVIEW_MINI_CHART_DP = 240
