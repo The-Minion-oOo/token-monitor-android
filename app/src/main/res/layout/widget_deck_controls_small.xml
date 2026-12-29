@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- For a card narrower than 278 dp: 0 … 176 open, Refresh 176 … 276, Live 276 … 364. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:importantForAccessibility="no"
+    android:orientation="horizontal">
+
+    <FrameLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="176"
+        android:importantForAccessibility="no" />
+
+    <TextView
+        android:id="@+id/widget_refresh"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="100"
+        android:background="@android:color/transparent" />
+
+    <TextView
+        android:id="@+id/widget_live"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="88"
+        android:background="@android:color/transparent" />
+</LinearLayout>

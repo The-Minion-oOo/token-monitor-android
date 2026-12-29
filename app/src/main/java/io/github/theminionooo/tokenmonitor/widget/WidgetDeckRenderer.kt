@@ -85,6 +85,9 @@ internal object WidgetDeckRenderer {
             val padX = ((size.width - frame.width) / 2f * density).roundToInt().coerceAtLeast(0)
             val padY = ((size.height - frame.height) / 2f * density).roundToInt().coerceAtLeast(0)
             setViewPadding(R.id.swipe_card, padX, padY, padX, padY)
+            // A launcher can apply this to the views it already has, so the last strip goes first.
+            removeAllViews(R.id.swipe_controls)
+            addView(R.id.swipe_controls, RemoteViews(context.packageName, if (WidgetDeckGrid.Header.isSmall(frame.width)) R.layout.widget_deck_controls_small else R.layout.widget_deck_controls))
             setImageViewBitmap(R.id.swipe_page_bitmap, bitmap)
             setContentDescription(R.id.swipe_page_bitmap, description(context, page, data))
             setContentDescription(R.id.swipe_page_open, description(context, page, data))
@@ -109,7 +112,7 @@ internal object WidgetDeckRenderer {
         return Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also { bitmap ->
             val canvas = Canvas(bitmap)
             canvas.scale(width / WidgetDeckGrid.WIDTH, height / WidgetDeckGrid.HEIGHT)
-            DeckCanvas(context, canvas, palette, data.currency).draw(page, data)
+            DeckCanvas(context, canvas, palette, data.currency, small = WidgetDeckGrid.Header.isSmall(frame.width)).draw(page, data)
         }
     }
 
@@ -128,6 +131,7 @@ private class DeckCanvas(
     private val canvas: Canvas,
     private val palette: Palette,
     private val currency: io.github.theminionooo.tokenmonitor.data.storage.UsageCurrency,
+    private val small: Boolean,
 ) {
     private val width = WidgetDeckGrid.WIDTH
     private val height = WidgetDeckGrid.HEIGHT
@@ -208,15 +212,16 @@ private class DeckCanvas(
         val h = WidgetDeckGrid.Header
         drawDrawable(R.drawable.token_monitor_icon, h.ICON_X, h.ICON_Y, h.ICON_SIZE, h.ICON_SIZE)
         val statusLabel = displayLabel(data.status)
-        val refreshX = h.refreshX(measure(statusLabel, status))
-        val timeLeft = data.readingTime?.let { h.STATUS_RIGHT - measure(it, pageType) } ?: h.STATUS_RIGHT
-        text("Token Monitor", h.TEXT_X, h.BRAND_BASELINE, brand, ink, maxWidth = refreshX - h.TEXT_X - 8f)
-        text(AppLanguage.wrap(context).getString(page.subtitle), h.TEXT_X, h.PAGE_BASELINE, pageType, muted,
-            maxWidth = minOf(refreshX, timeLeft) - h.TEXT_X - 8f)
+        val statusRight = h.statusRight(small)
+        val textWidth = maxOf(measure(statusLabel, status), data.readingTime?.let { measure(it, pageType) } ?: 0f)
+        val refreshX = h.refreshX(small, textWidth)
+        val titleWidth = minOf(refreshX, statusRight - textWidth) - h.TEXT_X - 8f
+        text("Token Monitor", h.TEXT_X, h.BRAND_BASELINE, brand, ink, maxWidth = titleWidth)
+        text(AppLanguage.wrap(context).getString(page.subtitle), h.TEXT_X, h.PAGE_BASELINE, pageType, muted, maxWidth = titleWidth)
         drawDrawable(R.drawable.ic_widget_refresh, refreshX, h.REFRESH_Y, h.REFRESH_SIZE, h.REFRESH_SIZE, ink)
         val live = data.liveEnabled && data.status == "LIVE"
-        text(statusLabel, h.STATUS_RIGHT, h.STATUS_BASELINE, status, if (live) accent else if (data.status in widgetAttentionStatuses) palette.orangeText.toArgb() else muted, Paint.Align.RIGHT)
-        data.readingTime?.let { text(it, h.STATUS_RIGHT, h.PAGE_BASELINE, pageType, muted, Paint.Align.RIGHT) }
+        text(statusLabel, statusRight, if (data.readingTime == null) h.STATUS_BASELINE else h.STATUS_BASELINE_WITH_TIME, status, if (live) accent else if (data.status in widgetAttentionStatuses) palette.orangeText.toArgb() else muted, Paint.Align.RIGHT)
+        data.readingTime?.let { text(it, statusRight, h.TIME_BASELINE, pageType, muted, Paint.Align.RIGHT) }
         val toggle = RectF(h.TOGGLE_LEFT, h.TOGGLE_TOP, h.TOGGLE_LEFT + h.TOGGLE_WIDTH, h.TOGGLE_TOP + h.TOGGLE_HEIGHT)
         val trackRadius = h.TOGGLE_HEIGHT / 2f
         val track = if (data.liveEnabled) palette.accent.copy(alpha = 0.18f).compositeOver(palette.shell) else palette.overlay.compositeOver(palette.shell)

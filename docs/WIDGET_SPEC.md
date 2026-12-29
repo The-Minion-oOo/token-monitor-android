@@ -31,7 +31,8 @@ The card in each is 1382 pixels wide, so one reference unit below is
   number below at 1.08 dp per unit, and a 320 dp card at 0.88 dp per unit.
 - There is no separate compact layout. A smaller test or launcher allocation is
   the same card drawn smaller. The launcher minimum (250×110 dp, card 200×110 dp)
-  scales to 0.55 dp per unit and is the same picture.
+  scales to 0.55 dp per unit and is the same picture, except that a card narrower
+  than 278 dp keeps the refresh icon in front of the status (see Header).
 - Bitmaps are rendered at the launcher's display density with a 1200-pixel
   width cap, then handed to one `ImageView`. Charts, bars and the heatmap are
   drawn straight onto that canvas, never as separate bitmaps that get scaled.
@@ -102,8 +103,9 @@ All colors come from the dashboard `Palette` for the active theme.
 | App icon | 22×22 at (18, 20), centered on the brand and page lines |
 | Brand "TOKEN MONITOR" | x 48, baseline 30 |
 | Page "OVERVIEW · 1/4" | x 48, baseline 43 |
-| Refresh icon | 14×14 at (238, 18.5), clear of the reading time below it; moves left only as far as a longer status word needs to keep 6 units clear |
-| Status text | right edge 296, baseline 31; never shortened with an ellipsis |
+| Refresh icon | 14×14 at (282, 20), level with the toggle and 10 units before it, in every state |
+| Status text | right edge 273, baseline 24.5 above a reading time, otherwise 31; never shortened with an ellipsis |
+| Reading time | page type, right edge 273, baseline 37.5, spaced like the brand and page lines |
 | Live toggle | 40×22 at (306, 16), radius 11 |
 | Toggle knob | radius 8, center 11 units from the active end |
 | Left chevron | center (9, 100), 6 wide, 10 tall |
@@ -114,12 +116,19 @@ The toggle track is accent at 18 percent over the shell with an accent stroke
 when Live; otherwise the overlay color with a strong line stroke and a muted
 knob.
 
-LIVE, SAVED and STALE leave the refresh icon at x 238. Every status with a
-reading shows when it was taken below the status, aligned to x 296 on the page
-label's baseline: the local clock time while LIVE, otherwise the compact numeric
-date and time, because a saved frame can stay up past midnight. The page label leaves 8 units clear of both the refresh icon
-and the reading time. Longer status labels move the refresh icon left. When
+The refresh icon and the toggle never move, so a change of status only changes
+the text beside them. Every status with a reading shows when it was taken on a
+second line: the local clock time while LIVE, otherwise the compact numeric
+date and time, because a saved frame can stay up past midnight. The status then
+moves up, so that both lines together are centered on the toggle at y 27. The
+brand and the page label leave 8 units clear of the wider of the two lines. When
 Live ends, the widget shows the saved reading with its current status.
+
+On a card narrower than 278 dp the toggle's touch target would fall below 48 dp
+beside the refresh icon. There the text keeps its right edge at 296 and the icon
+sits in front of it, at x 238 or 9 units before the wider line, whichever is
+further left. The baselines and the icon's y stay the same.
+
 OFFLINE means a connection failure. OPEN APP means the home network needs
 approval in the app. Both take the warning text color; the other saved states
 stay muted. The accessible reading time includes the
@@ -144,8 +153,9 @@ padding; older versions get one portrait and one landscape frame:
 - Page changes: 48 dp columns at the card's left and right edges, 96 dp tall,
   centered on the chevrons.
 - Refresh and Live: a 48 dp strip along the card's top edge. Refresh spans
-  x 188 … 276 and Live x 276 … 364, so each covers its drawn control at every
-  card size and is at least 48 dp wide on the smallest card.
+  x 201 … 301 and Live x 301 … 364. On a card narrower than 278 dp Refresh spans
+  x 176 … 276 and Live x 276 … 364. Each covers its drawn control and is at
+  least 48 dp wide at every card size.
 
 ## Overview
 

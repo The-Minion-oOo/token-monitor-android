@@ -300,7 +300,7 @@ class WidgetDeckDesignTest {
                         assertInside(view, R.id.swipe_page_previous, size)
                         assertInside(view, R.id.swipe_page_next, size)
                         val header = WidgetDeckGrid.Header
-                        assertCovers(view, R.id.widget_refresh, size, header.REFRESH_X + header.REFRESH_SIZE / 2f, header.REFRESH_Y + header.REFRESH_SIZE / 2f)
+                        assertCovers(view, R.id.widget_refresh, size, header.refreshX(header.isSmall(WidgetDeckRenderer.frameSize(size).width), 80f) + header.REFRESH_SIZE / 2f, header.REFRESH_Y + header.REFRESH_SIZE / 2f)
                         assertCovers(view, R.id.widget_live, size, header.TOGGLE_LEFT + header.TOGGLE_WIDTH / 2f, header.TOGGLE_TOP + header.TOGGLE_HEIGHT / 2f)
                         assertCovers(view, R.id.swipe_page_previous, size, header.CHEVRON_LEFT_X, header.CHEVRON_Y)
                         assertCovers(view, R.id.swipe_page_next, size, header.CHEVRON_RIGHT_X, header.CHEVRON_Y)
@@ -315,6 +315,10 @@ class WidgetDeckDesignTest {
                             assertTrue("$page $size control $id is shorter than 48dp", control.height >= 48 * density - 1)
                             assertTrue("$page $size control $id needs an accessibility label", !control.contentDescription.isNullOrBlank())
                         }
+                        // A launcher updates the views it has, which must not pile up a second set of controls.
+                        WidgetDeckRenderer.render(context, page, data, theme, size).reapply(context, view)
+                        layout(view, size)
+                        assertEquals(1, view.findViewById<android.view.ViewGroup>(R.id.swipe_controls).childCount)
                         capture(view, "widget-deck-${page.name.lowercase()}-${InterfaceTheme.idOf(theme)}-${size.width.toInt()}x${size.height.toInt()}.png")
                         if (size == SizeF(360f, 220f) && theme in listOf(InterfaceTheme.Default, InterfaceTheme.Porcelain)) {
                             val stale = prepareWidgetDeck(showcaseSnapshot().copy(stale = true), WidgetSession(), showcaseNow)

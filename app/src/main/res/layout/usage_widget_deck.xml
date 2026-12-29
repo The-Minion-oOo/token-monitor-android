@@ -34,32 +34,11 @@
         android:layout_gravity="end|center_vertical"
         android:background="@android:color/transparent" />
 
-    <!-- Weights are card units from WidgetDeckGrid.Header: 0 … 188 open, Refresh 188 … 276, Live 276 … 364. -->
-    <LinearLayout
+    <!-- Holds widget_deck_controls or, on a small card, widget_deck_controls_small. -->
+    <FrameLayout
+        android:id="@+id/swipe_controls"
         android:layout_width="match_parent"
         android:layout_height="48dp"
         android:layout_gravity="top"
-        android:importantForAccessibility="no"
-        android:orientation="horizontal">
-
-        <FrameLayout
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="188"
-            android:importantForAccessibility="no" />
-
-        <TextView
-            android:id="@+id/widget_refresh"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="88"
-            android:background="@android:color/transparent" />
-
-        <TextView
-            android:id="@+id/widget_live"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="88"
-            android:background="@android:color/transparent" />
-    </LinearLayout>
+        android:importantForAccessibility="no" />
 </FrameLayout>
