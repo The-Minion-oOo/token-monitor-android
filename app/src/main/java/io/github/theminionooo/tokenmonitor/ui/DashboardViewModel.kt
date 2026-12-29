@@ -92,6 +92,7 @@ internal class DashboardViewModel(application: Application) : AndroidViewModel(a
         search = leaderboard::search,
         open = leaderboard::openProfile,
         close = leaderboard::closeProfile,
+        choosePeriod = leaderboard::chooseProfilePeriod,
         pick = leaderboard::setMe,
         follow = leaderboard::follow,
     )

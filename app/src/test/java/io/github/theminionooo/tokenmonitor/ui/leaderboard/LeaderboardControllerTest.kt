@@ -155,6 +155,54 @@ class LeaderboardControllerTest {
         assertNull(LeaderboardParser.profile("""{"id":0,"login":"nobody"}"""))
     }
 
+    private val fourth = LeaderboardPerson(4, "person-4", "")
+    private fun profile(vararg periods: String) =
+        """{"id":4,"login":"person-4","name":"","periods":{"tokens":{${periods.joinToString(",") { """"$it":{"rank":4,"tokens":50,"cost":1.5,"people":10}""" }}}}}"""
+
+    @Test fun `a profile changes its period without touching the list`() {
+        answer = { path -> 200 to if (path.startsWith("board")) page(1..50) else profile("day", "week", "all") }
+        val board = controller()
+        board.setVisible(true)
+        board.until { it.loaded }
+        board.choose(period = LeaderboardPeriod.Week)
+        board.until { it.loaded }
+        board.openProfile(fourth)
+        board.until { it.profile?.profile != null && LeaderboardPeriod.Week in it.profile.neighbours }
+        assertEquals("It opens on the list's period", LeaderboardPeriod.Week, board.state.value.profile?.period)
+        val rows = board.state.value.rows
+        requests.clear()
+        board.chooseProfilePeriod(LeaderboardPeriod.All)
+        board.until { LeaderboardPeriod.All in it.profile!!.neighbours }
+        assertEquals("Only the places around it are asked for", 1, requests.size)
+        assertTrue(requests.single(), requests.single().startsWith("board?period=all") && "near=4" in requests.single())
+        board.chooseProfilePeriod(LeaderboardPeriod.Month)
+        board.chooseProfilePeriod(LeaderboardPeriod.Week)
+        runBlocking { delay(100) }
+        assertEquals("A period without a rank, or seen before, asks for nothing", 1, requests.size)
+        board.closeProfile()
+        assertEquals(LeaderboardPeriod.Week, board.state.value.period)
+        assertEquals(rows, board.state.value.rows)
+        board.openProfile(LeaderboardPerson(5, "person-5", ""))
+        assertEquals("The next profile starts from the list again", LeaderboardPeriod.Week, board.state.value.profile?.period)
+    }
+
+    @Test fun `trying a profile again keeps its period, and a missing neighbour is asked for later`() {
+        answer = { path -> if (path.startsWith("board?period=month")) 200 to page(1..50) else 503 to "" }
+        val board = controller()
+        board.setVisible(true)
+        board.until { it.loaded }
+        board.openProfile(fourth)
+        board.until { it.profile?.problem != null }
+        board.chooseProfilePeriod(LeaderboardPeriod.Day)
+        board.until { it.profile?.period == LeaderboardPeriod.Day }
+        runBlocking { delay(100) }
+        answer = { path -> 200 to if (path.startsWith("board")) page(1..50) else profile("day", "all") }
+        board.openProfile(fourth)
+        board.until { it.profile?.profile != null && LeaderboardPeriod.Day in it.profile.neighbours }
+        assertEquals(LeaderboardPeriod.Day, board.state.value.profile?.period)
+        assertNull(board.state.value.profile?.problem)
+    }
+
     @Test fun `a stopped request that fails late does not cover the newer ranking`() {
         val release = CountDownLatch(1)
         answer = { path -> if ("period=month" in path) { while (true) try { release.await(); break } catch (_: InterruptedException) { }; throw IOException("late") } else 200 to page(1..50) }

@@ -39,6 +39,10 @@ import io.github.theminionooo.tokenmonitor.domain.HistoryAttribution
 import io.github.theminionooo.tokenmonitor.domain.HistoryPoint
 import io.github.theminionooo.tokenmonitor.domain.HubSnapshot
 import io.github.theminionooo.tokenmonitor.domain.HubSubscriptions
+import io.github.theminionooo.tokenmonitor.domain.LeaderboardPeriod
+import io.github.theminionooo.tokenmonitor.domain.LeaderboardProfile
+import io.github.theminionooo.tokenmonitor.domain.LeaderboardSort
+import io.github.theminionooo.tokenmonitor.domain.LeaderboardStanding
 import io.github.theminionooo.tokenmonitor.domain.LeaderboardPerson
 import io.github.theminionooo.tokenmonitor.domain.LeaderboardRow
 import io.github.theminionooo.tokenmonitor.domain.LeaderboardShare
@@ -132,6 +136,28 @@ class DesktopV115InteractionTest {
         compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Loading more…"))
         compose.waitForIdle()
         assertTrue("The end of the ranking asks for the next page", pages > 0)
+    }
+
+    @Test fun aProfileShowsAnotherPeriodAndTheListKeepsItsOwn() {
+        val standings = mapOf(LeaderboardPeriod.Week to LeaderboardStanding(3, 8_000, 4.0, 50), LeaderboardPeriod.All to LeaderboardStanding(12, 90_000, 40.0, 70))
+        val profile = LeaderboardProfile(person(3), "2026-12", mapOf(LeaderboardSort.Tokens to standings),
+            mapOf(LeaderboardPeriod.Week to listOf(LeaderboardShare("codex", 8_000)), LeaderboardPeriod.All to listOf(LeaderboardShare("claude", 90_000))),
+            emptyMap(), 5, 2, emptyMap(), null)
+        val list = LeaderboardState(allowed = true, loaded = true, period = LeaderboardPeriod.Week, rows = (1..50).map(::row), people = 50, builtAt = now)
+        var state by mutableStateOf(list.copy(profile = LeaderboardProfileState(person(3), LeaderboardPeriod.Week, profile, mapOf(LeaderboardPeriod.Week to (2..4).map(::row)))))
+        show { LeaderboardScreen(state, LeaderboardActions(close = { state = state.copy(profile = null) }, choosePeriod = { state = state.copy(profile = state.profile!!.copy(period = it)) })) }
+        compose.onNodeWithText("#3").assertIsDisplayed()
+        compose.onNodeWithText("Codex").assertExists()
+        compose.onNodeWithText("ahead of #4", substring = true).assertExists()
+        compose.onNodeWithText("ALL").performClick()
+        compose.onNodeWithText("#12").assertIsDisplayed()
+        compose.onNodeWithText("Claude").assertExists()
+        compose.onAllNodesWithText("ahead of", substring = true).assertCountEquals(0)
+        compose.onNodeWithText("DAY").performClick()
+        compose.onNodeWithText("Not ranked in this period.").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Back to the leaderboard").performClick()
+        compose.onNodeWithText("Person 1").assertIsDisplayed()
+        assertEquals(LeaderboardPeriod.Week, state.period)
     }
 
     @Test fun liveFlowJoinsTheDeviceProjectAndSession() {
