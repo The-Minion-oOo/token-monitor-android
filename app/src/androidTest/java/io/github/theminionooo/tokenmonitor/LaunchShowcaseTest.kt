@@ -230,11 +230,12 @@ class LaunchShowcaseTest {
                     val deck = prepareWidgetDeck(data, deckSession, now = captured, locale = java.util.Locale.forLanguageTag(language))
                     val bitmap = WidgetDeckRenderer.renderBitmap(localized, WidgetDeckPage.Overview, deck, Palette.from(theme), android.util.SizeF(364f, 200f))
                     save("widget-language-$language", bitmap)
-                    // The widget list shows this one as its sample.
-                    if (language == "en") save("widget-sample-pages", bitmap)
                     bitmap.recycle()
                 }
             } finally { AppLanguage.bind(context) }
+            // The sample in Android's widget list, with the same clock as the smaller widget's.
+            val sample = prepareWidgetDeck(data, deckSession, now = captured, use24Hour = android.text.format.DateFormat.is24HourFormat(context))
+            save("widget-sample-pages", WidgetDeckRenderer.renderBitmap(context, WidgetDeckPage.Overview, sample, Palette.from(theme), android.util.SizeF(364f, 200f)))
         }
     }
 }
