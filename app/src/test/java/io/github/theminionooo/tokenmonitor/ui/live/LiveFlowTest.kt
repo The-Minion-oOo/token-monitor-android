@@ -5,6 +5,7 @@ import io.github.theminionooo.tokenmonitor.domain.HubHistory
 import io.github.theminionooo.tokenmonitor.domain.ProjectUsage
 import io.github.theminionooo.tokenmonitor.domain.SessionUsage
 import io.github.theminionooo.tokenmonitor.domain.UsagePeriod
+import io.github.theminionooo.tokenmonitor.ui.SessionActivityState
 import io.github.theminionooo.tokenmonitor.ui.groupHomeSessions
 import java.time.Instant
 import org.junit.Assert.assertEquals
@@ -35,8 +36,8 @@ class LiveFlowTest {
 
     @Test fun `running work leads and its lines are live from device to session`() {
         val flow = flow(
-            device("desk", listOf(session("old", "Docs", 90), session("run", "App", 1)), mapOf("App" to 70, "Docs" to 20)),
-            device("laptop", listOf(session("two", "App", 2, "claude")), mapOf("App" to 30)),
+            device("desk", listOf(session("old", "Docs", 90), session("run", "App", 1).copy(startedAt = "2026-12-27T11:50:00Z")), mapOf("App" to 70, "Docs" to 20)),
+            device("laptop", listOf(session("two", "App", 2, "claude").copy(startedAt = "2026-12-27T11:20:00Z")), mapOf("App" to 30)),
         )
         assertEquals(listOf("run", "two", "old"), flow.sessions.map { it.row.display.id })
         assertEquals(2, flow.runningCount)
@@ -86,6 +87,24 @@ class LiveFlowTest {
         assertFalse(flow.links.any { it.from == "device:laptop" && it.live })
     }
 
+    @Test fun `only the computer at work is marked, also when its subagents are folded away`() {
+        val main = session("main", "App", 45).copy(t3ThreadId = "thread-main")
+        fun far(id: String, start: Long) = session(id, "App", 1, "claude").copy(t3ThreadId = "t-$id", t3ParentThreadId = "thread-main", startedAt = Instant.ofEpochMilli(now - start * 60_000).toString())
+        val helped = flow(device("desk", listOf(main), mapOf("App" to 9)), device("laptop", listOf(far("one", 5))))
+        assertTrue(helped.sessions.single().live)
+        assertEquals("The main session itself stopped a while ago", listOf("laptop" to true, "desk" to false), helped.devices.map { it.device.id to it.live })
+        assertFalse(helped.links.single { it.from == "device:desk" }.live)
+        val many = flow(device("desk", listOf(main) + List(6) { far("near$it", it + 1L) }), device("laptop", List(3) { far("old$it", it + 40L) }))
+        assertTrue("Laptop's are folded", many.sessions.single().helpers.none { it.device == "laptop" })
+        assertTrue(many.devices.single { it.device.id == "laptop" }.live)
+    }
+
+    @Test fun `a waiting subagent is not a finished one`() {
+        val asks = session("asks", "App", 2).under("main").copy(waitingForInput = true)
+        val shown = flow(device("desk", listOf(session("main", "App", 1), asks, session("done", "App", 60).under("main")))).sessions.single().helpers
+        assertEquals(listOf("asks" to SessionActivityState.Waiting, "done" to SessionActivityState.Idle), shown.map { it.session.id to it.state })
+    }
+
     @Test fun `many subagents fold, but never a single one`() {
         fun helpers(running: Int, finished: Int) = flow(device("desk", listOf(session("main", "App", 1)) +
             List(running) { session("r$it", "App", 1).under("main") } + List(finished) { session("f$it", "App", 60).under("main") })).sessions.single().let { it.helpers.size to it.hidden }
@@ -101,6 +120,8 @@ class LiveFlowTest {
             session("early", "App", first, tokens = 900).copy(startedAt = start(50)), session("late", "Docs", second).copy(startedAt = start(20))) + extra)).sessions.map { it.row.display.id }
         assertEquals(listOf("late", "early"), order(1, 3))
         assertEquals(listOf("late", "early"), order(3, 1))
+        fun unknown(first: Long, second: Long) = flow(device("desk", listOf(session("a", "App", first), session("b", "Docs", second)))).sessions.map { it.row.display.id }
+        assertEquals("Without a start time the order still holds", unknown(1, 3), unknown(3, 1))
         assertEquals("New work goes on top", listOf("new", "late", "early"), order(1, 3, listOf(session("new", "Site", 2).copy(startedAt = start(2)))))
         assertEquals("Stopping gives the place up", listOf("early", "late"), order(1, 40))
     }

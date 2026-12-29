@@ -13,7 +13,7 @@ I updated Android for desktop Token Monitor v0.116.0. Live Flow now shows subage
 
 - In Live Flow, running sessions keep their place while their usage changes.
 - In the Calm themes, the line under Home's total follows the period you pick and says what it covers. Details line up under each row, long session names stay whole, and the leaderboard has cards.
-- The leaderboard makes fewer requests, and a refresh keeps the places you scrolled to.
+- The leaderboard opens with one request instead of two when you picked your profile, and a refresh keeps your place in the first 250.
 - A confirmation closes the on-screen keyboard itself.
 
 ## Fixed

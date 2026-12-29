@@ -240,12 +240,13 @@ private fun FlowMap(flow: LiveFlow, rates: FlowRates, rate: (LiveRateReading) ->
 /** Its name, then what it used and, with more than one computer, where it ran. */
 @Composable
 private fun FlowHelperLine(helper: FlowHelper, flow: LiveFlow) {
-    val state = if (helper.live) appText(R.string.ui_running_73989, "Running") else appText(R.string.ui_finished_355bc, "Finished")
+    val state = sessionActivityLabel(helper.state).ifBlank { appText(R.string.ui_idle_cc1eb, "Idle") }
+    val open = helper.live || helper.state == SessionActivityState.Waiting
     Row(Modifier.semantics(mergeDescendants = true) { stateDescription = state }) {
-        Box(Modifier.padding(top = 5.dp)) { StatusDot(if (helper.live) Success else Muted.copy(alpha = 0.6f), size = 6.dp) }
+        Box(Modifier.padding(top = 5.dp)) { StatusDot(if (helper.live) Success else if (open) Orange else Muted.copy(alpha = 0.6f), size = 6.dp) }
         Spacer(Modifier.width(7.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-            Text(sessionRowLabels(helper.session, LocalSessionTitles.current, LocalModelNames.current).title, color = if (helper.live) Ink else Muted, style = MaterialTheme.typography.labelMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(sessionRowLabels(helper.session, LocalSessionTitles.current, LocalModelNames.current).title, color = if (open) Ink else Muted, style = MaterialTheme.typography.labelMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(listOfNotNull(formatCompactTokens(helper.tokens), helper.device?.takeIf { flow.deviceCount > 1 }?.let { flow.deviceNames[it] }).joinToString(" · "),
                 color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }

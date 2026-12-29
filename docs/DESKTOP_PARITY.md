@@ -5,8 +5,8 @@ I compare Android with desktop tag `v0.116.0`, peeled commit
 
 **Android v0.116.0 r1** shows subagents in Live Flow with their tokens and
 computer, groups work that T3 Code delegates to another device, keeps running
-sessions in place, and uses the desktop's new icon. The phone names up to five
-running subagents per session and counts the rest. The desktop's Live Flow
+sessions in place, and uses the desktop's new icon. The phone names the
+first five running subagents per session and counts the rest, unless only one is left. The desktop's Live Flow
 animation, custom model prices and leaderboard uploads stay on desktop. Its
 "Last 24 hours" view isn't released yet.
 

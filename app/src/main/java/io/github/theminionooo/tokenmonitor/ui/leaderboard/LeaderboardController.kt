@@ -179,17 +179,18 @@ internal class LeaderboardController(
 
     /** The ranking down to [until], from one publication. The first page brings the picked person's own place along. */
     private suspend fun ranking(period: LeaderboardPeriod, sort: LeaderboardSort, me: Long?, until: Int): LeaderboardPage {
-        val first = try {
-            client.board(period, sort, around = me)
+        suspend fun first(fresh: Boolean) = try {
+            client.board(period, sort, fresh = fresh, around = me)
         } catch (error: LeaderboardException) {
             // The extra place must not take the ranking down with it.
             if (me == null || error.status != 500) throw error
-            client.board(period, sort)
+            client.board(period, sort, fresh = fresh)
         }
+        val first = first(fresh = false)
         if (until <= PAGE) return first
         val rest = (PAGE until until step PAGE).map { client.board(period, sort, offset = it) }
         val pages = if (rest.all { it.version == first.version }) listOf(first) + rest
-            else (0 until until step PAGE).map { client.board(period, sort, offset = it, fresh = true, around = me.takeIf { _ -> it == 0 }) }
+            else listOf(first(fresh = true)) + (PAGE until until step PAGE).map { client.board(period, sort, offset = it, fresh = true) }
         return pages.last().copy(rows = pages.flatMap { it.rows }.distinctBy { it.person.id }, around = pages.first().around)
     }
 

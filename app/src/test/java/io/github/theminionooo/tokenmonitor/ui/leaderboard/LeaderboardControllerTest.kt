@@ -251,13 +251,22 @@ class LeaderboardControllerTest {
     }
 
     @Test fun `the ranking still loads when my place can't come with it`() {
-        answer = { path -> if ("around=" in path) 500 to "" else 200 to page(1..50) }
+        var version = 1
+        answer = { path -> if ("around=" in path) 500 to "" else 200 to if ("offset=50" in path) page(51..100, version) else page(1..50, if ("refresh=1" in path) version else 1) }
         val board = controller(Memory(LeaderboardState(allowed = true, me = LeaderboardPerson(4, "person-4", ""))))
         board.setVisible(true)
         board.until { it.loaded }
         assertEquals(50, board.state.value.rows.size)
         assertEquals(1, board.state.value.mine?.rank)
         assertTrue(requests.last().startsWith("people?ids=4&"))
+        board.loadMore()
+        board.until { it.rows.size == 100 }
+        // A new ranking between two pages reads them all again, still without the extra place.
+        version = 2
+        board.reload()
+        board.until { !it.loading }
+        assertNull(board.state.value.problem)
+        assertEquals(100, board.state.value.rows.size)
     }
 
     @Test fun `a failed page or search leaves the ranking alone`() {
