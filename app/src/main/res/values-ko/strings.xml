@@ -403,7 +403,7 @@
     <string name="ui_last_attempt_1_s_kb_of_response_data_65c84">마지막 시도: %1$s KB의 응답 데이터</string>
     <string name="ui_incomplete_69b4a">(불완전).</string>
     <string name="ui_about_1_s_mb_day_at_this_interval_plus_network_overh_99a60">· 이 간격으로 약 %1$sMB/일에 네트워크 오버헤드가 추가됩니다.</string>
-    <string name="ui_active_today_2c30a">오늘 활동 중</string>
+    <string name="ui_active_today_2c30a">총 활동 시간</string>
     <string name="ui_1_day_2d8a6">1일</string>
     <string name="ui_1_s_days_b2de9">%1$s일</string>
     <string name="ui_streak_fc661">연속</string>

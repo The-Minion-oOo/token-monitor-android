@@ -27,8 +27,8 @@ internal object WidgetDeckGrid {
         const val BRAND_BASELINE = 30f
         const val PAGE_BASELINE = 43f
         const val REFRESH_X = 238f
-        const val REFRESH_Y = 20f
-        const val REFRESH_SIZE = 16f
+        const val REFRESH_Y = 18.5f
+        const val REFRESH_SIZE = 14f
         const val STATUS_GAP = 6f
         const val STATUS_RIGHT = 296f
         const val STATUS_BASELINE = 31f
@@ -67,15 +67,15 @@ internal object WidgetDeckGrid {
         const val STATS_PITCH = 26f
         const val STAT_VALUE_OFFSET = 12f
         const val STAT_CAPTION_OFFSET = 22f
-        const val BAR_TOP = 135f
-        const val BAR_BOTTOM = 141f
-        const val LEGEND_DOT_Y = 154f
+        const val BAR_TOP = 133f
+        const val BAR_BOTTOM = 139f
+        const val LEGEND_DOT_Y = 152f
         const val LEGEND_DOT_RADIUS = 3f
         const val LEGEND_DOT_INSET = 4f
         const val LEGEND_TEXT_INSET = 13f
-        const val LEGEND_BASELINE = 158f
-        const val RULE_Y = 167f
-        const val WEEK_BASELINE = 184f
+        const val LEGEND_BASELINE = 156f
+        const val RULE_Y = 164.5f
+        const val WEEK_BASELINE = 180.5f
         const val WEEK_VALUE_X = 88f
     }
 

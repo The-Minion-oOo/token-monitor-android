@@ -403,7 +403,7 @@
     <string name="ui_last_attempt_1_s_kb_of_response_data_65c84">শেষ প্রচেষ্টা: %1$s KB রেসপন্স ডেটা</string>
     <string name="ui_incomplete_69b4a">(অসম্পূর্ণ)।</string>
     <string name="ui_about_1_s_mb_day_at_this_interval_plus_network_overh_99a60">· এই ব্যবধানে প্রায় %1$s MB/দিন, সাথে নেটওয়ার্ক ওভারহেড।</string>
-    <string name="ui_active_today_2c30a">আজ সক্রিয়</string>
+    <string name="ui_active_today_2c30a">মোট সক্রিয় সময়</string>
     <string name="ui_1_day_2d8a6">1 দিন</string>
     <string name="ui_1_s_days_b2de9">%1$s দিন</string>
     <string name="ui_streak_fc661">ধারাবাহিকতা</string>

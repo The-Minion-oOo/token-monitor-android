@@ -403,7 +403,7 @@
     <string name="ui_last_attempt_1_s_kb_of_response_data_65c84">Last attempt: %1$s KB of response data</string>
     <string name="ui_incomplete_69b4a"> (incomplete).</string>
     <string name="ui_about_1_s_mb_day_at_this_interval_plus_network_overh_99a60"> · about %1$s MB/day at this interval, plus network overhead.</string>
-    <string name="ui_active_today_2c30a">ACTIVE TODAY</string>
+    <string name="ui_active_today_2c30a">TOTAL ACTIVE TIME</string>
     <string name="ui_1_day_2d8a6">1 day</string>
     <string name="ui_1_s_days_b2de9">%1$s days</string>
     <string name="ui_streak_fc661">STREAK</string>

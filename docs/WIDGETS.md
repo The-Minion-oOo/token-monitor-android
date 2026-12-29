@@ -62,8 +62,10 @@ All four pages share the same text roles and supporting-label contrast. Long nam
 truncate instead of forcing a smaller page-specific type scale, and sparse Breakdown
 data remains top-aligned rather than stretching across the card.
 
-Stats beside the figure are today's messages and active time from the Hub's history,
-the current streak, and the week's tokens when a day has none of those. The tool bar
+Stats beside the figure are today's messages, the total active time and the current
+streak. The number of sessions today fills in when one of those is missing. Active time
+adds up every computer and every session, so it can pass 24 hours in one day. The Usage
+widget shortens its caption to "ACTIVE TIME" so the reading time keeps its room. The tool bar
 splits today's tokens by tool in the vendor colors the app uses. The detailed layout
 lists every reported window, two per provider, with the tightest first; the smaller
 layouts show the lowest remaining window for each of up to two providers, which is

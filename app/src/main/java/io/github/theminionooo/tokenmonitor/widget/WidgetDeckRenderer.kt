@@ -264,7 +264,9 @@ private class DeckCanvas(
         val statsWidth = right - g.STATS_X
         data.stats.take(3).forEachIndexed { index, (value, name) ->
             val top = g.STATS_TOP + index * g.STATS_PITCH
-            text(value, g.STATS_X, top + g.STAT_VALUE_OFFSET, stat, ink, maxWidth = statsWidth)
+            // Some languages spell the units out; the figure shrinks before it would lose them.
+            val room = statsWidth / measure(value, stat)
+            text(value, g.STATS_X, top + g.STAT_VALUE_OFFSET, if (room < 1f) DeckType(sansBold, Type.STAT * room * 0.99f, tabular = true) else stat, ink, maxWidth = statsWidth)
             text(name, g.STATS_X, top + g.STAT_CAPTION_OFFSET, caption, muted, maxWidth = statsWidth)
         }
         val tools = data.tools.take(3).mapIndexed { index, row -> row to vendorColor(row.sourceName, index) }

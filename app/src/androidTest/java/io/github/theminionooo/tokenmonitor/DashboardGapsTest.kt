@@ -101,7 +101,7 @@ class DashboardGapsTest {
 
     @Test fun widgetStatsLeaveRoomForKoreanChineseAndJapaneseUnits() {
         val target = InstrumentationRegistry.getInstrumentation().targetContext
-        val captions = "오늘 활동 중 今天活跃 今日アクティブ"
+        val captions = "총 활동 시간 总活跃时长 合計稼働時間"
         val cut = mutableListOf<String>()
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
             for (dpi in listOf(160, 240, 320, 420, 480, 560)) {

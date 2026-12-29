@@ -403,7 +403,7 @@
     <string name="ui_last_attempt_1_s_kb_of_response_data_65c84">చివరి ప్రయత్నం: %1$s KB ప్రతిస్పందన డేటా</string>
     <string name="ui_incomplete_69b4a">(అసంపూర్ణంగా).</string>
     <string name="ui_about_1_s_mb_day_at_this_interval_plus_network_overh_99a60">· ఈ వ్యవధిలో దాదాపు %1$s MB/రోజు, దానితో పాటు నెట్‌వర్క్ ఓవర్‌హెడ్.</string>
-    <string name="ui_active_today_2c30a">ఈరోజు సక్రియం</string>
+    <string name="ui_active_today_2c30a">మొత్తం యాక్టివ్ సమయం</string>
     <string name="ui_1_day_2d8a6">1 రోజు</string>
     <string name="ui_1_s_days_b2de9">%1$s రోజులు</string>
     <string name="ui_streak_fc661">వరుస రోజులు</string>

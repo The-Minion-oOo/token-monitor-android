@@ -102,7 +102,7 @@ All colors come from the dashboard `Palette` for the active theme.
 | App icon | 22×22 at (18, 20), centered on the brand and page lines |
 | Brand "TOKEN MONITOR" | x 48, baseline 30 |
 | Page "OVERVIEW · 1/4" | x 48, baseline 43 |
-| Refresh icon | 16×16 at (238, 20); moves left only as far as a longer status word needs to keep 6 units clear |
+| Refresh icon | 14×14 at (238, 18.5), clear of the reading time below it; moves left only as far as a longer status word needs to keep 6 units clear |
 | Status text | right edge 296, baseline 31; never shortened with an ellipsis |
 | Live toggle | 40×22 at (306, 16), radius 11 |
 | Toggle knob | radius 8, center 11 units from the active end |
@@ -156,17 +156,19 @@ padding; older versions get one portrait and one landscape frame:
 | "$1.67 estimated cost" (body, muted) | x 18, baseline 124 |
 | Vertical divider | x 243, y 54 … 128, line color |
 | Stats column | x 257; three rows at 26-unit pitch starting at row top 50 |
-| Stat value (stat) | baseline row top + 12 |
+| Stat value (stat) | baseline row top + 12; a value wider than its column shrinks to fit |
 | Stat caption | baseline row top + 22 |
-| Segmented tool bar | x 18 … 346, y 135 … 141, radius 3 |
-| Legend | three equal slots from x 18; dot radius 3 at slot x + 4, y 154 in the vendor color; text (legend, ink) at slot x + 13, baseline 158 |
-| Rule | y 167, x 18 … 346 |
-| "7 DAYS" caption | x 18, baseline 184; the last seven days, as on Activity |
-| Week tokens (stat) | x 88, baseline 184 |
+| Segmented tool bar | x 18 … 346, y 133 … 139, radius 3 |
+| Legend | three equal slots from x 18; dot radius 3 at slot x + 4, y 152 in the vendor color; text (legend, ink) at slot x + 13, baseline 156 |
+| Rule | y 164.5, x 18 … 346 |
+| "7 DAYS" caption | x 18, baseline 180.5, clear of the page dots; the last seven days, as on Activity |
+| Week tokens (stat) | x 88, baseline 180.5 |
 | "· $15.68" (body, muted) | follows the week tokens with one space |
 
-Stats are, in order, messages today, active time today, and the streak; the
-seven-day total fills a missing row. The legend names use the tool display
+Stats are, in order, messages today, total active time today, and the streak;
+the number of sessions today fills a missing row. The seven-day total has its own
+row below and never repeats here. Active time adds up every computer and every
+session, so it can pass 24 hours, and its caption says "TOTAL ACTIVE TIME". The legend names use the tool display
 name; the segmented bar uses the same order and colors as the legend.
 
 ## Limits
