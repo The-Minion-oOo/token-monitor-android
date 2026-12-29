@@ -55,6 +55,7 @@ import io.github.theminionooo.tokenmonitor.ui.formatWidgetBoundary
 import io.github.theminionooo.tokenmonitor.ui.formatTokens
 import io.github.theminionooo.tokenmonitor.ui.toolColor
 import io.github.theminionooo.tokenmonitor.ui.providerLabel
+import io.github.theminionooo.tokenmonitor.ui.isDelegated
 import io.github.theminionooo.tokenmonitor.ui.resolveInterfaceTheme
 import io.github.theminionooo.tokenmonitor.ui.upstreamToolAsset
 import io.github.theminionooo.tokenmonitor.ui.windowTitle
@@ -138,7 +139,7 @@ internal fun widgetStats(history: List<HistoryPoint>, date: LocalDate?, sessions
         (if (shortLabels) appText(R.string.ui_active_time_4dd80, "ACTIVE TIME") else appText(R.string.ui_active_today_2c30a, "TOTAL ACTIVE TIME"))
     val streak = currentStreak(history, date ?: LocalDate.now())
     if (streak > 0) stats += (if (streak == 1) appText(R.string.ui_1_day_2d8a6, "1 day") else appText(R.string.ui_1_s_days_b2de9, "%1\$s days", streak)) to appText(R.string.ui_streak_fc661, "STREAK")
-    val started = sessions.count { it.parentSessionId.isBlank() }
+    val started = sessions.count { !it.isDelegated() && it.sessionKind != "background-review" }
     if (stats.size < 3 && started > 0) stats += formatTokens(started.toLong()) to appText(R.string.ui_sessions_72114, "SESSIONS")
     return stats
 }

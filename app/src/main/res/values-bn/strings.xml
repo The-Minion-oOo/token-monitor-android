@@ -946,7 +946,6 @@
     <string name="board_internet_title">এটি ইন্টারনেট ব্যবহার করে</string>
     <string name="board_join_detail">যোগ দিলে আপনার দৈনিক ব্যবহার সবার জন্য প্রকাশ্য হয়। সেটি ডেস্কটপ অ্যাপ করে।</string>
     <string name="board_join_title">ডেস্কটপে যোগ দিন</string>
-    <string name="board_joined">%1$s থেকে লিডারবোর্ডে</string>
     <string name="board_lead">#%2$s থেকে %1$s এগিয়ে</string>
     <string name="board_loading">র‍্যাঙ্কিং লোড হচ্ছে…</string>
     <string name="board_loading_more">আরও লোড হচ্ছে…</string>
@@ -1044,4 +1043,5 @@
     <string name="theme_calm_light">শান্ত হালকা</string>
     <string name="home_line_by_month">মাস অনুযায়ী</string>
     <string name="home_line_by_day">দিন অনুযায়ী</string>
+    <string name="flow_more">আরও %1$sটি</string>
 </resources>

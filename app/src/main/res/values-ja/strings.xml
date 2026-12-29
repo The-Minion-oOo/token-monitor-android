@@ -946,7 +946,6 @@
     <string name="board_internet_title">インターネットを使います</string>
     <string name="board_join_detail">参加すると毎日の使用量が公開されます。参加はデスクトップアプリで行います。</string>
     <string name="board_join_title">デスクトップで参加</string>
-    <string name="board_joined">%1$s からランキングに参加</string>
     <string name="board_lead">%2$s 位に %1$s リード</string>
     <string name="board_loading">ランキングを読み込み中…</string>
     <string name="board_loading_more">さらに読み込み中…</string>
@@ -1044,4 +1043,5 @@
     <string name="theme_calm_light">おだやか ライト</string>
     <string name="home_line_by_month">月別</string>
     <string name="home_line_by_day">日別</string>
+    <string name="flow_more">ほか %1$s 件</string>
 </resources>

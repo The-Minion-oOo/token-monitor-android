@@ -15,7 +15,6 @@
     <string name="board_internet_title">It uses the internet</string>
     <string name="board_join_detail">Joining makes your daily usage public. The desktop app handles that.</string>
     <string name="board_join_title">Join on the desktop</string>
-    <string name="board_joined">On the leaderboard since %1$s</string>
     <string name="board_lead">%1$s ahead of #%2$s</string>
     <string name="board_loading">Loading the ranking…</string>
     <string name="board_loading_more">Loading more…</string>

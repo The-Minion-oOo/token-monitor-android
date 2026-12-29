@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- I updated the desktop compatibility baseline to v0.116.0 and checked delegated T3 Code sessions against both released Hubs.
+- Live Flow shows a session's subagents with their tokens and computer, and running sessions keep their place while usage changes. Work that T3 Code hands to another computer sits under its session.
+- The app and widgets use the desktop's new icon.
+- The leaderboard asks for your own place together with the list, keeps its place in the first 250 after a refresh, and no longer shows when someone joined.
 - In the Calm themes, the line under Home's total now follows the selected period and says what it covers. It showed the last 30 days whichever period was open.
 - The Calm themes line up the details under each session, tool, model, project and device, and long session names are no longer cut short. Leaderboard rows and the quota summary are cards too.
 - A confirmation closes the on-screen keyboard itself and keeps the focus on Cancel.

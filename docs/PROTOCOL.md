@@ -945,3 +945,17 @@ stays when any device's list is incomplete.
 
 The community leaderboard runs on its own service, not through the Hub. Android
 reads its public ranking after you allow it. See [Security](SECURITY.md).
+
+## Desktop v0.116.0
+
+A session can carry `t3ParentThreadId`. When T3 Code delegates a task to another
+device, that device knows only the thread the task came from, so it publishes
+the thread ID beside its own `t3ThreadId`. Android looks for a visible session
+with that thread and groups the task under it. If none is listed, the task keeps
+a row of its own, marked as a subagent. An ordinary `parentSessionId` wins, and
+a value without its own `t3ThreadId` is ignored.
+
+The conversation belongs to the device of its main session. Live Flow draws the
+device line from there and names the helping device beside the subagent. I sent
+one such pair from two synthetic devices through both released Hubs, then
+grouped the answers in Android. Older Hubs leave the field out.

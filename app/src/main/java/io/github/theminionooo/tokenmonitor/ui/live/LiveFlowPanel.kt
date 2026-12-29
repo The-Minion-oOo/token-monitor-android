@@ -222,6 +222,34 @@ private fun FlowMap(flow: LiveFlow, rates: FlowRates, rate: (LiveRateReading) ->
                 }
             }
         }
+        val branches = flow.sessions.filter { it.helpers.isNotEmpty() }
+        val helpers = branches.sumOf { it.helpers.size + it.hidden }
+        if (helpers > 0) FlowTier(if (helpers == 1) appText(R.string.ui_1_subagent_cdb57, "1 subagent") else appText(R.string.ui_1_s_subagents_74d31, "%1\$s subagents", helpers), linked = true) {
+            branches.forEach { session ->
+                val tool = session.row.display.client
+                val title = sessionRowPresentation(session.row, LocalSessionTitles.current, LocalModelNames.current).title
+                FlowCard(place("helpers:${session.row.key}").weight(1f), if (session.helpers.any { it.live }) accentFor(tool) else null, { onChoose(DashboardDestination.Sessions) }, title, stretch = false) {
+                    session.helpers.forEach { FlowHelperLine(it, flow) }
+                    if (session.hidden > 0) Text(appText(R.string.flow_more, "%1\$s more", session.hidden), color = Muted, style = MaterialTheme.typography.labelSmall)
+                }
+            }
+        }
+    }
+}
+
+/** Its name, then what it used and, with more than one computer, where it ran. */
+@Composable
+private fun FlowHelperLine(helper: FlowHelper, flow: LiveFlow) {
+    val state = sessionActivityLabel(helper.state).ifBlank { appText(R.string.ui_idle_cc1eb, "Idle") }
+    val open = helper.live || helper.state == SessionActivityState.Waiting
+    Row(Modifier.semantics(mergeDescendants = true) { stateDescription = state }) {
+        Box(Modifier.padding(top = 5.dp)) { StatusDot(if (helper.live) Success else if (open) Orange else Muted.copy(alpha = 0.6f), size = 6.dp) }
+        Spacer(Modifier.width(7.dp))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+            Text(sessionRowLabels(helper.session, LocalSessionTitles.current, LocalModelNames.current).title, color = if (open) Ink else Muted, style = MaterialTheme.typography.labelMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(listOfNotNull(formatCompactTokens(helper.tokens), helper.device?.takeIf { flow.deviceCount > 1 }?.let { flow.deviceNames[it] }).joinToString(" · "),
+                color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
     }
 }
 
@@ -246,10 +274,10 @@ private fun FlowTier(label: String, linked: Boolean = false, cards: @Composable 
 }
 
 @Composable
-private fun FlowCard(modifier: Modifier, accent: Color?, onClick: () -> Unit, joined: String = "", content: @Composable ColumnScope.() -> Unit) {
+private fun FlowCard(modifier: Modifier, accent: Color?, onClick: () -> Unit, joined: String = "", stretch: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
     val palette = LocalPalette.current
     val shape = RoundedCornerShape(12.dp)
-    Surface(color = palette.depth?.cardBottom ?: palette.overlay.compositeOver(palette.recessed), shape = shape, border = BorderStroke(1.dp, accent ?: palette.strongLine), modifier = modifier.fillMaxHeight()) {
+    Surface(color = palette.depth?.cardBottom ?: palette.overlay.compositeOver(palette.recessed), shape = shape, border = BorderStroke(1.dp, accent ?: palette.strongLine), modifier = if (stretch) modifier.fillMaxHeight() else modifier) {
         Box(Modifier.clip(shape).clickable(onClick = onClick).semantics { if (joined.isNotEmpty()) stateDescription = joined }) {
             Column(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 10.dp, vertical = 9.dp), verticalArrangement = Arrangement.spacedBy(4.dp), content = content)
         }

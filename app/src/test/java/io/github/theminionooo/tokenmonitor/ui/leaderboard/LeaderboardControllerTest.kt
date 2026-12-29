@@ -139,7 +139,7 @@ class LeaderboardControllerTest {
     }
 
     @Test fun `a profile keeps each ranking apart`() {
-        val profile = LeaderboardParser.profile("""{"id":9,"login":"nine","name":"Nine","today":"2026-12-27","joined":"2026-12",
+        val profile = LeaderboardParser.profile("""{"id":9,"login":"nine","name":"Nine","today":"2026-12-27",
             "periods":{"tokens":{"month":{"rank":4,"tokens":50,"cost":1.5,"people":10}},"cost":{"month":{"rank":7,"tokens":50,"cost":1.5,"people":10}}},
             "tools":[{"name":"claude","tokens":90}],"mixes":{"month":{"tools":[{"name":"codex","tokens":50}]}},"activeDays":3,"streak":{"current":2,"longest":3},
             "days":[["2026-12-26",30,1,1,[],[],[]],["bad",1],["2026-12-27",20]],"trend":{"tokens":{"month":[["2026-12-25",9],["2026-12-26",4]]}}}""")!!
@@ -227,6 +227,46 @@ class LeaderboardControllerTest {
         board.until { it.rows.size == 57 }
         assertFalse(board.state.value.more)
         assertTrue(requests.last().contains("offset=50"))
+    }
+
+    @Test fun `my place comes with the first page, and a refresh keeps every page read`() {
+        val around = ""","around":{"id":80,"version":1,"rows":[{"id":80,"login":"person-80","name":"","rank":80,"tokens":9,"cost":1,"tools":[]}]}}"""
+        answer = { path -> 200 to if ("offset=50" in path) page(51..100) else page(1..50).dropLast(1) + (if ("around=80" in path) around else "}") }
+        val board = controller(Memory(LeaderboardState(allowed = true, me = LeaderboardPerson(80, "person-80", ""))))
+        board.setVisible(true)
+        board.until { it.loaded }
+        assertEquals(80, board.state.value.mine?.rank)
+        assertEquals("One request, not two", 1, requests.size)
+        board.loadMore()
+        board.until { it.rows.size == 100 }
+        requests.clear()
+        board.reload()
+        board.until { !it.loading }
+        assertEquals(100, board.state.value.rows.size)
+        assertEquals(2, requests.size)
+        assertTrue("There is still more to read", board.state.value.more)
+        board.choose(period = LeaderboardPeriod.Day)
+        board.until { it.loaded }
+        assertEquals("Another ranking starts from the top", 50, board.state.value.rows.size)
+    }
+
+    @Test fun `the ranking still loads when my place can't come with it`() {
+        var version = 1
+        answer = { path -> if ("around=" in path) 500 to "" else 200 to if ("offset=50" in path) page(51..100, version) else page(1..50, if ("refresh=1" in path) version else 1) }
+        val board = controller(Memory(LeaderboardState(allowed = true, me = LeaderboardPerson(4, "person-4", ""))))
+        board.setVisible(true)
+        board.until { it.loaded }
+        assertEquals(50, board.state.value.rows.size)
+        assertEquals(1, board.state.value.mine?.rank)
+        assertTrue(requests.last().startsWith("people?ids=4&"))
+        board.loadMore()
+        board.until { it.rows.size == 100 }
+        // A new ranking between two pages reads them all again, still without the extra place.
+        version = 2
+        board.reload()
+        board.until { !it.loading }
+        assertNull(board.state.value.problem)
+        assertEquals(100, board.state.value.rows.size)
     }
 
     @Test fun `a failed page or search leaves the ranking alone`() {

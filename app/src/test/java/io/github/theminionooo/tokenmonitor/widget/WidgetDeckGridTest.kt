@@ -41,8 +41,8 @@ class WidgetDeckGridTest {
     @Test fun `the seven-day total never stands in for a missing figure`() {
         val day = java.time.LocalDate.parse("2026-12-28")
         val history = listOf(io.github.theminionooo.tokenmonitor.domain.HistoryPoint("2026-12-28", 7_900, 3.0, activeTimeMs = 83_220_000))
-        fun session(id: String, parent: String = "") = io.github.theminionooo.tokenmonitor.domain.SessionUsage(id, client = "codex", projectLabel = "", totalTokens = 1, costUsd = 0.0, modelNames = emptyList(), messageCount = 0, startedAt = "", lastUsedAt = "", parentSessionId = parent)
-        val stats = widgetStats(history, day, listOf(session("a"), session("b"), session("c", parent = "a")))
+        fun session(id: String, parent: String = "", kind: String = "") = io.github.theminionooo.tokenmonitor.domain.SessionUsage(id, client = "codex", projectLabel = "", totalTokens = 1, costUsd = 0.0, modelNames = emptyList(), messageCount = 0, startedAt = "", lastUsedAt = "", parentSessionId = parent, sessionKind = kind)
+        val stats = widgetStats(history, day, listOf(session("a"), session("b"), session("c", parent = "a"), session("d", parent = "a", kind = "background-review")))
         assertEquals(listOf("23h 7m" to "TOTAL ACTIVE TIME", "1 day" to "STREAK", "2" to "SESSIONS"), stats)
         assertEquals("ACTIVE TIME", widgetStats(history, day, emptyList(), shortLabels = true).first().second)
         assertEquals("A missing figure leaves its place empty", 2, widgetStats(history, day, emptyList()).size)

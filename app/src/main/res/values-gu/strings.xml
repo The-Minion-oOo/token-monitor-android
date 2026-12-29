@@ -946,7 +946,6 @@
     <string name="board_internet_title">તે ઇન્ટરનેટ વાપરે છે</string>
     <string name="board_join_detail">જોડાવાથી તમારો દૈનિક વપરાશ જાહેર થાય છે. તે કામ ડેસ્કટોપ એપ્લિકેશન કરે છે.</string>
     <string name="board_join_title">ડેસ્કટોપ પર જોડાઓ</string>
-    <string name="board_joined">%1$s થી લીડરબોર્ડ પર</string>
     <string name="board_lead">#%2$s કરતાં %1$s આગળ</string>
     <string name="board_loading">રેન્કિંગ લોડ થઈ રહ્યું છે…</string>
     <string name="board_loading_more">વધુ લોડ થઈ રહ્યું છે…</string>
@@ -1044,4 +1043,5 @@
     <string name="theme_calm_light">શાંત આછું</string>
     <string name="home_line_by_month">મહિના પ્રમાણે</string>
     <string name="home_line_by_day">દિવસ પ્રમાણે</string>
+    <string name="flow_more">વધુ %1$s</string>
 </resources>

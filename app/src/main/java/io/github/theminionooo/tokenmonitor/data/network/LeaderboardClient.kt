@@ -34,9 +34,9 @@ internal class LeaderboardException(val status: Int) : Exception("Leaderboard re
 internal class LeaderboardClient(
     private val open: (String) -> HttpURLConnection = { URL(it).openConnection() as HttpURLConnection },
 ) {
-    /** [fresh] skips the service's cache, which can hold one page of a ranking a minute longer than the next. */
-    suspend fun board(period: LeaderboardPeriod, sort: LeaderboardSort, offset: Int = 0, near: Long? = null, fresh: Boolean = false): LeaderboardPage =
-        LeaderboardParser.page(get("board?period=${period.id}&sort=${sort.id}" + (if (near != null) "&near=$near" else "&offset=$offset") + if (fresh) "&refresh=1" else ""))
+    /** [around] adds one person's place to the same answer, which saves a request. [fresh] skips the service's cache, which can hold one page of a ranking a minute longer than the next. */
+    suspend fun board(period: LeaderboardPeriod, sort: LeaderboardSort, offset: Int = 0, near: Long? = null, fresh: Boolean = false, around: Long? = null): LeaderboardPage =
+        LeaderboardParser.page(get("board?period=${period.id}&sort=${sort.id}" + (if (near != null) "&near=$near" else "&offset=$offset") + (if (around != null) "&around=$around" else "") + if (fresh) "&refresh=1" else ""))
 
     /** The given accounts that are ranked, with their place in the whole ranking. */
     suspend fun people(ids: Collection<Long>, period: LeaderboardPeriod, sort: LeaderboardSort): LeaderboardPage =

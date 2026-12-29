@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.core.content.edit
 import io.github.theminionooo.tokenmonitor.data.network.LeaderboardClient
 import io.github.theminionooo.tokenmonitor.data.network.LeaderboardException
+import io.github.theminionooo.tokenmonitor.domain.LeaderboardPage
 import io.github.theminionooo.tokenmonitor.domain.LeaderboardPeriod
 import io.github.theminionooo.tokenmonitor.domain.LeaderboardPerson
 import io.github.theminionooo.tokenmonitor.domain.LeaderboardProfile
@@ -148,12 +149,10 @@ internal class LeaderboardController(
         boardJob = launchLoad(onProblem = { problem -> _state.update { it.copy(loading = false, problem = problem) } }) {
             coroutineScope {
                 val me = asked.me?.id
-                val mine = async {
-                    if (me == null || asked.scope != LeaderboardScope.Everyone) null
-                    else attempt { client.people(listOf(me), asked.period, asked.sort).rows.firstOrNull() }
-                }
+                // A refresh keeps the pages already read, so the list stays where it was scrolled to.
+                val until = if (asked.loaded && asked.scope == LeaderboardScope.Everyone) nextOffset.coerceIn(PAGE, REFRESH_PAGES * PAGE) else PAGE
                 val page = when (asked.scope) {
-                    LeaderboardScope.Everyone -> client.board(asked.period, asked.sort)
+                    LeaderboardScope.Everyone -> ranking(asked.period, asked.sort, me, until)
                     LeaderboardScope.Near -> if (me == null) null else try {
                         client.board(asked.period, asked.sort, near = me)
                     } catch (error: LeaderboardException) {
@@ -162,18 +161,37 @@ internal class LeaderboardController(
                     }
                     LeaderboardScope.Following -> if (asked.following.isEmpty()) null else client.people(asked.following, asked.period, asked.sort)
                 }
-                val own = mine.await()
+                val own = if (me == null || asked.scope != LeaderboardScope.Everyone) null
+                    else if (page?.around != null) page.around.firstOrNull { it.person.id == me }
+                    else attempt { client.people(listOf(me), asked.period, asked.sort).rows.firstOrNull() }
                 loadedAt = now()
                 version = page?.version ?: 0
-                nextOffset = PAGE
+                nextOffset = until
                 _state.update {
                     it.copy(
                         loading = false, loaded = true, rows = page?.rows.orEmpty(), mine = own, people = page?.people ?: it.people, builtAt = page?.builtAt ?: it.builtAt,
-                        more = asked.scope == LeaderboardScope.Everyone && page != null && PAGE < page.people,
+                        more = asked.scope == LeaderboardScope.Everyone && page != null && until < minOf(page.people, MAX_PAGES * PAGE),
                     )
                 }
             }
         }
+    }
+
+    /** The ranking down to [until], from one publication. The first page brings the picked person's own place along. */
+    private suspend fun ranking(period: LeaderboardPeriod, sort: LeaderboardSort, me: Long?, until: Int): LeaderboardPage {
+        suspend fun first(fresh: Boolean) = try {
+            client.board(period, sort, fresh = fresh, around = me)
+        } catch (error: LeaderboardException) {
+            // The extra place must not take the ranking down with it.
+            if (me == null || error.status != 500) throw error
+            client.board(period, sort, fresh = fresh)
+        }
+        val first = first(fresh = false)
+        if (until <= PAGE) return first
+        val rest = (PAGE until until step PAGE).map { client.board(period, sort, offset = it) }
+        val pages = if (rest.all { it.version == first.version }) listOf(first) + rest
+            else listOf(first(fresh = true)) + (PAGE until until step PAGE).map { client.board(period, sort, offset = it, fresh = true) }
+        return pages.last().copy(rows = pages.flatMap { it.rows }.distinctBy { it.person.id }, around = pages.first().around)
     }
 
     fun loadMore() {
@@ -301,5 +319,7 @@ internal class LeaderboardController(
         const val PAGE = 50
         /** The first thousand places; further down, search and Near you find a person. */
         const val MAX_PAGES = 20
+        /** A refresh reads at most this many pages again. */
+        const val REFRESH_PAGES = 5
     }
 }

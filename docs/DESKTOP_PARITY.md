@@ -1,7 +1,14 @@
-# Desktop parity for v0.115.0
+# Desktop parity for v0.116.0
 
-I compare Android with desktop tag `v0.115.0`, peeled commit
-`1544f4b311ba9b39c7d5f9ad854a8037cfa73289`. Android reads the usage collected by desktop.
+I compare Android with desktop tag `v0.116.0`, peeled commit
+`f47315fa8209b85610f029d57ecad182fd7ad028`. Android reads the usage collected by desktop.
+
+**Android v0.116.0 r1** shows subagents in Live Flow with their tokens and
+computer, groups work that T3 Code delegates to another device, keeps running
+sessions in place, and uses the desktop's new icon. The phone names the
+first five running subagents per session and counts the rest, unless only one is left. The desktop's Live Flow
+animation, custom model prices and leaderboard uploads stay on desktop. Its
+"Last 24 hours" view isn't released yet.
 
 **Android v0.115.0 r1** adds a view of the community leaderboard, Live Flow, tool
 health, usage export, the neutral Light and Dark themes, icons for every tool,
@@ -183,7 +190,7 @@ spacing, hover and session-summary changes remain desktop-only.
 | Session context | Reported Running/Waiting/Idle state, context-window use, cache-hit percentage and optional prompt-cache estimates |
 | History | Overview cards, daily heatmap, period comparisons, model/tool exploration, bars and K-line ranges; missing days stay missing |
 | Service status | Public health, incidents and links for 12 service entries, including Copilot and both MiniMax regions |
-| Live Flow | Devices, projects and sessions with recent speed, up to three of each |
+| Live Flow | Devices, projects and sessions with recent speed, up to three of each, and each session's subagents with their computer |
 | Community leaderboard | Optional and view-only: rankings, profiles, search, Near you and a follow list kept on the phone |
 | Subscriptions | Monthly, yearly and total cost, 12-month chart, value of the tracked usage, plan history and top-ups |
 | Release notes | Every version up to the installed one, and the versions an update brings |

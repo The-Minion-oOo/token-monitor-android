@@ -10,6 +10,19 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SessionGroupingTest {
+    @Test fun workHandedToAnotherDeviceJoinsTheThreadItCameFrom() {
+        val main = session("main", tokens = 10).copy(t3ThreadId = "thread-a")
+        val far = session("far", client = "claude", tokens = 5).copy(t3ThreadId = "thread-b", t3ParentThreadId = "thread-a")
+        val group = groupSessions(listOf(main, far)).single()
+        assertEquals("main", group.display.id)
+        assertEquals(1, group.subagentCount)
+        assertEquals(15L, group.totalTokens)
+        val orphan = groupSessions(listOf(session("other"), far.copy(t3ParentThreadId = "not-listed")))
+        assertEquals(2, orphan.size)
+        assertEquals("Still marked as delegated work", listOf(false, true), orphan.map { it.subagent })
+        assertEquals("A review is never a subagent", false, groupSessions(listOf(main, far.copy(sessionKind = "background-review"))).any { it.subagentCount > 0 })
+    }
+
     private val now = Instant.parse("2026-10-11T12:00:00Z").toEpochMilli()
 
     @Test fun `a subagent folds under its visible parent with summed totals`() {

@@ -2,8 +2,10 @@
 
 ## Version rule
 
-Android v0.115.0 r2 targets desktop tag `v0.115.0`, peeled commit
-`1544f4b311ba9b39c7d5f9ad854a8037cfa73289`, in Gradle and `upstream.json`.
+Android v0.116.0 r1 targets desktop tag `v0.116.0`, peeled commit
+`f47315fa8209b85610f029d57ecad182fd7ad028`, in Gradle and `upstream.json`.
+I checked that both released Hubs keep the link between a T3 Code session and
+the work it delegated to another device.
 I checked WorkBuddy credit packages and trimmed uploads against both released
 Hubs.
 I checked live updates from the released Hub and verified the Muse Web quota

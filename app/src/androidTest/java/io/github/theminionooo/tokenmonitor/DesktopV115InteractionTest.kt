@@ -2,6 +2,8 @@ package io.github.theminionooo.tokenmonitor
 
 import android.content.Context
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.material3.MaterialTheme
@@ -140,7 +142,7 @@ class DesktopV115InteractionTest {
 
     @Test fun aProfileShowsAnotherPeriodAndTheListKeepsItsOwn() {
         val standings = mapOf(LeaderboardPeriod.Week to LeaderboardStanding(3, 8_000, 4.0, 50), LeaderboardPeriod.All to LeaderboardStanding(12, 90_000, 40.0, 70))
-        val profile = LeaderboardProfile(person(3), "2026-12", mapOf(LeaderboardSort.Tokens to standings),
+        val profile = LeaderboardProfile(person(3), mapOf(LeaderboardSort.Tokens to standings),
             mapOf(LeaderboardPeriod.Week to listOf(LeaderboardShare("codex", 8_000)), LeaderboardPeriod.All to listOf(LeaderboardShare("claude", 90_000))),
             emptyMap(), 5, 2, emptyMap(), null)
         val list = LeaderboardState(allowed = true, loaded = true, period = LeaderboardPeriod.Week, rows = (1..50).map(::row), people = 50, builtAt = now)
@@ -173,6 +175,21 @@ class DesktopV115InteractionTest {
         compose.onNodeWithText("Phone app").performClick()
         assertEquals(DashboardDestination.Projects, chosen)
         compose.onNodeWithText("Running sessions: 1", substring = true).assertIsDisplayed()
+    }
+
+    @Test fun liveFlowNamesASubagentAndTheComputerItRunsOn() {
+        val at = Instant.ofEpochMilli(now - 60_000)
+        fun session(id: String, client: String, extra: String) = """"$client:$id":{"client":"$client","sessionId":"$id","title":"Work $id","projectLabel":"Phone app","totalTokens":1200,"lastUsedAt":"$at",$extra}"""
+        val main = session("main", "codex", """"t3ThreadId":"thread-a"""")
+        val far = session("far", "claude", """"t3ThreadId":"thread-b","t3ParentThreadId":"thread-a"""")
+        fun device(id: String, name: String, rows: String) = """{"deviceId":"$id","hostname":"$name","updatedAt":"$at","periods":{"today":{"totalTokens":1200,"sessions":{$rows}}}}"""
+        val stats = """{"updatedAt":"$at","periods":{"today":{"totalTokens":2400,"sessions":{$main,$far}},"month":{"sessions":{$main,$far}}},"devices":[${device("desk", "Workstation", main)},${device("lap", "Laptop", far)}]}"""
+        val snapshot = HubProtocolParser.decodeSnapshot("""{"ok":true,"role":"hub"}""", stats, null, null, null, now)
+        show { Column(Modifier.verticalScroll(rememberScrollState())) { LiveFlowPanel(snapshot, active = true, source = "test") {} } }
+        compose.waitUntil("the subagent is shown", 10_000) { compose.onAllNodesWithText("Work far", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("1 SUBAGENT").assertExists()
+        compose.onNodeWithText("1,200 · Laptop", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("Running sessions: 1", substring = true).assertExists()
     }
 
     @Test fun theAppCarriesItsOwnReleaseNotes() {

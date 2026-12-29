@@ -946,7 +946,6 @@
     <string name="board_internet_title">Usa internet</string>
     <string name="board_join_detail">Al unirse, su uso diario se hace público. De eso se encarga la aplicación de escritorio.</string>
     <string name="board_join_title">Únase desde el escritorio</string>
-    <string name="board_joined">En la clasificación desde %1$s</string>
     <string name="board_lead">%1$s por delante del #%2$s</string>
     <string name="board_loading">Cargando la clasificación…</string>
     <string name="board_loading_more">Cargando más…</string>
@@ -1044,4 +1043,5 @@
     <string name="theme_calm_light">Calma claro</string>
     <string name="home_line_by_month">Por mes</string>
     <string name="home_line_by_day">Por día</string>
+    <string name="flow_more">%1$s más</string>
 </resources>
