@@ -120,6 +120,7 @@ and a custom code, plus a real AppWidgetHost recolor on theme change.
 medium and large sizes in dark and light themes, checks provider metadata,
 page-state wrapping, identical bitmap dimensions and aspect ratios, accessible
 controls, and covers saved, stale, offline, empty, and v0.54-compatible snapshots. The gallery
-images come from the same layouts through `tools/capture-showcase.ps1`.
+images come from the same layouts through `tools/capture-showcase.ps1`. The samples in
+Android's widget list are such pictures too; `tools/build-showcase.mjs` puts them in the app.
 
 Physical-phone coverage is recorded separately in [Validation](VALIDATION.md).
