@@ -45,6 +45,12 @@ drawn bitmap matches the view it lands in.
 | Overview | Brand header, figure with two stats, tool split, one window from 190 dp and a second from 221 dp. From 240 dp a small 32 dp tall seven-day chart with one-letter day labels sits under the stats, as wide as they are, beside the figure; at 301 dp it gives way to the full fixed-height seven-day chart. |
 | Detailed | Overview content plus a third stat, every window with its reset in two columns per provider, and the week total on the chart. |
 
+Compact and Portrait pick words that fit instead of cutting them. "Updated" goes
+before the reading time does, the message count before the cost, and the second
+tool before the first. The date turns numeric, then leaves. The tool line and the
+quota names shrink a little first. The Refresh icon lines up with the text above it,
+and its 48 dp target reaches under the start of the time.
+
 There is no button row. Live is a toggle and Refresh a vector icon, both in the
 header and both on 48 dp touch targets. The visible Live track is 40×22 dp; Refresh
 has no visible enclosing circle.

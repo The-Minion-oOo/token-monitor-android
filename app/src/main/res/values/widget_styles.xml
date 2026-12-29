@@ -20,6 +20,14 @@
         <item name="android:autoSizeMaxTextSize">10sp</item>
         <item name="android:autoSizeStepGranularity">1sp</item>
     </style>
+    <!-- The last resort for the narrowest widgets; the text is chosen to fit at 11sp first. -->
+    <style name="WidgetFooterTime" parent="WidgetLabel">
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">7sp</item>
+        <item name="android:autoSizeMaxTextSize">11sp</item>
+        <item name="android:autoSizeStepGranularity">1sp</item>
+    </style>
     <style name="WidgetSection" parent="WidgetLabel">
         <item name="android:textColor">#EEF5FB</item>
         <item name="android:textSize">12sp</item>

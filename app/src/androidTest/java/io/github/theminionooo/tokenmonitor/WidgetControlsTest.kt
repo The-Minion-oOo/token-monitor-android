@@ -84,6 +84,36 @@ class WidgetControlsTest {
         }
     }
 
+    @Test fun narrowWidgetsNeverCutTheirWords() {
+        val at = java.time.LocalDateTime.of(2026, 9, 7, 22, 48).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+        val snapshot = HubProtocolParser.decodeSnapshot(asset("health.json"), asset("stats.json"), asset("devices.json"), asset("history.json"), asset("subscriptions.json"), at, false)
+        val sessions = listOf(WidgetSession(), WidgetSession(enabled = true, connected = false, expiresAt = System.currentTimeMillis() + 3_000_000))
+        val lines = listOf(R.id.widget_date, R.id.widget_cost, R.id.widget_tools_legend, R.id.widget_provider_1, R.id.widget_provider_2, R.id.widget_time)
+        val cut = mutableListOf<String>()
+        instrumentation.runOnMainSync { try {
+            for (language in io.github.theminionooo.tokenmonitor.ui.AppLanguage.choices.keys.filter(String::isNotBlank)) for (scale in listOf(1f, 1.3f)) {
+                val sized = context.createConfigurationContext(android.content.res.Configuration(context.resources.configuration).apply {
+                    setLocales(android.os.LocaleList.forLanguageTags(language)); fontScale = scale
+                })
+                io.github.theminionooo.tokenmonitor.ui.AppLanguage.bind(sized)
+                val density = sized.resources.displayMetrics.density
+                for ((width, height) in listOf(110 to 240, 110 to 160, 130 to 160, 150 to 160, 160 to 160, 170 to 180, 190 to 190)) for (session in sessions) {
+                    val size = android.util.SizeF(width.toFloat(), height.toFloat())
+                    val view = UsageWidgetProvider.render(sized, snapshot, InterfaceTheme.Default, widgetLayout(width, height, scale), session = session, size = size, now = at, use24Hour = false)
+                        .apply(sized, FrameLayout(sized))
+                    view.measure(View.MeasureSpec.makeMeasureSpec((width * density).toInt(), View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec((height * density).toInt(), View.MeasureSpec.EXACTLY))
+                    view.layout(0, 0, view.measuredWidth, view.measuredHeight)
+                    for (line in lines.mapNotNull { view.findViewById<TextView>(it) }) {
+                        if (generateSequence<Any>(line) { (it as? View)?.parent }.any { (it as? View)?.visibility == View.GONE }) continue
+                        if (line.layout != null && line.layout.getEllipsisCount(0) > 0) cut += "$language x$scale ${width}x$height: ${line.text}"
+                    }
+                    if (session === sessions.first() && height >= 150) assertTrue("The reading time is missing at ${width}x$height in $language", "10:48" in view.findViewById<TextView>(R.id.widget_time).text)
+                }
+            }
+        } finally { io.github.theminionooo.tokenmonitor.ui.AppLanguage.bind(context) } }
+        assertEquals(emptyList<String>(), cut)
+    }
+
     @Test fun controlsFitAtMinimumSizesWithLargeTextAndLongCounts() {
         val source = HubProtocolParser.decodeSnapshot(asset("health.json"), asset("stats.json"), asset("devices.json"), asset("history.json"), asset("subscriptions.json"), System.currentTimeMillis(), false)
         val account = source.stats.limits.providers.first()
