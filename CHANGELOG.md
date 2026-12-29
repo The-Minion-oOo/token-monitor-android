@@ -6,6 +6,8 @@
 - The Calm themes line up the details under each session, tool, model, project and device, and long session names are no longer cut short. Leaderboard rows and the quota summary are cards too.
 - A confirmation closes the on-screen keyboard itself and keeps the focus on Cancel.
 - A leaderboard profile has its own Day, Week, Month and All buttons, and going back keeps the list as it was. The profile page has cards in the Calm themes.
+- The widgets show today's messages again instead of repeating the seven-day total, and no longer call the added-up active time "Active today", because it can pass 24 hours. On the Pages widget, the refresh icon and the page dots no longer touch the text.
+- Messages in Trends keeps the counts of recent days after a quick update.
 
 ## v0.115.0 r2 — 2026-12-27
 

@@ -27,6 +27,18 @@ class UsageHistoryTest {
         assertEquals(usageHistory(snapshot), usageHistory(updated))
     }
 
+    @Test fun `a preview without message counts keeps the known ones and today counts its sessions`() {
+        val saved = listOf(HistoryPoint("2026-10-06", 5, 1.0, messages = 40), HistoryPoint("2026-10-07", 9, 1.0, messages = 12), HistoryPoint("2026-10-08", 10, 1.0, messages = 3))
+        val preview = listOf(HistoryPoint("2026-10-06", 5, 1.0), HistoryPoint("2026-10-07", 11, 1.2), HistoryPoint("2026-10-08", 30, 3.0))
+        fun session(id: String, messages: Int) = SessionUsage(id, client = "codex", projectLabel = "", totalTokens = 15, costUsd = 1.5, modelNames = emptyList(), messageCount = messages, startedAt = "", lastUsedAt = "")
+        val live = liveSnapshot("2026-10-08", 30, preview)
+        val snapshot = live.copy(history = HubHistory(daily = saved),
+            stats = live.stats.copy(periods = mapOf("today" to live.today.copy(sessions = listOf(session("a", 20), session("b", 7))))))
+        assertEquals(listOf(40L, 12L, 27L), usageHistory(snapshot).map { it.messages })
+        val newer = snapshot.copy(history = HubHistory(daily = saved.dropLast(1) + HistoryPoint("2026-10-08", 30, 3.0, messages = 29)))
+        assertEquals(29L, usageHistory(newer).last().messages)
+    }
+
     @Test fun `history inputs retain attribution changes and date rollover`() {
         val snapshot = liveSnapshot("2026-10-08", 30, emptyList())
         val changed = snapshot.copy(stats = snapshot.stats.copy(periods = snapshot.stats.periods +

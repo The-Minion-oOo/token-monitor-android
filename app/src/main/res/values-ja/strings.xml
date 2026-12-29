@@ -403,7 +403,7 @@
     <string name="ui_last_attempt_1_s_kb_of_response_data_65c84">最後の試行: %1$s KB の応答データ</string>
     <string name="ui_incomplete_69b4a">(不完全)。</string>
     <string name="ui_about_1_s_mb_day_at_this_interval_plus_network_overh_99a60">· この間隔で 1 日あたり約 %1$s MB（別途ネットワーク オーバーヘッドあり）。</string>
-    <string name="ui_active_today_2c30a">今日アクティブ</string>
+    <string name="ui_active_today_2c30a">合計稼働時間</string>
     <string name="ui_1_day_2d8a6">1日</string>
     <string name="ui_1_s_days_b2de9">%1$s 日</string>
     <string name="ui_streak_fc661">連続記録</string>

@@ -37,6 +37,7 @@ import io.github.theminionooo.tokenmonitor.R
 import io.github.theminionooo.tokenmonitor.data.storage.DisplayPreferences
 import io.github.theminionooo.tokenmonitor.data.storage.ReduceMotionMode
 import io.github.theminionooo.tokenmonitor.domain.HistoryPoint
+import io.github.theminionooo.tokenmonitor.domain.SessionUsage
 import io.github.theminionooo.tokenmonitor.domain.HubSnapshot
 import io.github.theminionooo.tokenmonitor.domain.LimitAccount
 import io.github.theminionooo.tokenmonitor.domain.LimitWindow
@@ -127,19 +128,18 @@ internal fun toolShares(snapshot: HubSnapshot, options: io.github.theminionooo.t
     return io.github.theminionooo.tokenmonitor.data.storage.orderedTools(snapshot.today.clients, snapshot.today.clientCosts, options).take(3).map { (name, tokens) -> name to tokens / total }
 }
 
-/** Messages, active time and streak for today; the week total fills in when a day has no such data. */
-internal fun widgetStats(history: List<HistoryPoint>, date: LocalDate?): List<Pair<String, String>> {
+/** Messages, active time and streak for today; the number of sessions fills in when one is missing. Both widgets show the week total elsewhere. */
+internal fun widgetStats(history: List<HistoryPoint>, date: LocalDate?, sessions: List<SessionUsage>, shortLabels: Boolean = false): List<Pair<String, String>> {
     val today = history.firstOrNull { it.label.take(10) == date?.toString() }
     val stats = mutableListOf<Pair<String, String>>()
     if (today != null && today.messages > 0) stats += formatTokens(today.messages) to appText(R.string.ui_messages_85cda, "MESSAGES")
-    if (today != null && today.activeTimeMs > 0) stats += formatActiveDuration(today.activeTimeMs) to appText(R.string.ui_active_today_2c30a, "ACTIVE TODAY")
+    // The desktop adds this up over computers and sessions, so it can pass the hours in a day.
+    if (today != null && today.activeTimeMs > 0) stats += formatActiveDuration(today.activeTimeMs) to
+        (if (shortLabels) appText(R.string.ui_active_time_4dd80, "ACTIVE TIME") else appText(R.string.ui_active_today_2c30a, "TOTAL ACTIVE TIME"))
     val streak = currentStreak(history, date ?: LocalDate.now())
     if (streak > 0) stats += (if (streak == 1) appText(R.string.ui_1_day_2d8a6, "1 day") else appText(R.string.ui_1_s_days_b2de9, "%1\$s days", streak)) to appText(R.string.ui_streak_fc661, "STREAK")
-    if (stats.size < 3) {
-        val end = date ?: LocalDate.now()
-        val week = history.filter { runCatching { LocalDate.parse(it.label.take(10)) }.getOrNull()?.let { day -> !day.isBefore(end.minusDays(6)) && !day.isAfter(end) } == true }
-        if (week.isNotEmpty()) stats += formatCompactTokens(week.sumOf { it.tokens }) to appText(R.string.ui_7_days_ba6e9, "7 DAYS")
-    }
+    val started = sessions.count { it.parentSessionId.isBlank() }
+    if (stats.size < 3 && started > 0) stats += formatTokens(started.toLong()) to appText(R.string.ui_sessions_72114, "SESSIONS")
     return stats
 }
 
@@ -297,7 +297,7 @@ class UsageWidgetProvider : AppWidgetProvider() {
             // Stats beside the figure
             if (!narrow) {
                 val slots = if (layout == WidgetLayout.Large && heightDp >= LARGE_THREE_STATS_DP) 3 else 2
-                val stats = widgetStats(history, date)
+                val stats = widgetStats(history, date, snapshot.today.sessions, shortLabels = true) // A longer caption would push the reading time off a narrow widget.
                 val ids = listOf(
                     Triple(R.id.widget_stat_1, R.id.widget_stat_1_value, R.id.widget_stat_1_label),
                     Triple(R.id.widget_stat_2, R.id.widget_stat_2_value, R.id.widget_stat_2_label),

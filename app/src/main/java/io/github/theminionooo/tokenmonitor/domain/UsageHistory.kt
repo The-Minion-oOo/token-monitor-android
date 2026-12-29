@@ -4,7 +4,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
-/** A preview may omit attribution already fetched from the history endpoint. */
+/** A preview may omit attribution already fetched from the history endpoint, and never carries message counts. */
 fun mergeUsageHistory(saved: List<HistoryPoint>, incoming: List<HistoryPoint>): List<HistoryPoint> {
     val points = saved.associateBy { it.label }.toMutableMap()
     incoming.forEach { next ->
@@ -19,8 +19,9 @@ fun mergeUsageHistory(saved: List<HistoryPoint>, incoming: List<HistoryPoint>): 
                 tokenComponentsAvailable = old.tokenComponentsAvailable || next.tokenComponentsAvailable,
                 perClient = next.perClient.ifEmpty { old.perClient },
                 perModel = next.perModel.ifEmpty { old.perModel },
+                messages = maxOf(old.messages, next.messages),
             )
-        } else next
+        } else next.copy(messages = maxOf(old?.messages ?: 0, next.messages))
     }
     return points.values.sortedBy { it.label }
 }
@@ -75,6 +76,8 @@ internal fun usageHistoryInput(snapshot: HubSnapshot, includeLive: Boolean = tru
             perClient = attribution(period.clients, period.clientCosts, period.clientCacheReads, period.clientOutputs, period.clientCacheWrites, period.clientUnclassifiedTokens, period.clientUnpricedTokens),
             perModel = attribution(period.models, period.modelCosts, period.modelCacheReads, period.modelOutputs, period.modelCacheWrites, period.modelUnclassifiedTokens, period.modelUnpricedTokens),
             unpricedTokens = period.unpricedTokens,
+            // Stats carry messages per session only; the day's own count comes with the full history.
+            messages = period.sessions.sumOf { it.messageCount.toLong() },
             clientModels = period.clientModels,
             clientModelCosts = period.clientModelCosts,
             clientModelUnpricedTokens = period.clientModelUnpricedTokens,
@@ -102,7 +105,8 @@ internal fun usageHistory(input: UsageHistoryInput): List<HistoryPoint> {
     if (live.tokens == 0L && existing != null && existing.tokens > 0) return history.values.sortedBy { it.label }
     history[day.toString()] = live.copy(
         label = day.toString(),
-        messages = existing?.messages ?: 0, activeTimeMs = existing?.activeTimeMs ?: 0,
+        // Neither count shrinks during a day, so the larger one is the newer one.
+        messages = maxOf(existing?.messages ?: 0, live.messages), activeTimeMs = existing?.activeTimeMs ?: 0,
     )
     return history.values.sortedBy { it.label }
 }

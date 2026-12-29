@@ -157,7 +157,7 @@ internal fun prepareWidgetDeck(
         emptyMessage = emptyMessage,
         date = date,
         history = history,
-        stats = widgetStats(history, date).take(3),
+        stats = widgetStats(history, date, snapshot?.today?.sessions.orEmpty()).take(3),
         tools = period?.let { rows(it.clients, it.clientCosts, it.clientUnpricedTokens, 3, tools = true) }.orEmpty(),
         models = period?.let { rows(it.models, it.modelCosts, it.modelUnpricedTokens, 4) }.orEmpty(),
         limitGroups = limitGroups,
