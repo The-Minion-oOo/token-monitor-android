@@ -188,7 +188,7 @@ class DesktopV115InteractionTest {
         show { Column(Modifier.verticalScroll(rememberScrollState())) { LiveFlowPanel(snapshot, active = true, source = "test") {} } }
         compose.waitUntil("the subagent is shown", 10_000) { compose.onAllNodesWithText("Work far", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("1 SUBAGENT").assertExists()
-        compose.onNodeWithText("1.2K · Laptop", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("1,200 · Laptop", useUnmergedTree = true).assertExists()
         compose.onNodeWithText("Running sessions: 1", substring = true).assertExists()
     }
 
