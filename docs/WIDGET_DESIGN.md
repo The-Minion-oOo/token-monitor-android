@@ -49,7 +49,8 @@ Compact and Portrait pick words that fit instead of cutting them. "Updated" goes
 before the reading time does, the message count before the cost, and the second
 tool before the first. The date turns numeric, then leaves. The tool line and the
 quota names shrink a little first. The Refresh icon lines up with the text above it,
-and its 48 dp target reaches under the start of the time.
+and its 48 dp target reaches under the start of the time. Without figures, the title
+leaves when it does not fit, and the message gets smaller before a word breaks.
 
 There is no button row. Live is a toggle and Refresh a vector icon, both in the
 header and both on 48 dp touch targets. The visible Live track is 40×22 dp; Refresh

@@ -92,6 +92,13 @@ private const val NARROW_TIME_START_DP = 28
 /** What a narrow header needs beside the date: the icon, the toggle and their gaps, then a one-sign status. */
 private const val NARROW_HEADER_DP = 84
 private const val NARROW_STATUS_DP = 8
+private const val NARROW_TITLE_START_DP = 26
+/** Connecting, updating or out of date. A dot, because "…" looks like missing text. */
+private const val NARROW_BUSY_SIGN = "●"
+/** The sign keeps its size with large text, because a wider one would push the toggle out of the narrowest widget. */
+private const val NARROW_SIGN_DP = 8.5f
+/** What a widget without figures needs around its message: the header, the button and the top padding. */
+private const val EMPTY_CHROME_DP = 100
 /** What a narrow quota row needs beside the name and the percentage: the logo and two gaps. */
 private const val NARROW_QUOTA_DP = 26
 private const val OVERVIEW_CHART_DP = 301
@@ -259,7 +266,7 @@ class UsageWidgetProvider : AppWidgetProvider() {
             val currency = io.github.theminionooo.tokenmonitor.data.storage.usageCurrency(displayOptions)
             val palette = Palette.from(theme)
             val enabled = session.enabled && session.expiresAt > now
-            if (snapshot == null) return empty(context, layout, session, palette, enabled)
+            if (snapshot == null) return empty(context, layout, size, session, palette, enabled)
             val density = context.resources.displayMetrics.density
             val contentWidth = ((size.width - 2 * layout.padding) * density).roundToInt().coerceAtLeast(1)
             val ink = palette.ink.toArgb()
@@ -268,13 +275,9 @@ class UsageWidgetProvider : AppWidgetProvider() {
             val narrow = layout == WidgetLayout.Compact || layout == WidgetLayout.Portrait
             val heightDp = size.height
             // The narrow shapes choose words that fit, because half a word or a lone "…" says nothing.
-            val label = Paint().apply { typeface = Typeface.MONOSPACE }
-            fun widthOf(text: String, sp: Float): Float {
-                // A TextView rounds its size to whole pixels, and monospace letters round with it.
-                label.textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, context.resources.displayMetrics).roundToInt().toFloat()
-                return label.measureText(text) / density
-            }
-            fun fits(text: String, sp: Float, widthDp: Float) = widthOf(text, sp) + 1f <= widthDp
+            val words = WidgetWords(context)
+            fun widthOf(text: String, sp: Float) = words.width(text, sp)
+            fun fits(text: String, sp: Float, widthDp: Float) = words.fits(text, sp, widthDp)
             val contentDp = size.width - 2 * layout.padding
             val views = RemoteViews(context.packageName, layout.resource)
             val locale = AppLanguage.locale()
@@ -350,11 +353,12 @@ class UsageWidgetProvider : AppWidgetProvider() {
             }
             views.setTextViewText(R.id.widget_status, when {
                 // Narrow headers have no room for a label beside the toggle; the glowing knob says Live.
-                narrow -> when (status) { "SAVED", "LIVE" -> ""; in widgetAttentionStatuses -> "!"; else -> "…" }
+                narrow -> when (status) { "SAVED", "LIVE" -> ""; in widgetAttentionStatuses -> "!"; else -> NARROW_BUSY_SIGN }
                 // A long "open app" would push the brand out of a small header.
                 status == "OPEN APP" && size.width < 300 -> appText(R.string.ui_open_33906, "OPEN")
                 else -> displayLabel(status)
             })
+            if (narrow) views.setTextViewTextSize(R.id.widget_status, TypedValue.COMPLEX_UNIT_DIP, NARROW_SIGN_DP)
             views.setContentDescription(R.id.widget_status, displayLabel(status).lowercase(AppLanguage.locale()).replaceFirstChar { it.titlecase(AppLanguage.locale()) })
             views.setTextColor(R.id.widget_status, if (enabled && session.connected) accent else if (status in widgetAttentionStatuses) palette.orangeText.toArgb() else muted)
             val updated = appText(R.string.ui_updated_1_s_62d23, "Updated %1\$s", stamp.format(Instant.ofEpochMilli(snapshot.capturedAt)))
@@ -371,12 +375,12 @@ class UsageWidgetProvider : AppWidgetProvider() {
             if (narrow) {
                 val footer = layout == WidgetLayout.Portrait || heightDp >= 150
                 views.setViewVisibility(R.id.widget_footer, if (footer) View.VISIBLE else View.GONE)
-                val words = if (enabled && !session.connected) {
+                val updatedText = if (enabled && !session.connected) {
                     appText(R.string.ui_until_1_s_5ec80, "Until %1\$s", clock.format(Instant.ofEpochMilli(session.expiresAt)))
                 } else appText(R.string.ui_updated_1_s_62d23, "Updated %1\$s", savedAt)
                 // The time of the reading matters more than the word before it. TalkBack always hears both.
-                views.setTextViewText(R.id.widget_time, if (fits(words, 11f, contentDp - NARROW_TIME_START_DP)) words else savedAt)
-                views.setContentDescription(R.id.widget_time, words)
+                views.setTextViewText(R.id.widget_time, if (fits(updatedText, 11f, contentDp - NARROW_TIME_START_DP)) updatedText else savedAt)
+                views.setContentDescription(R.id.widget_time, updatedText)
             }
 
             // Tool split
@@ -574,22 +578,38 @@ class UsageWidgetProvider : AppWidgetProvider() {
             }
         }
 
-        private fun empty(context: Context, layout: WidgetLayout, session: WidgetSession, palette: Palette, enabled: Boolean): RemoteViews {
+        private fun empty(context: Context, layout: WidgetLayout, size: SizeF, session: WidgetSession, palette: Palette, enabled: Boolean): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.usage_widget_empty)
             val small = layout == WidgetLayout.Compact || layout == WidgetLayout.Wide
             val narrow = layout == WidgetLayout.Compact || layout == WidgetLayout.Portrait
             val density = context.resources.displayMetrics.density
             val padding = (layout.padding * density).toInt()
             views.setViewPadding(R.id.widget_root, padding, (4 * density).toInt(), padding, padding)
-            views.setTextViewText(R.id.widget_title, if (narrow) appText(R.string.ui_usage_cf3bf, "USAGE") else appText(R.string.ui_token_monitor_b3a62, "TOKEN MONITOR"))
-            views.setTextViewText(R.id.widget_status, if (narrow) "" else if (enabled) appText(R.string.ui_waiting_c271b, "WAITING") else displayLabel("NO DATA"))
+            val words = WidgetWords(context)
+            val contentDp = size.width - 2 * layout.padding
+            if (narrow) {
+                val title = appText(R.string.ui_usage_cf3bf, "USAGE")
+                val sp = words.largest(title, 13f, 10f, contentDp - if (enabled) NARROW_HEADER_DP + NARROW_STATUS_DP else NARROW_TITLE_START_DP, bold = true, spacing = 0.06f)
+                views.setTextViewText(R.id.widget_title, if (sp == null) "" else title)
+                views.setTextViewTextSize(R.id.widget_title, TypedValue.COMPLEX_UNIT_SP, sp ?: 13f)
+            } else views.setTextViewText(R.id.widget_title, appText(R.string.ui_token_monitor_b3a62, "TOKEN MONITOR"))
+            views.setTextViewText(R.id.widget_status, if (narrow) (if (enabled) NARROW_BUSY_SIGN else "") else if (enabled) appText(R.string.ui_waiting_c271b, "WAITING") else displayLabel("NO DATA"))
+            if (narrow) views.setTextViewTextSize(R.id.widget_status, TypedValue.COMPLEX_UNIT_DIP, NARROW_SIGN_DP)
             views.setContentDescription(R.id.widget_status, if (enabled) appText(R.string.ui_connecting_to_hub_2ac86, "Connecting to Hub") else appText(R.string.ui_no_saved_data_c2434, "No saved data"))
             val waiting = enabled || session.refreshing
-            views.setTextViewText(R.id.widget_empty_title, if (waiting) { if (small) appText(R.string.ui_connecting_c1f3b, "Connecting") else appText(R.string.ui_waiting_for_usage_f46e7, "Waiting for usage") } else if (small) appText(R.string.ui_no_data_yet_8c48f, "No data yet") else appText(R.string.ui_no_saved_usage_e6df3, "No saved usage"))
-            views.setViewVisibility(R.id.widget_empty_detail, if (small) View.GONE else View.VISIBLE)
-            views.setTextViewText(R.id.widget_empty_detail, if (session.homeNetworkApprovalRequired) {
+            val title = if (waiting) { if (small) appText(R.string.ui_connecting_c1f3b, "Connecting") else appText(R.string.ui_waiting_for_usage_f46e7, "Waiting for usage") } else if (small) appText(R.string.ui_no_data_yet_8c48f, "No data yet") else appText(R.string.ui_no_saved_usage_e6df3, "No saved usage")
+            val detail = if (session.homeNetworkApprovalRequired) {
                 io.github.theminionooo.tokenmonitor.data.network.homeNetworkApprovalMessage
-            } else if (enabled) appText(R.string.ui_live_is_connecting_to_your_hub_b313a, "Live is connecting to your Hub.") else if (narrow) appText(R.string.ui_check_your_hub_in_the_app_f4f26, "Check your Hub in the app.") else appText(R.string.ui_open_the_app_to_connect_or_check_your_hub_f6319, "Open the app to connect or check your Hub."))
+            } else if (enabled) appText(R.string.ui_live_is_connecting_to_your_hub_b313a, "Live is connecting to your Hub.") else if (narrow) appText(R.string.ui_check_your_hub_in_the_app_f4f26, "Check your Hub in the app.") else appText(R.string.ui_open_the_app_to_connect_or_check_your_hub_f6319, "Open the app to connect or check your Hub.")
+            // The message sits between the header and the button. It gets smaller before a word breaks or a line is lost.
+            val messageWidth = contentDp - 4
+            val messageHeight = size.height - EMPTY_CHROME_DP - layout.padding
+            val titleSp = words.block(title, 12f, messageWidth, if (small) messageHeight else messageHeight * 0.45f, bold = true)
+            views.setTextViewText(R.id.widget_empty_title, title)
+            views.setTextViewTextSize(R.id.widget_empty_title, TypedValue.COMPLEX_UNIT_SP, titleSp)
+            views.setViewVisibility(R.id.widget_empty_detail, if (small) View.GONE else View.VISIBLE)
+            views.setTextViewText(R.id.widget_empty_detail, detail)
+            views.setTextViewTextSize(R.id.widget_empty_detail, TypedValue.COMPLEX_UNIT_SP, words.block(detail, 11f, messageWidth, messageHeight * 0.55f - 6))
             views.setTextViewText(R.id.widget_refresh, if (narrow || small) appText(R.string.ui_open_33906, "OPEN") else appText(R.string.ui_open_app_46274, "OPEN APP"))
             views.setContentDescription(R.id.widget_refresh, appText(R.string.ui_open_app_b329e, "Open app"))
             views.setContentDescription(R.id.widget_live, appText(R.string.ui_turn_widget_live_off_771bc, "Turn widget Live off"))

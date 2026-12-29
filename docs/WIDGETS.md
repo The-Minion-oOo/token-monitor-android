@@ -98,7 +98,8 @@ the app.
 
 The label beside the toggle reads `LIVE` in the accent color while a session is
 connected, `CONNECTING` or `UPDATING` while one is in progress, and `SAVED · 18:17`
-otherwise. The narrow layouts drop the label and keep the toggle. Accessibility labels carry the full state and
+otherwise. The narrow layouts drop the label and keep the toggle, with a gray dot beside
+it while the widget is connecting, updating or out of date and "!" when it needs attention. Accessibility labels carry the full state and
 the saved timestamp. Figures come from the snapshot date, which may be older than
 today when the phone has been offline; Live does not invent intermediate readings,
 and the count rolls only when the total actually changes.
