@@ -71,6 +71,13 @@ class WidgetDeckGridTest {
         assertEquals("A missing figure leaves its place empty", 2, widgetStats(history, day, emptyList()).size)
     }
 
+    @Test fun `large figures move on to billions and trillions`() {
+        val expected = listOf(9_999L to "9,999", 85_800L to "85.8K", 99_949L to "99.9K", 99_950L to "100K", 764_000L to "764K", 999_499L to "999K", 999_500L to "1.0M",
+            99_949_999L to "99.9M", 99_950_000L to "100M", 199_000_000L to "199M", 999_499_999L to "999M", 999_500_000L to "1.0B", 2_011_000_000L to "2.0B",
+            7_616_000_000L to "7.6B", 128_400_000_000L to "128B", 999_500_000_000L to "1.0T", 1_250_000_000_000L to "1.3T")
+        assertEquals(expected.map { it.second }, expected.map { widgetFigure(it.first) })
+    }
+
     @Test fun `marks are centered on the text block beside them`() {
         val header = WidgetDeckGrid.Header
         val brandCapTop = header.BRAND_BASELINE - WidgetDeckGrid.Type.BRAND * 0.73f

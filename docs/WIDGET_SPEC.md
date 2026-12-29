@@ -70,9 +70,9 @@ legible on a launcher without reading as primary text. "muted" is the palette
 muted color unchanged. Tabular figures come from the `tnum` feature.
 
 Text never shrinks to fit except the Overview display total. Everything else is
-ellipsized at its column width. Token figures in rows use one decimal below
-100K and below 100M and none above ("764K", "2.5M", "199M") so number columns
-stay narrow.
+ellipsized at its column width. Token figures in rows and on Activity use one
+decimal below 100 of a unit and none above ("85.8K", "764K", "2.5M", "199M",
+"7.6B") so number columns stay narrow. Units go up to T.
 
 ## Palette roles
 
@@ -269,7 +269,7 @@ Fewer rows leave the remaining space empty; row pitch never changes.
 | Column divider | x 214, y 54 … 186 |
 | "7 DAYS" section | x 18, baseline 60 |
 | Week tokens (stat) | x 18, baseline 79 |
-| "TOKENS · $15.68" (secondary) | follows the week tokens with one space |
+| "TOKENS · $15.68" (secondary) | follows the week tokens with one space; "· $15.68" when that does not fit before the peak |
 | "PEAK 6.1M" (caption) | right edge 204, baseline 79 |
 | Chart plot | x 38 … 204, y 92 … 168 |
 | Axis labels (axis) | x 18, at the 100, 67, 33 percent gridlines and 0 at the floor |

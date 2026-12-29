@@ -123,6 +123,23 @@ internal object WidgetDeckRenderer {
     }
 }
 
+/**
+ * Widget figures: one decimal below 100 of a unit and none above ("85.8M", "129M", "7.6B"), so number columns stay
+ * narrow. A value moves on where rounding reaches the next unit, so 999,600 reads 1.0M rather than 1000K.
+ */
+internal fun widgetFigure(value: Long): String {
+    if (value < 10_000L) return formatCompactTokens(value)
+    if (io.github.theminionooo.tokenmonitor.ui.useLocalTokenUnits) {
+        io.github.theminionooo.tokenmonitor.ui.localTokenUnits(AppLanguage.locale())
+            ?.let { return io.github.theminionooo.tokenmonitor.ui.formatLocalTokens(value, it, narrow = true) }
+    }
+    val (unit, suffix) = widgetUnits.first { (unit, _) -> value >= unit - unit / 2_000 }
+    val scaled = value / unit.toDouble()
+    return if (scaled < 99.95) String.format(Locale.US, "%.1f%s", scaled, suffix) else "${scaled.roundToInt()}$suffix"
+}
+
+private val widgetUnits = listOf(1_000_000_000_000L to "T", 1_000_000_000L to "B", 1_000_000L to "M", 1_000L to "K")
+
 /** A text style from the specification's type table. */
 private class DeckType(val typeface: Typeface, val size: Float, val tracking: Float = 0f, val uppercase: Boolean = false, val tabular: Boolean = false)
 
@@ -341,7 +358,7 @@ private class DeckCanvas(
                 val color = vendorColor(row.sourceName, 0)
                 drawMark(row.sourceName, left, g.SPARSE_MARK_TOP, g.SPARSE_MARK_SIZE, color, R.drawable.view_tool)
                 text(row.name.displayName(), g.SPARSE_TOOL_NAME_X, g.SPARSE_IDENTITY_BASELINE, bodyStrong, ink, maxWidth = g.TOOL_RIGHT - g.SPARSE_TOOL_NAME_X)
-                fitText(compactFigure(row.tokens), left, g.SPARSE_VALUE_BASELINE, figure, Type.STAT, ink, 72f)
+                fitText(widgetFigure(row.tokens), left, g.SPARSE_VALUE_BASELINE, figure, Type.STAT, ink, 72f)
                 text(formatShare(row.share), g.TOOL_RIGHT, g.SPARSE_VALUE_BASELINE, figure, ink, Paint.Align.RIGHT, 68f)
                 text(appText(R.string.ui_tokens_c38c6, "Tokens"), left, g.SPARSE_CAPTION_BASELINE, caption, muted)
                 text(appText(R.string.ui_r2_share_column, "Share"), g.TOOL_RIGHT, g.SPARSE_CAPTION_BASELINE, caption, muted, Paint.Align.RIGHT)
@@ -352,7 +369,7 @@ private class DeckCanvas(
                 val color = vendorColor(row.sourceName, 0)
                 drawMark(row.sourceName, g.MODELS_X, g.SPARSE_MARK_TOP, g.SPARSE_MARK_SIZE, color, R.drawable.view_model)
                 text(row.name, g.SPARSE_MODEL_NAME_X, g.SPARSE_IDENTITY_BASELINE, bodyStrong, ink, maxWidth = right - g.SPARSE_MODEL_NAME_X)
-                fitText(compactFigure(row.tokens), g.MODELS_X, g.SPARSE_VALUE_BASELINE, figure, Type.STAT, ink, 72f)
+                fitText(widgetFigure(row.tokens), g.MODELS_X, g.SPARSE_VALUE_BASELINE, figure, Type.STAT, ink, 72f)
                 text(formatShare(row.share), right, g.SPARSE_VALUE_BASELINE, figure, ink, Paint.Align.RIGHT, 68f)
                 text(appText(R.string.ui_tokens_c38c6, "Tokens"), g.MODELS_X, g.SPARSE_CAPTION_BASELINE, caption, muted)
                 text(appText(R.string.ui_r2_share_column, "Share"), right, g.SPARSE_CAPTION_BASELINE, caption, muted, Paint.Align.RIGHT)
@@ -373,7 +390,7 @@ private class DeckCanvas(
             drawMark(row.sourceName, columnLeft, top + g.MARK_OFFSET, g.MARK_SIZE, color, fallbackMark)
             val shareWidth = text(formatShare(row.share), columnRight, top + g.NAME_BASELINE_OFFSET, bodyStrong, ink, Paint.Align.RIGHT)
             text(label(row.name), nameX, top + g.NAME_BASELINE_OFFSET, body, ink, maxWidth = columnRight - shareWidth - g.SHARE_GAP - nameX)
-            val detail = compactFigure(row.tokens) + if (row.costUsd > 0 || row.unpricedTokens > 0) " · ${formatUsageCost(row.costUsd, row.unpricedTokens, compact = true, currency = currency)}" else ""
+            val detail = widgetFigure(row.tokens) + if (row.costUsd > 0 || row.unpricedTokens > 0) " · ${formatUsageCost(row.costUsd, row.unpricedTokens, compact = true, currency = currency)}" else ""
             text(detail, nameX, top + g.DETAIL_BASELINE_OFFSET, secondary, muted, maxWidth = columnRight - nameX)
             drawBar(RectF(columnLeft, top + g.BAR_TOP_OFFSET, columnRight, top + g.BAR_BOTTOM_OFFSET), row.share, color)
         }
@@ -393,10 +410,14 @@ private class DeckCanvas(
         val weekCost = data.week.sumOf { it.costUsd }
         val peak = data.week.maxOfOrNull { it.tokens } ?: 0L
         text(appText(R.string.ui_7_days_0a8dd, "7 days"), left, g.SECTION_BASELINE, section, label)
-        val advance = text(compactFigure(weekTokens), left, g.SUMMARY_BASELINE, stat, ink)
-        val peakWidth = measure(appText(R.string.ui_peak_1_s_4cd6d, "Peak %1\$s", compactFigure(peak)), caption)
-        text(appText(R.string.ui_tokens_1_s_f6e4e, "tokens · %1\$s", formatUsageCost(weekCost, data.week.sumOf { it.unpricedTokens }, compact = true, currency = currency)), left + advance + 6f, g.SUMMARY_BASELINE, secondary, muted, maxWidth = g.LEFT_RIGHT_EDGE - peakWidth - 10f - left - advance - 6f)
-        text(appText(R.string.ui_peak_1_s_4cd6d, "Peak %1\$s", compactFigure(peak)), g.LEFT_RIGHT_EDGE, g.SUMMARY_BASELINE, caption, muted, Paint.Align.RIGHT)
+        val advance = text(widgetFigure(weekTokens), left, g.SUMMARY_BASELINE, stat, ink)
+        val peakWidth = measure(appText(R.string.ui_peak_1_s_4cd6d, "Peak %1\$s", widgetFigure(peak)), caption)
+        val cost = formatUsageCost(weekCost, data.week.sumOf { it.unpricedTokens }, compact = true, currency = currency)
+        val room = g.LEFT_RIGHT_EDGE - peakWidth - 10f - left - advance - 6f
+        // The cost matters more than the word before it.
+        val summary = appText(R.string.ui_tokens_1_s_f6e4e, "tokens · %1\$s", cost).takeIf { measure(it, secondary) <= room } ?: appText(R.string.ui_1_s_4f857, "· %1\$s", cost)
+        text(summary, left + advance + 6f, g.SUMMARY_BASELINE, secondary, muted, maxWidth = room)
+        text(appText(R.string.ui_peak_1_s_4cd6d, "Peak %1\$s", widgetFigure(peak)), g.LEFT_RIGHT_EDGE, g.SUMMARY_BASELINE, caption, muted, Paint.Align.RIGHT)
         drawWeekChart(data.history, data.date)
 
         text(displayLabel("Activity"), g.RIGHT_X, g.SECTION_BASELINE, section, label, maxWidth = right - g.RIGHT_X)
@@ -406,7 +427,7 @@ private class DeckCanvas(
         text(data.activeDays.toString(), g.RIGHT_X, g.STAT_VALUE_BASELINE, stat, ink)
         fitCaption(appText(R.string.ui_active_days_340f3, "Active days"), appText(R.string.ui_days_f6bb0, "Days"), g.RIGHT_X, g.STAT_DIVIDER_X - g.RIGHT_X - 6f)
         if (data.messagesToday > 0) {
-            text(compactFigure(data.messagesToday), g.STAT_RIGHT_X, g.STAT_VALUE_BASELINE, stat, ink)
+            text(widgetFigure(data.messagesToday), g.STAT_RIGHT_X, g.STAT_VALUE_BASELINE, stat, ink)
             fitCaption(appText(R.string.ui_messages_today_4401b, "Messages today"), appText(R.string.ui_messages_f1702, "Messages"), g.STAT_RIGHT_X, right - g.STAT_RIGHT_X)
         } else {
             // The Hub reports no message count for today; a zero here would be a false figure.
@@ -526,22 +547,6 @@ private class DeckCanvas(
         val start = (WidgetDeckGrid.Overview.DIVIDER_TOP + WidgetDeckGrid.Activity.DIVIDER_BOTTOM) / 2f - (lines.size - 1) * lineHeight / 2f
         lines.take(3).forEachIndexed { index, value -> text(value, width / 2f, start + index * lineHeight, body, muted, Paint.Align.CENTER, maxWidth) }
     }
-
-    /**
-     * Widget figures: one decimal below 100K and 100M, none above, so number columns stay narrow.
-     * Thresholds sit where rounding reaches the next step, so 999,600 reads 1.0M rather than 1000K.
-     */
-    private fun compactFigure(value: Long): String = localFigure(value) ?: when {
-        value >= 99_950_000L -> "${(value / 1_000_000.0).roundToInt()}M"
-        value >= 999_500L -> String.format(Locale.US, "%.1fM", value / 1_000_000.0)
-        value >= 99_950L -> "${(value / 1_000.0).roundToInt()}K"
-        else -> formatCompactTokens(value)
-    }
-
-    private fun localFigure(value: Long): String? =
-        if (value < 10_000L || !io.github.theminionooo.tokenmonitor.ui.useLocalTokenUnits) null
-        else io.github.theminionooo.tokenmonitor.ui.localTokenUnits(io.github.theminionooo.tokenmonitor.ui.AppLanguage.locale())
-            ?.let { io.github.theminionooo.tokenmonitor.ui.formatLocalTokens(value, it, narrow = true) }
 
     /** Draws the long caption when it fits the column, otherwise the short one. */
     private fun fitCaption(long: String, short: String, x: Float, maxWidth: Float) {
