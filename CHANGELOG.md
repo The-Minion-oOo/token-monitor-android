@@ -6,6 +6,7 @@
 - The Activity and Breakdown pages of that widget write billions as 7.6B instead of 7616M, like the Overview, and the week's cost is no longer cut off.
 - Android's list of widgets shows pictures of the real widgets. The old samples had a cut-off date and out-of-date content, and on Android 11 and older both widgets showed the same picture.
 - The small Usage widget no longer cuts words off, with or without figures. The time of the last update always shows, and the refresh icon lines up with the text above it. A gray dot replaces the "…" beside the switch while it connects, updates or is out of date.
+- The "%" in the widget's limits keeps its right edge on phones that draw it slightly wider.
 
 ## v0.116.0 r1 — 2026-12-29
 
