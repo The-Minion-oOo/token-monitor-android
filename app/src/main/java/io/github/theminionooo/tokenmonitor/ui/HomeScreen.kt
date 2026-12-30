@@ -51,6 +51,7 @@ import io.github.theminionooo.tokenmonitor.domain.HubSnapshot
 import io.github.theminionooo.tokenmonitor.domain.LimitAccount
 import io.github.theminionooo.tokenmonitor.domain.LimitAccountPresentation
 import io.github.theminionooo.tokenmonitor.domain.UsagePeriod
+import io.github.theminionooo.tokenmonitor.ui.system.HomeSystem
 
 /*
  * The Home view: desktop-style usage, limits, sessions, devices and activity modules.
@@ -87,6 +88,9 @@ internal fun LazyListScope.homeItems(
             "Models" -> item { DesktopModule(appText(R.string.ui_models_441ba, "MODELS"), DashboardDestination.Models, onChoose) { HomeBreakdown(usage.models, usage.modelCosts, displayOptions.rankingMetric, modelRows = true, unpriced = usage.modelUnpricedTokens, count = displayOptions.homeListCount("Models")) } }
             "Sessions" -> if (period != DashboardPeriod.Yesterday) {
                 item { HomeSessionsModule(HomeSessionInputs(snapshot.month.sessions, snapshot.today.sessions), displayOptions.homeListCount("Sessions"), onChoose) }
+            }
+            DisplayOptions.SYSTEM -> item {
+                DesktopModule(displayLabel(DisplayOptions.SYSTEM).uppercase(AppLanguage.locale()), DashboardDestination.System, onChoose) { HomeSystem(snapshot) }
             }
             "Activity" -> item {
                 val history = rememberUsageHistory(snapshot, LocalModelNames.current)

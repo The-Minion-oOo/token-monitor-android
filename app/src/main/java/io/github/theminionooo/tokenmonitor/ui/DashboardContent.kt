@@ -59,6 +59,7 @@ import io.github.theminionooo.tokenmonitor.domain.UsagePeriod
 import kotlinx.coroutines.Dispatchers
 import io.github.theminionooo.tokenmonitor.ui.recap.RecapInvite
 import io.github.theminionooo.tokenmonitor.ui.recap.rememberRecapOffer
+import io.github.theminionooo.tokenmonitor.ui.system.systemItems
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToLong
 
@@ -149,7 +150,7 @@ internal fun DashboardContent(
         }
     }
     val shownCost = if (filteredTool != null) spending?.costUsd else usage.costUsd
-    val headerTotal = if (totalScrolledAway && destination != DashboardDestination.LiveFlow) HeaderTotal(modelUsage.totalTokens,
+    val headerTotal = if (totalScrolledAway && destination.showsTotal) HeaderTotal(modelUsage.totalTokens,
         if (shownCost != null || modelUsage.unpricedTokens > 0) displayShortCost(shownCost ?: 0.0, modelUsage.unpricedTokens) else appText(R.string.ui_spending_cost_unavailable, "Cost not reported")) else null
     LaunchedEffect(destination, headerTotal) { onHeaderTotal(destination, headerTotal) }
     DisposableEffect(destination) { onDispose { onHeaderTotal(destination, null) } }
@@ -224,7 +225,7 @@ internal fun DashboardContent(
             bottom = FooterClearance + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()),
         verticalArrangement = Arrangement.spacedBy(if (LocalPalette.current.depth == null && destination in listOf(DashboardDestination.Models, DashboardDestination.Projects, DashboardDestination.Tools)) 4.dp else 10.dp),
     ) {
-        val showsTotal = destination != DashboardDestination.LiveFlow
+        val showsTotal = destination.showsTotal
         if (showsTotal) item {
             TotalPanel(
                 modelUsage,
@@ -354,6 +355,7 @@ internal fun DashboardContent(
             DashboardDestination.Trends -> if (trendHistory == null) item { MutedCopy(appText(R.string.ui_loading_activity_4c959, "Loading activity…")) }
                 else trendItems(snapshot, trendHistory, onOpenRecap)
             DashboardDestination.LiveFlow -> item { LiveFlowPanel(snapshot, state.streamActive, state.connectionUrl, onChoose) }
+            DashboardDestination.System -> systemItems(snapshot, state.streamActive, state.connectionUrl)
             // The leaderboard is a page of its own, and Settings a screen.
             DashboardDestination.Leaderboard, DashboardDestination.Settings -> Unit
         }

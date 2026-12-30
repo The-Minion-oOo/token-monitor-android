@@ -49,6 +49,7 @@ import io.github.theminionooo.tokenmonitor.data.storage.SnapshotCache
 import io.github.theminionooo.tokenmonitor.domain.FixedRangePublication
 import io.github.theminionooo.tokenmonitor.domain.ProjectPublication
 import io.github.theminionooo.tokenmonitor.domain.ProjectUsage
+import io.github.theminionooo.tokenmonitor.domain.SystemAnswer
 import io.github.theminionooo.tokenmonitor.domain.FixedRangeTotals
 import io.github.theminionooo.tokenmonitor.domain.fixedRangePublications
 import io.github.theminionooo.tokenmonitor.domain.HubConnection
@@ -1127,6 +1128,28 @@ internal class HubRepository(
             }
             if (token == generation && _state.value.streamActive && activeUrl == route.baseUrl) projects else emptyMap()
         }
+
+    /** Desktop v0.117.0. The Hub keeps only the latest readings, so nothing here is stored. */
+    suspend fun readSystem(): SystemAnswer {
+        val saved = connection ?: return SystemAnswer.Unreachable
+        val api = activeApi ?: return SystemAnswer.Unreachable
+        val route = saved.copy(baseUrl = activeUrl ?: return SystemAnswer.Unreachable)
+        val token = generation
+        if (!_state.value.streamActive) return SystemAnswer.Unreachable
+        return withContext(Dispatchers.IO) {
+            try {
+                val raw = api.getSystemReadings(route)
+                if (token != generation) SystemAnswer.Unreachable
+                else SystemAnswer.Readings(HubProtocolParser.decodeSystemReadings(raw, System.currentTimeMillis()))
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: HubApiException) {
+                when (error.statusCode) { 404 -> SystemAnswer.Unsupported; 403 -> SystemAnswer.NeedsSecret; else -> SystemAnswer.Unreachable }
+            } catch (_: Exception) {
+                SystemAnswer.Unreachable
+            }
+        }
+    }
 
     private fun refreshSubscriptions(saved: HubConnection, api: HubApiClient, token: Long) {
         val snapshot = _state.value.snapshot ?: return
