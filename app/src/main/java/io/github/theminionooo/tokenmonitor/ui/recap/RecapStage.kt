@@ -87,6 +87,8 @@ internal class RecapStage(val scenes: RecapScenes, private val still: Boolean) :
     @Volatile var open = floatArrayOf(1f, .5f)
     /** Asks for one more picture. Only needed when the scenes stand still. */
     @Volatile var redraw: () -> Unit = {}
+    /** Seconds between two frames of a video. A screen takes them from the clock instead. */
+    @Volatile var frameSeconds: Float? = null
     private val jobs = ConcurrentLinkedQueue<() -> Unit>()
     private fun later(job: () -> Unit) { jobs += job; redraw() }
 
@@ -220,7 +222,7 @@ internal class RecapStage(val scenes: RecapScenes, private val still: Boolean) :
 
     override fun onDrawFrame(gl: GL10?) {
         val now = System.nanoTime()
-        val dt = if (last == 0L) 0f else min(.05f, (now - last) / 1e9f)
+        val dt = frameSeconds ?: if (last == 0L) 0f else min(.05f, (now - last) / 1e9f)
         last = now
         clock = (clock + dt) % 600
         while (true) (jobs.poll() ?: break)()

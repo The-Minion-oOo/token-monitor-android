@@ -166,6 +166,9 @@ internal class HubApiClient(
     fun getProjectPage(connection: HubConnection, deviceId: String, revision: String, page: Int): String? =
         getOptional(connection, "/api/all-time-projects?deviceId=${java.net.URLEncoder.encode(deviceId, "UTF-8")}&revision=$revision&page=$page")
 
+    /** How the sharing computers are doing right now. Asking makes them report more often, so only a visible page asks. */
+    fun getSystemReadings(connection: HubConnection): String = get(connection, "/api/system")
+
     /** Reads the changing aggregate only; detailed history remains in the initial snapshot. */
     fun getStats(connection: HubConnection): String = get(connection, "/api/stats")
 

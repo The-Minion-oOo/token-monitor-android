@@ -91,6 +91,9 @@ internal class LeaderboardActions(
     val choosePeriod: (LeaderboardPeriod) -> Unit = {},
     val pick: (LeaderboardPerson?) -> Unit = {},
     val follow: (Long, Boolean) -> Unit = { _, _ -> },
+    val openReplay: () -> Unit = {},
+    val sortReplay: (LeaderboardSort) -> Unit = {},
+    val closeReplay: () -> Unit = {},
 )
 
 /** Loads a person's picture. Tests and previews replace it, so they never reach the network. */
@@ -106,6 +109,10 @@ internal fun LeaderboardScreen(state: LeaderboardState, actions: LeaderboardActi
         state.profile != null -> {
             BackHandler { actions.close() }
             LeaderboardProfileView(state, state.profile, actions, modifier, bottom)
+        }
+        state.replay != null -> {
+            BackHandler { actions.closeReplay() }
+            LeaderboardReplay(state.replay, state.me?.id, actions, modifier, bottom)
         }
         else -> {
             BackHandler(state.query != null) { actions.search(null) }
@@ -234,6 +241,11 @@ private fun LeaderboardChoices(state: LeaderboardState, actions: LeaderboardActi
             onSelect = { actions.choose(state.scope, state.period, LeaderboardSort.valueOf(it)) },
             modifier = Modifier.fillMaxWidth(),
         )
+        if (state.period.hasTrend && state.rows.isNotEmpty()) OutlinedButton(onClick = actions.openReplay, modifier = Modifier.fillMaxWidth()) {
+            Icon(painterResource(R.drawable.view_trends), contentDescription = null, tint = Accent, modifier = Modifier.size(16.dp))
+            Spacer(Modifier.width(9.dp))
+            Text(appText(R.string.replay_title, "Rank trends"), color = Ink)
+        }
     }
 }
 

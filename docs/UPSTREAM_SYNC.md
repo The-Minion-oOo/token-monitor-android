@@ -2,8 +2,10 @@
 
 ## Version rule
 
-Android v0.116.0 r1 targets desktop tag `v0.116.0`, peeled commit
-`f47315fa8209b85610f029d57ecad182fd7ad028`, in Gradle and `upstream.json`.
+Android v0.117.0 r1 targets desktop tag `v0.117.0`, peeled commit
+`51d3fec9c661920daf93d5b55c5f74c4c3d74bc4`, in Gradle and `upstream.json`.
+I checked that both released Hubs return the readings a computer shares, only
+with the secret, and that the reworked live stream still delivers every update.
 I checked that both released Hubs keep the link between a T3 Code session and
 the work it delegated to another device.
 I checked WorkBuddy credit packages and trimmed uploads against both released

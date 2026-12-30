@@ -257,5 +257,6 @@ internal fun DashboardDestination.iconRes(): Int = when (this) {
     DashboardDestination.Trends -> R.drawable.view_trends
     DashboardDestination.LiveFlow -> R.drawable.view_flow
     DashboardDestination.Leaderboard -> R.drawable.view_leaderboard
+    DashboardDestination.System -> R.drawable.view_system
     DashboardDestination.Settings -> R.drawable.action_settings
 }

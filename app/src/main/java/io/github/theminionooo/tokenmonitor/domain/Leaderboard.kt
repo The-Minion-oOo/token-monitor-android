@@ -15,7 +15,12 @@ import kotlinx.serialization.json.longOrNull
  * The desktop's public community ranking, as its service publishes it. Everything here is other people's
  * public data: names are cleaned, lists are capped and a row the app can't trust is left out.
  */
-internal enum class LeaderboardPeriod(val id: String) { Day("day"), Week("week"), Month("month"), All("all") }
+internal enum class LeaderboardPeriod(val id: String) {
+    Day("day"), Week("week"), Month("month"), All("all");
+
+    /** The service keeps daily ranks for these two only. */
+    val hasTrend: Boolean get() = this == Month || this == All
+}
 internal enum class LeaderboardSort(val id: String) { Tokens("tokens"), Cost("cost") }
 
 internal data class LeaderboardPerson(val id: Long, val login: String, val name: String)
@@ -35,7 +40,13 @@ internal data class LeaderboardPage(
     val builtAt: Long, val version: Long, val people: Int, val rows: List<LeaderboardRow>,
     /** The places around the asked person, empty when unranked. Null when the service didn't answer that part. */
     val around: List<LeaderboardRow>? = null,
+    /** How many places the service answered with, when it was asked for more than one page. */
+    val limit: Int = 0,
 )
+
+/** How one UTC day ended for a person. The amounts are missing for days before the service recorded them. */
+internal data class ReplayDay(val day: LocalDate, val rank: Int, val tokens: Long?, val costUsd: Double?)
+internal data class ReplayTrack(val person: LeaderboardPerson, val days: List<ReplayDay>)
 
 internal data class LeaderboardStanding(val rank: Int, val tokens: Long, val costUsd: Double, val people: Int)
 internal data class LeaderboardProfile(
@@ -52,6 +63,7 @@ internal data class LeaderboardProfile(
 
 internal object LeaderboardParser {
     private const val MAX_ROWS = 200
+    private const val MAX_REPLAY_DAYS = 31
     private val loginPattern = Regex("[A-Za-z\\d][A-Za-z\\d_-]{0,49}")
     // Control characters and direction overrides could make one person's row imitate or garble another's.
     private val unsafe = Regex("[\\p{Cc}\\p{Cf}\\p{Co}\\p{Cn}\\u2028\\u2029]")
@@ -64,8 +76,24 @@ internal object LeaderboardParser {
             people = (root.long("people") ?: 0).coerceIn(0, Int.MAX_VALUE.toLong()).toInt(),
             rows = root.list("rows").take(MAX_ROWS).mapNotNull(::row).distinctBy { it.person.id },
             around = (root["around"] as? JsonObject)?.list("rows")?.take(MAX_ROWS)?.mapNotNull(::row),
+            limit = (root.long("limit") ?: 0).coerceIn(0, MAX_ROWS.toLong()).toInt(),
         )
     }
+
+    fun replay(raw: String): List<ReplayTrack> = Json.parseToJsonElement(raw).jsonObject.list("rows").take(MAX_ROWS).mapNotNull { element ->
+        val value = element as? JsonObject ?: return@mapNotNull null
+        val days = value.list("history").takeLast(MAX_REPLAY_DAYS).mapNotNull { entry ->
+            val parts = entry as? JsonArray ?: return@mapNotNull null
+            fun part(index: Int) = parts.getOrNull(index) as? JsonPrimitive
+            ReplayDay(
+                day = date(part(0)?.contentOrNull) ?: return@mapNotNull null,
+                rank = part(1)?.longOrNull?.takeIf { it in 1..Int.MAX_VALUE }?.toInt() ?: return@mapNotNull null,
+                tokens = part(2)?.longOrNull?.takeIf { it >= 0 },
+                costUsd = part(3)?.doubleOrNull?.takeIf { it.isFinite() && it >= 0 },
+            )
+        }.distinctBy { it.day }.sortedBy { it.day }
+        if (days.isEmpty()) null else ReplayTrack(person(value) ?: return@mapNotNull null, days)
+    }.distinctBy { it.person.id }
 
     fun people(raw: String): List<LeaderboardPerson> =
         Json.parseToJsonElement(raw).jsonObject.list("rows").take(MAX_ROWS).mapNotNull(::person).distinctBy { it.id }

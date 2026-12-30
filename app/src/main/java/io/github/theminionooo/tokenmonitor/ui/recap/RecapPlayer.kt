@@ -13,13 +13,14 @@ import kotlin.math.max
 internal enum class Buzz { Tick, Right, Wrong, Big }
 
 /** Which chapter is on, how far into it, and what it tells the stage to do. Time comes from the caller, so tests can step it. */
-internal class RecapPlayer(val data: RecapData, val stage: RecapStage, val still: Boolean, private val autoplay: Boolean, val buzz: (Buzz) -> Unit = {}) {
+/** [film] plays every chapter by itself for a video: nothing is asked, and the part before the last words of a chapter goes by faster. */
+internal class RecapPlayer(val data: RecapData, val stage: RecapStage, val still: Boolean, private val autoplay: Boolean, val film: Boolean = false, val buzz: (Buzz) -> Unit = {}) {
     var index by mutableIntStateOf(0); private set
     /** Seconds since the chapter, or its answer, began. */
     var time by mutableFloatStateOf(0f); private set
     var beat by mutableIntStateOf(0); private set
-    var toolGuess by mutableStateOf<Int?>(null); private set
-    var dayGuess by mutableStateOf<Int?>(null); private set
+    var toolGuess by mutableStateOf<Int?>(if (film) -1 else null); private set
+    var dayGuess by mutableStateOf<Int?>(if (film) -1 else null); private set
     var visited by mutableStateOf<Int?>(null); private set
     /** The step the city ride or the model vase is passing. */
     var passing by mutableIntStateOf(0); private set
@@ -46,7 +47,7 @@ internal class RecapPlayer(val data: RecapData, val stage: RecapStage, val still
     }
     val beatStart get() = beats.getOrElse(beat) { 0f }
     /** Zero for chapters that wait for a tap. */
-    val length: Float get() = when (chapter) {
+    val length: Float get() = if (film) beats.last() + filmHold else when (chapter) {
         RecapChapter.Open, RecapChapter.Period, RecapChapter.Share -> 0f
         RecapChapter.City -> ride + 8
         RecapChapter.Tools -> 8f
@@ -55,6 +56,21 @@ internal class RecapPlayer(val data: RecapData, val stage: RecapStage, val still
         RecapChapter.Race, RecapChapter.Peak, RecapChapter.Value -> 12f
         RecapChapter.Models, RecapChapter.Time -> 13f
     }
+
+    /** How long the last words of a chapter stay in a video. */
+    private val filmHold get() = when (chapter) {
+        RecapChapter.City, RecapChapter.Models, RecapChapter.Peak, RecapChapter.Period -> 3.2f
+        RecapChapter.Open, RecapChapter.Tools, RecapChapter.Week, RecapChapter.Type -> 3.8f
+        RecapChapter.Share -> 4f
+        else -> 2.8f
+    }
+    /** How much faster than on the screen the video runs right now. */
+    val filmRate get() = if (time >= beats.last()) 1f else when (chapter) {
+        RecapChapter.Period, RecapChapter.City, RecapChapter.Race, RecapChapter.Models, RecapChapter.Time -> 2f
+        RecapChapter.Type -> 1f
+        else -> 1.4f
+    }
+    val filmDone get() = index == data.chapters.lastIndex && time >= length
 
     init { enter() }
 
@@ -111,7 +127,7 @@ internal class RecapPlayer(val data: RecapData, val stage: RecapStage, val still
         if (still) return
         if (!held || length == 0f) time += dt
         follow()
-        if (autoplay && length > 0 && !held && !asking && time >= length) go(1)
+        if ((autoplay || film) && length > 0 && !held && !asking && time >= length) go(1)
     }
 
     private fun follow() {

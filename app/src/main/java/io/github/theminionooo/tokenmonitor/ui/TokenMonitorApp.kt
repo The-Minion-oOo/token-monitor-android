@@ -35,6 +35,8 @@ import androidx.compose.material3.Scaffold
 import io.github.theminionooo.tokenmonitor.ui.leaderboard.LeaderboardActions
 import io.github.theminionooo.tokenmonitor.ui.leaderboard.LeaderboardScreen
 import io.github.theminionooo.tokenmonitor.ui.leaderboard.LeaderboardState
+import io.github.theminionooo.tokenmonitor.ui.system.LocalSystem
+import io.github.theminionooo.tokenmonitor.ui.system.LocalSystemActions
 import io.github.theminionooo.tokenmonitor.domain.FixedRangePublication
 import io.github.theminionooo.tokenmonitor.domain.FixedRangeTotals
 import androidx.compose.runtime.Composable
@@ -77,6 +79,7 @@ internal fun TokenMonitorApp(viewModel: DashboardViewModel) {
     val displayOptions by viewModel.displayOptions.collectAsState()
     val serviceStatus by viewModel.serviceStatus.collectAsState()
     val leaderboard by viewModel.leaderboardState.collectAsState()
+    val system by viewModel.systemState.collectAsState()
     val discovery by viewModel.discovery.collectAsState()
     val homeNetworks by viewModel.homeNetworkConfirmation.collectAsState()
     val uriHandler = LocalUriHandler.current
@@ -125,6 +128,8 @@ internal fun TokenMonitorApp(viewModel: DashboardViewModel) {
             LocalTokenNumberAnimation provides displayOptions.tokenNumberAnimation,
             LocalNow provides rememberNow(),
             LocalSessionTitles provides displayOptions.showSessionTitles,
+            LocalSystem provides system,
+            LocalSystemActions provides viewModel.systemActions,
         ) {
             if (homeNetworks.isNotEmpty()) {
                 ConfirmSheet(

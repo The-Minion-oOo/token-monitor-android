@@ -67,6 +67,34 @@ class LiveFlowTest {
         assertTrue("Every line joins two shown cards", flow.links.all { it.from in shown && it.to in shown })
     }
 
+    @Test fun `finished sessions keep their places when late usage arrives`() {
+        fun shown(before: List<String>, vararg sessions: SessionUsage): LiveFlow {
+            val devices = listOf(device("desk", sessions.toList()))
+            return liveFlow(groupHomeSessions(sessions.toList(), sessions.toList()), devices, now, before)
+        }
+        fun LiveFlow.ids() = sessions.map { it.row.display.id }
+        val first = shown(emptyList(), session("a", "App", 60), session("b", "App", 90))
+        assertEquals(listOf("a", "b"), first.ids())
+        val later = shown(first.ended, session("a", "App", 60), session("b", "App", 40))
+        assertEquals("The last bill of b must not swap them", listOf("a", "b"), later.ids())
+        assertEquals("Opened fresh, the newest leads", listOf("b", "a"), shown(emptyList(), session("a", "App", 60), session("b", "App", 40)).ids())
+        val joined = shown(later.ended, session("a", "App", 60), session("b", "App", 40), session("c", "App", 20))
+        assertEquals("A newly finished one comes in by time", listOf("c", "a", "b"), joined.ids())
+        // Its subagent turns the row into a group without moving it.
+        val grouped = shown(later.ended, session("a", "App", 60), session("b", "App", 40), session("help", "App", 35).under("a"))
+        assertEquals(listOf("a", "b"), grouped.ids())
+    }
+
+    @Test fun `a computer that only helped takes a free place before an unrelated one`() {
+        val main = session("main", "App", 50).copy(t3ThreadId = "thread-main")
+        val flow = flow(
+            device("desk", listOf(main)),
+            device("big", emptyList(), mapOf("Other" to 900)), device("bigger", emptyList(), mapOf("Else" to 990)),
+            device("helper", listOf(session("far", "App", 45, "claude").copy(t3ThreadId = "thread-far", t3ParentThreadId = "thread-main"))),
+        )
+        assertEquals(listOf("desk", "helper"), flow.devices.map { it.device.id }.take(2))
+    }
+
     private fun SessionUsage.under(parent: String) = copy(parentSessionId = parent, parentClient = client)
 
     @Test fun `subagents branch off their session with their tokens and computer`() {

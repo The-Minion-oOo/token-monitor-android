@@ -1,7 +1,14 @@
-# Desktop parity for v0.116.0
+# Desktop parity for v0.117.0
 
-I compare Android with desktop tag `v0.116.0`, peeled commit
-`f47315fa8209b85610f029d57ecad182fd7ad028`. Android reads the usage collected by desktop.
+I compare Android with desktop tag `v0.117.0`, peeled commit
+`51d3fec9c661920daf93d5b55c5f74c4c3d74bc4`. Android reads the usage collected by desktop.
+
+**Android v0.117.0 r1** adds System status for the computers that share their
+totals, a replay of the leaderboard's daily ranks, and a video of the recap.
+The Hub carries only each computer's totals, so the top apps, temperatures and
+hardware details of the desktop's System page stay on that computer. The phone
+measures nothing about itself. The desktop's window and dock changes, its card
+animations and the model names on its Live Flow cards don't apply to the phone.
 
 **Android v0.116.0 r1** shows subagents in Live Flow with their tokens and
 computer, groups work that T3 Code delegates to another device, keeps running
@@ -191,7 +198,9 @@ spacing, hover and session-summary changes remain desktop-only.
 | History | Overview cards, daily heatmap, period comparisons, model/tool exploration, bars and K-line ranges; missing days stay missing |
 | Service status | Public health, incidents and links for 12 service entries, including Copilot and both MiniMax regions |
 | Live Flow | Devices, projects and sessions with recent speed, up to three of each, and each session's subagents with their computer |
-| Community leaderboard | Optional and view-only: rankings, profiles, search, Near you and a follow list kept on the phone |
+| Community leaderboard | Optional and view-only: rankings, profiles, search, Near you, daily rank trends and a follow list kept on the phone |
+| System status | Optional: CPU, memory, GPU, network and disk of each sharing computer, with charts over 5 or 15 minutes from the moment the page opens |
+| Recap | A year or month in 3D, with a picture or a silent MP4 video to share |
 | Subscriptions | Monthly, yearly and total cost, 12-month chart, value of the tracked usage, plan history and top-ups |
 | Release notes | Every version up to the installed one, and the versions an update brings |
 | Export | Daily usage by tool or model as CSV, in the desktop's columns |

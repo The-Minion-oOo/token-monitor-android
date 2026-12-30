@@ -24,6 +24,7 @@ import io.github.theminionooo.tokenmonitor.domain.PromptCache
 import java.time.Instant
 import io.github.theminionooo.tokenmonitor.domain.SessionUsage
 import io.github.theminionooo.tokenmonitor.domain.Subscription
+import io.github.theminionooo.tokenmonitor.domain.SystemReading
 import io.github.theminionooo.tokenmonitor.domain.UsagePeriod
 import io.github.theminionooo.tokenmonitor.domain.ToolHealth
 import kotlinx.serialization.json.Json
@@ -98,6 +99,17 @@ object HubProtocolParser {
         val pair = (row as? JsonArray)?.takeIf { it.size == 2 } ?: return@mapNotNull null
         pair[1].objectOrNull()?.toProjectDto(pair[0].stringOrNull() ?: return@mapNotNull null)?.toDomain()
     }
+
+    /** Desktop v0.117.0: what each sharing computer reported last. [now] is when the answer arrived. */
+    internal fun decodeSystemReadings(raw: String, now: Long): List<SystemReading> = parseObject(raw).array("devices").mapNotNull { element ->
+        val row = element.objectOrNull() ?: return@mapNotNull null
+        fun number(name: String, max: Double = Double.MAX_VALUE) = (row[name] as? JsonPrimitive)?.takeIf { !it.isString }?.doubleOrNull?.takeIf { it.isFinite() && it in 0.0..max }
+        val id = row.string("deviceId")?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+        val total = number("total")?.takeIf { it > 0 } ?: return@mapNotNull null
+        val ram = number("ram", total) ?: return@mapNotNull null
+        SystemReading(id, now - (number("ageMs") ?: 0.0).toLong(), number("cpu", 100.0), number("gpu", 100.0), ram, total,
+            number("rx"), number("tx"), number("read"), number("write"))
+    }.distinctBy { it.deviceId }
 
     fun decodeHistory(raw: String): HubHistory = parseObject(raw).toHistoryDto().toDomain()
 

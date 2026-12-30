@@ -15,6 +15,7 @@ import io.github.theminionooo.tokenmonitor.data.network.HubDiscovery
 import io.github.theminionooo.tokenmonitor.data.network.LocalNetworkAccess
 import io.github.theminionooo.tokenmonitor.data.network.PhoneNetworks
 import io.github.theminionooo.tokenmonitor.data.network.ServiceStatusClient
+import io.github.theminionooo.tokenmonitor.data.storage.DisplayOptions
 import io.github.theminionooo.tokenmonitor.data.storage.DisplayPreferences
 import io.github.theminionooo.tokenmonitor.data.storage.LimitBarMetric
 import io.github.theminionooo.tokenmonitor.data.storage.RankingMetric
@@ -23,6 +24,8 @@ import io.github.theminionooo.tokenmonitor.data.storage.TextScale
 import io.github.theminionooo.tokenmonitor.data.storage.TokenNumberAnimation
 import io.github.theminionooo.tokenmonitor.domain.FixedRangePublication
 import io.github.theminionooo.tokenmonitor.domain.ServiceStatusSnapshot
+import io.github.theminionooo.tokenmonitor.ui.system.SystemActions
+import io.github.theminionooo.tokenmonitor.ui.system.SystemController
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -44,10 +47,13 @@ internal enum class DashboardDestination(val title: String) {
     Trends("Trends"),
     LiveFlow("Live Flow"),
     Leaderboard("Leaderboard"),
+    System(DisplayOptions.SYSTEM),
     Settings("Settings");
 
-    /** Live Flow shows now and the leaderboard has its own periods, so the header's picker would do nothing there. */
-    val usesPeriod: Boolean get() = this != LiveFlow && this != Leaderboard
+    /** Live Flow and System status show now and the leaderboard has its own periods, so the header's picker would do nothing there. */
+    val usesPeriod: Boolean get() = showsTotal && this != Leaderboard
+
+    val showsTotal: Boolean get() = this != LiveFlow && this != System
 
     val displayTitle: String get() = displayLabel(title)
 }
@@ -95,9 +101,15 @@ internal class DashboardViewModel(application: Application) : AndroidViewModel(a
         choosePeriod = leaderboard::chooseProfilePeriod,
         pick = leaderboard::setMe,
         follow = leaderboard::follow,
+        openReplay = leaderboard::openReplay,
+        sortReplay = leaderboard::chooseReplaySort,
+        closeReplay = leaderboard::closeReplay,
     )
 
     val hubState: StateFlow<HubRepositoryState> = repository.state
+    private val system = SystemController(viewModelScope, repository::readSystem)
+    val systemState = system.state
+    val systemActions = SystemActions(pause = system::setPaused, refresh = system::refresh)
     private val _destination = MutableStateFlow(
         if (repository.state.value.hasConnection) DashboardDestination.Home else DashboardDestination.Settings,
     )
@@ -139,6 +151,7 @@ internal class DashboardViewModel(application: Application) : AndroidViewModel(a
         resumed = false
         updateServiceStatus()
         updateLeaderboard()
+        updateSystem()
         if (hadDashboard || check?.isActive == true) {
             // The ViewModel survives rotation, folding and night-mode recreation.
             pausedDashboardRelease = viewModelScope.launch {
@@ -169,7 +182,7 @@ internal class DashboardViewModel(application: Application) : AndroidViewModel(a
             !hubState.value.hasConnection -> false
             current == DashboardDestination.Settings -> {
                 // The view may have been hidden in Settings just now.
-                val hidden = settingsReturnTo.title in io.github.theminionooo.tokenmonitor.data.storage.DisplayOptions.defaultViews && settingsReturnTo.title !in displayOptions.value.visibleViews
+                val hidden = settingsReturnTo.title in DisplayOptions.defaultViews && settingsReturnTo.title !in displayOptions.value.visibleViews
                 choose(if (hidden) DashboardDestination.Home else settingsReturnTo)
                 true
             }
@@ -185,6 +198,7 @@ internal class DashboardViewModel(application: Application) : AndroidViewModel(a
         if (dashboardVisible) repository.refreshDashboard(dashboardOwner)
         if (_destination.value == DashboardDestination.Status) refreshServiceStatus(force = true)
         if (_destination.value == DashboardDestination.Leaderboard) leaderboard.reload()
+        if (_destination.value == DashboardDestination.System) system.refresh()
     }
 
     fun setColorfulToolMarks(enabled: Boolean) = displayPreferences.setColorfulToolMarks(enabled)
@@ -221,7 +235,7 @@ internal class DashboardViewModel(application: Application) : AndroidViewModel(a
         displayPreferences.setViewVisible(view, visible)
         if (view == DashboardDestination.Leaderboard.title && !visible) leaderboard.forbid()
     }
-    fun setHomeModuleVisible(module: String, visible: Boolean) = displayPreferences.setHomeModuleVisible(module, visible)
+    fun setHomeModuleVisible(module: String, visible: Boolean) { displayPreferences.setHomeModuleVisible(module, visible); updateSystem() }
     fun moveView(view: String, offset: Int) = displayPreferences.moveView(view, offset)
     fun moveHomeModule(module: String, offset: Int) = displayPreferences.moveHomeModule(module, offset)
     fun setHomeListCount(module: String, count: Int) = displayPreferences.setHomeListCount(module, count)
@@ -397,7 +411,15 @@ internal class DashboardViewModel(application: Application) : AndroidViewModel(a
         repository.setDashboardVisible(dashboardOwner, dashboardVisible)
         updateServiceStatus()
         updateLeaderboard()
+        updateSystem()
     }
+
+    /** The computers report more often while someone asks, so only a page that shows their status does. */
+    private fun updateSystem() = system.setVisible(resumed && when (_destination.value) {
+        DashboardDestination.System -> true
+        DashboardDestination.Home -> DisplayOptions.SYSTEM in displayOptions.value.visibleHomeModules
+        else -> false
+    }, hubState.value.run { "$activeProfileId $connectionUrl" })
 
     private fun updateLeaderboard() = leaderboard.setVisible(resumed && _destination.value == DashboardDestination.Leaderboard)
 

@@ -16,6 +16,7 @@ internal fun displayLabel(key: String): String = when (key) {
     "Trends" -> appText(R.string.label_trends, "Trends")
     "Live Flow" -> appText(R.string.label_live_flow, "Live Flow")
     "Leaderboard" -> appText(R.string.label_leaderboard, "Leaderboard")
+    io.github.theminionooo.tokenmonitor.data.storage.DisplayOptions.SYSTEM -> appText(R.string.label_system_status, "System status")
     "Settings" -> appText(R.string.label_settings, "Settings")
     "DAY" -> appText(R.string.label_day, "DAY")
     "MONTH" -> appText(R.string.label_month, "MONTH")

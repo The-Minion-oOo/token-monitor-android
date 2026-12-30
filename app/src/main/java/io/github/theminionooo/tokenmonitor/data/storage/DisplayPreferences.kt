@@ -42,8 +42,8 @@ internal data class DisplayOptions(
     val showSessionTitles: Boolean = true,
     val limitBarMetric: LimitBarMetric = LimitBarMetric.Remaining,
     val defaultPeriod: String = "Today",
-    val visibleViews: List<String> = defaultViews,
-    val visibleHomeModules: List<String> = defaultHomeModules,
+    val visibleViews: List<String> = defaultViews - SYSTEM,
+    val visibleHomeModules: List<String> = defaultHomeModules - SYSTEM,
     val homeListCounts: Map<String, Int> = defaultHomeListCounts,
     val hiddenTools: Set<String> = emptySet(),
     val pinnedTools: List<String> = emptyList(),
@@ -71,12 +71,14 @@ internal data class DisplayOptions(
         (homeListCounts[module] ?: defaultHomeListCounts[module] ?: 5).coerceIn(1, 50)
 
     companion object {
+        /** Off until it is turned on, as on the desktop: it needs computers that share their status. */
+        const val SYSTEM = "System status"
         // Keep Android's existing defaults when upgrading a saved layout.
         val defaultHomeListCounts = mapOf("Tools" to 5, "Models" to 5, "Sessions" to 5, "Devices" to 3)
-        val defaultViews = listOf("Home", "Tools", "Status", "Devices", "Models", "Projects", "Sessions", "Limits", "Trends", "Live Flow", "Leaderboard")
+        val defaultViews = listOf("Home", "Tools", "Status", "Devices", "Models", "Projects", "Sessions", "Limits", "Trends", "Live Flow", "Leaderboard", SYSTEM)
         /** Views added after an install saved its own order. They join at the end once, and stay off if they are then turned off. */
         val addedViews = listOf("Live Flow", "Leaderboard")
-        val defaultHomeModules = listOf("Limits", "Tools", "Models", "Sessions", "Devices", "Activity")
+        val defaultHomeModules = listOf("Limits", "Tools", "Models", "Sessions", "Devices", "Activity", SYSTEM)
     }
 }
 
@@ -190,9 +192,9 @@ internal class DisplayPreferences(context: Context) {
         showSessionTitles = preferences.getBoolean(showSessionTitlesKey, true),
         limitBarMetric = preferences.getString(limitBarMetricKey, null).enumOrDefault(LimitBarMetric.Remaining),
         defaultPeriod = preferences.getString(defaultPeriodKey, "Today") ?: "Today",
-        visibleViews = preferences.getString(visibleViewsKey, null).orderedValues(DisplayOptions.defaultViews)
+        visibleViews = preferences.getString(visibleViewsKey, null).orderedValues(DisplayOptions.defaultViews, DisplayOptions().visibleViews)
             .let { saved -> if (preferences.getInt("views_version", 1) >= 2) saved else saved + (DisplayOptions.addedViews - saved.toSet()) },
-        visibleHomeModules = preferences.getString(visibleHomeModulesKey, null).orderedValues(DisplayOptions.defaultHomeModules),
+        visibleHomeModules = preferences.getString(visibleHomeModulesKey, null).orderedValues(DisplayOptions.defaultHomeModules, DisplayOptions().visibleHomeModules),
         homeListCounts = DisplayOptions.defaultHomeListCounts.mapValues { (module, fallback) -> preferences.getInt("home_count_$module", fallback).coerceIn(1, 50) },
         hiddenTools = decodeDisplayList(preferences.getString("hidden_tools", null)).toSet(),
         pinnedTools = decodeDisplayList(preferences.getString("pinned_tools", null)),
@@ -238,8 +240,8 @@ internal class DisplayPreferences(context: Context) {
 private inline fun <reified T : Enum<T>> String?.enumOrDefault(default: T): T =
     enumValues<T>().firstOrNull { it.name == this } ?: default
 
-private fun String?.orderedValues(defaults: List<String>): List<String> {
-    if (this == null) return defaults
+private fun String?.orderedValues(defaults: List<String>, initial: List<String>): List<String> {
+    if (this == null) return initial
     val stored = orEmpty().split(',').map(String::trim).filter(String::isNotEmpty)
     return stored.filter { it in defaults }.distinct()
 }

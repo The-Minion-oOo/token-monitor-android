@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- I updated the desktop compatibility baseline to v0.117.0 and checked shared computer readings and the reworked live stream against both released Hubs.
+- I added System status, a page and a Home section with each sharing computer's CPU, memory, GPU, network and disk. It is off at first and asks the Hub only while it shows.
+- The leaderboard has Rank trends, a replay of the daily ranks behind the monthly and all-time lists.
+- Recap can be made into a silent video in portrait, square or wide, with costs and names optional. The phone makes it and sends it nowhere.
+- In Live Flow, finished sessions keep their order when late usage arrives, and a computer that only helped takes a free place before an unrelated one.
+- A leaderboard refresh asks for two pages at a time.
 - On the Pages widget, the status moves up when the date and time are below it, and the refresh icon stays beside the Live switch. Turning Live on or off no longer shifts them.
 - The Activity and Breakdown pages of that widget write billions as 7.6B instead of 7616M, like the Overview, and the week's cost is no longer cut off.
 - Android's list of widgets shows pictures of the real widgets. The old samples had a cut-off date and out-of-date content, and on Android 11 and older both widgets showed the same picture.
