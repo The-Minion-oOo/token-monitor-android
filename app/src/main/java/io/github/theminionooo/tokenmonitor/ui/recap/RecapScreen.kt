@@ -80,6 +80,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
@@ -101,6 +102,7 @@ import io.github.theminionooo.tokenmonitor.data.shareUsageReport
 import io.github.theminionooo.tokenmonitor.domain.RecapChapter
 import io.github.theminionooo.tokenmonitor.domain.RecapData
 import io.github.theminionooo.tokenmonitor.domain.RecapRange
+import io.github.theminionooo.tokenmonitor.domain.RecapShare
 import io.github.theminionooo.tokenmonitor.domain.RecapSource
 import io.github.theminionooo.tokenmonitor.domain.Subscription
 import io.github.theminionooo.tokenmonitor.domain.buildRecap
@@ -127,7 +129,15 @@ import kotlinx.coroutines.withContext
 /** Everything Recap reads, prepared once per history. */
 internal class RecapLibrary(val days: List<RecapSource>, val ranges: List<RecapRange>, val offer: RecapRange?, val subscriptions: List<Subscription>)
 
-private class Show(val data: RecapData, val scenes: RecapScenes, val ink: List<TowerInk>, val toolColors: List<Color>, val modelColors: List<Color>)
+internal class Show(val data: RecapData, val scenes: RecapScenes, val ink: List<TowerInk>, val toolColors: List<Color>, val modelColors: List<Color>, val glyph: ShortArray) {
+    /** The same story for a video, with its own sparks to move, and without costs or names when those stay private. */
+    fun forFilm(cost: Boolean, names: Boolean): Show {
+        fun List<RecapShare>.hidden(text: (Int) -> String) = if (names) this else mapIndexed { i, share -> if (share.name == null) share else share.copy(name = text(i + 1)) }
+        val copy = RecapData(data.range, data.days, data.tools.hidden { appText(R.string.recap_hidden_tool, "Tool %1\$s", it) }, data.models.hidden { appText(R.string.recap_hidden_model, "Model %1\$s", it) },
+            data.steps, data.value.takeIf { cost }, data.priced && cost, data.toolCount)
+        return Show(copy, RecapScenes(copy, toolColors.floats(), modelColors.floats(), glyph), ink, toolColors, modelColors, glyph)
+    }
+}
 
 private val slotColors = listOf(Color(0xFF5FC0CE), Color(0xFFE0906F), Color(0xFF5B98FF), Color(0xFFB7EAD4), Color(0xFFC79BFF))
 private val otherColor = Color(0xFFB8C0CA)
@@ -183,7 +193,7 @@ internal fun RecapScreen(library: RecapLibrary, first: RecapRange, onClose: () -
                     ?: listOf(year.take(2), year.drop(2))
                 val glyph = glyphPoints(word)
                 fun scenes() = RecapScenes(data, tools.floats(), models.floats(), glyph)
-                Show(data, scenes(), towerInk(scenes()), tools, models)
+                Show(data, scenes(), towerInk(scenes()), tools, models, glyph)
             }
         }
     }
@@ -207,7 +217,7 @@ private fun Playing(show: Show, ranges: List<RecapRange>, onRange: (RecapRange) 
     var chapter by rememberSaveable { mutableIntStateOf(0) }
     var tool by rememberSaveable { mutableStateOf<Int?>(null) }
     var weekday by rememberSaveable { mutableStateOf<Int?>(null) }
-    val player = remember { RecapPlayer(show.data, stage, still, autoplay = !exploring, view::buzz).also { if (chapter > 0) it.restore(chapter, tool, weekday) } }
+    val player = remember { RecapPlayer(show.data, stage, still, autoplay = !exploring, buzz = view::buzz).also { if (chapter > 0) it.restore(chapter, tool, weekday) } }
     LaunchedEffect(player.index, player.toolGuess, player.dayGuess) { chapter = player.index; tool = player.toolGuess; weekday = player.dayGuess }
     if (!still) LaunchedEffect(player) {
         var last = 0L
@@ -218,24 +228,29 @@ private fun Playing(show: Show, ranges: List<RecapRange>, onRange: (RecapRange) 
     DisposableEffect(view, running) { view.keepScreenOn = running; onDispose { view.keepScreenOn = false } }
 
     var foot by remember { mutableIntStateOf(0) }
+    var filming by rememberSaveable { mutableStateOf(false) }
+    val onFilm = { filming = true }.takeIf { drawable && !stage.failed }
     // Over the words too: buttons take their own presses, everything else reaches the scene.
     BoxWithConstraints(Modifier.fillMaxSize().touching(player, stage) { foot }) {
         val wide = maxWidth > maxHeight
         stage.side = if (wide) .24f else 0f
-        if (drawable) Scene(stage, still) else Box(Modifier.fillMaxSize().drawBehind { drawRect(Brush.verticalGradient(stage.glow.map { Color(it[0], it[1], it[2]) })) })
+        // The video has scenes of its own, and one phone draws only one of them well.
+        if (drawable && !filming) Scene(stage, still) else Box(Modifier.fillMaxSize().drawBehind { drawRect(Brush.verticalGradient(stage.glow.map { Color(it[0], it[1], it[2]) })) })
         val next = appText(R.string.recap_next, "Next")
         val back = appText(R.string.recap_back, "Back")
         val title = player.chapter.title(show.data.range.month != null)
+        // While the video page covers the story, a screen reader must not find it.
+        val reachable = if (filming) Modifier.clearAndSetSemantics { } else Modifier
         Box(Modifier.fillMaxSize().testTag("recap scene").semantics {
             contentDescription = title
             customActions = listOf(CustomAccessibilityAction(next) { player.go(1); true }, CustomAccessibilityAction(back) { player.go(-1); true })
-        })
+        }.then(reachable))
         val column = if (wide) Modifier.fillMaxHeight().fillMaxWidth(.48f) else Modifier.fillMaxSize()
         // Words always sit on their own dark backing, never straight on the scene.
         if (wide) Box(Modifier.fillMaxHeight().fillMaxWidth(.62f).background(Brush.horizontalGradient(0f to RecapGround, .78f to RecapGround, 1f to Color.Transparent)))
         Labels(player, stage, show)
         if (wide && player.chapter == RecapChapter.Race) Box(Modifier.align(Alignment.CenterEnd).fillMaxWidth(.5f).insetsTop().insetsBottom()) { Race(player, show) }
-        if (wide && player.chapter == RecapChapter.Share) ShareChapter(show, true, Modifier.fillMaxSize().insetsTop().insetsBottom())
+        if (wide && player.chapter == RecapChapter.Share) ShareChapter(show, true, onFilm, reachable.fillMaxSize().insetsTop().insetsBottom())
         var head by remember { mutableIntStateOf(0) }
         val whole = constraints.maxHeight.toFloat()
         val top = if (wide) 0f else head / whole + .02f
@@ -244,7 +259,7 @@ private fun Playing(show: Show, ranges: List<RecapRange>, onRange: (RecapRange) 
             stage.open = floatArrayOf((bottom - top).coerceAtLeast(.1f), (bottom + top) / 2)
             stage.redraw()
         }
-        Column(column) {
+        Column(reachable.then(column)) {
             Column(Modifier.fillMaxWidth().onSizeChanged { head = it.height }.then(if (wide) Modifier else Modifier.backing(top = true)).insetsTop().padding(start = 22.dp, end = 10.dp)) {
                 Progress(player)
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -254,7 +269,7 @@ private fun Playing(show: Show, ranges: List<RecapRange>, onRange: (RecapRange) 
                 }
                 if (player.chapter != RecapChapter.Share) Box(Modifier.padding(end = 12.dp, top = 4.dp)) { key(player.index, player.asking) { ChapterHead(player) } }
             }
-            if (player.chapter == RecapChapter.Share) { if (!wide) ShareChapter(show, false, Modifier.weight(1f).insetsBottom()) }
+            if (player.chapter == RecapChapter.Share) { if (!wide) ShareChapter(show, false, onFilm, Modifier.weight(1f).insetsBottom()) }
             else {
                 Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) { if (!wide && player.chapter == RecapChapter.Race) Race(player, show) }
                 if (player.hasFoot()) Box(
@@ -273,14 +288,15 @@ private fun Playing(show: Show, ranges: List<RecapRange>, onRange: (RecapRange) 
                 }
             }
         }
+        if (filming) FilmMaker(show) { filming = false }
     }
 }
 
-@Composable private fun Modifier.insetsTop() = windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
-@Composable private fun Modifier.insetsBottom() = windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
+@Composable internal fun Modifier.insetsTop() = windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
+@Composable internal fun Modifier.insetsBottom() = windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
 
 /** Solid behind the words, then fading out over the scene past their edge. */
-private fun Modifier.backing(top: Boolean): Modifier = drawBehind {
+internal fun Modifier.backing(top: Boolean): Modifier = drawBehind {
     val fade = 44.dp.toPx()
     drawRect(RecapGround)
     if (top) drawRect(Brush.verticalGradient(listOf(RecapGround, Color.Transparent), size.height, size.height + fade), Offset(0f, size.height), Size(size.width, fade))
@@ -288,7 +304,7 @@ private fun Modifier.backing(top: Boolean): Modifier = drawBehind {
 }
 
 @Composable
-private fun TopButton(sign: String, label: String, onClick: () -> Unit) = Box(
+internal fun TopButton(sign: String, label: String, onClick: () -> Unit) = Box(
     Modifier.size(48.dp).clip(CircleShape).clickable(onClickLabel = label, role = Role.Button, onClick = onClick).semantics { contentDescription = label },
     contentAlignment = Alignment.Center,
 ) { Text(sign, style = recapStyle(24)) }
@@ -450,7 +466,7 @@ private fun DrawScope.tag(tags: Tag, text: String, x: Float, y: Float, alpha: Fl
 private fun DrawScope.everyNth(gap: Float) = if (gap <= 0) 1 else ceil(19.sp.toPx() / gap).toInt().coerceAtLeast(1)
 
 @Composable
-private fun Labels(player: RecapPlayer, stage: RecapStage, show: Show) {
+internal fun Labels(player: RecapPlayer, stage: RecapStage, show: Show) {
     val measurer = rememberTextMeasurer(64)
     val tags = remember(measurer) { Tag(measurer, recapStyle(13, FontWeight.Medium, 1.2f), recapStyle(13, FontWeight.Bold, 1.2f)) }
     val d = show.data
@@ -552,7 +568,7 @@ private fun Labels(player: RecapPlayer, stage: RecapStage, show: Show) {
 
 /** Every tool's running total from the first step to the last. */
 @Composable
-private fun Race(player: RecapPlayer, show: Show) {
+internal fun Race(player: RecapPlayer, show: Show) {
     val d = show.data
     val measurer = rememberTextMeasurer(64)
     val racers = d.tools.indices.filter { d.tools[it].name != null }
@@ -584,8 +600,20 @@ private fun Race(player: RecapPlayer, show: Show) {
     }
 }
 
+/** Laid out at one size and scaled to the space, so the picture looks the same from every phone. */
 @Composable
-private fun ShareChapter(show: Show, wide: Boolean, modifier: Modifier) {
+internal fun FittedCard(show: Show, cost: Boolean, names: Boolean, square: Boolean, modifier: Modifier, drawing: Modifier = Modifier) {
+    BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
+        val shape = if (square) 1f else .64f
+        val width = minOf(maxWidth, maxHeight * shape)
+        CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density * (width / 330.dp), 1f)) {
+            RecapCard(show.data, show.ink, cost, names, square, Modifier.size(330.dp, 330.dp / shape).then(drawing))
+        }
+    }
+}
+
+@Composable
+private fun ShareChapter(show: Show, wide: Boolean, onFilm: (() -> Unit)?, modifier: Modifier) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val layer = rememberGraphicsLayer()
@@ -596,17 +624,10 @@ private fun ShareChapter(show: Show, wide: Boolean, modifier: Modifier) {
     var failed by remember { mutableStateOf(false) }
     val title = appText(R.string.recap_card_title, "My %1\$s with AI", show.data.range.longTitle())
     val card = @Composable { room: Modifier ->
-        BoxWithConstraints(room, contentAlignment = Alignment.Center) {
-            // Laid out at one size and scaled to the space, so the picture looks the same from every phone.
-            val shape = if (square) 1f else .64f
-            val width = minOf(maxWidth, maxHeight * shape)
-            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density * (width / 330.dp), 1f)) {
-                RecapCard(show.data, show.ink, cost, names, square, Modifier.size(330.dp, 330.dp / shape).drawWithContent {
-                    layer.record { this@drawWithContent.drawContent() }
-                    drawLayer(layer)
-                })
-            }
-        }
+        FittedCard(show, cost, names, square, room, Modifier.drawWithContent {
+            layer.record { this@drawWithContent.drawContent() }
+            drawLayer(layer)
+        })
     }
     val controls = @Composable {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -633,6 +654,7 @@ private fun ShareChapter(show: Show, wide: Boolean, modifier: Modifier) {
                     }
                 }
             }
+            if (onFilm != null) RecapButton(appText(R.string.recap_make_video, "Make a video"), Modifier.fillMaxWidth(), onClick = onFilm)
         }
     }
     if (wide) Row(modifier.padding(start = 22.dp, end = 22.dp, bottom = 16.dp), horizontalArrangement = Arrangement.spacedBy(28.dp), verticalAlignment = Alignment.Bottom) {

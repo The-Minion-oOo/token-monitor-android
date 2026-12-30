@@ -240,7 +240,9 @@ internal fun ChapterHead(player: RecapPlayer) {
         when (player.chapter) {
             RecapChapter.Open -> {
                 Big(player) { appText(R.string.recap_open_head, "Your %1\$s, in %2\$s sparks", d.range.title(), formatTokens((SPARKS * it).roundToLong())) }
-                if (d.tokens >= SPARKS) Note(player, appText(R.string.recap_open_note, "Each one is about %1\$s tokens. Touch them.", compact(d.tokens / SPARKS.toDouble())))
+                if (d.tokens >= SPARKS) compact(d.tokens / SPARKS.toDouble()).let { each ->
+                    Note(player, if (player.film) appText(R.string.recap_film_open, "Each one is about %1\$s tokens.", each) else appText(R.string.recap_open_note, "Each one is about %1\$s tokens. Touch them.", each))
+                }
             }
             RecapChapter.Period -> {
                 val visited = player.visited
@@ -257,7 +259,7 @@ internal fun ChapterHead(player: RecapPlayer) {
                     Text(d.days[at].date.brief(), Modifier.padding(top = 8.dp).clearAndSetSemantics { }, style = recapStyle(16).copy(color = RecapMuted))
                 } else {
                     Big(player) { appText(R.string.recap_tokens_count, "%1\$s tokens", compact(d.tokens.toDouble())) }
-                    Note(player, appText(R.string.recap_period_note, "Each spoke is a day, colored by tool. Slide up or down to visit one."))
+                    Note(player, if (player.film) appText(R.string.recap_film_period, "Each spoke is a day, colored by tool.") else appText(R.string.recap_period_note, "Each spoke is a day, colored by tool. Slide up or down to visit one."))
                 }
             }
             RecapChapter.City -> if (player.beat == 0) {
@@ -271,7 +273,7 @@ internal fun ChapterHead(player: RecapPlayer) {
                 ).joinToString(" · "), Modifier.padding(top = 8.dp), style = recapStyle(16).copy(color = RecapMuted))
             } else {
                 Big(player) { appText(R.string.recap_city_end, "You built %1\$s of them", (d.active * it).roundToInt()) }
-                Note(player, appText(R.string.recap_city_end_note, "%1\$s tokens in %2\$s. Slide up or down to drive again.", compact(d.tokens.toDouble()), d.range.title()))
+                Note(player, if (player.film) appText(R.string.recap_film_city, "%1\$s tokens in %2\$s.", compact(d.tokens.toDouble()), d.range.title()) else appText(R.string.recap_city_end_note, "%1\$s tokens in %2\$s. Slide up or down to drive again.", compact(d.tokens.toDouble()), d.range.title()))
             }
             RecapChapter.Tools -> if (player.toolGuess == null) {
                 Big(player) { appText(R.string.recap_ask_tool, "Which tool did the most work?") }
@@ -279,7 +281,8 @@ internal fun ChapterHead(player: RecapPlayer) {
             } else {
                 val top = d.tools[0]
                 Big(player) {
-                    if (player.toolGuess == 0) appText(R.string.recap_tool_right, "You knew. %1\$s did %2\$s", top.toolName(), percent(top.share * it))
+                    if (player.film) appText(R.string.recap_film_tool, "%1\$s did %2\$s of the work", top.toolName(), percent(top.share * it))
+                    else if (player.toolGuess == 0) appText(R.string.recap_tool_right, "You knew. %1\$s did %2\$s", top.toolName(), percent(top.share * it))
                     else appText(R.string.recap_tool_wrong, "It was %1\$s, with %2\$s", top.toolName(), percent(top.share * it))
                 }
                 Note(player, appText(R.string.recap_tool_note, "Every arm of the galaxy is a tool."))
@@ -351,7 +354,9 @@ internal fun ChapterHead(player: RecapPlayer) {
 
 /** True when the chapter has something at the bottom right now, so its backing is only drawn then. */
 internal fun RecapPlayer.hasFoot(): Boolean = when (chapter) {
-    RecapChapter.Open, RecapChapter.City, RecapChapter.Tools, RecapChapter.Value, RecapChapter.Streak -> true
+    // The first page of a video has no buttons.
+    RecapChapter.Open -> !film
+    RecapChapter.City, RecapChapter.Tools, RecapChapter.Value, RecapChapter.Streak -> true
     RecapChapter.Period, RecapChapter.Race, RecapChapter.Models, RecapChapter.Peak, RecapChapter.Type -> beat > 0
     RecapChapter.Week -> dayGuess != null
     RecapChapter.Time -> beat > 1
