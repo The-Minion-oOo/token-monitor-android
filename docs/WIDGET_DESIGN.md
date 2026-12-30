@@ -51,6 +51,10 @@ tool before the first. The date turns numeric, then leaves. The tool line and th
 quota names shrink a little first. The Refresh icon lines up with the text above it,
 and its 48 dp target reaches under the start of the time. Without figures, the title
 leaves when it does not fit, and the message gets smaller before a word breaks.
+The line that says there are no quota windows takes the height of one quota row, so
+the figure stays where it is. It takes two lines or shrinks to fit. A Compact
+shows the tools from 186 dp and the limits from 216 dp, so the figure keeps its size. In the larger
+layouts it shrinks to 8 sp before it takes a second line.
 
 There is no button row. Live is a toggle and Refresh a vector icon, both in the
 header and both on 48 dp touch targets. The visible Live track is 40×22 dp; Refresh

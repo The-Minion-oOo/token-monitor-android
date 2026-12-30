@@ -101,6 +101,11 @@ private const val NARROW_SIGN_DP = 8.5f
 private const val EMPTY_CHROME_DP = 100
 /** What a narrow quota row needs beside the name and the percentage: the logo, two gaps and the edge of the "%". */
 private const val NARROW_QUOTA_DP = 27
+/** The height of a quota row in the narrow layouts. The line that says there are none fills it, so nothing above moves. */
+private const val NO_LIMITS_DP = 23f
+/** From these heights a Compact has room for the tools, and then for the limits, without squeezing the figure. */
+private const val COMPACT_TOOLS_DP = 186
+private const val COMPACT_LIMITS_DP = 216
 private const val OVERVIEW_CHART_DP = 301
 /** From this height the overview has room for the small seven-day chart beside its figure. */
 private const val OVERVIEW_MINI_CHART_DP = 240
@@ -387,10 +392,14 @@ class UsageWidgetProvider : AppWidgetProvider() {
             if (layout != WidgetLayout.Wide) {
                 // RemoteViews is inflated by the launcher. Explicit text also applies the
                 // app's private language choice on Android 8–12, outside our Activity context.
-                views.setTextViewText(R.id.widget_no_limits, AppLanguage.wrap(context).getString(R.string.widget_no_limits))
+                val noLimits = AppLanguage.wrap(context).getString(R.string.widget_no_limits)
+                views.setTextViewText(R.id.widget_no_limits, noLimits)
+                // The line shrinks, or breaks between words, instead of being cut off. A narrow widget prefers larger words on two lines.
+                val oneLine = if (narrow) null else words.largest(noLimits, 11f, 8f, contentDp)
+                views.setTextViewTextSize(R.id.widget_no_limits, TypedValue.COMPLEX_UNIT_SP, oneLine ?: words.block(noLimits, 11f, contentDp, NO_LIMITS_DP))
                 if (layout == WidgetLayout.Large) views.setTextViewText(R.id.widget_limits_title, AppLanguage.wrap(context).getString(R.string.widget_limits))
                 val shares = toolShares(snapshot, displayOptions)
-                val showTools = shares.isNotEmpty() && (layout != WidgetLayout.Compact || heightDp >= 170)
+                val showTools = shares.isNotEmpty() && (layout != WidgetLayout.Compact || heightDp >= COMPACT_TOOLS_DP)
                 views.setViewVisibility(R.id.widget_tools, if (showTools) View.VISIBLE else View.GONE)
                 if (showTools) {
                     val colored = shares.map { (name, share) -> Triple(name, share, palette.toolColor(name).toArgb()) }
@@ -463,9 +472,9 @@ class UsageWidgetProvider : AppWidgetProvider() {
                 }
             } else if (layout != WidgetLayout.Wide) {
                 val limits = quotaRows(snapshot, displayOptions).take(if (layout == WidgetLayout.Compact) 1 else 2)
-                val showLimits = limits.isNotEmpty() && (layout != WidgetLayout.Compact || heightDp >= 195)
+                val showLimits = limits.isNotEmpty() && (layout != WidgetLayout.Compact || heightDp >= COMPACT_LIMITS_DP)
                 // An empty limits block still says so, except in a Compact too short to hold the line.
-                views.setViewVisibility(R.id.widget_limits, if (showLimits || (limits.isEmpty() && (layout != WidgetLayout.Compact || heightDp >= 195))) View.VISIBLE else View.GONE)
+                views.setViewVisibility(R.id.widget_limits, if (showLimits || (limits.isEmpty() && (layout != WidgetLayout.Compact || heightDp >= COMPACT_LIMITS_DP))) View.VISIBLE else View.GONE)
                 views.setViewVisibility(R.id.widget_no_limits, if (limits.isEmpty()) View.VISIBLE else View.GONE)
                 val rowIds = listOf(
                     intArrayOf(R.id.widget_quota_1, R.id.widget_logo_1, R.id.widget_provider_1, R.id.widget_percent_1, R.id.widget_bar_1),
