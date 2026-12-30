@@ -96,11 +96,12 @@ class WidgetControlsTest {
             "stale" to (snapshot.copy(stale = true) to WidgetSession()),
             "offline" to (snapshot to WidgetSession(connectionFailed = true)),
             "open app" to (snapshot to WidgetSession(homeNetworkApprovalRequired = true)),
+            "no limits" to (snapshot.copy(stats = snapshot.stats.copy(limits = snapshot.stats.limits.copy(providers = emptyList()))) to WidgetSession()),
             "no data" to (null to WidgetSession()),
             "waiting" to (null to WidgetSession(enabled = true, expiresAt = expires)),
             "no data, open app" to (null to WidgetSession(homeNetworkApprovalRequired = true)),
         )
-        val lines = listOf(R.id.widget_title, R.id.widget_status, R.id.widget_empty_title, R.id.widget_empty_detail, R.id.widget_date, R.id.widget_cost, R.id.widget_tools_legend, R.id.widget_provider_1, R.id.widget_provider_2, R.id.widget_time)
+        val lines = listOf(R.id.widget_title, R.id.widget_status, R.id.widget_empty_title, R.id.widget_empty_detail, R.id.widget_date, R.id.widget_cost, R.id.widget_tools_legend, R.id.widget_provider_1, R.id.widget_provider_2, R.id.widget_no_limits, R.id.widget_time)
         val cut = mutableListOf<String>()
         instrumentation.runOnMainSync { try {
             for (language in io.github.theminionooo.tokenmonitor.ui.AppLanguage.choices.keys.filter(String::isNotBlank)) for (scale in listOf(1f, 1.3f)) {
@@ -120,16 +121,66 @@ class WidgetControlsTest {
                         if (generateSequence<Any>(line) { (it as? View)?.parent }.any { (it as? View)?.visibility == View.GONE }) continue
                         val drawn = line.layout ?: continue
                         if ("…" in line.text || (0 until drawn.lineCount).any { drawn.getEllipsisCount(it) > 0 }) cut += "$language x$scale ${width}x$height $state: ${line.text}"
+                        // Android breaks Korean between syllables, and one Tamil word is wider than the narrowest widget at large text.
+                        if (line.id == R.id.widget_no_limits && language != "ko" && scale == 1f && ' ' in line.text && (1 until drawn.lineCount).any { !line.text[drawn.getLineStart(it) - 1].isWhitespace() })
+                            cut += "$language x$scale ${width}x$height breaks a word: ${line.text}"
                     }
                     for (id in listOf(R.id.widget_percent_1, R.id.widget_percent_2)) view.findViewById<TextView>(id)?.let { assertTrue("The % needs room at its edge", it.paddingEnd >= density.toInt()) }
                     val toggle = view.findViewById<View>(R.id.widget_live_container)
                     if (toggle.visibility == View.VISIBLE) assertTrue("$language x$scale ${width}x$height $state pushes the toggle out: ${toggle.right}",
                         toggle.right <= view.width - view.findViewById<View>(R.id.widget_root).paddingRight * 2 + density)
+                    view.findViewById<View>(R.id.widget_footer)?.takeIf { state == "no limits" && it.visibility == View.VISIBLE }?.let { footer ->
+                        val bounds = android.graphics.Rect(0, 0, footer.width, footer.height)
+                        (view as android.view.ViewGroup).offsetDescendantRectToMyCoords(footer, bounds)
+                        assertTrue("$language x$scale ${width}x$height: the no-limits line pushes the footer out", bounds.bottom <= view.height)
+                    }
                     if (state == "saved" && height >= 150) assertTrue("The reading time is missing at ${width}x$height in $language", "10:48" in view.findViewById<TextView>(R.id.widget_time).text)
                 }
             }
         } finally { io.github.theminionooo.tokenmonitor.ui.AppLanguage.bind(context) } }
         assertEquals(emptyList<String>(), cut)
+    }
+
+    @Test fun theFigureStaysInPlaceWithoutLimits() {
+        val source = HubProtocolParser.decodeSnapshot(asset("health.json"), asset("stats.json"), asset("devices.json"), asset("history.json"), asset("subscriptions.json"), System.currentTimeMillis(), false)
+        val limits = source.stats.limits
+        val one = source.copy(stats = source.stats.copy(limits = limits.copy(providers = limits.providers.take(1))))
+        val none = source.copy(stats = source.stats.copy(limits = limits.copy(providers = emptyList())))
+        instrumentation.runOnMainSync {
+            val density = context.resources.displayMetrics.density
+            for ((width, height) in listOf(150 to 216, 150 to 221, 170 to 216, 110 to 240, 160 to 260)) {
+                val (with, without) = listOf(one, none).map { shown ->
+                    val view = UsageWidgetProvider.render(context, shown, InterfaceTheme.Default, widgetLayout(width, height, 1f), size = android.util.SizeF(width.toFloat(), height.toFloat())).apply(context, FrameLayout(context))
+                    view.measure(View.MeasureSpec.makeMeasureSpec((width * density).toInt(), View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec((height * density).toInt(), View.MeasureSpec.EXACTLY))
+                    view.layout(0, 0, view.measuredWidth, view.measuredHeight)
+                    listOf(R.id.widget_cost, R.id.widget_tools, R.id.widget_footer).map { id ->
+                        android.graphics.Rect().also { view.findViewById<View>(id).getDrawingRect(it); (view as android.view.ViewGroup).offsetDescendantRectToMyCoords(view.findViewById(id), it) }.run { top to bottom }
+                    }
+                }
+                // A row's parts round to pixels one by one, so the two may differ by one.
+                with.zip(without).forEach { (a, b) -> assertTrue("${width}x$height moved from $a to $b", kotlin.math.abs(a.first - b.first) <= 1 && kotlin.math.abs(a.second - b.second) <= 1) }
+            }
+        }
+    }
+
+    @Test fun theFigureStaysLargeAtEveryHeight() {
+        val source = HubProtocolParser.decodeSnapshot(asset("health.json"), asset("stats.json"), asset("devices.json"), asset("history.json"), asset("subscriptions.json"), System.currentTimeMillis(), false)
+        val snapshot = source.copy(stats = source.stats.copy(periods = source.stats.periods + ("today" to source.today.copy(totalTokens = 491_410_712))))
+        val small = mutableListOf<String>()
+        instrumentation.runOnMainSync {
+            for (scale in listOf(1f, 1.3f)) {
+                val sized = context.createConfigurationContext(android.content.res.Configuration(context.resources.configuration).apply { fontScale = scale })
+                val density = sized.resources.displayMetrics.density
+                for (width in listOf(150, 180, 220)) for (height in 150..260 step 2) {
+                    val view = UsageWidgetProvider.render(sized, snapshot, InterfaceTheme.Default, widgetLayout(width, height, scale), size = android.util.SizeF(width.toFloat(), height.toFloat())).apply(sized, FrameLayout(sized))
+                    view.measure(View.MeasureSpec.makeMeasureSpec((width * density).toInt(), View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec((height * density).toInt(), View.MeasureSpec.EXACTLY))
+                    view.layout(0, 0, view.measuredWidth, view.measuredHeight)
+                    val figure = view.findViewById<TextView>(R.id.widget_tokens).textSize / density
+                    if (figure < 19f) small += "x$scale ${width}x$height: $figure"
+                }
+            }
+        }
+        assertEquals(emptyList<String>(), small)
     }
 
     @Test fun controlsFitAtMinimumSizesWithLargeTextAndLongCounts() {

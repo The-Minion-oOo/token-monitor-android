@@ -7,6 +7,8 @@
 - Android's list of widgets shows pictures of the real widgets. The old samples had a cut-off date and out-of-date content, and on Android 11 and older both widgets showed the same picture.
 - The small Usage widget no longer cuts words off, with or without figures. The time of the last update always shows, and the refresh icon lines up with the text above it. A gray dot replaces the "…" beside the switch while it connects, updates or is out of date.
 - The "%" in the widget's limits keeps its right edge on phones that draw it slightly wider.
+- The Usage widget shows the whole "No quota windows reported" line when a connection has no limits. The small sizes, and larger ones in some languages, cut it off. The figure above it no longer moves down.
+- The total on the small widget stays large at every height. The tools and the limits appear only when there is room for them.
 
 ## v0.116.0 r1 — 2026-12-29
 
