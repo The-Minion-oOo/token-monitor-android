@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v0.117.0 r1 — 2026-12-30
+
 - I updated the desktop compatibility baseline to v0.117.0 and checked shared computer readings and the reworked live stream against both released Hubs.
 - I added System status, a page and a Home section with each sharing computer's CPU, memory, GPU, network and disk. It is off at first and asks the Hub only while it shows.
 - The leaderboard has Rank trends, a replay of the daily ranks behind the monthly and all-time lists.
