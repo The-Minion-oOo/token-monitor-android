@@ -49,6 +49,8 @@ internal data class LiveFlow(
     val runningCount: Int,
     val sessionCount: Int,
     val deviceNames: Map<String, String> = emptyMap(),
+    /** Finished conversations in the order they are shown, to pass to the next [liveFlow]. */
+    val ended: List<String> = emptyList(),
 )
 
 private fun SessionUsage.key() = "$client:$id"
@@ -92,15 +94,32 @@ private fun shownHelpers(all: List<FlowHelper>): Pair<List<FlowHelper>, Int> {
     return if (all.size - shown <= 1) all to 0 else all.take(shown) to all.size - shown
 }
 
-/** [rows] are Home's grouped sessions, newest first. Running work comes first in every tier. */
-internal fun liveFlow(rows: List<SessionRow>, devices: List<DeviceUsage>, now: Long): LiveFlow {
+/** The same before and after a subagent turns the row into a group. */
+private fun SessionRow.flowKey(): String = if (kind == null || kind == SessionGroupKind.Conversation) display.conversationIdentity() else key
+
+/**
+ * Late usage makes a finished session newer than another one. Those that were [before] finished already keep their
+ * order in the places they hold, and newly finished ones come in by time.
+ */
+private fun keepOrder(ended: List<SessionRow>, before: List<String>): List<SessionRow> {
+    val places = before.withIndex().associate { (index, key) -> key to index }
+    val known = ended.filter { it.flowKey() in places }.sortedBy { places.getValue(it.flowKey()) }.iterator()
+    return ended.map { if (it.flowKey() in places) known.next() else it }
+}
+
+/** [rows] are Home's grouped sessions, newest first. Running work comes first in every tier. [endedBefore] is the last flow's order. */
+internal fun liveFlow(rows: List<SessionRow>, devices: List<DeviceUsage>, now: Long, endedBefore: List<String> = emptyList()): LiveFlow {
     val todayKeys = devices.flatMapTo(HashSet()) { device -> device.periods["today"]?.sessions.orEmpty().map { it.key() } }
-    val current = rows.map { it to sessionRowActivity(it, now) }.filter { (row, state) ->
+    val sorted = rows.map { it to sessionRowActivity(it, now) }.filter { (row, state) ->
         state == SessionActivityState.Running || state == SessionActivityState.Waiting || row.sessions.any { it.key() in todayKeys }
     }.sortedWith(compareBy<Pair<SessionRow, SessionActivityState>> { (_, state) -> when (state) { SessionActivityState.Running -> 0; SessionActivityState.Waiting -> 1; else -> 2 } }
         // Usage arrives all the time, so running work is ordered by its start and keeps its place while it runs.
         .thenByDescending { (row, state) -> if (state == SessionActivityState.Running) started(row.own()) else 0L }
         .thenBy { (row, state) -> if (state == SessionActivityState.Running) row.key else "" })
+    val (open, over) = sorted.partition { (_, state) -> state == SessionActivityState.Running || state == SessionActivityState.Waiting }
+    val states = over.associate { (row, state) -> row.key to state }
+    val ended = keepOrder(over.map { it.first }, endedBefore)
+    val current = open + ended.map { it to states.getValue(it.key) }
     val owners = sessionOwners(devices)
     val sessions = current.take(FlowTierSize).map { (row, state) ->
         fun runningOn(records: List<SessionUsage>) = records.filter { sessionActivityState(it, now) == SessionActivityState.Running }.mapNotNull { owners[it.key()] }.distinct()
@@ -127,7 +146,9 @@ internal fun liveFlow(rows: List<SessionRow>, devices: List<DeviceUsage>, now: L
 
     // In the order of the sessions they lead to, so a device moves only when a session does.
     val liveDevices = sessions.flatMap { it.busy }
-    val shownDevices = devices.sortedWith(compareBy<DeviceUsage>({ device -> liveDevices.indexOf(device.id).let { if (it < 0) Int.MAX_VALUE else it } }, { it.stale }).thenByDescending { it.periods["today"]?.totalTokens ?: 0 })
+    // Those that only did a part of the work shown come next, ahead of ones that have nothing to do with it.
+    val involved = (liveDevices + sessions.flatMap { it.devices } + sessions.flatMap { session -> session.helpers.mapNotNull { it.device } }).distinct()
+    val shownDevices = devices.sortedWith(compareBy<DeviceUsage>({ device -> involved.indexOf(device.id).let { if (it < 0) Int.MAX_VALUE else it } }, { it.stale }).thenByDescending { it.periods["today"]?.totalTokens ?: 0 })
         .take(FlowTierSize).map { FlowDevice(it, it.id in liveDevices) }
 
     val links = buildList {
@@ -145,5 +166,5 @@ internal fun liveFlow(rows: List<SessionRow>, devices: List<DeviceUsage>, now: L
         }
     }
     return LiveFlow(shownDevices, projects, sessions, links, devices.size, current.count { it.second == SessionActivityState.Running }, current.size,
-        devices.associate { it.id to it.hostname.ifBlank { it.id } })
+        devices.associate { it.id to it.hostname.ifBlank { it.id } }, ended.map { it.flowKey() })
 }

@@ -65,10 +65,10 @@ import kotlinx.coroutines.withContext
 import kotlin.math.roundToLong
 
 /** Recent speed for the whole Hub and for each device, from the same matched counters as the Live throughput setting. */
-private class FlowRates(val total: LiveRateReading?, val devices: Map<String, LiveRateReading>)
+internal class FlowRates(val total: LiveRateReading?, val devices: Map<String, LiveRateReading>)
 
 @Composable
-private fun rememberFlowRates(snapshot: HubSnapshot, active: Boolean, source: String?): FlowRates {
+internal fun rememberFlowRates(snapshot: HubSnapshot, active: Boolean, source: String?): FlowRates {
     val total = remember(source, active) { LiveThroughputTracker() }
     val devices = remember(source, active) { HashMap<String, LiveThroughputTracker>() }
     var rates by remember(total) { mutableStateOf(FlowRates(null, emptyMap())) }
@@ -95,7 +95,8 @@ internal fun LiveFlowPanel(snapshot: HubSnapshot, active: Boolean, source: Strin
     val inputs = HomeSessionInputs(snapshot.month.sessions, snapshot.today.sessions)
     var rows by remember { mutableStateOf<List<SessionRow>?>(null) }
     LaunchedEffect(inputs) { rows = withContext(Dispatchers.Default) { groupHomeSessions(inputs.month, inputs.today) } }
-    val flow = remember(ReferenceKey(rows), ReferenceKey(snapshot.stats.devices), now) { liveFlow(rows.orEmpty(), snapshot.stats.devices, now) }
+    val ended = remember(source) { arrayOf(emptyList<String>()) }
+    val flow = remember(ReferenceKey(rows), ReferenceKey(snapshot.stats.devices), now) { liveFlow(rows.orEmpty(), snapshot.stats.devices, now, ended[0]).also { ended[0] = it.ended } }
     val rates = rememberFlowRates(snapshot, active, source)
     val burn = LocalDisplayOptions.current.liveRateMode == LiveRateMode.Burn
     fun rate(reading: LiveRateReading) = if (burn) reading.tokensPerMinute else reading.outputPerSecond
@@ -139,7 +140,7 @@ internal fun LiveFlowPanel(snapshot: HubSnapshot, active: Boolean, source: Strin
     }
 }
 
-private fun flowRate(value: Double, burn: Boolean): String =
+internal fun flowRate(value: Double, burn: Boolean): String =
     if (burn) appText(R.string.ui_r2_tokens_per_minute, "%1\$s tokens/min", formatLiveRate(value)) else appText(R.string.ui_1_s_tok_s_59360, "%1\$s tok/s", formatLiveRate(value))
 
 @Composable
