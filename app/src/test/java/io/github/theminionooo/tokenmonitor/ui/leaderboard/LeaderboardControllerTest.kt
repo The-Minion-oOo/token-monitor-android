@@ -111,6 +111,56 @@ class LeaderboardControllerTest {
         assertEquals(3, requests.count { "refresh=1" in it })
     }
 
+    @Test fun `a refresh asks for two pages at once and an older service still fills the list`() {
+        fun reply(pairs: Boolean): (String) -> Pair<Int, String> = { path ->
+            val from = Regex("offset=(\\d+)").find(path)?.groupValues?.get(1)?.toInt() ?: 0
+            val size = if (pairs && "limit=100" in path) 100 else 50
+            200 to page(from + 1..from + size, people = 400).replace("\"people\":400", "\"people\":400,\"limit\":$size")
+        }
+        answer = reply(pairs = true)
+        val board = controller()
+        board.setVisible(true)
+        board.until { it.loaded }
+        assertFalse("One page needs no larger one", requests.any { "limit=" in it })
+        for (size in listOf(100, 150)) { board.loadMore(); board.until { it.rows.size == size && !it.loading } }
+        requests.clear()
+        board.reload()
+        board.until { !it.loading }
+        assertEquals(2, requests.size)
+        assertEquals((1..150).toList(), board.state.value.rows.map { it.rank })
+        answer = reply(pairs = false)
+        requests.clear()
+        board.reload()
+        board.until { !it.loading }
+        assertEquals(3, requests.size)
+        assertEquals((1..150).toList(), board.state.value.rows.map { it.rank })
+    }
+
+    @Test fun `rank trends ask once per sorting, only for a ranking that has them`() {
+        answer = { path -> 200 to if ("replay=1" in path) """{"rows":[{"id":1,"login":"ann","history":[["2026-12-01",1,1,1]]}]}""" else page(1..50) }
+        val board = controller(Memory(LeaderboardState(allowed = true)))
+        board.setVisible(true)
+        board.choose(period = LeaderboardPeriod.Week)
+        board.until { it.loaded }
+        board.openReplay()
+        assertNull("The week has no daily ranks", board.state.value.replay)
+        board.choose(period = LeaderboardPeriod.All)
+        board.until { it.loaded }
+        requests.clear()
+        board.openReplay()
+        board.until { it.replay?.tracks?.size == 1 }
+        board.chooseReplaySort(LeaderboardSort.Cost)
+        board.until { it.replay?.tracks?.size == 2 }
+        board.chooseReplaySort(LeaderboardSort.Tokens)
+        board.closeReplay()
+        assertEquals(2, requests.size)
+        assertTrue(requests.all { it.startsWith("people?replay=1&ids=1,2,3,") && "period=all" in it })
+        assertEquals("The list keeps its own sorting", LeaderboardSort.Tokens, board.state.value.sort)
+        answer = { 503 to "{}" }
+        board.openReplay()
+        board.until { it.replay?.problem == LeaderboardProblem.Busy }
+    }
+
     @Test fun `not being ranked near you is an answer and a busy service a problem`() {
         answer = { path -> if ("near=" in path) 404 to "{}" else 200 to page(1..50) }
         val board = controller(Memory(LeaderboardState(allowed = true, me = LeaderboardPerson(900, "me", ""))))

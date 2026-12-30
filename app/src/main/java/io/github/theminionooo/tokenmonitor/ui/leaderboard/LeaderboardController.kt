@@ -10,6 +10,7 @@ import io.github.theminionooo.tokenmonitor.domain.LeaderboardPerson
 import io.github.theminionooo.tokenmonitor.domain.LeaderboardProfile
 import io.github.theminionooo.tokenmonitor.domain.LeaderboardRow
 import io.github.theminionooo.tokenmonitor.domain.LeaderboardSort
+import io.github.theminionooo.tokenmonitor.domain.ReplayTrack
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -34,6 +35,16 @@ internal data class LeaderboardProfileState(
     val profile: LeaderboardProfile? = null,
     /** The places right above and below in each period looked at so far, for the distance to each. */
     val neighbours: Map<LeaderboardPeriod, List<LeaderboardRow>> = emptyMap(),
+    val problem: LeaderboardProblem? = null,
+)
+
+/** Rank trends of the people the list showed when it was opened. */
+internal data class LeaderboardReplayState(
+    val period: LeaderboardPeriod,
+    val sort: LeaderboardSort,
+    val people: List<Long>,
+    /** What each sorting has answered so far, so switching back asks for nothing. */
+    val tracks: Map<LeaderboardSort, List<ReplayTrack>> = emptyMap(),
     val problem: LeaderboardProblem? = null,
 )
 
@@ -62,6 +73,7 @@ internal data class LeaderboardState(
     val searchProblem: LeaderboardProblem? = null,
     val found: List<LeaderboardPerson>? = null,
     val profile: LeaderboardProfileState? = null,
+    val replay: LeaderboardReplayState? = null,
 )
 
 /** What the leaderboard remembers on this phone: the permission, the picked profile and the follow list. */
@@ -108,6 +120,7 @@ internal class LeaderboardController(
     private var profileJob: Job? = null
     private var neighboursJob: Job? = null
     private var searchJob: Job? = null
+    private var replayJob: Job? = null
 
     fun setVisible(value: Boolean) {
         if (visible == value) return
@@ -118,8 +131,9 @@ internal class LeaderboardController(
             val left = _state.value
             left.profile?.let { if (it.profile == null) openProfile(it.person) else loadNeighbours() }
             if (!left.query.isNullOrBlank() && left.found == null && left.searchProblem == null) search(left.query)
+            loadReplay()
         }
-        else listOf(boardJob, profileJob, neighboursJob, searchJob).forEach { it?.cancel() }.also { _state.update { it.copy(loading = false, paging = false) } }
+        else listOf(boardJob, profileJob, neighboursJob, searchJob, replayJob).forEach { it?.cancel() }.also { _state.update { it.copy(loading = false, paging = false) } }
     }
 
     fun allow() {
@@ -129,7 +143,7 @@ internal class LeaderboardController(
 
     /** Hiding the page takes the permission back, so showing it again asks again. */
     fun forbid() {
-        listOf(boardJob, profileJob, neighboursJob, searchJob).forEach { it?.cancel() }
+        listOf(boardJob, profileJob, neighboursJob, searchJob, replayJob).forEach { it?.cancel() }
         change { LeaderboardState(allowed = false, me = me, following = following) }
     }
 
@@ -178,19 +192,25 @@ internal class LeaderboardController(
     }
 
     /** The ranking down to [until], from one publication. The first page brings the picked person's own place along. */
-    private suspend fun ranking(period: LeaderboardPeriod, sort: LeaderboardSort, me: Long?, until: Int): LeaderboardPage {
-        suspend fun first(fresh: Boolean) = try {
-            client.board(period, sort, fresh = fresh, around = me)
-        } catch (error: LeaderboardException) {
-            // The extra place must not take the ranking down with it.
-            if (me == null || error.status != 500) throw error
-            client.board(period, sort, fresh = fresh)
+    private suspend fun ranking(period: LeaderboardPeriod, sort: LeaderboardSort, me: Long?, until: Int, fresh: Boolean = false): LeaderboardPage {
+        suspend fun read(fresh: Boolean) = buildList {
+            var offset = 0
+            while (offset < until) {
+                val limit = if (until - offset >= 2 * PAGE) 2 * PAGE else null
+                val around = me.takeIf { offset == 0 }
+                val page = try {
+                    client.board(period, sort, offset, fresh = fresh, around = around, limit = limit)
+                } catch (error: LeaderboardException) {
+                    // The extra place must not take the ranking down with it.
+                    if (around == null || error.status != 500) throw error
+                    client.board(period, sort, offset, fresh = fresh, limit = limit)
+                }
+                add(page)
+                // An older service sends one page whatever it is asked for.
+                offset += if (limit != null && page.limit == limit) limit else PAGE
+            }
         }
-        val first = first(fresh = false)
-        if (until <= PAGE) return first
-        val rest = (PAGE until until step PAGE).map { client.board(period, sort, offset = it) }
-        val pages = if (rest.all { it.version == first.version }) listOf(first) + rest
-            else listOf(first(fresh = true)) + (PAGE until until step PAGE).map { client.board(period, sort, offset = it, fresh = true) }
+        val pages = if (fresh) read(true) else read(false).let { pages -> if (pages.all { it.version == pages.first().version }) pages else read(true) }
         return pages.last().copy(rows = pages.flatMap { it.rows }.distinctBy { it.person.id }, around = pages.first().around)
     }
 
@@ -203,13 +223,12 @@ internal class LeaderboardController(
         boardJob = launchLoad(onProblem = { problem -> _state.update { it.copy(loading = false, paging = false, moreProblem = problem) } }) {
             val page = client.board(asked.period, asked.sort, offset = nextOffset)
             // A new ranking comes out every minute, and its pages don't fit the ones already shown. Read them all again.
-            val pages = if (page.version == version) listOf(page)
-                else (0..nextOffset step PAGE).map { client.board(asked.period, asked.sort, offset = it, fresh = true) }
-            val last = pages.last()
+            val again = page.version != version
+            val last = if (again) ranking(asked.period, asked.sort, null, nextOffset + PAGE, fresh = true) else page
             version = last.version
             nextOffset += PAGE
             _state.update { current ->
-                val rows = ((if (pages.size > 1) emptyList() else current.rows) + pages.flatMap { it.rows }).distinctBy { it.person.id }
+                val rows = ((if (again) emptyList() else current.rows) + last.rows).distinctBy { it.person.id }
                 current.copy(loading = false, paging = false, rows = rows, people = last.people, builtAt = last.builtAt, more = nextOffset < minOf(last.people, MAX_PAGES * PAGE))
             }
         }
@@ -269,6 +288,35 @@ internal class LeaderboardController(
         profileJob?.cancel()
         neighboursJob?.cancel()
         _state.update { it.copy(profile = null) }
+    }
+
+    fun openReplay() {
+        val asked = _state.value
+        if (!asked.allowed || !asked.period.hasTrend || asked.rows.isEmpty()) return
+        _state.update { it.copy(replay = LeaderboardReplayState(asked.period, asked.sort, asked.rows.take(LeaderboardClient.MAX_REPLAY).map { row -> row.person.id })) }
+        loadReplay()
+    }
+
+    /** The replay's own choice, which leaves the list's alone. Choosing the same one again retries it. */
+    fun chooseReplaySort(sort: LeaderboardSort) {
+        _state.update { it.copy(replay = it.replay?.copy(sort = sort, problem = null)) }
+        loadReplay()
+    }
+
+    fun closeReplay() {
+        replayJob?.cancel()
+        _state.update { it.copy(replay = null) }
+    }
+
+    private fun loadReplay() {
+        replayJob?.cancel()
+        val asked = _state.value
+        val replay = asked.replay ?: return
+        if (!asked.allowed || !visible || replay.sort in replay.tracks) return
+        replayJob = launchLoad(onProblem = { problem -> _state.update { it.copy(replay = it.replay?.copy(problem = problem)) } }) {
+            val tracks = client.replay(replay.people, replay.period, replay.sort)
+            _state.update { it.copy(replay = it.replay?.let { open -> open.copy(tracks = open.tracks + (replay.sort to tracks), problem = null) }) }
+        }
     }
 
     fun setMe(person: LeaderboardPerson?) {

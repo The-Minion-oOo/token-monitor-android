@@ -10,6 +10,7 @@ import io.github.theminionooo.tokenmonitor.domain.LeaderboardPeriod
 import io.github.theminionooo.tokenmonitor.domain.LeaderboardPerson
 import io.github.theminionooo.tokenmonitor.domain.LeaderboardProfile
 import io.github.theminionooo.tokenmonitor.domain.LeaderboardSort
+import io.github.theminionooo.tokenmonitor.domain.ReplayTrack
 import java.io.ByteArrayOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
@@ -34,13 +35,17 @@ internal class LeaderboardException(val status: Int) : Exception("Leaderboard re
 internal class LeaderboardClient(
     private val open: (String) -> HttpURLConnection = { URL(it).openConnection() as HttpURLConnection },
 ) {
-    /** [around] adds one person's place to the same answer, which saves a request. [fresh] skips the service's cache, which can hold one page of a ranking a minute longer than the next. */
-    suspend fun board(period: LeaderboardPeriod, sort: LeaderboardSort, offset: Int = 0, near: Long? = null, fresh: Boolean = false, around: Long? = null): LeaderboardPage =
-        LeaderboardParser.page(get("board?period=${period.id}&sort=${sort.id}" + (if (near != null) "&near=$near" else "&offset=$offset") + (if (around != null) "&around=$around" else "") + if (fresh) "&refresh=1" else ""))
+    /** [limit] may ask for two pages at once; an older service answers with one and leaves the limit out. [around] adds one person's place to the same answer, which saves a request. [fresh] skips the service's cache, which can hold one page of a ranking a minute longer than the next. */
+    suspend fun board(period: LeaderboardPeriod, sort: LeaderboardSort, offset: Int = 0, near: Long? = null, fresh: Boolean = false, around: Long? = null, limit: Int? = null): LeaderboardPage =
+        LeaderboardParser.page(get("board?period=${period.id}&sort=${sort.id}" + (if (near != null) "&near=$near" else "&offset=$offset") + (if (around != null) "&around=$around" else "") + (if (limit != null) "&limit=$limit" else "") + if (fresh) "&refresh=1" else ""))
 
     /** The given accounts that are ranked, with their place in the whole ranking. */
     suspend fun people(ids: Collection<Long>, period: LeaderboardPeriod, sort: LeaderboardSort): LeaderboardPage =
         LeaderboardParser.page(get("people?ids=${ids.take(MAX_IDS).joinToString(",")}&period=${period.id}&sort=${sort.id}"))
+
+    /** Daily global ranks of up to one page of people over the last 14 days. */
+    suspend fun replay(ids: Collection<Long>, period: LeaderboardPeriod, sort: LeaderboardSort): List<ReplayTrack> =
+        LeaderboardParser.replay(get("people?replay=1&ids=${ids.take(MAX_REPLAY).joinToString(",")}&period=${period.id}&sort=${sort.id}"))
 
     suspend fun search(query: String): List<LeaderboardPerson> =
         LeaderboardParser.people(get("search?q=${URLEncoder.encode(query.trim().take(40), "UTF-8")}"))
@@ -55,6 +60,7 @@ internal class LeaderboardClient(
         const val HOST = "leaderboard.javis-ai.com"
         private const val SERVICE = "https://$HOST"
         const val MAX_IDS = 200
+        const val MAX_REPLAY = 50
         private const val MAX_JSON = 4 * 1024 * 1024
         private const val TIMEOUT_MS = 10_000
 
