@@ -3,37 +3,37 @@
 I keep one record for each release. Emulator results and phone checks describe
 the builds and scenarios they name; neither establishes battery savings.
 
-## Current release: v0.116.0 r1
+## Current release: v0.117.0 r1
 
-I published source `5d9b00a7a0b082c52812aea49730a97ff132f601` with [compatibility PR #362](https://github.com/The-Minion-oOo/token-monitor-android/pull/362).
-Desktop v0.116.0 is pinned at `f47315fa8209b85610f029d57ecad182fd7ad028`.
+I published source `85453b6d6fc817e250b36c3c13e1da922b3119b6` with [compatibility PR #377](https://github.com/The-Minion-oOo/token-monitor-android/pull/377).
+Desktop v0.117.0 is pinned at `51d3fec9c661920daf93d5b55c5f74c4c3d74bc4`.
 All five required jobs passed on the tagged commit.
-[Build](https://github.com/The-Minion-oOo/token-monitor-android/actions/runs/52564148588) · [API 36, 37 and 26](https://github.com/The-Minion-oOo/token-monitor-android/actions/runs/52564148532) ·
-[Hub and Worker contract](https://github.com/The-Minion-oOo/token-monitor-android/actions/runs/52564148573).
+[Build](https://github.com/The-Minion-oOo/token-monitor-android/actions/runs/52825589588) · [API 36, 37 and 26](https://github.com/The-Minion-oOo/token-monitor-android/actions/runs/52825589341) ·
+[Hub and Worker contract](https://github.com/The-Minion-oOo/token-monitor-android/actions/runs/52825589225).
 
-The checks cover 683 JVM tests, 218 interactions each on API 36 and 37, lint, and
-debug and optimized release builds. The contract sends a T3 Code session and the
-work it delegated from two synthetic devices through both released Hubs, and
-Android groups the answers. With made-up data I viewed Live Flow in Calm dark,
-Calm light and Dark, in Tamil at large text on a narrow screen, and on API 26.
-I viewed the icon in a round launcher.
+The checks cover 699 JVM tests, 227 interactions each on API 36 and 37, lint, and
+debug and optimized release builds. The contract puts the readings of two
+synthetic computers on both released Hubs and reads them back, and one device
+test decodes a recap video to find both the scene and the words in it. With
+made-up data I viewed the new pages in Calm dark, Calm light and Dark, at large
+text, and in Tamil and Portuguese, and made a full video in each shape. On my
+phone, Rank trends stayed at 120 Hz and a 71-second video took 40 seconds.
 
-I installed the signed APK over v0.115.0 r2 on an API 37 emulator before
-publishing. The installed APK matched the release hash, and the saved pairing
-and the Calm light theme carried over. After publishing, v0.115.0 r2 offered
-this update with its notes under App updates. I haven't tested this build on my
-phone.
+I installed the signed APK over v0.116.0 r1 on an Android 17 emulator. The saved
+pairing and the Calm light theme carried over. In that signed build I opened
+System status with its chart, played Rank trends and made a square video. After
+publishing, v0.116.0 r1 offered this update with its notes under App updates.
 
 | Release asset | Value |
 | --- | --- |
-| APK | `token-monitor-android-v0.116.0-r1.apk` |
-| Package and version code | `io.github.theminionooo.tokenmonitor` · `1160001` |
-| Size | 4,082,434 bytes |
-| APK SHA-256 | `3c20ff38c1e287241940e74cd4aebc0165004bd38b3eb3373b379fadab4eb437` |
+| APK | `token-monitor-android-v0.117.0-r1.apk` |
+| Package and version code | `io.github.theminionooo.tokenmonitor` · `1170001` |
+| Size | 4,251,707 bytes |
+| APK SHA-256 | `af918c990f6b4beeb59ebd078214fe69be89368911f850596442cb9780a94ad0` |
 | Signing certificate SHA-256 | `eed5a820371ac158c038e5a55243b2e4e7f10ffdf764963b2808d152d3821c2c` |
 
 The draft and public downloads matched the signed APK, checksum and update
-manifest. GitHub serves [Android v0.116.0 r1](https://github.com/The-Minion-oOo/token-monitor-android/releases/tag/android-v0.116.0-r1) as Latest.
+manifest. GitHub serves [Android v0.117.0 r1](https://github.com/The-Minion-oOo/token-monitor-android/releases/tag/android-v0.117.0-r1) as Latest.
 
 ## Release checks and limits
 
@@ -57,6 +57,7 @@ build on my phone. Builds before v0.60.0 r7 are recorded in the
 
 | Release | Date | Desktop baseline | Main checks | Phone check |
 | --- | --- | --- | --- | --- |
+| v0.117.0 r1 | 2026-12-30 | v0.117.0 | System status, Rank trends, recap video, tidier widgets. 699 JVM, 227 per API 36 and 37, optimized API 26, signed API 37 upgrade | Rank trends and recap video, in a test build |
 | v0.116.0 r1 | 2026-12-29 | v0.116.0 | Subagents in Live Flow, T3 Code work from another device, new icon, corrected widget figures. 683 JVM, 218 per API 36 and 37, optimized API 26, signed API 37 upgrade | No |
 | v0.115.0 r2 | 2026-12-27 | v0.115.0 | Calm dark and Calm light themes in place of Colorful. 666 JVM, 214 per API 36 and 37, optimized API 26, signed API 37 upgrade | No |
 | v0.115.0 r1 | 2026-12-27 | v0.115.0 | Live Flow, leaderboard view, subscription summary, in-app release notes and one popup style. 660 JVM, 213 per API 36 and 37, optimized API 26, signed API 37 upgrade | No |
