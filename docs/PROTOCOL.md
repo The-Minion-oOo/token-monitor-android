@@ -959,3 +959,26 @@ The conversation belongs to the device of its main session. Live Flow draws the
 device line from there and names the helping device beside the subagent. I sent
 one such pair from two synthetic devices through both released Hubs, then
 grouped the answers in Android. Older Hubs leave the field out.
+
+## Desktop v0.117.0
+
+`GET /api/system` returns the latest totals of each computer that shares them:
+
+```json
+{"devices":[{"deviceId":"desk","cpu":41.5,"ram":8589934592,"gpu":null,
+  "rx":250000,"tx":12000,"read":4000000,"write":900000,
+  "total":17179869184,"ageMs":1200}]}
+```
+
+`cpu` and `gpu` are percentages, `ram` and `total` are bytes, and the other four
+are bytes per second. A value the computer can't measure is `null`. The Hub
+keeps one reading per computer, in memory, and forgets it after 45 seconds.
+Computers report every 10 seconds while somebody reads and every 30 otherwise,
+so Android asks every 5 seconds, only while System status shows. The charts
+start when the page opens, because the Hub has no history.
+
+A Hub without a secret answers 403, and an older one answers 404. Android then
+explains what is missing and asks again once a minute. It never sends readings.
+
+The Hub now prepares its live updates once for all listeners. The events are the
+same, so Android's stream needed no change.

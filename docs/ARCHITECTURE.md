@@ -447,14 +447,27 @@ The Hub's sessions don't name their device, so `sessionOwners` uses each
 device's own list. A session that two devices report has no owner. A
 conversation belongs to the device of its main session, and its subagents branch
 below it with the device each one ran on. Running work is ordered by its start,
-so new usage never moves a card. Speeds come from the same matched counters as Live throughput. The moving lines are drawn
-without recomposing the cards and stop with reduced motion.
+so new usage never moves a card. Finished work keeps the order it had, because
+each `liveFlow` passes that order to the next. Speeds come from the same matched
+counters as Live throughput. The moving lines are drawn without recomposing the
+cards and stop with reduced motion.
 
 `ui/leaderboard` is separate from the Hub. `LeaderboardController` starts every
 request and checks the permission first. The service publishes a new ranking
 every minute, so a page from another version makes the app read the pages again
 without the service's cache. The first page brings the picked person's place
-along, and a refresh reads up to five pages again so the list keeps its place.
+along, and a refresh reads up to five pages again, two at a time, so the list
+keeps its place. `RankReplay` turns the daily ranks into places within the
+people shown. The lines and rows of a replay read the time while drawing, so a
+frame composes nothing but the figures that changed.
+
+## System status
+
+`SystemController` asks the Hub while the page or its Home section shows, and
+never otherwise. The ViewModel tells it which Hub that is, so another one starts
+empty. `SystemHistory` keeps 15 minutes per computer in memory. Asking again
+before a computer reported again returns the same reading a little older, which
+counts once.
 
 ## Recap
 
@@ -472,6 +485,14 @@ suitable OpenGL ES 3 surface keeps the words and figures on a plain background.
 Recap uses the snapshot from the moment it opened, so live updates don't restart
 it. The shared picture is made on the phone and leaves it only through Android's
 share sheet.
+
+`RecapFilm` makes the video. The same `RecapStage` draws each scene on a thread
+of its own, Compose draws the words for that moment into a second surface, and
+both meet in the encoder's input surface. No picture is copied through memory.
+Every frame waits for its words, so a slow phone takes longer and skips nothing.
+`RecapPlayer` runs without questions there and passes quickly over the parts
+that only build up. The file stays in the app's cache until it is shared or
+saved. One older than a day is cleared at the next export or share.
 
 ## Deliberate limits
 

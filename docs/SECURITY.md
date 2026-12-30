@@ -140,7 +140,7 @@ requests nothing until you tap **Show the leaderboard**, and hiding the view in
 Settings takes that permission back. After that, and only while the view is
 open, it reads:
 
-- `https://leaderboard.javis-ai.com/v1/`: rankings, public profiles and name search
+- `https://leaderboard.javis-ai.com/v1/`: rankings, daily ranks, public profiles and name search
 - `https://avatars.githubusercontent.com/`: profile pictures by GitHub account number
 
 These requests carry no Hub address, secret or usage. The service receives your
@@ -149,6 +149,15 @@ profile you pick as yours. Like any website, both hosts see the phone's internet
 address. The app keeps the follow list and your picked profile in app-private
 storage, which stays out of backups, and pictures only in memory. Redirects are
 refused. Joining the ranking makes usage public, so only the desktop does that.
+
+**System status** reads the totals your computers share with the Hub: CPU,
+memory, GPU, network and disk. It asks only while the page or its Home section
+shows, with the same secret as every other read. The readings stay in memory,
+and the phone sends none of its own.
+
+A **recap video** is made on the phone and kept in the app's cache. It leaves
+only through Android's share sheet or into a file you pick, and one older
+than a day is removed at the next export or share. Costs are left out unless you turn them on.
 
 **Export usage** in Trends writes a CSV file to the app's cache and opens
 Android's share sheet. The file has dates, tool or model names, tokens and cost,
