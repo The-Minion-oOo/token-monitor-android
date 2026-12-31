@@ -63,7 +63,7 @@ class DesktopV118InteractionTest {
         compose.onNodeWithText("380.2 GB available", useUnmergedTree = true).assertIsDisplayed()
         compose.onNodeWithText("62%", useUnmergedTree = true).assertIsDisplayed()
         compose.onNodeWithText("Used 619.8 GB", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("Available 380.2 GB", useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithText("Available 380.2 GB", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
         compose.onAllNodesWithText("Storage", useUnmergedTree = true).assertCountEquals(2)
         fun top(name: String) = compose.onAllNodesWithText(name, useUnmergedTree = true).let { all -> all[all.fetchSemanticsNodes().lastIndex].fetchSemanticsNode().positionInRoot.y }
         assertTrue("By name at first", top("Travel laptop") < top("Workstation"))
