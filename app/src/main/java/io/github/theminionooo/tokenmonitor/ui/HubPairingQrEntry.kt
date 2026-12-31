@@ -91,7 +91,9 @@ internal fun HubPairingQrReview(
     onConnect: (HubConnection) -> Unit,
 ) {
     var internetAllowed by remember(hub) { mutableStateOf(false) }
+    val home = hub.homeUrl
     val explanation = when {
+        home != null -> appText(R.string.pairing_qr_home, "Connect uses Tailscale, or your home Wi-Fi when Tailscale doesn't answer.")
         hub.isLocalNetwork -> appText(R.string.pairing_qr_local, "Connect allows access to this Hub on your private network.")
         hub.requiresInternetConsent -> appText(R.string.pairing_qr_internet, "Connect allows encrypted access to this Hub over the internet.")
         else -> appText(R.string.pairing_qr_tailscale, "Connect uses Tailscale to reach this Hub.")
@@ -104,7 +106,12 @@ internal fun HubPairingQrReview(
         }
     }) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (home != null) Text(displayLabel("Tailscale"), color = Muted, style = MaterialTheme.typography.bodySmall)
             Text(hub.baseUrl, color = Ink, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+            if (home != null) {
+                Text(displayLabel("Home Wi-Fi"), color = Muted, style = MaterialTheme.typography.bodySmall)
+                Text(home, color = Ink, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+            }
             Text(explanation, color = Muted, style = MaterialTheme.typography.bodyMedium)
             if (hub.requiresInternetConsent) Row(
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(value = internetAllowed, enabled = enabled, role = Role.Switch, onValueChange = { internetAllowed = it }),

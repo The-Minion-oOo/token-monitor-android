@@ -1107,6 +1107,7 @@
     <string name="pairing_qr_local">接続するとプライベートネットワーク経由でこの Hub にアクセスできます。</string>
     <string name="pairing_qr_internet">接続すると、この Hub にインターネット経由で暗号化してアクセスできます。</string>
     <string name="pairing_qr_tailscale">接続には Tailscale を使用します。</string>
+    <string name="pairing_qr_home">接続には Tailscale を使用し、Tailscale が応答しないときはホーム Wi-Fi を使用します。</string>
     <string name="pairing_qr_pick_image">QR 画像を選択</string>
     <string name="pairing_qr_scan_code">QR コードをスキャン</string>
     <string name="pairing_qr_camera_note">Token Monitor は Hub のペアリング用 QR コードを読み取るときだけカメラを使います。コードを読み取るかスキャナーを閉じると、すぐにカメラが停止します。保存やアップロードは行われません。</string>

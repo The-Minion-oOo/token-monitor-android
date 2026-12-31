@@ -1059,7 +1059,7 @@
     <string name="system_name">이름</string>
     <string name="system_not_sharing">공유 안 함: %1$s. 그 컴퓨터에서 시스템 모니터를 켠 다음 Hub에 합계 공유를 켜세요.</string>
     <string name="system_old_hub">이 기능에는 데스크톱 v0.117.0 이상의 Hub가 필요합니다.</string>
-    <string name="system_needs_secret">Hub는 비밀 키가 있을 때만 컴퓨터 상태를 공유합니다. 데스크톱의 다중 기기 동기화 설정에서 비밀 키를 설정한 다음 이 휴대폰을 다시 연결하세요.</string>
+    <string name="system_needs_secret">Hub는 비밀번호가 있을 때만 컴퓨터 상태를 공유합니다. 데스크톱의 다중 기기 동기화 설정에서 비밀번호를 설정한 다음 이 휴대폰을 다시 연결하세요.</string>
     <string name="system_no_answer">지금 Hub가 응답하지 않습니다. 이 페이지에서 계속 시도합니다.</string>
     <string name="system_loading">Hub에 묻는 중…</string>
     <string name="system_nobody">아직 상태를 공유하는 컴퓨터가 없습니다</string>
@@ -1107,6 +1107,7 @@
     <string name="pairing_qr_local">연결하면 사설 네트워크에서 이 Hub에 액세스할 수 있습니다.</string>
     <string name="pairing_qr_internet">연결하면 인터넷을 통해 암호화된 연결로 이 Hub에 액세스할 수 있습니다.</string>
     <string name="pairing_qr_tailscale">Tailscale을 사용하여 이 Hub에 연결합니다.</string>
+    <string name="pairing_qr_home">Tailscale을 사용하여 연결하고, Tailscale이 응답하지 않으면 집 Wi-Fi를 사용합니다.</string>
     <string name="pairing_qr_pick_image">QR 이미지 선택</string>
     <string name="pairing_qr_scan_code">QR 코드 스캔</string>
     <string name="pairing_qr_camera_note">Token Monitor는 Hub 페어링 QR 코드를 읽을 때만 카메라를 사용합니다. 코드를 읽거나 스캐너를 닫으면 카메라가 즉시 꺼집니다. 저장하거나 업로드하는 내용은 없습니다.</string>
@@ -1118,7 +1119,7 @@
     <string name="hub_moved_several">이 네트워크에서 Hub가 둘 이상 응답합니다. 어느 것이 내 Hub인가요?</string>
     <string name="hub_moved_use">사용</string>
     <string name="hub_moved_checking">%1$s 확인 중…</string>
-    <string name="hub_moved_refused">그 Hub가 비밀 키를 받아들이지 않았습니다.</string>
+    <string name="hub_moved_refused">그 Hub가 비밀번호를 받아들이지 않았습니다.</string>
     <string name="hub_moved_unchanged">변경된 내용은 없습니다.</string>
     <string name="hub_moved_done">Hub가 %1$s(으)로 옮겨졌습니다. 주소를 업데이트했습니다.</string>
     <string name="system_storage">저장 공간</string>

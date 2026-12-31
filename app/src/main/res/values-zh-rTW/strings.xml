@@ -1059,7 +1059,7 @@
     <string name="system_name">名稱</string>
     <string name="system_not_sharing">未分享：%1$s。請在該電腦上開啟「系統監控」，再開啟「分享總讀數到 Hub」。</string>
     <string name="system_old_hub">此功能需要 Hub 使用桌面版 v0.117.0 或更新版本。</string>
-    <string name="system_needs_secret">只有設定了密鑰的 Hub 才會分享電腦狀態。請在桌面版的多裝置同步設定中設定密鑰，然後重新配對這支手機。</string>
+    <string name="system_needs_secret">只有設定了金鑰的 Hub 才會分享電腦狀態。請在桌面版的多裝置同步設定中設定金鑰，然後重新配對這支手機。</string>
     <string name="system_no_answer">Hub 暫時沒有回應。本頁會繼續嘗試。</string>
     <string name="system_loading">正在詢問你的 Hub…</string>
     <string name="system_nobody">還沒有電腦分享狀態</string>
@@ -1107,6 +1107,7 @@
     <string name="pairing_qr_local">連線後可透過私人網路存取此 Hub。</string>
     <string name="pairing_qr_internet">連線後可透過網際網路加密存取此 Hub。</string>
     <string name="pairing_qr_tailscale">連線將使用 Tailscale 存取此 Hub。</string>
+    <string name="pairing_qr_home">連線將使用 Tailscale，Tailscale 沒有回應時使用您的家庭 Wi-Fi。</string>
     <string name="pairing_qr_pick_image">選擇 QR 碼圖片</string>
     <string name="pairing_qr_scan_code">掃描 QR 碼</string>
     <string name="pairing_qr_camera_note">Token Monitor 只會在讀取 Hub 配對 QR 碼時使用相機。讀取完成或離開掃描畫面後，相機會立即關閉。不會儲存或上傳任何內容。</string>
@@ -1118,7 +1119,7 @@
     <string name="hub_moved_several">此網路上有多個 Hub 回應。哪一個是你的？</string>
     <string name="hub_moved_use">使用它</string>
     <string name="hub_moved_checking">正在檢查 %1$s…</string>
-    <string name="hub_moved_refused">那個 Hub 不接受你的密鑰。</string>
+    <string name="hub_moved_refused">那個 Hub 不接受你的金鑰。</string>
     <string name="hub_moved_unchanged">沒有變更任何內容。</string>
     <string name="hub_moved_done">你的 Hub 已移到 %1$s。位址已更新。</string>
     <string name="system_storage">儲存空間</string>

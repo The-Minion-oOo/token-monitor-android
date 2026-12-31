@@ -251,6 +251,43 @@ class DashboardOwnershipTest {
         }
     }
 
+    @Test fun aCodeWithBothAddressesPairsAtHomeAndUpdatesTheHomeOnlyHub() {
+        check(context.packageName.endsWith(".preview"))
+        grantFixtureNetworkAccess()
+        FixtureHub(requiredSecret = "fixture-both").use { server ->
+            val address = NetworkInterface.getNetworkInterfaces().toList().flatMap { it.inetAddresses.toList() }
+                .filterIsInstance<Inet4Address>().first { it.isSiteLocalAddress }.hostAddress
+            val home = "http://$address:${server.port}"
+            // The test device has no Tailscale, like a phone at home with it switched off.
+            val tail = "http://100.70.10.5:${server.port}"
+            val scanned = HubConnection(tail, "fixture-both", false, home)
+            val store = SecureConnectionStore(context)
+            val savedId = requireNotNull(store.save(HubConnection(home, "fixture-both", true), addedName = "Studio").activeId)
+            lateinit var hub: io.github.theminionooo.tokenmonitor.data.HubRepository
+            instrumentation.runOnMainSync { hub = HubRepositoryPool.acquire(context) }
+            try {
+                runBlocking {
+                    val refused = withContext(Dispatchers.Main) { hub.pairFromQr(scanned, "Ignored") { false } }
+                    assertTrue("Neither address may be used", refused != null)
+                    assertEquals("The saved Hub stays as it was", home, store.profiles().active?.connection?.baseUrl)
+                    assertEquals("The secret stays on the phone", 0, server.statsReads.get())
+
+                    assertEquals(null, withContext(Dispatchers.Main) { hub.pairFromQr(scanned, "Ignored") { true } })
+                    val saved = store.profiles()
+                    assertEquals("No second entry", listOf(savedId), saved.entries.map { it.id })
+                    assertEquals("Studio", saved.active?.name)
+                    assertEquals(tail, saved.active?.connection?.baseUrl)
+                    assertEquals(home, saved.active?.connection?.fallbackUrl)
+                    assertEquals("The home address answered", home, hub.state.value.activeUrl)
+                }
+            } finally {
+                instrumentation.runOnMainSync { HubRepositoryPool.release(hub) }
+                SnapshotCache(context, savedId).clear()
+                store.clear()
+            }
+        }
+    }
+
     private fun withHub(test: (FixtureHub) -> Unit) {
         check(context.packageName.endsWith(".preview"))
         grantFixtureNetworkAccess()

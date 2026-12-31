@@ -29,6 +29,7 @@ import io.github.theminionooo.tokenmonitor.data.network.HubNetworkChanged
 import io.github.theminionooo.tokenmonitor.data.network.approvesHomeNetwork
 import io.github.theminionooo.tokenmonitor.data.network.HubStreamEvent
 import io.github.theminionooo.tokenmonitor.data.network.PhoneNetworks
+import io.github.theminionooo.tokenmonitor.data.network.planHubPairing
 import io.github.theminionooo.tokenmonitor.data.network.StreamConnectionHealth
 import io.github.theminionooo.tokenmonitor.data.network.LocalNetworkAccess
 import io.github.theminionooo.tokenmonitor.data.network.prepareHomeAddressRepair
@@ -463,45 +464,13 @@ internal class HubRepository(
         val scanned = when (val validation = HubAddressValidator.validate(
             connection.baseUrl, connection.secret, connection.allowLocalNetwork, connection.allowPublicHttps,
         )) {
-            is HubAddressValidation.Allowed -> validation.connection
+            is HubAddressValidation.Allowed -> validation.connection.copy(fallbackUrl = connection.fallbackUrl)
             is HubAddressValidation.Rejected -> return validation.reason
         }
-        val directMatches = savedProfiles.entries.filter {
-            canonicalPairingAddress(it.connection.baseUrl, it.connection.secret) == scanned.baseUrl
-        }
-        val direct = directMatches.firstOrNull { it.id == savedProfiles.activeId } ?: directMatches.firstOrNull()
-        if (direct != null) {
-            val candidate = direct.connection.copy(
-                baseUrl = scanned.baseUrl,
-                secret = scanned.secret,
-                allowLocalNetwork = direct.connection.allowLocalNetwork || scanned.allowLocalNetwork,
-                allowPublicHttps = direct.connection.allowPublicHttps || scanned.allowPublicHttps,
-                // As everywhere else, a new secret is only sent on a home network after that was approved again.
-                approvedHomeNetworks = if (direct.connection.secret == scanned.secret) direct.connection.approvedHomeNetworks else emptyMap(),
-            )
-            return confirmAndVerify(candidate, testAddress = scanned.baseUrl, updateProfile = direct, confirmHomeNetworks = confirmHomeNetworks)
-        }
-
-        // A configured fallback is a known alternate address only if its credential also matches.
-        val fallback = savedProfiles.entries.singleOrNull { profile ->
-            val saved = profile.connection
-            saved.secret == scanned.secret && saved.fallbackUrl?.let {
-                canonicalPairingAddress(it, saved.secret)
-            } == scanned.baseUrl
-        }
-        if (fallback != null) {
-            return confirmAndVerify(
-                fallback.connection.copy(fallbackUrl = scanned.baseUrl),
-                testAddress = scanned.baseUrl,
-                updateProfile = fallback,
-                confirmHomeNetworks = confirmHomeNetworks,
-            )
-        }
-        return confirmAndVerify(scanned, addedName = name, confirmHomeNetworks = confirmHomeNetworks)
+        val plan = planHubPairing(scanned, savedProfiles)
+        return confirmAndVerify(plan.connection, plan.testAddress, addedName = name.takeIf { plan.profile == null },
+            updateProfile = plan.profile, homeOptional = scanned.fallbackUrl != null, confirmHomeNetworks = confirmHomeNetworks)
     }
-
-    private fun canonicalPairingAddress(url: String, secret: String): String? =
-        (HubAddressValidator.validate(url, secret, true, true) as? HubAddressValidation.Allowed)?.connection?.baseUrl
 
     suspend fun repairHomeAddress(rawAddress: String, confirmHomeNetworks: suspend (List<String>) -> Boolean = { false }): String? {
         val candidate = when (val result = prepareHomeAddressRepair(connection, rawAddress)) {
@@ -571,13 +540,14 @@ internal class HubRepository(
         addedName: String? = null,
         confirmExisting: Boolean = false,
         updateProfile: SavedHubProfile? = null,
+        homeOptional: Boolean = false,
         confirmHomeNetworks: suspend (List<String>) -> Boolean,
     ): String? {
         if (savedHubsUnreadable) return savedHubsReadMessage()
         val before = savedProfiles
         val addresses = (testAddress?.let(::listOf) ?: EndpointFailover.candidates(candidate, null))
             .filter(HubAddressValidator::isLocalAddress)
-        val confirmed = withContext(Dispatchers.IO) {
+        var confirmed = withContext(Dispatchers.IO) {
             if (!LocalNetworkAccess.granted(appContext)) emptyMap() else addresses.mapNotNull { url ->
                 homeNetwork.candidate(url)?.takeIf {
                     confirmExisting || !candidate.approvesHomeNetwork(url, it.fingerprint)
@@ -589,7 +559,10 @@ internal class HubRepository(
                 else appText(R.string.home_network_unavailable, "Connect to your home network and try again.")
         }
         if (confirmed.isNotEmpty()) {
-            if (!confirmHomeNetworks(confirmed.keys.toList())) {
+            val approved = confirmHomeNetworks(confirmed.keys.toList())
+            // Without the home network the main address can still pair. The app asks again when it needs this network.
+            if (!approved && homeOptional) confirmed = emptyMap()
+            else if (!approved) {
                 return appText(R.string.home_network_not_confirmed, "Home network approval was cancelled.")
             }
             val sameNetwork = withContext(Dispatchers.IO) {
