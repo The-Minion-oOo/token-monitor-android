@@ -34,7 +34,7 @@ internal fun decodeHubPairingQr(raw: String): HubPairingQrCandidate? {
         requireStreamJsonLimits(raw)
         Json.parseToJsonElement(raw)
     }.getOrNull() as? JsonObject ?: return null
-    if (payload.keys != setOf("type", "version", "url", "secret")) return null
+    // A desktop may add a field, such as a name. Anything that changes what the four below mean needs another version.
     if (payload.text("type") != "token-monitor-hub" || payload["version"] != JsonPrimitive(1)) return null
     val url = payload.text("url")?.takeIf { it.length in 1..512 && it.none(Char::isISOControl) } ?: return null
     val secret = payload.text("secret")?.takeIf { it.length in 1..512 && it.none { char -> char < ' ' || char == '\u007f' } }

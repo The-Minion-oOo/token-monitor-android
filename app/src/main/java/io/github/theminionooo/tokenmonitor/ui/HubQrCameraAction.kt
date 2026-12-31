@@ -8,7 +8,6 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -31,15 +30,16 @@ import kotlinx.coroutines.launch
 
 private enum class ScanMessage { Denied, Settings, Unavailable }
 
+/** The scan button, then [choose] for a picture, which is all a device without a camera gets. */
 @Composable
-internal fun HubQrCameraAction(enabled: Boolean, onRead: (HubPairingQrCandidate) -> Unit) {
+internal fun HubQrCameraAction(enabled: Boolean, onRead: (HubPairingQrCandidate) -> Unit, choose: @Composable () -> Unit) {
     val context = LocalContext.current
     val available = remember(context) {
         context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)
     }
-    if (!available) return
-    val activity = context.findActivity() ?: return
-    val owner = activity as? LifecycleOwner ?: return
+    val activity = context.findActivity()
+    val owner = activity as? LifecycleOwner
+    if (!available || activity == null || owner == null) { choose(); return }
     val scope = rememberCoroutineScope()
     val canScan by rememberUpdatedState(enabled)
     val permission = Manifest.permission.CAMERA
@@ -88,6 +88,7 @@ internal fun HubQrCameraAction(enabled: Boolean, onRead: (HubPairingQrCandidate)
             }
         },
     ) { Text(scanLabel) }
+    choose()
     Text(cameraNote, style = MaterialTheme.typography.bodySmall, color = Muted)
 
     message?.let { status ->
@@ -105,20 +106,10 @@ internal fun HubQrCameraAction(enabled: Boolean, onRead: (HubPairingQrCandidate)
         }
     }
     if (rationale) {
-        AlertDialog(
-            onDismissRequest = { rationale = false },
-            title = { Text(scanLabel) },
-            text = { Text(cameraNote) },
-            confirmButton = {
-                TextButton(onClick = {
-                    rationale = false
-                    if (canScan) request()
-                }) { Text(scanLabel) }
-            },
-            dismissButton = {
-                TextButton(onClick = { rationale = false }) { Text(appText(R.string.ui_cancel_77dfd, "Cancel")) }
-            },
-        )
+        ConfirmSheet(scanLabel, cameraNote, confirm = scanLabel, onDismiss = { rationale = false }, onConfirm = {
+            rationale = false
+            if (canScan) request()
+        })
     }
     if (open && enabled) {
         HubQrCameraScanner(

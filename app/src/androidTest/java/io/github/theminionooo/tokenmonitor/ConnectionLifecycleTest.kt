@@ -10,6 +10,9 @@ import java.net.ServerSocket
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -36,11 +39,16 @@ class ConnectionLifecycleTest {
                 } }
             }
             try {
+                val url = "http://$address:${server.localPort}"
                 instrumentation.runOnMainSync {
                     viewModel = DashboardViewModel(context.applicationContext as Application)
                     store.put("pairing", viewModel)
-                    viewModel.saveConnection("http://$address:${server.localPort}", "", "synthetic-test", true)
+                    viewModel.saveConnection(url, "", "synthetic-test", true)
                 }
+                val confirmation = runBlocking { withTimeout(5000) { viewModel.homeNetworkConfirmation.first { it.isNotEmpty() } } }
+                assertEquals(listOf(url), confirmation)
+                assertEquals("Pairing connected before confirming the home network", 1L, accepted.count)
+                instrumentation.runOnMainSync { viewModel.answerHomeNetworkConfirmation(true) }
                 assertTrue("Pairing request did not reach the local test server", accepted.await(5, TimeUnit.SECONDS))
                 instrumentation.runOnMainSync { viewModel.onPause() }
                 val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5)

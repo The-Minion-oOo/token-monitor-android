@@ -6,6 +6,8 @@ import androidx.test.platform.app.InstrumentationRegistry
 import io.github.theminionooo.tokenmonitor.data.HubRepositoryPool
 import io.github.theminionooo.tokenmonitor.data.storage.SecureConnectionStore
 import io.github.theminionooo.tokenmonitor.data.storage.SnapshotCache
+import io.github.theminionooo.tokenmonitor.data.storage.WidgetRefreshPreferences
+import io.github.theminionooo.tokenmonitor.data.storage.WidgetRefreshSettings
 import io.github.theminionooo.tokenmonitor.domain.HubConnection
 import io.github.theminionooo.tokenmonitor.ui.DashboardDestination
 import io.github.theminionooo.tokenmonitor.ui.DashboardViewModel
@@ -25,6 +27,32 @@ import org.junit.Test
 class DashboardOwnershipTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context = instrumentation.targetContext
+
+    @Test fun briefActivityRecreationKeepsTheSameSnapshotAndStream() = withHub { server ->
+        val store = ViewModelStore()
+        lateinit var viewModel: DashboardViewModel
+        try {
+            instrumentation.runOnMainSync {
+                viewModel = DashboardViewModel(context.applicationContext as Application)
+                store.put("dashboard", viewModel)
+                viewModel.onResume()
+            }
+            await { viewModel.hubState.value.streamActive && server.streams.get() == 1 }
+            val snapshotReads = server.statsReads.get()
+            instrumentation.runOnMainSync {
+                viewModel.onPause()
+                assertTrue(viewModel.hubState.value.streamActive)
+                viewModel.onResume()
+            }
+            Thread.sleep(850)
+            assertEquals(1, server.opened.get())
+            assertEquals(snapshotReads, server.statsReads.get())
+            instrumentation.runOnMainSync { viewModel.onPause() }
+            await { server.streams.get() == 0 }
+        } finally {
+            instrumentation.runOnMainSync { store.clear() }
+        }
+    }
 
     @Test fun clearingOldDashboardKeepsReplacementLiveUntilItsLastPause() = withHub { server ->
         val oldStore = ViewModelStore()
@@ -140,8 +168,8 @@ class DashboardOwnershipTest {
                 val address = NetworkInterface.getNetworkInterfaces().toList().flatMap { it.inetAddresses.toList() }
                     .filterIsInstance<Inet4Address>().first { it.isSiteLocalAddress }.hostAddress
                 val store = SecureConnectionStore(context)
-                val firstId = requireNotNull(store.save(HubConnection("http://$address:${first.port}", "fixture-one", true)).activeId)
-                val secondId = requireNotNull(store.save(HubConnection("http://$address:${second.port}", "fixture-two", true), addedName = "Second").activeId)
+                val firstId = requireNotNull(store.save(confirmedFixtureHub(context, "http://$address:${first.port}", "fixture-one")).activeId)
+                val secondId = requireNotNull(store.save(confirmedFixtureHub(context, "http://$address:${second.port}", "fixture-two"), addedName = "Second").activeId)
                 store.activate(firstId)
                 val owner = Any()
                 lateinit var hub: io.github.theminionooo.tokenmonitor.data.HubRepository
@@ -184,19 +212,25 @@ class DashboardOwnershipTest {
             val otherId = requireNotNull(
                 store.save(HubConnection("http://$address:17654", "fixture-other", true), addedName = "Other").activeId,
             )
+            WidgetRefreshPreferences(context, otherId).save(WidgetRefreshSettings(wifiOnly = false))
             lateinit var hub: io.github.theminionooo.tokenmonitor.data.HubRepository
             instrumentation.runOnMainSync { hub = HubRepositoryPool.acquire(context) }
             try {
                 runBlocking {
                     val rejected = withContext(Dispatchers.Main) {
-                        hub.pairFromQr(HubConnection("$url/", "fixture-wrong", true), "Ignored")
+                        hub.pairFromQr(HubConnection("$url/", "fixture-wrong", true), "Ignored") { true }
                     }
                     assertTrue(rejected != null)
                     assertEquals(otherId, store.profiles().activeId)
                     assertEquals("fixture-old", store.profiles().entries.single { it.id == targetId }.connection.secret)
 
+                    // A new secret goes out on a home network only after that network was approved for it.
+                    val refused = withContext(Dispatchers.Main) { hub.pairFromQr(HubConnection("$url/", "fixture-rotated", true), "Ignored") { false } }
+                    assertTrue(refused != null)
+                    assertEquals("fixture-old", store.profiles().entries.single { it.id == targetId }.connection.secret)
+
                     val failure = withContext(Dispatchers.Main) {
-                        hub.pairFromQr(HubConnection("$url/", "fixture-rotated", true), "Ignored")
+                        hub.pairFromQr(HubConnection("$url/", "fixture-rotated", true), "Ignored") { true }
                     }
                     assertEquals(null, failure)
                     val saved = store.profiles()
@@ -205,11 +239,13 @@ class DashboardOwnershipTest {
                     assertEquals("Existing", saved.active?.name)
                     assertEquals("fixture-rotated", saved.active?.connection?.secret)
                     assertEquals(targetId, hub.state.value.activeProfileId)
+                    assertFalse("The Hub that was open keeps its own data", WidgetRefreshPreferences(context, otherId).settings.wifiOnly)
                 }
             } finally {
                 instrumentation.runOnMainSync { HubRepositoryPool.release(hub) }
                 SnapshotCache(context, targetId).clear()
                 SnapshotCache(context, otherId).clear()
+                WidgetRefreshPreferences(context, otherId).clear()
                 store.clear()
             }
         }
@@ -222,7 +258,7 @@ class DashboardOwnershipTest {
             val address = NetworkInterface.getNetworkInterfaces().toList().flatMap { it.inetAddresses.toList() }
                 .filterIsInstance<Inet4Address>().first { it.isSiteLocalAddress }.hostAddress
             SnapshotCache(context).clear()
-            SecureConnectionStore(context).save(HubConnection("http://$address:${server.port}", "synthetic-test", true))
+            SecureConnectionStore(context).save(confirmedFixtureHub(context, "http://$address:${server.port}", "synthetic-test"))
             try { test(server) } finally {
                 SecureConnectionStore(context).clear()
                 SnapshotCache(context).clear()

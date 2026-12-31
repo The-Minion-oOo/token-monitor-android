@@ -1,4 +1,12 @@
+import { checkV111Reads } from "./check-v111-contract.mjs";
+import { checkV112Reads } from "./check-v112-contract.mjs";
+import { checkV113Reads } from "./check-v113-contract.mjs";
+import { checkV114Reads } from "./check-v114-contract.mjs";
+import { checkV115Reads } from "./check-v115-contract.mjs";
+import { checkV116Reads } from "./check-v116-contract.mjs";
+import { checkV117Reads } from "./check-v117-contract.mjs";
 import { checkV109Reads } from "./check-v109-contract.mjs";
+import { checkV110Reads } from "./check-v110-contract.mjs";
 import { checkV108Reads } from "./check-v108-contract.mjs";
 import { checkV107Reads } from "./check-v107-contract.mjs";
 import { checkV106Reads } from "./check-v106-contract.mjs";
@@ -196,6 +204,8 @@ export async function checkWorkerContract(source, output, upstream, limitCases =
             }));
             Object.assign(responses, await checkV101Reads(projectRequest, at(0), source));
             Object.assign(responses, await checkV1021Reads(projectRequest, at(0), source));
+            // A live Muse report from another device would hide a signed-out row.
+            Object.assign(responses, await checkV113Reads(projectRequest, at(0), source));
         } finally {
             if (projectsHub.broadcastTimer) clearTimeout(projectsHub.broadcastTimer);
             if (projectsHub.heartbeatTimer) clearInterval(projectsHub.heartbeatTimer);
@@ -207,6 +217,13 @@ export async function checkWorkerContract(source, output, upstream, limitCases =
         Object.assign(responses, await checkV107Reads(request, at(0), source));
         Object.assign(responses, await checkV108Reads(request, at(0), source));
         Object.assign(responses, await checkV109Reads(request, at(0), source));
+        Object.assign(responses, await checkV110Reads(request, at(0), source));
+        Object.assign(responses, await checkV111Reads(request, at(0), source));
+        Object.assign(responses, await checkV112Reads(request, at(0), source));
+        Object.assign(responses, await checkV114Reads(request, at(0), source));
+        Object.assign(responses, await checkV115Reads(request, at(0), source));
+        Object.assign(responses, await checkV116Reads(request, at(0), source));
+        Object.assign(responses, await checkV117Reads(request));
         await mkdir(output, { recursive: true });
         for (const [name, value] of Object.entries(responses)) {
             assert.ok(!JSON.stringify(value).includes("NEVER_EXPORT"));

@@ -33,7 +33,7 @@ domain/     HubSnapshot, UsagePeriod, DeviceUsage, LimitAccount, HistoryPoint, .
 data/       HubRepository
   protocol/ HubDtos, HubProtocolParser          complete wire → domain
              HubStreamProtocol                  SSE event → complete wire
-  network/  HubApiClient, HubAddressValidator, EndpointFailover, HubDiscovery, BackoffPolicy, ServiceStatusClient
+  network/  HubApiClient, HubAddressValidator, EndpointFailover, HubDiscovery, BackoffPolicy, ServiceStatusClient, LeaderboardClient
   storage/  SecureConnectionStore, SnapshotCache, DisplayPreferences
   update/   ReleaseUpdates (published GitHub release check and verified APK)
 widget/     Responsive RemoteViews, cached-snapshot pages, explicit Live service and controls
@@ -120,7 +120,9 @@ requires preview followed by an explicit copy/share action.
 `MainActivity` forwards resume and pause to `DashboardViewModel`, which tells
 `HubRepository` whether that dashboard is visible, using a token unique to each
 ViewModel. Pausing or clearing an older screen releases only its own token, so it
-cannot stop a replacement screen's stream. Settings does not count as a
+cannot stop a replacement screen's stream. After an Activity pauses, the
+ViewModel holds its existing dashboard ownership for up to 750 ms so a
+configuration change can resume the same connection. Settings does not count as a
 dashboard. Opening it releases that screen's ownership; an explicit widget session
 can keep the same shared repository active on its lighter polling mode.
 
@@ -132,7 +134,7 @@ returns it to the explicit widget session's polling mode.
 When a dashboard becomes visible the repository:
 
 1. Reads a full snapshot: `/api/health` (unauthenticated identity check), then
-   `/api/stats`, `/api/devices`, `/api/history`, `/api/subscriptions` with the
+   `/api/stats`, `/api/devices?sessions=0`, `/api/history`, `/api/subscriptions` with the
    bearer secret. After identity succeeds, those four independent responses use
    at most two concurrent GETs. They all finish before one complete snapshot is
    decoded and published. Every GET retains its own route/ownership checks;
@@ -220,7 +222,11 @@ Later snapshots/reconnects in the same foreground run use the normal budget,
 independently of whether the backoff attempt counter was reset by a healthy stream.
 `HubRouteGuard` admits Tailscale routes only when a VPN's link addresses include
 `100.64.0.0/10` or `fd7a:115c:a1e0::/48`. Home routes require physical Wi-Fi or
-Ethernet, or that Tailscale VPN. Missing network information fails closed.
+Ethernet, or that Tailscale VPN for an off-link private address. The encrypted
+profile holds the confirmed network configuration digest for each home address.
+Physical LAN requests require a matching configuration on the selected Android
+network. The health check and protected reads use that same network, with a
+fresh route check before each request. Missing network information fails closed.
 Private names must resolve inside their range; failed/empty resolution and
 public IPv6 answers are rejected. HTTP Hub reads and discovery probes bypass
 the system proxy; HTTPS retains normal system proxy support.
@@ -271,7 +277,7 @@ explicit test-and-save action is the boundary between discovery and persistence.
 
 | Store | Content | Mechanism |
 | --- | --- | --- |
-| `SecureConnectionStore` | Saved Hub names, addresses, secrets and route choices | AES-GCM with a non-exportable Android Keystore key and ciphertext in app-private preferences |
+| `SecureConnectionStore` | Saved Hub names, addresses, secrets and home-network approvals | AES-GCM with a non-exportable Android Keystore key and ciphertext in app-private preferences |
 | `SnapshotCache` | Last successful wire snapshot for each saved Hub | Private gzip files written atomically, with the original cache retained for the migrated pairing |
 | `DisplayPreferences` | Non-secret display choices | Plain app-private preferences, exposed as a `StateFlow` |
 | `WidgetRefreshPreferences` | Background consent, interval, Wi-Fi choice and run metadata for each saved Hub | App-private preferences containing scheduling values only |
@@ -286,6 +292,15 @@ job preferences before opening credentials. Selecting a different Hub closes
 the old clients, ends Widget Live, clears the displayed snapshot and gives the
 existing dashboard owner the new connection. Queued writes keep the cache
 that belonged to the Hub when the write was enqueued.
+
+An unreadable registry pauses Hub work and opens Saved Hubs recovery. Retry
+reloads the registry and reports a repeated read failure. Provider errors keep
+the saved pairings available for retry. A missing or invalidated key or a
+damaged record also offers a confirmed reset. Reset runs behind queued snapshot
+writes and rechecks the record under the store lock. It commits a new key
+generation and records pending cleanup before removing old readings and
+retiring the previous alias. A later reset can finish interrupted cleanup.
+The app keeps display settings and quota alert preferences.
 
 Cache writes during foreground updates are coalesced to at most one per minute,
 plus one when the app pauses. `SerialDiskQueue` preserves their order and keeps
@@ -322,7 +337,9 @@ requires a crossing of 85 percent, and a reset requires a newer provider
 measurement with lower usage and a new reset time. App-private preferences keep
 each Hub's baseline across process restarts, using hashed window keys, dates
 and percentages. Android notification permission and the app's notification
-setting both apply. Alert text contains the alert type only.
+settings and quota notification channel all apply. Settings shows when Android
+blocks delivery while keeping the saved alert choices. Hiding a provider on the
+dashboard is a display preference. Alert text contains the alert type only.
 
 `DashboardViewModel` owns the current destination, the return destination for
 Settings, the connection form state, the display preferences, provider status
@@ -349,6 +366,10 @@ and settings. Shared presentation rules live alongside them in focused files:
   A custom chart color changes K-line up candles, seven-day widget bars and
   active heat steps, not attributed bar-series or vendor colors. Default chart
   codes retain each preset's established bar color and heat ramp.
+- **Layered themes.** `Depth.kt` holds what Calm dark and Calm light add: corner
+  light, raised cards, tinted icon tiles and quiet colors. `Palette.depth` is null
+  for every other theme, and each helper there then changes nothing, so a shared
+  row or panel is written once for both looks.
 - **Time.** `LocalNow` is a composition local updated every thirty seconds.
   Countdowns (`formatReset`) and relative ages (`formatRelativeAge`) read it,
   so labels stay accurate between Hub events without per-row timers.
@@ -404,6 +425,11 @@ and settings. Shared presentation rules live alongside them in focused files:
   like the desktop settings list. A fresh install shows `WelcomeSetup` instead
   of Settings until a Hub is saved.
 
+The Sessions list prepares conversation groups on a background dispatcher when
+its session lists change. Search, tool filters, and sort reuse the groups.
+Week, 7-day, and 30-day totals key off daily history inputs and the dashboard's
+current day, so a transport timestamp or a session-only update does less work.
+
 ## Heatmap geometry
 
 `ActivityHeatmap.kt` computes the rolling twelve-month contribution grid and
@@ -414,6 +440,73 @@ dashboard screens do not prepare a hidden Home heatmap. Home and Trends merge
 daily history on a background dispatcher, retaining the last result while new
 usage is prepared. Their cache inputs include attribution and the source date,
 but exclude session changes and transport timestamps within that date.
+
+## Release notes and subscription spending
+
+The build packs `docs/releases` into the app, so **What's new** needs no
+connection. An update check that finds a newer version also reads the public
+release list and shows the notes of every version in between.
+`ReleaseNotes.parse` reads headings, bullets, bold text and links, and leaves
+out the sections about installing. Keep release pages within that format.
+
+`subscriptionSpend` follows the desktop's rules for plan changes, moved renewals
+and yearly plans. Usage value appears only when history covers the same time as
+the payments. Other currencies convert at the last fetched rate, or at the
+desktop's built-in one until a rate is fetched.
+
+## Live Flow and the leaderboard
+
+`ui/live` draws devices, projects and sessions from the ordinary live stats.
+The Hub's sessions don't name their device, so `sessionOwners` uses each
+device's own list. A session that two devices report has no owner. A
+conversation belongs to the device of its main session, and its subagents branch
+below it with the device each one ran on. Running work is ordered by its start,
+so new usage never moves a card. Finished work keeps the order it had, because
+each `liveFlow` passes that order to the next. Speeds come from the same matched
+counters as Live throughput. The moving lines are drawn without recomposing the
+cards and stop with reduced motion.
+
+`ui/leaderboard` is separate from the Hub. `LeaderboardController` starts every
+request and checks the permission first. The service publishes a new ranking
+every minute, so a page from another version makes the app read the pages again
+without the service's cache. The first page brings the picked person's place
+along, and a refresh reads up to five pages again, two at a time, so the list
+keeps its place. `RankReplay` turns the daily ranks into places within the
+people shown. The lines and rows of a replay read the time while drawing, so a
+frame composes nothing but the figures that changed.
+
+## System status
+
+`SystemController` asks the Hub while the page or its Home section shows, and
+never otherwise. The ViewModel tells it which Hub that is, so another one starts
+empty. `SystemHistory` keeps 15 minutes per computer in memory. Asking again
+before a computer reported again returns the same reading a little older, which
+counts once.
+
+## Recap
+
+`Recap.kt` in `domain` turns the merged history into one period's figures without
+any Android code: which years and months are complete enough to show, days older
+than the detailed window sharing their month's rollup, and which chapters have
+something to say. `ui/recap` tells the story. `RecapPlayer` owns the chapter and
+the clock, `RecapScenes` places the 36,000 sparks and the city's boxes, and
+`RecapStage` draws them with OpenGL ES 3 in a `GLSurfaceView`. All words are
+Compose, each on its own dark backing over the scene.
+
+The scene draws at no more than 1080 pixels across. With reduced motion it draws
+only when something changes and the chapters wait for a tap. A phone without a
+suitable OpenGL ES 3 surface keeps the words and figures on a plain background.
+Recap uses the snapshot from the moment it opened, so live updates don't restart
+it. The shared picture is made on the phone and leaves it only through Android's
+share sheet.
+
+`RecapFilm` makes the video. The same `RecapStage` draws each scene on a thread
+of its own, Compose draws the words for that moment into a second surface, and
+both meet in the encoder's input surface. No picture is copied through memory.
+Every frame waits for its words, so a slow phone takes longer and skips nothing.
+`RecapPlayer` runs without questions there and passes quickly over the parts
+that only build up. The file stays in the app's cache until it is shared or
+saved. One older than a day is cleared at the next export or share.
 
 ## Deliberate limits
 

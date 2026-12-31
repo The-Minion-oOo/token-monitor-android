@@ -15,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -70,12 +71,7 @@ internal fun AppUpdatesPanel(onOpenReleasePage: () -> Unit) {
         is UpdateCheck.Available -> {
             val release = current.release
             Text(appText(R.string.ui_1_s_r_2_s_is_ready_b65e6, "%1\$s r%2\$s is ready", release.versionName, release.versionCode % 1000), color = Ink, style = MaterialTheme.typography.bodyMedium)
-            val highlights = remember(release.notes) {
-                release.notes.lineSequence().map(String::trim).filter { it.startsWith("- ") }.take(3).joinToString("\n")
-            }
-            if (highlights.isNotBlank()) {
-                Text(highlights, color = Muted, style = MaterialTheme.typography.bodySmall)
-            }
+            ReleaseNotesList(release.changes)
             Text(appText(R.string.ui_download_size_1_s_mb_android_will_ask_you_to_approve_f24d9, "Download size: %1\$s MB. Android will ask you to approve installation.", "%.1f".format(release.sizeBytes / 1_048_576.0)), color = Muted, style = MaterialTheme.typography.bodySmall)
             Button(
                 onClick = {
@@ -112,5 +108,8 @@ internal fun AppUpdatesPanel(onOpenReleasePage: () -> Unit) {
     OutlinedButton(onClick = { scope.launch { check() } }, enabled = !checking && !downloading, modifier = Modifier.fillMaxWidth()) {
         Text(appText(R.string.ui_check_for_updates_d34c4, "CHECK FOR UPDATES"))
     }
+    var whatsNew by rememberSaveable { mutableStateOf(false) }
+    OutlinedButton(onClick = { whatsNew = true }, modifier = Modifier.fillMaxWidth()) { Text(appText(R.string.notes_button, "WHAT'S NEW IN THIS VERSION")) }
+    if (whatsNew) WhatsNewDialog { whatsNew = false }
     OutlinedButton(onClick = onOpenReleasePage, modifier = Modifier.fillMaxWidth()) { Text(appText(R.string.ui_view_android_releases_70e50, "VIEW ANDROID RELEASES")) }
 }

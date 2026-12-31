@@ -1,4 +1,12 @@
+import { checkV111Reads } from "./check-v111-contract.mjs";
+import { checkV112Reads } from "./check-v112-contract.mjs";
+import { checkV113Reads } from "./check-v113-contract.mjs";
+import { checkV114Reads } from "./check-v114-contract.mjs";
+import { checkV115Reads } from "./check-v115-contract.mjs";
+import { checkV116Reads } from "./check-v116-contract.mjs";
+import { checkV117Reads } from "./check-v117-contract.mjs";
 import { checkV109Reads } from "./check-v109-contract.mjs";
+import { checkV110Reads } from "./check-v110-contract.mjs";
 import { checkV108Reads } from "./check-v108-contract.mjs";
 import { checkV107Reads } from "./check-v107-contract.mjs";
 import { checkV106Reads } from "./check-v106-contract.mjs";
@@ -748,6 +756,8 @@ async function isolatedContract(source, output, upstream) {
                 headers: { ...(authenticated ? { Authorization: `Bearer ${secret}` } : {}), ...init.headers },
             });
             Object.assign(responses, await checkV101Reads(request, now, source));
+            // A live Muse report from another device would hide a signed-out row.
+            Object.assign(responses, await checkV113Reads(request, now, source));
         } finally {
             projectsHub.server.closeAllConnections();
             await projectsHub.stop();
@@ -759,6 +769,13 @@ async function isolatedContract(source, output, upstream) {
         Object.assign(responses, await checkV107Reads(uploadRequest, now, source));
         Object.assign(responses, await checkV108Reads(uploadRequest, now, source));
         Object.assign(responses, await checkV109Reads(uploadRequest, now, source));
+        Object.assign(responses, await checkV110Reads(uploadRequest, now, source));
+        Object.assign(responses, await checkV111Reads(uploadRequest, now, source));
+        Object.assign(responses, await checkV112Reads(uploadRequest, now, source));
+        Object.assign(responses, await checkV114Reads(uploadRequest, now, source));
+        Object.assign(responses, await checkV115Reads(uploadRequest, now, source));
+        Object.assign(responses, await checkV116Reads(uploadRequest, now, source));
+        Object.assign(responses, await checkV117Reads(uploadRequest));
         await checkV081Streams(require, source, output, upstream);
         await checkV092WorkerRecovery(require, source, output);
         await mkdir(output, { recursive: true });
@@ -788,7 +805,7 @@ if (workerSource) {
     const directory = await mkdtemp(join(tmpdir(), "token-monitor-hub-contract-"));
     try {
         // Export committed source only and use synthetic scan input. Never read the working tree, local data, or .env.
-        const archive = execFileSync("git", ["-C", repository, "archive", "--format=tar", approved, "package.json", "src/hub", "src/shared", "src/agent/agent.js", "src/electron/serviceStatus.js", "src/electron/renderer/modelAliases.js", "worker/package.json", "worker/src"], { maxBuffer: 32 * 1024 * 1024 });
+        const archive = execFileSync("git", ["-C", repository, "archive", "--format=tar", approved, "package.json", "src/hub", "src/shared", "src/agent", "src/electron/serviceStatus.js", "src/electron/renderer/modelAliases.js", "worker/package.json", "worker/src"], { maxBuffer: 32 * 1024 * 1024 });
         execFileSync("tar", ["-xf", "-", "-C", directory], { input: archive });
         await writeFile(join(directory, "contract-upstream.json"), JSON.stringify(upstream));
         const env = Object.fromEntries(["PATH", "Path", "SystemRoot", "SYSTEMROOT", "WINDIR", "TEMP", "TMP"]

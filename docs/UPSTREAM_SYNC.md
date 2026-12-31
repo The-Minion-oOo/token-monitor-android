@@ -2,8 +2,23 @@
 
 ## Version rule
 
-Android v0.109.0 r2 targets desktop tag `v0.109.0`, peeled commit
-`2d2062ffa11dd8c5b7609eac2f61283a55380fa2`, in Gradle and `upstream.json`.
+Android v0.117.0 r1 targets desktop tag `v0.117.0`, peeled commit
+`51d3fec9c661920daf93d5b55c5f74c4c3d74bc4`, in Gradle and `upstream.json`.
+I checked that both released Hubs return the readings a computer shares, only
+with the secret, and that the reworked live stream still delivers every update.
+I checked that both released Hubs keep the link between a T3 Code session and
+the work it delegated to another device.
+I checked WorkBuddy credit packages and trimmed uploads against both released
+Hubs.
+I checked live updates from the released Hub and verified the Muse Web quota
+and expired sign-in responses from both Hub runtimes.
+I checked Raven and Augment Code usage and Antigravity's CLI quota and plan
+against the released Node and Worker Hubs.
+I checked the released Node and Worker for the Antigravity reset time and the
+separate Muse Web and Code readings. Android uses its existing HTTPS route for
+a desktop Hub that advertises an HTTPS reverse proxy.
+I checked Gemini app accounts, Hermes Agent allowances and credits, and
+device-local usage rollover on the released Node Hub and Worker.
 I checked version 2 subscription reads, incremental usage and retained stale
 quotas against both released Hubs.
 I checked Codex top-up balances and the Antigravity weekly block on both
@@ -64,7 +79,7 @@ The v0.81.0 r2 release introduced Android-only route, stream and
 background-refresh hardening from #106. Those protections are retained.
 
 The latest published release is
-[`android-v0.109.0-r2`](https://github.com/The-Minion-oOo/token-monitor-android/releases/tag/android-v0.109.0-r2),
+[`android-v0.117.0-r1`](https://github.com/The-Minion-oOo/token-monitor-android/releases/tag/android-v0.117.0-r1),
 recorded with its source commit in `release.json`.
 It retains opt-in HTTPS, optional background widget refresh and the
 r5 physical-network check underneath Tailscale. Earlier phone evidence applies

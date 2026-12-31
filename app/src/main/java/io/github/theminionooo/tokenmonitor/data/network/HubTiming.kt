@@ -30,7 +30,7 @@ internal enum class HubTimingEndpoint {
     NONE, HEALTH, STATS, DEVICES, HISTORY, SUBSCRIPTIONS, STREAM, OTHER;
 
     companion object {
-        fun fromPath(path: String): HubTimingEndpoint = when (path) {
+        fun fromPath(path: String): HubTimingEndpoint = when (path.substringBefore('?')) {
             "/api/health" -> HEALTH
             "/api/stats" -> STATS
             "/api/devices" -> DEVICES

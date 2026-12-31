@@ -5,7 +5,6 @@ import io.github.theminionooo.tokenmonitor.data.HubRepository
 import io.github.theminionooo.tokenmonitor.data.HubRepositoryPool
 import io.github.theminionooo.tokenmonitor.data.storage.SecureConnectionStore
 import io.github.theminionooo.tokenmonitor.data.storage.SnapshotCache
-import io.github.theminionooo.tokenmonitor.domain.HubConnection
 import java.net.Inet4Address
 import java.net.NetworkInterface
 import java.net.ServerSocket
@@ -112,7 +111,7 @@ class StreamCoalescingTest {
             val address = NetworkInterface.getNetworkInterfaces().toList().flatMap { it.inetAddresses.toList() }
                 .filterIsInstance<Inet4Address>().first { it.isSiteLocalAddress }.hostAddress
             SnapshotCache(context).clear()
-            SecureConnectionStore(context).save(HubConnection("http://$address:${server.port}", "synthetic-test", true))
+            SecureConnectionStore(context).save(confirmedFixtureHub(context, "http://$address:${server.port}", "synthetic-test"))
             try { test(server) } finally {
                 SecureConnectionStore(context).clear()
                 SnapshotCache(context).clear()

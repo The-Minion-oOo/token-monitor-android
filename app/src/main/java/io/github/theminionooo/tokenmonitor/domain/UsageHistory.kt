@@ -4,7 +4,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
-/** A preview may omit attribution already fetched from the history endpoint. */
+/** A preview may omit attribution already fetched from the history endpoint, and never carries message counts. */
 fun mergeUsageHistory(saved: List<HistoryPoint>, incoming: List<HistoryPoint>): List<HistoryPoint> {
     val points = saved.associateBy { it.label }.toMutableMap()
     incoming.forEach { next ->
@@ -19,8 +19,9 @@ fun mergeUsageHistory(saved: List<HistoryPoint>, incoming: List<HistoryPoint>): 
                 tokenComponentsAvailable = old.tokenComponentsAvailable || next.tokenComponentsAvailable,
                 perClient = next.perClient.ifEmpty { old.perClient },
                 perModel = next.perModel.ifEmpty { old.perModel },
+                messages = maxOf(old.messages, next.messages),
             )
-        } else next
+        } else next.copy(messages = maxOf(old?.messages ?: 0, next.messages))
     }
     return points.values.sortedBy { it.label }
 }
@@ -31,6 +32,19 @@ fun historyInRange(points: List<HistoryPoint>, start: LocalDate, end: LocalDate)
         val date = runCatching { LocalDate.parse(point.label.take(10)) }.getOrNull()
         if (date != null && !date.isBefore(start) && !date.isAfter(end)) date to point else null
     }.toMap().toSortedMap().values.toList()
+
+internal fun retainDeviceHistories(incoming: List<DeviceUsage>, previous: List<DeviceUsage>): List<DeviceUsage> {
+    if (previous.isEmpty()) return incoming
+    val saved = previous.groupBy { it.id }
+    val counts = incoming.groupingBy { it.id }.eachCount()
+    return incoming.map { device ->
+        val id = device.id
+        val old = if (id.isNotBlank() && counts[id] == 1) saved[id]?.singleOrNull() else null
+        if (old != null && device.history.daily.isEmpty() && device.history.monthly.isEmpty()) {
+            device.copy(history = old.history, historyAvailable = device.historyAvailable ?: old.historyAvailable)
+        } else device
+    }
+}
 
 fun snapshotDate(snapshot: HubSnapshot, zone: ZoneId = ZoneId.systemDefault()): LocalDate? =
     runCatching { Instant.parse(snapshot.stats.updatedAt).atZone(zone).toLocalDate() }.getOrNull()
@@ -51,7 +65,9 @@ internal data class UsageHistoryInput(
     val live: HistoryPoint?,
 )
 
-internal fun usageHistoryInput(snapshot: HubSnapshot): UsageHistoryInput {
+internal fun usageHistoryInput(snapshot: HubSnapshot, includeLive: Boolean = true): UsageHistoryInput {
+    if (!includeLive) return UsageHistoryInput(snapshot.history.daily, snapshot.stats.historyPreview.daily, null, null)
+
     fun attribution(tokens: Map<String, Long>, costs: Map<String, Double>, reads: Map<String, Long>, outputs: Map<String, Long>, writes: Map<String, Long>, unknown: Map<String, Long>, unpriced: Map<String, Long>) =
         tokens.mapValues { (key, value) -> HistoryAttribution(value, costs[key] ?: 0.0, reads[key] ?: 0, writes[key] ?: 0, outputs[key] ?: 0, unknown[key] ?: 0, unpriced[key] ?: 0) }
     val live = snapshot.stats.periods["today"]?.let { period ->
@@ -60,6 +76,13 @@ internal fun usageHistoryInput(snapshot: HubSnapshot): UsageHistoryInput {
             perClient = attribution(period.clients, period.clientCosts, period.clientCacheReads, period.clientOutputs, period.clientCacheWrites, period.clientUnclassifiedTokens, period.clientUnpricedTokens),
             perModel = attribution(period.models, period.modelCosts, period.modelCacheReads, period.modelOutputs, period.modelCacheWrites, period.modelUnclassifiedTokens, period.modelUnpricedTokens),
             unpricedTokens = period.unpricedTokens,
+            // Stats carry messages per session only; the day's own count comes with the full history.
+            messages = period.sessions.sumOf { it.messageCount.toLong() },
+            clientModels = period.clientModels,
+            clientModelCosts = period.clientModelCosts,
+            clientModelUnpricedTokens = period.clientModelUnpricedTokens,
+            codexOllamaTokens = period.codexOllamaTokens,
+            codexOllamaModels = period.codexOllamaModels,
         )
     }
     return UsageHistoryInput(snapshot.history.daily, snapshot.stats.historyPreview.daily, snapshotDate(snapshot), live)
@@ -82,7 +105,8 @@ internal fun usageHistory(input: UsageHistoryInput): List<HistoryPoint> {
     if (live.tokens == 0L && existing != null && existing.tokens > 0) return history.values.sortedBy { it.label }
     history[day.toString()] = live.copy(
         label = day.toString(),
-        messages = existing?.messages ?: 0, activeTimeMs = existing?.activeTimeMs ?: 0,
+        // Neither count shrinks during a day, so the larger one is the newer one.
+        messages = maxOf(existing?.messages ?: 0, live.messages), activeTimeMs = existing?.activeTimeMs ?: 0,
     )
     return history.values.sortedBy { it.label }
 }

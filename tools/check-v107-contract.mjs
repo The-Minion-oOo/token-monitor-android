@@ -35,6 +35,12 @@ async function publishHeadless(send, source, summary) {
                 return { ...require(id), loadDotEnv() {}, pidFilePath: () => join(source, "v107-agent.pid") };
             }
             if (id === "../shared/collector") return { normalizeHistoryIntervalMs: () => 0 };
+            if (id === "../shared/usage/collectorLock") return { claimCollector() {} };
+            if (id === "./hubCli") return { getCombined: () => null };
+            if (id === "./settings") {
+                const { resolveSettings } = require(id);
+                return { resolveSettings: (args, env) => resolveSettings(args, env, null) };
+            }
             if (id === "./seedClients") return { seedAgentClients: clients => clients };
             if (id === "./titleSync") {
                 return { createAgentTitleSync: () => ({

@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-banner-dark.png">
-    <img src="docs/images/readme-banner-light.png" alt="Token Monitor for Android. Your desktop usage, in your pocket: Home, Trends and Limits screens and the Pages widget, shown with made-up data." width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-banner-dark.webp">
+    <img src="docs/images/readme-banner-light.webp" alt="Token Monitor for Android. Your desktop usage, in your pocket: Home, Trends and Limits screens and the Pages widget, shown with made-up data." width="100%">
   </picture>
 </p>
 
@@ -15,7 +15,7 @@
 <p align="center">
   <a href="https://github.com/The-Minion-oOo/token-monitor-android/actions/workflows/android.yml"><img alt="Android checks" src="https://github.com/The-Minion-oOo/token-monitor-android/actions/workflows/android.yml/badge.svg?branch=main"></a>
   <img alt="Android 8 or newer" src="https://img.shields.io/badge/Android-8%2B-2d7a66?style=flat-square&logo=android&logoColor=white&labelColor=1b2733">
-  <img alt="Desktop baseline v0.109.0" src="https://img.shields.io/badge/Desktop-v0.109.0-2d7a66?style=flat-square&labelColor=1b2733">
+  <img alt="Desktop baseline v0.117.0" src="https://img.shields.io/badge/Desktop-v0.117.0-2d7a66?style=flat-square&labelColor=1b2733">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-2d7a66?style=flat-square&labelColor=1b2733"></a>
   <a href="https://github.com/The-Minion-oOo/token-monitor-android/releases"><img alt="Public release asset downloads (dated snapshot)" src="docs/images/downloads-badge.svg"></a>
 </p>
@@ -31,15 +31,14 @@
 </p>
 
 > [!TIP]
-> **New in v0.109.0 r2:** Clearer selections and quota meters, larger floating controls, and better guidance when Home is loading or the Hub needs attention.
-> Settings has a desktop-style layout and an optional JetBrains Mono font. Home has a smoother trend, lists have more room, and the Usage widget Overview adds a seven-day chart.
-> [Release notes](docs/releases/android-v0.109.0-r2.md).
+> **New in v0.117.0 r1:** see how busy each of your computers is, replay how the leaderboard changed day by day, and turn your recap into a video to share.
+> [Release notes](docs/releases/android-v0.117.0-r1.md).
 
 ## The desktop dashboard, made mobile
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-screens-dark.png">
-  <img src="docs/images/readme-screens-light.png" alt="Five app screens with made-up data: Home with totals and limits, a tool's spending and models, Trends with streaks and the activity heatmap, Limits, and Projects." width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-screens-dark.webp">
+  <img src="docs/images/readme-screens-light.webp" alt="Five app screens with made-up data: Home with totals and limits, a tool's spending and models, Trends with streaks and the activity heatmap, Limits, and Projects." width="100%">
 </picture>
 
 <table>
@@ -89,8 +88,8 @@ and usage. Dark mode shows the Default theme and light mode shows Porcelain.
 ## Widgets that keep up
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-widgets-dark.png">
-  <img src="docs/images/readme-widgets-light.png" alt="The Pages widget's four pages with made-up data: Overview with totals and tool share, Limits with account windows and resets, Breakdown with tools and models, and Activity with a seven-day chart and heatmap." width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-widgets-dark.webp">
+  <img src="docs/images/readme-widgets-light.webp" alt="The Pages widget's four pages with made-up data: Overview with totals and tool share, Limits with account windows and resets, Breakdown with tools and models, and Activity with a seven-day chart and heatmap." width="100%">
 </picture>
 
 <table>
@@ -103,8 +102,8 @@ and usage. Dark mode shows the Default theme and light mode shows Porcelain.
 <p align="center">Both widgets follow the app's theme.</p>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-themes-dark.png">
-  <img src="docs/images/readme-themes-light.png" alt="The Pages widget Overview in the Default, Obsidian and Porcelain themes." width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-themes-dark.webp">
+  <img src="docs/images/readme-themes-light.webp" alt="The Pages widget Overview in the Default, Obsidian and Porcelain themes." width="100%">
 </picture>
 
 ### Keep widgets current without opening the app
@@ -147,21 +146,18 @@ phone reaches it:
 
 <p align="center"><a href="docs/PAIRING.md">Pair guide</a> · <a href="docs/INSTALL.md">Installation and updates</a></p>
 
-To pair from a QR, use **Scan QR code** or **Choose QR image** during setup or
-in **Saved Hubs → Add Hub**. Android requests camera access only when you
-choose to scan. The camera runs while the scanner is open in the foreground
-and turns off when it reads a code or you leave. No frames are saved or
-uploaded. You can still choose a QR image without camera access.
-
 ## What it shows
 
 | View | Content |
 | --- | --- |
 | Home | Token and cost totals, account limits, tools, models, devices and recent sessions |
-| History and trends | Day, week, month and custom ranges; activity heatmaps and charts by tool or model |
+| History and trends | Day, week, month and custom ranges; activity heatmaps and charts by tool or model; a 3D recap of any year or month with a picture or video to share; usage export for spreadsheets |
 | Projects and sessions | Searchable usage, running sessions and available context, speed and cache details |
+| Live Flow | Which device works on which project and session right now, with recent speed and each session's subagents |
+| System status | How busy each computer is: CPU, memory, GPU, network and disk, when it shares them with the Hub |
+| Community leaderboard | The public ranking from the desktop app with daily rank trends, view-only and off until you allow it |
 | Accounts and services | Provider allowances, reported spend and wallet balances, subscriptions and service status |
-| Appearance | Default, Obsidian and Porcelain themes, desktop theme codes, text size and motion controls |
+| Appearance | Default, Light, Dark, Obsidian, Porcelain, Calm dark and Calm light themes, desktop theme codes, text size and motion controls |
 | Dashboard layout | Reorderable views you can swipe between, Home modules, tool filters and adjustable row counts |
 
 Missing prices remain explicit rather than silently becoming zero. Details
@@ -191,12 +187,13 @@ or read prompt and response bodies itself.
 
 | | |
 | --- | --- |
-| Current release | [Android v0.109.0 r2](https://github.com/The-Minion-oOo/token-monitor-android/releases/tag/android-v0.109.0-r2) (`1090002`) |
-| Desktop baseline | [Token Monitor v0.109.0](https://github.com/Javis603/token-monitor/releases/tag/v0.109.0) |
+| Current release | [Android v0.117.0 r1](https://github.com/The-Minion-oOo/token-monitor-android/releases/tag/android-v0.117.0-r1) (`1170001`) |
+| Desktop baseline | [Token Monitor v0.117.0](https://github.com/Javis603/token-monitor/releases/tag/v0.117.0) |
 | Minimum Android version | Android 8.0 |
 
 I checked the released Node and Worker Hubs and upgraded in place from
-v0.108.0 r1 on an Android 8 emulator. [Validation](docs/VALIDATION.md).
+v0.113.0 r1 on an Android 17 emulator. The saved pairing and theme carried over.
+[Validation](docs/VALIDATION.md).
 
 Android-only updates increment the release revision while keeping the verified
 desktop version. [Upstream pin](upstream.json) · [Release notes](CHANGELOG.md)

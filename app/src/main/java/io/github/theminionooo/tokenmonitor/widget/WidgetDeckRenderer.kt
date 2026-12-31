@@ -26,6 +26,7 @@ import io.github.theminionooo.tokenmonitor.ui.InterfaceTheme
 import io.github.theminionooo.tokenmonitor.ui.Palette
 import io.github.theminionooo.tokenmonitor.ui.displayName
 import io.github.theminionooo.tokenmonitor.ui.formatCompactTokens
+import io.github.theminionooo.tokenmonitor.ui.formatShare
 import io.github.theminionooo.tokenmonitor.ui.formatUsageCost
 import io.github.theminionooo.tokenmonitor.ui.formatTokens
 import io.github.theminionooo.tokenmonitor.ui.toolColor
@@ -84,6 +85,9 @@ internal object WidgetDeckRenderer {
             val padX = ((size.width - frame.width) / 2f * density).roundToInt().coerceAtLeast(0)
             val padY = ((size.height - frame.height) / 2f * density).roundToInt().coerceAtLeast(0)
             setViewPadding(R.id.swipe_card, padX, padY, padX, padY)
+            // A launcher can apply this to the views it already has, so the last strip goes first.
+            removeAllViews(R.id.swipe_controls)
+            addView(R.id.swipe_controls, RemoteViews(context.packageName, if (WidgetDeckGrid.Header.isSmall(frame.width)) R.layout.widget_deck_controls_small else R.layout.widget_deck_controls))
             setImageViewBitmap(R.id.swipe_page_bitmap, bitmap)
             setContentDescription(R.id.swipe_page_bitmap, description(context, page, data))
             setContentDescription(R.id.swipe_page_open, description(context, page, data))
@@ -108,7 +112,7 @@ internal object WidgetDeckRenderer {
         return Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also { bitmap ->
             val canvas = Canvas(bitmap)
             canvas.scale(width / WidgetDeckGrid.WIDTH, height / WidgetDeckGrid.HEIGHT)
-            DeckCanvas(context, canvas, palette, data.currency).draw(page, data)
+            DeckCanvas(context, canvas, palette, data.currency, small = WidgetDeckGrid.Header.isSmall(frame.width)).draw(page, data)
         }
     }
 
@@ -119,6 +123,23 @@ internal object WidgetDeckRenderer {
     }
 }
 
+/**
+ * Widget figures: one decimal below 100 of a unit and none above ("85.8M", "129M", "7.6B"), so number columns stay
+ * narrow. A value moves on where rounding reaches the next unit, so 999,600 reads 1.0M rather than 1000K.
+ */
+internal fun widgetFigure(value: Long): String {
+    if (value < 10_000L) return formatCompactTokens(value)
+    if (io.github.theminionooo.tokenmonitor.ui.useLocalTokenUnits) {
+        io.github.theminionooo.tokenmonitor.ui.localTokenUnits(AppLanguage.locale())
+            ?.let { return io.github.theminionooo.tokenmonitor.ui.formatLocalTokens(value, it, narrow = true) }
+    }
+    val (unit, suffix) = widgetUnits.first { (unit, _) -> value >= unit - unit / 2_000 }
+    val scaled = value / unit.toDouble()
+    return if (scaled < 99.95) String.format(Locale.US, "%.1f%s", scaled, suffix) else "${scaled.roundToInt()}$suffix"
+}
+
+private val widgetUnits = listOf(1_000_000_000_000L to "T", 1_000_000_000L to "B", 1_000_000L to "M", 1_000L to "K")
+
 /** A text style from the specification's type table. */
 private class DeckType(val typeface: Typeface, val size: Float, val tracking: Float = 0f, val uppercase: Boolean = false, val tabular: Boolean = false)
 
@@ -127,6 +148,7 @@ private class DeckCanvas(
     private val canvas: Canvas,
     private val palette: Palette,
     private val currency: io.github.theminionooo.tokenmonitor.data.storage.UsageCurrency,
+    private val small: Boolean,
 ) {
     private val width = WidgetDeckGrid.WIDTH
     private val height = WidgetDeckGrid.HEIGHT
@@ -187,8 +209,8 @@ private class DeckCanvas(
             )
         })
         if (!palette.isLight) {
-            glow(width * 0.12f, 0f, width * 0.46f, palette.blue.copy(alpha = 0.22f), card, radius)
-            glow(width * 0.88f, height * 0.05f, width * 0.34f, palette.accent.copy(alpha = 0.18f), card, radius)
+            glow(width * 0.12f, 0f, width * 0.46f, palette.depth?.glows?.first?.copy(alpha = 0.7f) ?: palette.blue.copy(alpha = 0.22f), card, radius)
+            glow(width * 0.88f, height * 0.05f, width * 0.34f, palette.depth?.glows?.second?.copy(alpha = 0.7f) ?: palette.accent.copy(alpha = 0.18f), card, radius)
         }
         canvas.drawRoundRect(card, radius, radius, Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = if (palette.isLight) strongLine else lerp(palette.strongLine.compositeOver(palette.shell), palette.blue, 0.38f).toArgb()
@@ -206,12 +228,17 @@ private class DeckCanvas(
     private fun drawHeader(page: WidgetDeckPage, data: WidgetDeckData) {
         val h = WidgetDeckGrid.Header
         drawDrawable(R.drawable.token_monitor_icon, h.ICON_X, h.ICON_Y, h.ICON_SIZE, h.ICON_SIZE)
-        val refreshX = h.refreshX(measure(displayLabel(data.status), status))
-        text("Token Monitor", h.TEXT_X, h.BRAND_BASELINE, brand, ink, maxWidth = refreshX - h.TEXT_X - 8f)
-        text(AppLanguage.wrap(context).getString(page.subtitle), h.TEXT_X, h.PAGE_BASELINE, pageType, muted, maxWidth = refreshX - h.TEXT_X - 8f)
+        val statusLabel = displayLabel(data.status)
+        val statusRight = h.statusRight(small)
+        val textWidth = maxOf(measure(statusLabel, status), data.readingTime?.let { measure(it, pageType) } ?: 0f)
+        val refreshX = h.refreshX(small, textWidth)
+        val titleWidth = minOf(refreshX, statusRight - textWidth) - h.TEXT_X - 8f
+        text("Token Monitor", h.TEXT_X, h.BRAND_BASELINE, brand, ink, maxWidth = titleWidth)
+        text(AppLanguage.wrap(context).getString(page.subtitle), h.TEXT_X, h.PAGE_BASELINE, pageType, muted, maxWidth = titleWidth)
         drawDrawable(R.drawable.ic_widget_refresh, refreshX, h.REFRESH_Y, h.REFRESH_SIZE, h.REFRESH_SIZE, ink)
         val live = data.liveEnabled && data.status == "LIVE"
-        text(displayLabel(data.status), h.STATUS_RIGHT, h.STATUS_BASELINE, status, if (live) accent else muted, Paint.Align.RIGHT)
+        text(statusLabel, statusRight, if (data.readingTime == null) h.STATUS_BASELINE else h.STATUS_BASELINE_WITH_TIME, status, if (live) accent else if (data.status in widgetAttentionStatuses) palette.orangeText.toArgb() else muted, Paint.Align.RIGHT)
+        data.readingTime?.let { text(it, statusRight, h.TIME_BASELINE, pageType, muted, Paint.Align.RIGHT) }
         val toggle = RectF(h.TOGGLE_LEFT, h.TOGGLE_TOP, h.TOGGLE_LEFT + h.TOGGLE_WIDTH, h.TOGGLE_TOP + h.TOGGLE_HEIGHT)
         val trackRadius = h.TOGGLE_HEIGHT / 2f
         val track = if (data.liveEnabled) palette.accent.copy(alpha = 0.18f).compositeOver(palette.shell) else palette.overlay.compositeOver(palette.shell)
@@ -259,7 +286,9 @@ private class DeckCanvas(
         val statsWidth = right - g.STATS_X
         data.stats.take(3).forEachIndexed { index, (value, name) ->
             val top = g.STATS_TOP + index * g.STATS_PITCH
-            text(value, g.STATS_X, top + g.STAT_VALUE_OFFSET, stat, ink, maxWidth = statsWidth)
+            // Some languages spell the units out; the figure shrinks before it would lose them.
+            val room = statsWidth / measure(value, stat)
+            text(value, g.STATS_X, top + g.STAT_VALUE_OFFSET, if (room < 1f) DeckType(sansBold, Type.STAT * room * 0.99f, tabular = true) else stat, ink, maxWidth = statsWidth)
             text(name, g.STATS_X, top + g.STAT_CAPTION_OFFSET, caption, muted, maxWidth = statsWidth)
         }
         val tools = data.tools.take(3).mapIndexed { index, row -> row to vendorColor(row.sourceName, index) }
@@ -268,12 +297,12 @@ private class DeckCanvas(
         tools.forEachIndexed { index, (row, color) ->
             val x = left + index * slot
             circle(x + g.LEGEND_DOT_INSET, g.LEGEND_DOT_Y, g.LEGEND_DOT_RADIUS, color)
-            text("${row.name.displayName()} ${sharePercent(row.share)}", x + g.LEGEND_TEXT_INSET, g.LEGEND_BASELINE, legend, ink, maxWidth = slot - g.LEGEND_TEXT_INSET - 6f)
+            text("${row.name.displayName()} ${formatShare(row.share)}", x + g.LEGEND_TEXT_INSET, g.LEGEND_BASELINE, legend, ink, maxWidth = slot - g.LEGEND_TEXT_INSET - 6f)
         }
         hline(left, right, g.RULE_Y, line)
         val weekTokens = data.week.sumOf { it.tokens }
         val weekCost = data.week.sumOf { it.costUsd }
-        text(appText(R.string.ui_this_week_7b728, "This week"), left, g.WEEK_BASELINE, caption, muted)
+        text(appText(R.string.ui_7_days_0a8dd, "7 days"), left, g.WEEK_BASELINE, caption, muted)
         if (weekTokens > 0) {
             val advance = text(formatCompactTokens(weekTokens), g.WEEK_VALUE_X, g.WEEK_BASELINE, stat, ink)
             text(appText(R.string.ui_1_s_4f857, "· %1\$s", formatUsageCost(weekCost, data.week.sumOf { it.unpricedTokens }, compact = true, currency = currency)), g.WEEK_VALUE_X + advance + 8f, g.WEEK_BASELINE, body, muted, maxWidth = right - g.WEEK_VALUE_X - advance - 8f)
@@ -294,7 +323,7 @@ private class DeckCanvas(
         if (groups.size > 1) hline(left, right, g.RULE_Y, line)
         groups.forEachIndexed { index, group ->
             val top = g.ROW_TOPS[index]
-            drawMark(group.provider, left, top + g.MARK_OFFSET, g.MARK_SIZE, vendorColor(group.provider, 0), R.drawable.view_limits)
+            drawMark(group.provider, left, top + g.MARK_OFFSET, g.MARK_SIZE, vendorColor(group.provider, 0), R.drawable.view_limits, limitProvider = true)
             group.windows.take(2).forEachIndexed { column, window ->
                 val cellLeft = if (column == 0) g.LEFT_TEXT_X else g.RIGHT_TEXT_X
                 val cellRight = if (column == 0) g.LEFT_RIGHT_EDGE else right
@@ -306,7 +335,9 @@ private class DeckCanvas(
                 val percent = text("${window.remainingPercent.roundToInt()}%", cellLeft, top + g.VALUE_OFFSET, figure, if (window.remainingPercent > 35) ink else WidgetDeckDrawing.textTone(palette, window.remainingPercent).toArgb())
                 text(appText(R.string.label_left, "left"), cellLeft + percent + 6f, top + g.VALUE_OFFSET, DeckType(mono, g.LEFT_LABEL_SIZE), ink, maxWidth = cellWidth - percent - 6f)
                 drawBar(RectF(cellLeft, top + g.BAR_TOP_OFFSET, cellRight, top + g.BAR_BOTTOM_OFFSET), window.remainingPercent / 100.0, tone)
-                text(window.reset.ifBlank { appText(R.string.ui_reset_not_reported_13aea, "Reset not reported") }, cellLeft, top + g.RESET_OFFSET, secondary, muted, maxWidth = cellWidth)
+                val reset = window.reset.fitting { measure(it, secondary) <= cellWidth }
+                fitText(reset.ifBlank { appText(R.string.ui_reset_not_reported_13aea, "Reset not reported") },
+                    cellLeft, top + g.RESET_OFFSET, secondary, g.MIN_RESET_SIZE, muted, cellWidth)
             }
         }
     }
@@ -327,8 +358,8 @@ private class DeckCanvas(
                 val color = vendorColor(row.sourceName, 0)
                 drawMark(row.sourceName, left, g.SPARSE_MARK_TOP, g.SPARSE_MARK_SIZE, color, R.drawable.view_tool)
                 text(row.name.displayName(), g.SPARSE_TOOL_NAME_X, g.SPARSE_IDENTITY_BASELINE, bodyStrong, ink, maxWidth = g.TOOL_RIGHT - g.SPARSE_TOOL_NAME_X)
-                fitText(compactFigure(row.tokens), left, g.SPARSE_VALUE_BASELINE, figure, Type.STAT, ink, 72f)
-                text(sharePercent(row.share), g.TOOL_RIGHT, g.SPARSE_VALUE_BASELINE, figure, ink, Paint.Align.RIGHT, 68f)
+                fitText(widgetFigure(row.tokens), left, g.SPARSE_VALUE_BASELINE, figure, Type.STAT, ink, 72f)
+                text(formatShare(row.share), g.TOOL_RIGHT, g.SPARSE_VALUE_BASELINE, figure, ink, Paint.Align.RIGHT, 68f)
                 text(appText(R.string.ui_tokens_c38c6, "Tokens"), left, g.SPARSE_CAPTION_BASELINE, caption, muted)
                 text(appText(R.string.ui_r2_share_column, "Share"), g.TOOL_RIGHT, g.SPARSE_CAPTION_BASELINE, caption, muted, Paint.Align.RIGHT)
                 drawBar(RectF(left, g.SPARSE_BAR_TOP, g.TOOL_RIGHT, g.SPARSE_BAR_BOTTOM), row.share, color)
@@ -338,8 +369,8 @@ private class DeckCanvas(
                 val color = vendorColor(row.sourceName, 0)
                 drawMark(row.sourceName, g.MODELS_X, g.SPARSE_MARK_TOP, g.SPARSE_MARK_SIZE, color, R.drawable.view_model)
                 text(row.name, g.SPARSE_MODEL_NAME_X, g.SPARSE_IDENTITY_BASELINE, bodyStrong, ink, maxWidth = right - g.SPARSE_MODEL_NAME_X)
-                fitText(compactFigure(row.tokens), g.MODELS_X, g.SPARSE_VALUE_BASELINE, figure, Type.STAT, ink, 72f)
-                text(sharePercent(row.share), right, g.SPARSE_VALUE_BASELINE, figure, ink, Paint.Align.RIGHT, 68f)
+                fitText(widgetFigure(row.tokens), g.MODELS_X, g.SPARSE_VALUE_BASELINE, figure, Type.STAT, ink, 72f)
+                text(formatShare(row.share), right, g.SPARSE_VALUE_BASELINE, figure, ink, Paint.Align.RIGHT, 68f)
                 text(appText(R.string.ui_tokens_c38c6, "Tokens"), g.MODELS_X, g.SPARSE_CAPTION_BASELINE, caption, muted)
                 text(appText(R.string.ui_r2_share_column, "Share"), right, g.SPARSE_CAPTION_BASELINE, caption, muted, Paint.Align.RIGHT)
                 drawBar(RectF(g.MODELS_X, g.SPARSE_BAR_TOP, right, g.SPARSE_BAR_BOTTOM), row.share, color)
@@ -357,9 +388,9 @@ private class DeckCanvas(
             val top = g.ROW_TOPS[index]
             val color = vendorColor(row.sourceName, index)
             drawMark(row.sourceName, columnLeft, top + g.MARK_OFFSET, g.MARK_SIZE, color, fallbackMark)
-            val shareWidth = text(sharePercent(row.share), columnRight, top + g.NAME_BASELINE_OFFSET, bodyStrong, ink, Paint.Align.RIGHT)
+            val shareWidth = text(formatShare(row.share), columnRight, top + g.NAME_BASELINE_OFFSET, bodyStrong, ink, Paint.Align.RIGHT)
             text(label(row.name), nameX, top + g.NAME_BASELINE_OFFSET, body, ink, maxWidth = columnRight - shareWidth - g.SHARE_GAP - nameX)
-            val detail = compactFigure(row.tokens) + if (row.costUsd > 0 || row.unpricedTokens > 0) " · ${formatUsageCost(row.costUsd, row.unpricedTokens, compact = true, currency = currency)}" else ""
+            val detail = widgetFigure(row.tokens) + if (row.costUsd > 0 || row.unpricedTokens > 0) " · ${formatUsageCost(row.costUsd, row.unpricedTokens, compact = true, currency = currency)}" else ""
             text(detail, nameX, top + g.DETAIL_BASELINE_OFFSET, secondary, muted, maxWidth = columnRight - nameX)
             drawBar(RectF(columnLeft, top + g.BAR_TOP_OFFSET, columnRight, top + g.BAR_BOTTOM_OFFSET), row.share, color)
         }
@@ -379,10 +410,14 @@ private class DeckCanvas(
         val weekCost = data.week.sumOf { it.costUsd }
         val peak = data.week.maxOfOrNull { it.tokens } ?: 0L
         text(appText(R.string.ui_7_days_0a8dd, "7 days"), left, g.SECTION_BASELINE, section, label)
-        val advance = text(compactFigure(weekTokens), left, g.SUMMARY_BASELINE, stat, ink)
-        val peakWidth = measure(appText(R.string.ui_peak_1_s_4cd6d, "Peak %1\$s", compactFigure(peak)), caption)
-        text(appText(R.string.ui_tokens_1_s_f6e4e, "tokens · %1\$s", formatUsageCost(weekCost, data.week.sumOf { it.unpricedTokens }, compact = true, currency = currency)), left + advance + 6f, g.SUMMARY_BASELINE, secondary, muted, maxWidth = g.LEFT_RIGHT_EDGE - peakWidth - 10f - left - advance - 6f)
-        text(appText(R.string.ui_peak_1_s_4cd6d, "Peak %1\$s", compactFigure(peak)), g.LEFT_RIGHT_EDGE, g.SUMMARY_BASELINE, caption, muted, Paint.Align.RIGHT)
+        val advance = text(widgetFigure(weekTokens), left, g.SUMMARY_BASELINE, stat, ink)
+        val peakWidth = measure(appText(R.string.ui_peak_1_s_4cd6d, "Peak %1\$s", widgetFigure(peak)), caption)
+        val cost = formatUsageCost(weekCost, data.week.sumOf { it.unpricedTokens }, compact = true, currency = currency)
+        val room = g.LEFT_RIGHT_EDGE - peakWidth - 10f - left - advance - 6f
+        // The cost matters more than the word before it.
+        val summary = appText(R.string.ui_tokens_1_s_f6e4e, "tokens · %1\$s", cost).takeIf { measure(it, secondary) <= room } ?: appText(R.string.ui_1_s_4f857, "· %1\$s", cost)
+        text(summary, left + advance + 6f, g.SUMMARY_BASELINE, secondary, muted, maxWidth = room)
+        text(appText(R.string.ui_peak_1_s_4cd6d, "Peak %1\$s", widgetFigure(peak)), g.LEFT_RIGHT_EDGE, g.SUMMARY_BASELINE, caption, muted, Paint.Align.RIGHT)
         drawWeekChart(data.history, data.date)
 
         text(displayLabel("Activity"), g.RIGHT_X, g.SECTION_BASELINE, section, label, maxWidth = right - g.RIGHT_X)
@@ -392,7 +427,7 @@ private class DeckCanvas(
         text(data.activeDays.toString(), g.RIGHT_X, g.STAT_VALUE_BASELINE, stat, ink)
         fitCaption(appText(R.string.ui_active_days_340f3, "Active days"), appText(R.string.ui_days_f6bb0, "Days"), g.RIGHT_X, g.STAT_DIVIDER_X - g.RIGHT_X - 6f)
         if (data.messagesToday > 0) {
-            text(compactFigure(data.messagesToday), g.STAT_RIGHT_X, g.STAT_VALUE_BASELINE, stat, ink)
+            text(widgetFigure(data.messagesToday), g.STAT_RIGHT_X, g.STAT_VALUE_BASELINE, stat, ink)
             fitCaption(appText(R.string.ui_messages_today_4401b, "Messages today"), appText(R.string.ui_messages_f1702, "Messages"), g.STAT_RIGHT_X, right - g.STAT_RIGHT_X)
         } else {
             // The Hub reports no message count for today; a zero here would be a false figure.
@@ -513,17 +548,6 @@ private class DeckCanvas(
         lines.take(3).forEachIndexed { index, value -> text(value, width / 2f, start + index * lineHeight, body, muted, Paint.Align.CENTER, maxWidth) }
     }
 
-    /**
-     * Widget figures: one decimal below 100K and 100M, none above, so number columns stay narrow.
-     * Thresholds sit where rounding reaches the next step, so 999,600 reads 1.0M rather than 1000K.
-     */
-    private fun compactFigure(value: Long): String = when {
-        value >= 99_950_000L -> "${(value / 1_000_000.0).roundToInt()}M"
-        value >= 999_500L -> String.format(Locale.US, "%.1fM", value / 1_000_000.0)
-        value >= 99_950L -> "${(value / 1_000.0).roundToInt()}K"
-        else -> formatCompactTokens(value)
-    }
-
     /** Draws the long caption when it fits the column, otherwise the short one. */
     private fun fitCaption(long: String, short: String, x: Float, maxWidth: Float) {
         text(if (measure(long, caption) <= maxWidth) long else short, x, WidgetDeckGrid.Activity.STAT_CAPTION_BASELINE, caption, muted, maxWidth = maxWidth)
@@ -531,11 +555,6 @@ private class DeckCanvas(
 
     @Suppress("UNUSED_PARAMETER")
     private fun vendorColor(name: String, index: Int): Int = palette.toolColor(name).toArgb()
-
-    private fun sharePercent(share: Double): String {
-        val percent = share * 100
-        return if (percent > 0 && percent < 1) "<1%" else "${percent.roundToInt()}%"
-    }
 
     private fun niceCeiling(value: Long): Double {
         if (value <= 0) return 1.0
@@ -546,6 +565,8 @@ private class DeckCanvas(
     }
 
     private fun axisLabel(value: Double): String = when {
+        value >= 10_000 && io.github.theminionooo.tokenmonitor.ui.useLocalTokenUnits -> io.github.theminionooo.tokenmonitor.ui.formatCompactTokens(value.toLong())
+        value >= 1_000_000_000_000 -> trim(value / 1_000_000_000_000) + "T"
         value >= 1_000_000_000 -> trim(value / 1_000_000_000) + "B"
         value >= 1_000_000 -> trim(value / 1_000_000) + "M"
         value >= 1_000 -> trim(value / 1_000) + "K"
@@ -557,8 +578,8 @@ private class DeckCanvas(
         return if (rounded == floor(rounded)) rounded.toInt().toString() else rounded.toString()
     }
 
-    private fun drawMark(name: String, left: Float, top: Float, size: Float, color: Int, fallback: Int) {
-        drawDrawable(upstreamToolAsset(name) ?: fallback, left, top, size, size, color)
+    private fun drawMark(name: String, left: Float, top: Float, size: Float, color: Int, fallback: Int, limitProvider: Boolean = false) {
+        drawDrawable(upstreamToolAsset(name, limitProvider) ?: fallback, left, top, size, size, color)
     }
 
     private fun drawDrawable(resource: Int, left: Float, top: Float, drawWidth: Float, drawHeight: Float, tint: Int? = null) {

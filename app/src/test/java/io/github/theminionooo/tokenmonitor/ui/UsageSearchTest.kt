@@ -24,7 +24,9 @@ class UsageSearchTest {
     }
 
     @Test fun `empty month and search misses are distinct from unsupported rolling periods`() {
-        assertEquals("No session detail is available for month.", usageListEmptyMessage(true, DashboardPeriod.Month, false))
+        assertEquals("No sessions yet today.", usageListEmptyMessage(true, DashboardPeriod.Today, false))
+        assertEquals("No sessions in this period.", usageListEmptyMessage(true, DashboardPeriod.Month, false))
+        assertEquals("No project activity in this period.", usageListEmptyMessage(false, DashboardPeriod.AllTime, false))
         assertEquals("No projects match this search.", usageListEmptyMessage(false, DashboardPeriod.Month, true))
         assertEquals("The Hub reports sessions for Day, Month, and Total only.", usageListEmptyMessage(true, DashboardPeriod.Last7, true))
     }

@@ -1,0 +1,67 @@
+{
+  "limits": {
+    "updatedAt": "2026-12-25T04:39:11.016Z",
+    "providers": [
+      {
+        "provider": "workbuddy",
+        "accountKey": "sha256:105edfaf0bd888ed0a199f3b5d2c491449bb6c29b897ddd5abb39325982b8f1b",
+        "accountLabel": "Personal",
+        "planLabel": "",
+        "accountName": "",
+        "accountEmail": "",
+        "workspaceKind": "",
+        "status": "ok",
+        "source": "api",
+        "sourceDetail": "unknown",
+        "updatedAt": "2026-12-25T04:39:11.016Z",
+        "windows": [
+          {
+            "kind": "billing",
+            "metric": "credits",
+            "label": "Credits",
+            "used": 90,
+            "limit": 150,
+            "remaining": 60,
+            "usedPercent": 60,
+            "remainingPercent": 40,
+            "resetsAt": null,
+            "windowMinutes": null,
+            "resetDescription": "",
+            "detail": "",
+            "currency": "CREDITS",
+            "showMeter": true
+          }
+        ],
+        "balanceUsd": null,
+        "balance": {
+          "amount": 60,
+          "currency": "CREDITS",
+          "todaySpend": null,
+          "weekSpend": null,
+          "monthSpend": null,
+          "allTimeSpend": null,
+          "requestCount": null,
+          "quotaGroup": "",
+          "expiresAt": null,
+          "trackingSince": null,
+          "monthSinceTracking": false,
+          "giftBalance": null,
+          "cashBalance": null,
+          "planUsed": null,
+          "planLimit": null,
+          "planPercent": null,
+          "planStatus": null,
+          "todayTokenTotal": null,
+          "todayUsageDate": "",
+          "latestModelUsageDate": "",
+          "todayUsageBasis": "",
+          "snapshotDate": ""
+        },
+        "resetCredits": null,
+        "region": "cn",
+        "sourceDeviceId": "synthetic-v114-workbuddy",
+        "stale": false
+      }
+    ]
+  }
+}

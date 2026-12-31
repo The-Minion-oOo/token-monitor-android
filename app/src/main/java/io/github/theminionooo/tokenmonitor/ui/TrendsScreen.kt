@@ -1,5 +1,7 @@
 package io.github.theminionooo.tokenmonitor.ui
 
+import kotlin.math.abs
+import androidx.compose.foundation.shape.RoundedCornerShape
 import io.github.theminionooo.tokenmonitor.R
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -41,6 +43,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.theminionooo.tokenmonitor.domain.HistoryPoint
 import io.github.theminionooo.tokenmonitor.domain.HubSnapshot
+import io.github.theminionooo.tokenmonitor.ui.recap.RecapTrendsButton
+import io.github.theminionooo.tokenmonitor.ui.recap.canRecap
 import java.time.LocalDate
 import java.util.Locale
 import kotlin.math.max
@@ -62,7 +66,8 @@ private enum class TrendRange(val days: Int?) {
 }
 
 /** [history] is the Hub's daily history, built once per snapshot by the caller and shared by every panel here. */
-internal fun LazyListScope.trendItems(snapshot: HubSnapshot, history: List<HistoryPoint>) {
+internal fun LazyListScope.trendItems(snapshot: HubSnapshot, history: List<HistoryPoint>, onOpenRecap: ((String) -> Unit)? = null) {
+    if (onOpenRecap != null && canRecap(history)) item { RecapTrendsButton { onOpenRecap("") } }
     item { WeeklyUsageReportButton(history, cached = snapshot.fromCache || snapshot.stale) }
     item { UsageDashboardPanel(history) }
     item { UsageComparisonPanel(history) }
@@ -75,6 +80,7 @@ internal fun LazyListScope.trendItems(snapshot: HubSnapshot, history: List<Histo
             DesktopDetailRow(monthLabel(point.label), "", formatTokens(point.tokens), displayUsageCost(point.costUsd, point.unpricedTokens), Blue)
         }
     }
+    item { UsageExportButton(history) }
 }
 
 @Composable
@@ -173,24 +179,28 @@ internal fun UsageOverview(history: List<HistoryPoint>) {
         if (unpricedTokens > 0) {
             MutedCopy(appText(R.string.ui_1_s_tokens_have_no_reported_price_cost_shading_uses_22e1d, "%1\$s tokens have no reported price. Cost shading uses known subtotals; choose Tokens to see all usage.", formatCompactTokens(unpricedTokens)))
         }
+        CardGroup {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(appText(R.string.ui_token_activity_3a72e, "TOKEN ACTIVITY"), color = Ink, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            val metrics = listOf(appText(R.string.ui_tokens_00341, "TOKENS") to ActivityMetric.Tokens.name, appText(R.string.ui_cost_75fde, "COST") to ActivityMetric.Cost.name)
             ChoiceGroup(
-                options = listOf(appText(R.string.ui_tokens_00341, "TOKENS") to ActivityMetric.Tokens.name, appText(R.string.ui_cost_75fde, "COST") to ActivityMetric.Cost.name),
+                options = metrics,
                 selected = activityMetricName,
                 onSelect = { activityMetricName = it },
-                modifier = Modifier.width(150.dp),
+                modifier = Modifier.width(segmentedWidth(metrics.map { it.first }, preferred = 150.dp)),
             )
         }
         ActivityHeatmapGrid(heatmap, history)
-        OverviewBreakdown(appText(R.string.ui_by_model_available_history_0188e, "BY MODEL · AVAILABLE HISTORY"), overview.tokensByModel, overview.totalTokens, modelRows = true)
-        OverviewBreakdown(appText(R.string.ui_by_tool_available_history_63c3d, "BY TOOL · AVAILABLE HISTORY"), overview.tokensByTool, overview.totalTokens)
+        }
+        CardGroup { OverviewBreakdown(appText(R.string.ui_by_model_available_history_0188e, "BY MODEL · AVAILABLE HISTORY"), overview.tokensByModel, overview.totalTokens, modelRows = true) }
+        CardGroup { OverviewBreakdown(appText(R.string.ui_by_tool_available_history_63c3d, "BY TOOL · AVAILABLE HISTORY"), overview.tokensByTool, overview.totalTokens) }
     }
 }
 
 @Composable
 private fun OverviewStat(label: String, value: String, modifier: Modifier = Modifier) {
-    Surface(color = Overlay, border = BorderStroke(1.dp, Line), shape = MaterialTheme.shapes.small, modifier = modifier) {
+    val depth = LocalPalette.current.depth
+    Surface(color = if (depth == null) Overlay else Color.Transparent, border = if (depth == null) BorderStroke(1.dp, Line) else null, shape = MaterialTheme.shapes.small, modifier = if (depth == null) modifier else modifier.depthCard(depth, RoundedCornerShape(14.dp), 5.dp)) {
         Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 9.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(value, color = Ink, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(label, color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1)
@@ -231,32 +241,33 @@ private fun TrendsPanel(history: List<HistoryPoint>) {
     val style = TrendStyle.entries.firstOrNull { it.name == styleName } ?: TrendStyle.Bars
     val range = TrendRange.entries.firstOrNull { it.name == rangeName } ?: TrendRange.Thirty
     val today = currentPresentationDate()
-    val trend = remember(history, range, group, today) {
-        prepareTrends(history, group == TrendGroup.Model, range.days?.let { today.minusDays(it - 1L) }, today)
+    var tools by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    var models by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    val chosen = if (group == TrendGroup.Model) models else tools
+    var choosing by rememberSaveable { mutableStateOf(false) }
+    val trend = remember(history, range, group, today, chosen) {
+        prepareTrends(history, group == TrendGroup.Model, range.days?.let { today.minusDays(it - 1L) }, today, chosen.toSet())
     }
     val total = trend.totalTokens.coerceAtLeast(1L)
 
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ChoiceGroup(
-                options = listOf(appText(R.string.ui_by_tool_c2917, "BY TOOL") to TrendGroup.Tool.name, appText(R.string.ui_by_model_5d75a, "BY MODEL") to TrendGroup.Model.name),
-                selected = groupName,
-                onSelect = { groupName = it },
-                modifier = Modifier.weight(1f),
-            )
-            ChoiceGroup(
-                options = listOf(appText(R.string.ui_bars_1b402, "BARS") to TrendStyle.Bars.name, appText(R.string.ui_k_line_1dd2b, "K-LINE") to TrendStyle.KLine.name),
-                selected = styleName,
-                onSelect = { styleName = it },
-                modifier = Modifier.weight(1f),
-            )
-        }
+        val groups = listOf(appText(R.string.ui_by_tool_c2917, "BY TOOL") to TrendGroup.Tool.name, appText(R.string.ui_by_model_5d75a, "BY MODEL") to TrendGroup.Model.name)
+        val styles = listOf(appText(R.string.ui_bars_1b402, "BARS") to TrendStyle.Bars.name, appText(R.string.ui_k_line_1dd2b, "K-LINE") to TrendStyle.KLine.name)
+        ChoiceGroupPair(
+            firstLabels = groups.map { it.first },
+            secondLabels = styles.map { it.first },
+            first = { modifier -> ChoiceGroup(options = groups, selected = groupName, onSelect = { groupName = it }, modifier = modifier) },
+            second = { modifier -> ChoiceGroup(options = styles, selected = styleName, onSelect = { styleName = it }, modifier = modifier) },
+        )
         ChoiceGroup(
             options = TrendRange.entries.map { it.label to it.name },
             selected = rangeName,
             onSelect = { rangeName = it },
             modifier = Modifier.fillMaxWidth(),
         )
+        TrendFilterButton(chosen, group == TrendGroup.Model) { choosing = true }
+        if (choosing) TrendFilterDialog(history, group == TrendGroup.Model, chosen, { if (group == TrendGroup.Model) models = it else tools = it }) { choosing = false }
+        CardGroup {
         Row(verticalAlignment = Alignment.Bottom) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(formatCompactTokens(trend.totalTokens), color = Ink, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
@@ -277,16 +288,18 @@ private fun TrendsPanel(history: List<HistoryPoint>) {
         if (style == TrendStyle.KLine) Text(appText(R.string.ui_each_candle_covers_up_to_1_s_consecutive_recorded_da_a073f, "Each candle covers up to %1\$s consecutive recorded days: first, last, highest and lowest daily totals.", trendCandleDays(trend.calendarDays)), color = Muted, style = MaterialTheme.typography.labelSmall)
         if (style == TrendStyle.Bars && trend.days.any { it.inconsistentAttribution }) Text(appText(R.string.ui_some_reported_breakdowns_conflict_with_their_daily_t_f9fb6, "Some reported breakdowns conflict with their daily totals. Those days are shown as unattributed."), color = Muted, style = MaterialTheme.typography.labelSmall)
         if (style == TrendStyle.Bars) {
+            val colors = trendSeriesColors(LocalPalette.current, trend.series)
             trend.series.forEachIndexed { index, series ->
                 val value = trend.days.sumOf { it.segments[series] ?: 0L }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    StatusDot(if (series.name == null) Muted else trendSeriesColor(LocalPalette.current, index), size = 8.dp)
+                    StatusDot(colors[index], size = 8.dp)
                     Spacer(Modifier.width(7.dp))
                     Text(series.name?.let { if (series.other || group == TrendGroup.Model) it else it.displayName() } ?: appText(R.string.ui_unattributed_61047, "Unattributed"), color = Ink, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(formatCompactTokens(value), color = Ink, style = MaterialTheme.typography.bodySmall)
                     Text(String.format(Locale.US, "  %.1f%%", value.toDouble() / total * 100.0), color = Muted, style = MaterialTheme.typography.bodySmall)
                 }
             }
+        }
         }
     }
 }
@@ -295,6 +308,7 @@ private fun TrendsPanel(history: List<HistoryPoint>) {
 internal fun StackedTrendChart(trend: TrendPresentation, height: androidx.compose.ui.unit.Dp) {
     val reveal = rememberChartReveal(Triple(trend.start, trend.end, trend.series))
     val palette = LocalPalette.current
+    val colors = remember(palette, trend.series) { trendSeriesColors(palette, trend.series) }
     Canvas(modifier = Modifier.fillMaxWidth().height(height).semantics { contentDescription = trendChartDescription(trend, false) }) {
         if (trend.days.isEmpty()) return@Canvas
         val maximum = max(1f, trend.days.maxOf { it.tokens }.toFloat()) / reveal.coerceAtLeast(0.001f)
@@ -315,7 +329,7 @@ internal fun StackedTrendChart(trend: TrendPresentation, height: androidx.compos
                 if (value <= 0) return@forEachIndexed
                 val segmentHeight = size.height * value.toFloat() / maximum
                 val left = trend.dayOffset(day.date) * slot + (slot - barWidth) / 2f
-                drawRect(if (series.name == null) palette.muted else trendSeriesColor(palette, seriesIndex), topLeft = Offset(left, bottom - segmentHeight), size = Size(barWidth, segmentHeight))
+                drawRect(colors[seriesIndex], topLeft = Offset(left, bottom - segmentHeight), size = Size(barWidth, segmentHeight))
                 bottom -= segmentHeight
             }
         }
@@ -350,5 +364,24 @@ internal fun CandleTrendChart(trend: TrendPresentation, height: androidx.compose
     }
 }
 
-internal fun trendSeriesColor(palette: Palette, index: Int): Color =
+private fun trendSeriesColor(palette: Palette, index: Int): Color =
     listOf(Color(0xFF4FA6B5), Color(0xFFCF7C5C), Color(0xFF8B8B87), palette.purple, palette.yellow, palette.blue, palette.success, palette.danger)[index % 8]
+
+/**
+ * One colour per series. A layered theme gives a tool or model the colour it has on every other page, unless an
+ * earlier series in the same chart already looks like that.
+ */
+internal fun trendSeriesColors(palette: Palette, series: List<TrendSeries>): List<Color> {
+    val depth = palette.depth ?: return series.mapIndexed { index, item -> if (item.name == null) palette.muted else trendSeriesColor(palette, index) }
+    val used = mutableListOf<Color>()
+    fun free(color: Color) = used.none { abs(it.red - color.red) + abs(it.green - color.green) + abs(it.blue - color.blue) < 0.22f }
+    return series.map { item ->
+        val own = item.name?.takeUnless { item.other }?.let(palette::toolColor)
+        val color = when {
+            item.name == null -> palette.muted
+            own != null && free(own) -> own
+            else -> (depth.hues + palette.accent + palette.ink).firstOrNull(::free) ?: depth.hue(used.size)
+        }
+        color.also { used += it }
+    }
+}

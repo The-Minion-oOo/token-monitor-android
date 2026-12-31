@@ -26,12 +26,16 @@ internal object WidgetDeckGrid {
         const val TEXT_X = 48f
         const val BRAND_BASELINE = 30f
         const val PAGE_BASELINE = 43f
-        const val REFRESH_X = 238f
+        /** Fixed beside the toggle, so a change of status moves neither. */
+        const val REFRESH_X = 282f
         const val REFRESH_Y = 20f
-        const val REFRESH_SIZE = 16f
-        const val STATUS_GAP = 6f
-        const val STATUS_RIGHT = 296f
+        const val REFRESH_SIZE = 14f
+        const val STATUS_GAP = 9f
+        const val STATUS_RIGHT = REFRESH_X - STATUS_GAP
         const val STATUS_BASELINE = 31f
+        /** With a reading time below it the status moves up, and both lines are centered on the toggle. */
+        const val STATUS_BASELINE_WITH_TIME = 24.5f
+        const val TIME_BASELINE = 37.5f
         /** Failed background reads use this existing-width status, without changing the grid. */
         const val STALE_STATUS = "STALE"
         const val TOGGLE_LEFT = 306f
@@ -46,12 +50,21 @@ internal object WidgetDeckGrid {
         const val CHEVRON_HALF_HEIGHT = 5f
         const val DOTS_Y = 190f
         const val DOTS_GAP = 7f
-        /** Touch strip along the top edge: Refresh covers x 188 … 276 and Live x 276 … 364 (mirrored as layout weights). */
-        const val REFRESH_TARGET_LEFT = 188f
-        const val LIVE_TARGET_LEFT = 276f
+        /** Touch strip along the top edge, mirrored as layout weights in `widget_deck_controls.xml`. */
+        const val REFRESH_TARGET_LEFT = 201f
+        const val LIVE_TARGET_LEFT = 301f
+        const val MIN_TARGET_DP = 48f
 
-        /** The refresh icon stays at [REFRESH_X] unless a longer status word needs the room. */
-        fun refreshX(statusWidth: Float): Float = minOf(REFRESH_X, STATUS_RIGHT - statusWidth - STATUS_GAP - REFRESH_SIZE)
+        /** On a small card the toggle's target needs the room beside it, so the icon goes in front of the text. */
+        const val SMALL_STATUS_RIGHT = 296f
+        const val SMALL_REFRESH_X = 238f
+        const val SMALL_REFRESH_TARGET_LEFT = 176f
+        const val SMALL_LIVE_TARGET_LEFT = 276f
+
+        fun isSmall(frameWidth: Float): Boolean = (WIDTH - LIVE_TARGET_LEFT) * scale(frameWidth) < MIN_TARGET_DP
+        fun statusRight(small: Boolean): Float = if (small) SMALL_STATUS_RIGHT else STATUS_RIGHT
+        fun refreshX(small: Boolean, textWidth: Float): Float =
+            if (small) minOf(SMALL_REFRESH_X, SMALL_STATUS_RIGHT - textWidth - STATUS_GAP - REFRESH_SIZE) else REFRESH_X
     }
 
     object Overview {
@@ -67,15 +80,15 @@ internal object WidgetDeckGrid {
         const val STATS_PITCH = 26f
         const val STAT_VALUE_OFFSET = 12f
         const val STAT_CAPTION_OFFSET = 22f
-        const val BAR_TOP = 135f
-        const val BAR_BOTTOM = 141f
-        const val LEGEND_DOT_Y = 154f
+        const val BAR_TOP = 133f
+        const val BAR_BOTTOM = 139f
+        const val LEGEND_DOT_Y = 152f
         const val LEGEND_DOT_RADIUS = 3f
         const val LEGEND_DOT_INSET = 4f
         const val LEGEND_TEXT_INSET = 13f
-        const val LEGEND_BASELINE = 158f
-        const val RULE_Y = 167f
-        const val WEEK_BASELINE = 184f
+        const val LEGEND_BASELINE = 156f
+        const val RULE_Y = 164.5f
+        const val WEEK_BASELINE = 180.5f
         const val WEEK_VALUE_X = 88f
     }
 
@@ -95,6 +108,7 @@ internal object WidgetDeckGrid {
         const val BAR_TOP_OFFSET = 42f
         const val BAR_BOTTOM_OFFSET = 46.5f
         const val RESET_OFFSET = 57f
+        const val MIN_RESET_SIZE = 8f
     }
 
     object Breakdown {

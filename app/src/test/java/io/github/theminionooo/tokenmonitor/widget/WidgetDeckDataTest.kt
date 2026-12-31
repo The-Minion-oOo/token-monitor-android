@@ -59,19 +59,34 @@ class WidgetDeckDataTest {
             Locale.US,
         )
         assertEquals("LIVE", live.status)
+        assertEquals("15:35", live.readingTime)
         assertTrue(live.liveEnabled)
 
         val stale = prepareWidgetDeck(snapshot, WidgetSession(), capturedAt + 600_000, ZoneOffset.UTC, Locale.US)
         assertEquals("STALE", stale.status)
 
-        val offline = prepareWidgetDeck(snapshot, WidgetSession(note = "Hub offline · retrying"), capturedAt + 60_000, ZoneOffset.UTC, Locale.US)
+        val offline = prepareWidgetDeck(snapshot, WidgetSession(note = "Hub offline · retrying", connectionFailed = true), capturedAt + 60_000, ZoneOffset.UTC, Locale.US)
         assertEquals("OFFLINE", offline.status)
         assertTrue(offline.statusDescription.contains("Hub offline"))
+
+        val approval = prepareWidgetDeck(snapshot, WidgetSession(homeNetworkApprovalRequired = true), capturedAt + 60_000, ZoneOffset.UTC, Locale.US)
+        assertEquals("OPEN APP", approval.status)
+        // The date stays with a saved time, so a frame left up overnight can't pass for today's.
+        assertTrue(checkNotNull(approval.readingTime).matches(Regex("""\d+/\d+ 15:35""")))
 
         val empty = prepareWidgetDeck(null, WidgetSession(refreshing = true), capturedAt, ZoneOffset.UTC, Locale.US)
         assertFalse(empty.hasData)
         assertEquals("UPDATING", empty.status)
         assertTrue(empty.emptyMessage.startsWith("Refreshing"))
+    }
+
+    @Test fun `normal live expiry keeps saved status and its explanatory note`() {
+        val expires = WidgetSession(snapshot = snapshot, note = "Live session ended")
+        val data = prepareWidgetDeck(snapshot, expires, capturedAt + 1_000, ZoneOffset.UTC, Locale.US)
+        assertEquals("SAVED", data.status)
+        assertTrue(checkNotNull(data.readingTime).endsWith(" 15:35"))
+        assertTrue(data.statusDescription.contains("Live session ended"))
+        assertFalse(data.liveEnabled)
     }
 
     private fun resource(version: String, name: String): String = checkNotNull(

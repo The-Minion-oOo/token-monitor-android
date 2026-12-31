@@ -28,8 +28,10 @@ try {
             $captures += @{ source = "launch-widget-language-$language$suffix.png"; target = "docs/images/widget-language-$language$suffix.png" }
         }
     }
-    $captures += @{ source = 'launch-widget-picker-preview.png'; target = 'app/src/main/res/drawable-xxhdpi/widget_picker_preview.png' }
-    $captures += @{ source = 'launch-widget-picker-preview.png'; target = 'docs/images/widget-picker-preview.png' }
+    # The samples in Android's widget list. build-showcase.mjs puts them in the app.
+    foreach ($sample in @('usage','pages')) {
+        $captures += @{ source = "launch-widget-sample-$sample.png"; target = "docs/images/widget-sample-$sample.png" }
+    }
     foreach ($theme in @('default','obsidian','porcelain','custom')) {
         $captures += @{ source = "theme-$theme-large-live.png"; target = "docs/images/widget-theme-$theme.png" }
     }

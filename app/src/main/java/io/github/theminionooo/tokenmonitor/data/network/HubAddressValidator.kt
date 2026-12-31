@@ -45,6 +45,11 @@ object HubAddressValidator {
         }
 
         val host = uri.host.lowercase().removePrefix("[").removeSuffix("]").removeSuffix(".")
+        val pieces = host.split('.')
+        if (pieces.size == 4 && pieces.all { part -> part.isNotEmpty() && part.all { it in '0'..'9' } } &&
+            pieces.any { it.length > 1 && it.startsWith('0') }) {
+            return HubAddressValidation.Rejected(appText(R.string.ui_r2_enter_address, "Enter the address, such as 100.101.102.103."))
+        }
         val tailscale = host.endsWith(".ts.net") || isTailscaleAddress(host)
         val local = isPrivateIpv4(host) || host.endsWith(".local")
         val internet = !tailscale && !local

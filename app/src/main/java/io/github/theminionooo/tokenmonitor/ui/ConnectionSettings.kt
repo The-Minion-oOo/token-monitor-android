@@ -60,15 +60,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -129,10 +124,22 @@ internal fun ConnectionScreen(
     onFindHomeHub: () -> Unit,
     onRepairHomeAddress: (String) -> Unit = {},
     onAllowLocalNetwork: () -> Unit = {},
+    onConfirmHomeNetwork: () -> Unit = {},
     onDisablePublicHttps: () -> Unit = {},
     profileActions: HubProfileActions? = null,
 ) {
+    if (state.savedHubsUnreadable && profileActions != null) {
+        Column(
+            modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding().padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            HubProfilesRecovery(form, profileActions, canReset = state.savedHubsResetAvailable)
+            LanguageSettings()
+        }
+        return
+    }
     val hasConnection = state.hasConnection
+    val canConfirmHome = listOfNotNull(state.connectionUrl, state.fallbackUrl).any(HubAddressValidator::isLocalAddress)
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
     var addingProfile by rememberSaveable(state.activeProfileId) { mutableStateOf(false) }
@@ -222,11 +229,10 @@ internal fun ConnectionScreen(
             canRepairHomeAddress = !addingProfile && hasConnection && fallbackUrl.isNotBlank() && fallbackUrl != state.fallbackUrl,
             onRepairHomeAddress = { onRepairHomeAddress(fallbackUrl) },
         )
-        DiagnosticActions(state, displayOptions)
         if (!hasConnection) LanguageSettings()
     }
     if (!hasConnection) {
-        WelcomeSetup(modifier = modifier, fields = fields, onOpenReleasePage = onOpenReleasePage, quickPair = quickPair, savedHubs = {
+        WelcomeSetup(modifier = modifier, fields = fields, onOpenReleasePage = onOpenReleasePage, quickPair = quickPair, help = { HelpSettings(state, displayOptions) }, savedHubs = {
             if (profileActions != null && state.profiles.isNotEmpty()) {
                 HubProfilesPanel(state, form, profileActions, onAdd = null)
             }
@@ -267,11 +273,27 @@ internal fun ConnectionScreen(
                 io.github.theminionooo.tokenmonitor.data.network.HubAddressValidator.routeLabel(state.connectionUrl) == "Internet (HTTPS)" -> "Internet (HTTPS)"
                 else -> state.connectionUrl.orEmpty().removePrefix("http://").removePrefix("https://").substringBefore(':')
             }
+            if (state.homeNetworkApprovalRequired && canConfirmHome) {
+                Surface(color = Overlay, shape = RoundedCornerShape(10.dp), border = BorderStroke(1.dp, Accent.copy(alpha = 0.5f)), modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(appText(R.string.home_network_question, "Is this your home network?"), color = Ink, style = MaterialTheme.typography.titleSmall)
+                        Text(homeNetworkDetail(), color = Muted, style = MaterialTheme.typography.bodySmall)
+                        Button(onClick = onConfirmHomeNetwork, enabled = !form.saving, modifier = Modifier.fillMaxWidth()) {
+                            Text(appText(R.string.home_network_confirm, "Confirm home network"))
+                        }
+                    }
+                }
+            }
             SettingsSection(appText(R.string.ui_polish_section_hub, "Hub")) {
                 row {
                     SettingsGroup(appText(R.string.ui_connection_6512e, "Connection"), icon = R.drawable.settings_connection, summary = listOfNotNull(displayLabel(route), appText(R.string.ui_home_fallback_ba90d, "home fallback").takeIf { state.fallbackUrl != null && route != "Home Wi-Fi" }).joinToString(" · ")) {
                         Text(appText(R.string.ui_this_phone_only_reads_your_hub_it_cannot_control_the_654a0, "This phone only reads your Hub. It cannot control the desktop or access its files."), color = Muted, style = MaterialTheme.typography.bodySmall, lineHeight = 18.sp)
                         Text(appText(R.string.ui_repair_the_home_address_with_the_saved_pairing_or_en_07412, "Repair the home address with the saved pairing, or enter the secret again to replace the connection."), color = Accent, style = MaterialTheme.typography.bodySmall, lineHeight = 18.sp)
+                        if (canConfirmHome && !state.homeNetworkApprovalRequired) {
+                            OutlinedButton(onClick = onConfirmHomeNetwork, enabled = !form.saving, modifier = Modifier.fillMaxWidth()) {
+                                Text(appText(R.string.home_network_confirm, "Confirm home network"))
+                            }
+                        }
                         fields(appText(R.string.ui_check_and_save_connection_e118a, "CHECK AND SAVE CONNECTION"))
                         if (profileActions == null || state.profiles.isEmpty()) {
                             OutlinedButton(onClick = onDisconnect, modifier = Modifier.fillMaxWidth()) {
@@ -311,15 +333,19 @@ internal fun ConnectionScreen(
                 row {
                     val currentTheme = displayOptions.themeCode?.let(InterfaceTheme::fromCode) ?: InterfaceTheme.Default
                     val themeId = InterfaceTheme.idOf(currentTheme)
+                    fun followedTheme(night: Boolean) = themeLabel(InterfaceTheme.idOf(resolveInterfaceTheme(currentTheme.code, followSystem = true, systemDark = night)))
                     var themeCodeInput by rememberSaveable(currentTheme.code) { mutableStateOf(currentTheme.code) }
                     var themeCodeInvalid by remember { mutableStateOf(false) }
                     SettingsGroup(appText(R.string.ui_appearance_41def, "Appearance"), icon = R.drawable.settings_appearance, summary = "${if (displayOptions.followSystemTheme) appText(R.string.ui_r2_follows_phone, "Follows phone") else themeLabel(themeId)} · ${displayLabel(displayOptions.textScale.name)}") {
                         Text(appText(R.string.ui_interface_theme_f47f8, "Interface theme"), color = Ink, style = MaterialTheme.typography.bodyMedium)
-                        ChoiceGroup(
-                            options = InterfaceTheme.presets.keys.map { themeLabel(it).uppercase(AppLanguage.locale()) to it },
-                            selected = themeId,
-                            onSelect = { id -> displayActions.onThemeCodeChange(if (id == "default") null else InterfaceTheme.presets[id]?.code) },
-                        )
+                        // The Calm pair has a row of its own.
+                        InterfaceTheme.presets.keys.partition { !it.startsWith("calm-") }.let { (flat, calm) -> flat.chunked(3).plusElement(calm) }.forEach { row ->
+                            ChoiceGroup(
+                                options = row.map { themeLabel(it).uppercase(AppLanguage.locale()) to it },
+                                selected = themeId,
+                                onSelect = { id -> displayActions.onThemeCodeChange(if (id == "default") null else InterfaceTheme.presets[id]?.code) },
+                            )
+                        }
                         OutlinedTextField(
                             value = themeCodeInput,
                             onValueChange = {
@@ -342,11 +368,17 @@ internal fun ConnectionScreen(
                             },
                             singleLine = true,
                         )
-                        SettingsToggle(appText(R.string.ui_follow_phone_light_and_dark_9547b, "Follow phone light and dark"), appText(R.string.ui_porcelain_while_the_phone_is_in_light_mode_1_s_at_ni_4330f, "Porcelain while the phone is in light mode, %1\$s at night. Widgets follow at their next update.", if (currentTheme.isLight) themeLabel("default") else themeLabel(themeId)), displayOptions.followSystemTheme, displayActions.onFollowSystemThemeChange)
+                        SettingsToggle(appText(R.string.ui_follow_phone_light_and_dark_9547b, "Follow phone light and dark"), appText(R.string.ui_follow_phone_themes, "%1\$s while the phone is in light mode, %2\$s at night. Widgets follow at their next update.", followedTheme(false), followedTheme(true)), displayOptions.followSystemTheme, displayActions.onFollowSystemThemeChange)
                         SettingsToggle(appText(R.string.ui_live_indicator_0ff7b, "Live indicator"), appText(R.string.ui_show_the_small_dot_beside_the_while_the_stream_is_li_64bff, "Show the small dot beside the Σ while the stream is live."), displayOptions.showLiveIndicator, displayActions.onShowLiveIndicatorChange)
                         SettingsToggle(appText(R.string.ui_tool_icons_eeb37, "Tool icons"), appText(R.string.ui_show_provider_marks_beside_tools_and_models_instead_ffa03, "Show provider marks beside tools and models instead of plain dots."), displayOptions.showToolIcons, displayActions.onShowToolIconsChange)
-                        SettingsToggle(appText(R.string.ui_colorful_tool_marks_9e679, "Colorful tool marks"), appText(R.string.ui_use_original_provider_colors_instead_of_monochrome_m_ec3aa, "Use original provider colors instead of monochrome marks."), displayOptions.colorfulToolMarks, displayActions.onColorfulToolMarksChange)
+                        SettingsToggle(appText(R.string.ui_colorful_tool_marks_9e679, "Colorful tool marks"), appText(R.string.ui_use_original_provider_colors_instead_of_monochrome_m_ec3aa, "Use original provider colors instead of monochrome marks."), displayOptions.toolMarksInColor, displayActions.onColorfulToolMarksChange)
                         SettingsToggle(appText(R.string.ui_compact_token_total_11da1, "Compact token total"), appText(R.string.ui_use_abbreviated_totals_such_as_214_9m_in_the_main_he_e4b29, "Use abbreviated totals such as 214.9M in the main header."), displayOptions.compactTokenTotal, displayActions.onCompactTokenTotalChange)
+                        localTokenUnits(AppLanguage.locale())?.let { units ->
+                            val change = LocalDisplayChange.current
+                            SettingsToggle(appText(R.string.local_token_units, "Local number units"),
+                                appText(R.string.local_token_units_detail, "Shorten large numbers with %1\$s and %2\$s instead of K, M and B.", units[0], units[1]),
+                                displayOptions.localTokenUnits) { change(displayOptions.copy(localTokenUnits = it)) }
+                        }
                         Text(appText(R.string.ui_text_size_3cc6e, "Text size"), color = Ink, style = MaterialTheme.typography.bodyMedium)
                         ChoiceGroup(
                             options = TextScale.entries.map { displayLabel(it.name).uppercase(AppLanguage.locale()) to it.name },
@@ -411,6 +443,12 @@ internal fun ConnectionScreen(
                             )
                             if (module in DisplayOptions.defaultHomeListCounts && module in displayOptions.visibleHomeModules) {
                                 HomeListCountControl(module, displayOptions.homeListCount(module)) { displayActions.onHomeListCountChange(module, it) }
+                            }
+                            if (module == "Limits" && module in displayOptions.visibleHomeModules) {
+                                val change = LocalDisplayChange.current
+                                SettingsToggle(appText(R.string.home_every_limit, "Every limit on Home"),
+                                    appText(R.string.home_every_limit_detail, "List all accounts and their limits with bars, instead of three accounts with two limits each."),
+                                    displayOptions.showEveryHomeLimit) { change(displayOptions.copy(showEveryHomeLimit = it)) }
                             }
                         }
                     }
@@ -481,6 +519,9 @@ internal fun ConnectionScreen(
                         AppUpdatesPanel(onOpenReleasePage)
                     }
                 }
+                row {
+                    HelpSettings(state, displayOptions)
+                }
             }
             Text(appText(R.string.ui_the_dashboard_streams_immediately_while_visible_widg_cb815, "The dashboard streams immediately while visible. Widget Live uses a lighter 30-second refresh and stops after one hour."), color = Muted, style = MaterialTheme.typography.bodySmall, lineHeight = 18.sp)
         }
@@ -488,30 +529,11 @@ internal fun ConnectionScreen(
 }
 
 @Composable
-private fun InternetAccessOffDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
-    val cancelFocus = remember { FocusRequester() }
-    Dialog(onDismissRequest = onDismiss) {
-        val windowFocused = LocalWindowInfo.current.isWindowFocused
-        Surface(color = Shell, contentColor = Ink, shape = RoundedCornerShape(12.dp), border = BorderStroke(1.dp, StrongLine)) {
-            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(appText(R.string.ui_turn_off_internet_access_545ce, "Turn off internet access?"), color = Ink, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                HorizontalDivider(color = Line)
-                Text(appText(R.string.ui_this_phone_will_stop_connecting_to_your_internet_hub_01019, "This phone will stop connecting to your internet Hub. To turn it back on, you'll need to enter the Hub secret again."),
-                    color = Ink, style = MaterialTheme.typography.bodyMedium)
-                HorizontalDivider(color = Line)
-                Row(Modifier.align(Alignment.End), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextButton(onClick = onDismiss, modifier = Modifier.focusProperties { canFocus = true }.focusRequester(cancelFocus)) {
-                        Text(appText(R.string.ui_cancel_77dfd, "Cancel"), color = Accent, style = MaterialTheme.typography.labelMedium)
-                    }
-                    TextButton(onClick = onConfirm) {
-                        Text(appText(R.string.ui_turn_off_8807c, "Turn off"), color = Accent, style = MaterialTheme.typography.labelMedium)
-                    }
-                }
-            }
-        }
-        LaunchedEffect(windowFocused) { if (windowFocused) cancelFocus.requestFocus() }
-    }
-}
+private fun InternetAccessOffDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) = ConfirmSheet(
+    title = appText(R.string.ui_turn_off_internet_access_545ce, "Turn off internet access?"),
+    detail = appText(R.string.ui_this_phone_will_stop_connecting_to_your_internet_hub_01019, "This phone will stop connecting to your internet Hub. To turn it back on, you'll need to enter the Hub secret again."),
+    confirm = appText(R.string.ui_turn_off_8807c, "Turn off"), onConfirm = onConfirm, onDismiss = onDismiss, danger = true,
+)
 
 @Composable
 private fun ColumnScope.ConnectionFields(
@@ -599,6 +621,7 @@ private fun WelcomeSetup(
     fields: @Composable ColumnScope.(String) -> Unit,
     onOpenReleasePage: () -> Unit,
     quickPair: @Composable () -> Unit,
+    help: @Composable () -> Unit,
     savedHubs: @Composable () -> Unit,
 ) {
     Column(
@@ -621,13 +644,15 @@ private fun WelcomeSetup(
         WelcomeStep(1, appText(R.string.ui_install_tailscale_on_the_desktop_and_this_phone_11bc0, "Install Tailscale on the desktop and this phone"), appText(R.string.ui_sign_both_into_the_same_tailnet_personal_use_is_free_27772, "Sign both into the same tailnet. Personal use is free."))
         WelcomeStep(2, appText(R.string.ui_host_the_hub_on_the_desktop_23e47, "Host the Hub on the desktop"), appText(R.string.ui_token_monitor_settings_multi_device_sync_host_hub_708d1, "Token Monitor → Settings → Multi-device Sync → Host Hub."))
         WelcomeStep(3, appText(R.string.ui_type_the_address_that_starts_with_100_a2c12, "Type the address that starts with 100."), appText(R.string.ui_just_the_numbers_from_the_desktop_s_list_tap_find_fo_9ff84, "Just the numbers from the desktop's list. Tap Find for the home address, paste the secret, and connect."))
-        Surface(color = Recessed.copy(alpha = 0.76f), border = BorderStroke(1.dp, Line), shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
+        val layered = LocalPalette.current.depth != null
+        Surface(color = if (layered) Color.Transparent else Recessed.copy(alpha = 0.76f), border = if (layered) null else BorderStroke(1.dp, Line), shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth().padding(top = 4.dp).layerCard()) {
             Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { fields(appText(R.string.ui_connect_6e288, "CONNECT")) }
         }
         Text(appText(R.string.ui_connect_privately_with_tailscale_recommended_or_enab_6df72, "Connect privately with Tailscale (recommended), or enable an existing internet Hub over HTTPS. App update checks contact GitHub."), color = Muted, style = MaterialTheme.typography.labelSmall, lineHeight = 15.sp)
         SettingsGroup(appText(R.string.ui_r2_app_updates, "App updates"), icon = R.drawable.settings_updates, summary = "${BuildConfig.VERSION_NAME} r${BuildConfig.VERSION_CODE % 1000}") {
             AppUpdatesPanel(onOpenReleasePage)
         }
+        help()
     }
 }
 
@@ -663,7 +688,8 @@ internal fun SettingsSection(title: String, build: SettingsSectionRows.() -> Uni
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(title.uppercase(AppLanguage.locale()), color = Muted, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold,
             letterSpacing = 1.sp, modifier = Modifier.padding(start = 4.dp, top = 4.dp).semantics { heading() })
-        Surface(color = Recessed.copy(alpha = 0.76f), border = BorderStroke(1.dp, Line), shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth()) {
+        val layered = LocalPalette.current.depth != null
+        Surface(color = if (layered) Color.Transparent else Recessed.copy(alpha = 0.76f), border = if (layered) null else BorderStroke(1.dp, Line), shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth().layerCard()) {
             Column {
                 CompositionLocalProvider(LocalInSettingsSection provides true) {
                     rows.forEachIndexed { index, row ->
@@ -674,6 +700,17 @@ internal fun SettingsSection(title: String, build: SettingsSectionRows.() -> Uni
             }
         }
     }
+}
+
+/** Neighbouring settings get different colours, and each keeps its own. */
+private fun settingHue(icon: Int?): Int = when (icon) {
+    R.drawable.settings_connection, R.drawable.settings_currency, R.drawable.settings_compatibility -> 0
+    R.drawable.settings_pair, R.drawable.settings_language, R.drawable.settings_widget -> 1
+    R.drawable.settings_alerts, R.drawable.settings_presentation -> 2
+    R.drawable.settings_main, R.drawable.settings_help, R.drawable.settings_throughput -> 3
+    R.drawable.settings_hub_status, R.drawable.settings_updates, R.drawable.view_limits -> 4
+    R.drawable.settings_appearance -> 5
+    else -> 0
 }
 
 @Composable
@@ -693,11 +730,13 @@ internal fun SettingsGroup(
     val motionEnabled = LocalInteractionMotion.current
     // Inside a section the container draws the edge and dividers; the row only tints itself while open.
     val inSection = LocalInSettingsSection.current
+    val depth = LocalPalette.current.depth
+    val tone = depth?.hue(settingHue(icon)) ?: Accent
     Surface(
-        color = if (inSection) (if (expanded && collapsible) Accent.copy(alpha = 0.05f) else Color.Transparent) else Recessed.copy(alpha = 0.76f),
-        border = if (inSection) null else BorderStroke(1.dp, if (expanded && collapsible) Accent.copy(alpha = 0.44f) else Line),
+        color = if (inSection || depth != null) (if (expanded && collapsible) Accent.copy(alpha = 0.05f) else Color.Transparent) else Recessed.copy(alpha = 0.76f),
+        border = if (inSection || depth != null) null else BorderStroke(1.dp, if (expanded && collapsible) Accent.copy(alpha = 0.44f) else Line),
         shape = if (inSection) androidx.compose.ui.graphics.RectangleShape else MaterialTheme.shapes.medium,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().then(if (inSection) Modifier else Modifier.layerCard()),
     ) {
         Column {
             val header = Modifier.fillMaxWidth()
@@ -709,7 +748,8 @@ internal fun SettingsGroup(
                     .padding(horizontal = 12.dp, vertical = 10.dp),
             ) {
                 if (icon != null) {
-                    Box(
+                    if (depth != null) IconTile(tone, 34.dp) { Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(18.dp), tint = tone) }
+                    else Box(
                         modifier = Modifier.size(34.dp)
                             .background(Accent.copy(alpha = if (expanded) 0.16f else 0.09f), MaterialTheme.shapes.small),
                         contentAlignment = Alignment.Center,

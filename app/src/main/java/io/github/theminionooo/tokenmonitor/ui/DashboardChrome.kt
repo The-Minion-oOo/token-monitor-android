@@ -1,5 +1,6 @@
 package io.github.theminionooo.tokenmonitor.ui
 
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -17,6 +18,9 @@ import io.github.theminionooo.tokenmonitor.R
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -73,6 +77,7 @@ internal fun DesktopHeader(
     onPeriodChange: (DashboardPeriod) -> Unit,
     onGoHome: () -> Unit,
     total: HeaderTotal? = null,
+    showPeriod: Boolean = true,
 ) {
     Row(
         modifier = Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 14.dp, vertical = 10.dp),
@@ -100,7 +105,7 @@ internal fun DesktopHeader(
                         Text(
                             buildAnnotatedString {
                                 withStyle(SpanStyle(color = Ink, fontWeight = FontWeight.SemiBold)) { append(if (short) formatCompactTokens(shown.tokens) else formatTokens(shown.tokens)) }
-                                withStyle(SpanStyle(color = Muted, fontSize = MaterialTheme.typography.labelSmall.fontSize)) { append("  ·  ${shown.cost}") }
+                                withStyle(SpanStyle(color = Muted, fontSize = MaterialTheme.typography.labelSmall.fontSize)) { append(" ${shown.cost}") }
                             },
                             style = MaterialTheme.typography.titleSmall, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.padding(start = 10.dp),
@@ -114,23 +119,26 @@ internal fun DesktopHeader(
             }
             val status = when {
                 settingsOpen -> displayLabel(HubAddressValidator.routeLabel(state.activeUrl ?: state.connectionUrl, state.fallbackUrl))
-                state.snapshot?.stale == true -> appText(R.string.ui_saved_snapshot_1_s_94588, "Saved snapshot · %1\$s", formatCapturedAt(state.snapshot.capturedAt))
+                state.homeNetworkApprovalRequired -> appText(R.string.home_network_confirm, "Confirm home network")
+                state.snapshot?.stale == true -> appText(R.string.ui_saved_1_s_432ed, "Saved · %1\$s", formatSavedMoment(state.snapshot.capturedAt, LocalNow.current, android.text.format.DateFormat.is24HourFormat(LocalContext.current)))
                 // Name the route that is answering, so Tailscale gets a label the way home Wi-Fi does.
                 state.streamActive -> displayLabel(HubAddressValidator.routeLabel(state.activeUrl ?: state.connectionUrl, state.fallbackUrl))
                 // The generic reconnect notice gets a short label that fits; the body no longer repeats it.
                 state.message != null && state.snapshot != null && state.message == hubReconnectingNotice() -> appText(R.string.ui_reconnecting_saved_data, "Reconnecting · saved data")
-                state.message != null -> state.message
+                state.secretRejected -> appText(R.string.ui_polish_pairing_rejected, "Pairing was rejected")
+                // The page explains the reason in full, so the header only names the state.
+                state.message != null -> appText(R.string.ui_not_connected, "Not connected")
                 state.refreshing -> appText(R.string.ui_refreshing_505dd, "Refreshing")
                 else -> null
             }
-            val warn = state.snapshot?.stale == true || (state.message != null && state.message == hubReconnectingNotice())
+            val warn = !settingsOpen && (state.snapshot?.stale == true || state.homeNetworkApprovalRequired || (state.message != null && !state.streamActive))
             if (status != null) Text(status, color = if (warn) OrangeText else Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (settingsOpen) {
             IconButton(onClick = onGoHome, modifier = Modifier.size(30.dp)) {
                 Icon(painterResource(R.drawable.action_arrow_left), contentDescription = appText(R.string.ui_back_to_home_ce747, "Back to Home"), tint = Muted, modifier = Modifier.size(18.dp))
             }
-        } else if (state.snapshot != null) {
+        } else if (state.snapshot != null && showPeriod) {
             // Nothing to filter until the first snapshot arrives.
             DesktopPeriodTabs(period = period, onPeriodChange = onPeriodChange)
         }
@@ -141,15 +149,16 @@ internal fun DesktopHeader(
 internal fun DesktopPeriodTabs(period: DashboardPeriod, onPeriodChange: (DashboardPeriod) -> Unit) {
     var rangesOpen by remember { mutableStateOf(false) }
     val middle = if (period in DashboardPeriod.rangeChoices) period else DashboardPeriod.Month
+    val options = listOf(
+        DashboardPeriod.Today.label to DashboardPeriod.Today,
+        middle.label to middle,
+        DashboardPeriod.AllTime.label to DashboardPeriod.AllTime,
+    )
     Box {
         TactileSegmentedControl(
-            options = listOf(
-                DashboardPeriod.Today.label to DashboardPeriod.Today,
-                middle.label to middle,
-                DashboardPeriod.AllTime.label to DashboardPeriod.AllTime,
-            ),
+            options = options,
             selected = period,
-            modifier = Modifier.width(190.dp),
+            modifier = Modifier.width(segmentedWidth(options.map { it.first }, preferred = 190.dp)),
             onSelect = { option ->
                 if (option == middle) rangesOpen = true else onPeriodChange(option)
             },
@@ -186,9 +195,10 @@ internal fun DesktopFooter(
             Spacer(Modifier.width(6.dp))
         }
         Surface(
-            color = Overlay,
+            color = footerControlColor(Overlay),
             shape = MaterialTheme.shapes.small,
             border = BorderStroke(1.dp, Line),
+            shadowElevation = if (LocalPalette.current.depth == null) 0.dp else 5.dp,
             modifier = Modifier.size(FooterControlHeight),
         ) {
             IconButton(onClick = { onChoose(DashboardDestination.Settings) }) {
@@ -208,9 +218,10 @@ internal fun DesktopViewSwitcher(
     val haptic = LocalHapticFeedback.current
     Box {
         Surface(
-            color = if (expanded) Accent.copy(alpha = 0.08f) else Overlay,
+            color = footerControlColor(if (expanded) Accent.copy(alpha = 0.08f) else Overlay),
             shape = MaterialTheme.shapes.small,
             border = BorderStroke(1.dp, if (expanded) Accent.copy(alpha = 0.24f) else StrongLine),
+            shadowElevation = if (LocalPalette.current.depth == null) 0.dp else 5.dp,
             modifier = Modifier.height(FooterControlHeight).width(190.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -240,6 +251,10 @@ internal fun DesktopViewSwitcher(
     }
 }
 
+/** The usual translucent [tint] made solid over the footer's own colour, so no list text reads through a control. */
+@Composable
+private fun footerControlColor(tint: Color): Color = tint.compositeOver(LocalPalette.current.let { it.depth?.cardBottom ?: it.gradientBottom })
+
 /** Footer controls are thumb-sized, like the widgets' 48 dp targets. */
 internal val FooterControlHeight = 44.dp
 
@@ -263,7 +278,7 @@ internal fun PageDots(count: Int, selected: Int, modifier: Modifier = Modifier) 
 /** The name of the view a swipe leads to, at the edge it comes from. */
 @Composable
 internal fun SwipeHint(label: String, toNext: Boolean, modifier: Modifier = Modifier) {
-    Surface(color = Overlay, border = BorderStroke(1.dp, Line), shape = RoundedCornerShape(8.dp), modifier = modifier.padding(horizontal = 6.dp)) {
+    Surface(color = LocalPalette.current.recessed, border = BorderStroke(1.dp, Accent.copy(alpha = 0.5f)), shape = RoundedCornerShape(8.dp), modifier = modifier.padding(horizontal = 6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)) {
             if (!toNext) Icon(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, contentDescription = null, tint = Muted, modifier = Modifier.size(14.dp))
             Text(label, color = Ink, style = MaterialTheme.typography.labelSmall, maxLines = 1)
@@ -272,17 +287,17 @@ internal fun SwipeHint(label: String, toNext: Boolean, modifier: Modifier = Modi
     }
 }
 
-/** Fades the content out under the footer controls, so they float over the list without a bar behind them. */
+/** Height of the fade above the footer controls. */
+private val FooterFade = 28.dp
+
+/** Fades the list out completely above the footer controls, in the page's own colour, so no bar shows behind them. */
 @Composable
 internal fun FloatingFooter(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    val palette = LocalPalette.current
+    val solid = LocalPalette.current.gradientBottom
+    val fade = with(LocalDensity.current) { FooterFade.toPx() }
     Box(
-        modifier = modifier.fillMaxWidth().background(
-            Brush.verticalGradient(
-                0f to palette.gradientBottom.copy(alpha = 0f),
-                0.45f to palette.gradientBottom.copy(alpha = 0.92f),
-                1f to palette.gradientBottom.copy(alpha = 0.96f),
-            ),
-        ).padding(top = 28.dp),
+        modifier = modifier.fillMaxWidth()
+            .background(Brush.verticalGradient(listOf(solid.copy(alpha = 0f), solid), startY = 0f, endY = fade))
+            .padding(top = FooterFade),
     ) { content() }
 }

@@ -7,7 +7,6 @@ import android.os.ParcelFileDescriptor
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.theminionooo.tokenmonitor.data.HubRepository
 import io.github.theminionooo.tokenmonitor.data.storage.*
-import io.github.theminionooo.tokenmonitor.domain.HubConnection
 import io.github.theminionooo.tokenmonitor.widget.*
 import java.net.Inet4Address
 import java.net.NetworkInterface
@@ -85,6 +84,33 @@ class WidgetBackgroundRunTest {
         assertTrue(mode.cacheSaved.await(5, TimeUnit.SECONDS))
     }
 
+    @Test fun savedApprovalSurvivesReopeningAndIsIsolatedPerHub() = fixture { _, _, reads, _ ->
+        val store = SecureConnectionStore(context)
+        val first = requireNotNull(store.profiles().active)
+        val second = requireNotNull(store.save(first.connection.copy(approvedHomeNetworks = emptyMap()), addedName = "Other Hub").active)
+        val secondPrefs = WidgetRefreshPreferences(context, second.id)
+        secondPrefs.save(WidgetRefreshSettings(WidgetRefreshInterval.Thirty, wifiOnly = false))
+        val repository = runBlocking { withContext(Dispatchers.Main) { HubRepository(context) } }
+        try {
+            runBlocking { withContext(Dispatchers.Main) { repository.refreshWidgetInBackground() } }
+            assertTrue(reads.isEmpty())
+            assertTrue(secondPrefs.record.homeNetworkApprovalRequired)
+            assertTrue(loadWidgetSnapshot(context).session.homeNetworkApprovalRequired)
+            runBlocking {
+                withContext(Dispatchers.Main) {
+                    assertTrue(repository.switchHubProfile(first.id))
+                    repository.refreshWidgetInBackground()
+                }
+            }
+            assertEquals(listOf("/api/health", "/api/stats", "/api/history"), reads.toList())
+            assertEquals(42L, repository.state.value.snapshot?.today?.totalTokens)
+            assertEquals(first.connection.approvedHomeNetworks, store.read()?.approvedHomeNetworks)
+        } finally {
+            runBlocking { withContext(Dispatchers.Main) { repository.close() } }
+            secondPrefs.clear()
+        }
+    }
+
     private class Mode {
         @Volatile var reject = false
         @Volatile var block = false
@@ -136,7 +162,7 @@ class WidgetBackgroundRunTest {
             try {
                 prefs.preferences.edit().clear().commit()
                 SnapshotCache(context).clear()
-                pairing.save(HubConnection("http://$address:${server.localPort}", "synthetic-background-secret", true))
+                pairing.save(confirmedFixtureHub(context, "http://$address:${server.localPort}", "synthetic-background-secret"))
                 prefs.save(WidgetRefreshSettings(WidgetRefreshInterval.Thirty, false))
                 WidgetRuntime.session = WidgetSession(note = "Earlier widget refresh failed")
                 shell("appwidget grantbind --package ${context.packageName} --user $user")

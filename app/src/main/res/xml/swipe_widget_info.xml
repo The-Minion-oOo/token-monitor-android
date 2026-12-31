@@ -8,7 +8,7 @@
     android:targetCellHeight="2"
     android:initialLayout="@layout/usage_widget_deck"
     android:previewLayout="@layout/usage_widget_deck_preview"
-    android:previewImage="@drawable/widget_picker_preview"
+    android:previewImage="@drawable/widget_sample_pages"
     android:description="@string/widget_deck_description"
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="0"

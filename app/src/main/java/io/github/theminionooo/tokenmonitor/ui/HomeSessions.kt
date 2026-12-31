@@ -46,7 +46,7 @@ internal fun visibleHomeSessions(grouped: List<SessionRow>, now: Long, count: In
     }
 
 /** Decoder reconciliation owns structural comparisons; preparation keys only track new inputs. */
-private class ReferenceKey(private val value: Any?) {
+internal class ReferenceKey(private val value: Any?) {
     override fun equals(other: Any?): Boolean = other is ReferenceKey && value === other.value
     override fun hashCode(): Int = System.identityHashCode(value)
 }
@@ -106,10 +106,12 @@ internal fun HomeSessionsModule(
                             },
                             literalName = true,
                         )
-                        sessionContextForRow(session, now)?.let { context ->
-                            Text(appText(R.string.ui_context_1_s_left_15dbf, "Context %1\$s%% left", context.percentLeft), color = Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(start = 16.dp))
-                        }
-                        sessionRowMetricLabels(row, now).takeIf { it.isNotBlank() }?.let {
+                        val lines = listOfNotNull(
+                            sessionContextForRow(session, now)?.let { appText(R.string.ui_context_1_s_left_15dbf, "Context %1\$s%% left", it.percentLeft) },
+                            sessionRowMetricLabels(row, now).takeIf { it.isNotBlank() },
+                        )
+                        // A card is narrower than a flat row, so there the parts flow on and break between phrases.
+                        (if (LocalPalette.current.depth == null || lines.isEmpty()) lines else listOf(wrapBetweenParts(lines.joinToString(" · ")))).forEach {
                             Text(it, color = Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(start = 16.dp))
                         }
                     }

@@ -34,18 +34,24 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.theminionooo.tokenmonitor.R
 import io.github.theminionooo.tokenmonitor.data.storage.DisplayOptions
+import io.github.theminionooo.tokenmonitor.data.storage.LimitBarMetric
 import io.github.theminionooo.tokenmonitor.data.storage.RankingMetric
+import io.github.theminionooo.tokenmonitor.domain.accountNameFor
 import io.github.theminionooo.tokenmonitor.domain.DeviceUsage
 import io.github.theminionooo.tokenmonitor.domain.HistoryPoint
 import io.github.theminionooo.tokenmonitor.domain.HubSnapshot
 import io.github.theminionooo.tokenmonitor.domain.LimitAccount
 import io.github.theminionooo.tokenmonitor.domain.LimitAccountPresentation
 import io.github.theminionooo.tokenmonitor.domain.UsagePeriod
+import io.github.theminionooo.tokenmonitor.ui.system.HomeSystem
 
 /*
  * The Home view: desktop-style usage, limits, sessions, devices and activity modules.
@@ -61,15 +67,31 @@ internal fun LazyListScope.homeItems(
     displayOptions.visibleHomeModules.forEach { module ->
         when (module) {
             "Limits" -> item {
-                DesktopModule(appText(R.string.ui_limits_83fa9, "LIMITS"), DashboardDestination.Limits, onChoose) {
-                    val accounts = snapshot.stats.limits.providers
-                    HomeLimits(presentation?.applyNames(accounts) ?: accounts, displayOptions)
+                val accounts = snapshot.stats.limits.providers.let { presentation?.applyNames(it) ?: it }
+                val shown = homeLimitAccounts(accounts, displayOptions).size
+                DesktopModule(appText(R.string.ui_limits_83fa9, "LIMITS"), DashboardDestination.Limits, onChoose,
+                    meta = if (displayOptions.showEveryHomeLimit && shown > 1) appText(R.string.home_limit_accounts, "%1\$s accounts", shown) else null) {
+                    HomeLimits(accounts, displayOptions)
                 }
             }
-            "Tools" -> item { DesktopModule(appText(R.string.ui_tools_9d0e5, "TOOLS"), DashboardDestination.Tools, onChoose) { HomeBreakdown(usage.clients, usage.clientCosts, displayOptions.rankingMetric, unpriced = usage.clientUnpricedTokens, count = displayOptions.homeListCount("Tools")) } }
+            "Tools" -> item {
+                DesktopModule(appText(R.string.ui_tools_9d0e5, "TOOLS"), DashboardDestination.Tools, onChoose) {
+                    val tools = usage.forTools(displayOptions.rankingMetric)
+                    HomeBreakdown(
+                        tools.usage.clients, tools.usage.clientCosts, displayOptions.rankingMetric,
+                        unpriced = tools.usage.clientUnpricedTokens, count = displayOptions.homeListCount("Tools"),
+                        codexIncludesOllama = tools.splitsOllama,
+                    )
+                }
+            }
             "Devices" -> item { DesktopModule(appText(R.string.ui_devices_51f4a, "DEVICES"), DashboardDestination.Devices, onChoose) { HomeDevices(snapshot.stats.devices, period = period, aggregateUsage = usage, count = displayOptions.homeListCount("Devices")) } }
             "Models" -> item { DesktopModule(appText(R.string.ui_models_441ba, "MODELS"), DashboardDestination.Models, onChoose) { HomeBreakdown(usage.models, usage.modelCosts, displayOptions.rankingMetric, modelRows = true, unpriced = usage.modelUnpricedTokens, count = displayOptions.homeListCount("Models")) } }
-            "Sessions" -> item { HomeSessionsModule(HomeSessionInputs(snapshot.month.sessions, snapshot.today.sessions), displayOptions.homeListCount("Sessions"), onChoose) }
+            "Sessions" -> if (period != DashboardPeriod.Yesterday) {
+                item { HomeSessionsModule(HomeSessionInputs(snapshot.month.sessions, snapshot.today.sessions), displayOptions.homeListCount("Sessions"), onChoose) }
+            }
+            DisplayOptions.SYSTEM -> item {
+                DesktopModule(displayLabel(DisplayOptions.SYSTEM).uppercase(AppLanguage.locale()), DashboardDestination.System, onChoose) { HomeSystem(snapshot) }
+            }
             "Activity" -> item {
                 val history = rememberUsageHistory(snapshot, LocalModelNames.current)
                 val date = currentPresentationDate()
@@ -101,29 +123,36 @@ internal fun DesktopModule(
     meta: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val depth = LocalPalette.current.depth
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .layerCard()
             .clickable(onClickLabel = appText(R.string.ui_open_1_s_416b5, "Open %1\$s", destination.displayTitle)) { onChoose(destination) }
-            .padding(bottom = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(7.dp),
+            .then(if (depth == null) Modifier.padding(bottom = 12.dp) else Modifier.padding(horizontal = 14.dp, vertical = 13.dp)),
+        verticalArrangement = Arrangement.spacedBy(if (depth == null) 7.dp else 11.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(title, color = Ink, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             meta?.let { Text(it, color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1) }
             Spacer(Modifier.width(7.dp))
-            Icon(painterResource(destination.iconRes()), contentDescription = null, tint = Muted, modifier = Modifier.size(13.dp))
+            Icon(painterResource(destination.iconRes()), contentDescription = null, tint = depth?.hue(destination.ordinal) ?: Muted, modifier = Modifier.size(if (depth == null) 13.dp else 16.dp))
         }
         content()
-        HorizontalDivider(color = Line)
+        RowDivider()
     }
 }
 
+/** The accounts Home lists, tightest first: every one with a reading when the setting asks for it, otherwise three. */
+internal fun homeLimitAccounts(accounts: List<LimitAccount>, displayOptions: DisplayOptions): List<LimitAccount> =
+    prioritizeAvailableLimits(dashboardLimitAccounts(accounts, displayOptions)
+        .filter { account -> account.windows.any { it.remainingPercent != null || it.usedPercent != null || it.remaining != null || limitReportedAmount(account.provider, it) != null || codexTopUpValue(account.provider, it) != null } })
+        .let { if (displayOptions.showEveryHomeLimit) it else it.take(3) }
+
 @Composable
 internal fun HomeLimits(accounts: List<LimitAccount>, displayOptions: DisplayOptions) {
-    val visible = prioritizeAvailableLimits(dashboardLimitAccounts(accounts, displayOptions)
-        .filter { account -> account.windows.any { it.remainingPercent != null || it.usedPercent != null || it.remaining != null || limitReportedAmount(account.provider, it) != null || codexTopUpValue(account.provider, it) != null } })
-        .take(3)
+    val visible = homeLimitAccounts(accounts, displayOptions)
+    val everyLimit = displayOptions.showEveryHomeLimit
     if (visible.isEmpty()) {
         MutedCopy(appText(R.string.ui_no_account_limits_available_9054f, "No account limits available"))
         return
@@ -131,12 +160,12 @@ internal fun HomeLimits(accounts: List<LimitAccount>, displayOptions: DisplayOpt
     Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
         visible.forEach { account ->
             Row(verticalAlignment = Alignment.CenterVertically) {
-                UpstreamToolMark(account.provider, Blue, size = 6.dp)
+                UpstreamToolMark(account.provider, if (LocalPalette.current.depth == null) Blue else accentFor(account.provider), size = 6.dp, limitProvider = true, tile = true)
                 Spacer(Modifier.width(8.dp))
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(TitleSubtitleGap)) {
                     Text(limitDisplayProvider(account).ifBlank { appText(R.string.ui_provider_7ceee, "Provider") }.providerLabel(), color = Ink, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     val email = account.accountEmail.takeIf { displayOptions.showAccountEmails }.orEmpty()
-                    val meta = listOf(account.productLabel, account.accountName, account.plan, alibabaRegionLabel(account), email).filterNotNull().filter { it.isNotBlank() }.joinToString(" · ")
+                    val meta = listOf(account.productLabel, accountNameFor(account.accountName, displayOptions.showAccountEmails), account.plan, alibabaRegionLabel(account), email).filterNotNull().filter { it.isNotBlank() }.joinToString(" · ")
                     if (meta.isNotBlank()) Text(meta, color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 if (account.hasUnavailableAntigravityCliQuota()) {
@@ -145,11 +174,11 @@ internal fun HomeLimits(accounts: List<LimitAccount>, displayOptions: DisplayOpt
                 }
             }
             if (account.windows.isEmpty()) {
-                MutedCopy(appText(R.string.ui_no_quota_windows_reported_e8041, "No quota windows reported"), modifier = Modifier.padding(start = 14.dp))
+                MutedCopy(appText(R.string.ui_no_quota_windows_reported_e8041, "No quota windows reported"), modifier = Modifier.padding(start = if (LocalPalette.current.depth == null) 14.dp else 0.dp))
             } else {
                 val (topUps, quotaWindows) = account.windows.partition { it.isCodexTopUp(account.provider) }
-                for (windows in (quotaWindows.take(2) + topUps).chunked(2)) {
-                    Row(modifier = Modifier.padding(start = 14.dp).height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(LimitColumnGap)) {
+                for (windows in ((if (everyLimit) quotaWindows else quotaWindows.take(2)) + topUps).chunked(2)) {
+                    Row(modifier = Modifier.padding(start = if (LocalPalette.current.depth == null) 14.dp else 0.dp).height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(LimitColumnGap)) {
                         windows.forEachIndexed { index, window ->
                             if (index > 0) LimitColumnDivider()
                             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(TitleSubtitleGap)) {
@@ -172,6 +201,8 @@ internal fun HomeLimits(accounts: List<LimitAccount>, displayOptions: DisplayOpt
                                     }
                                     Text(amount, color = quotaTextColor(risk), style = MaterialTheme.typography.labelSmall)
                                 }
+                                // Home always reads what is left, so its bars do too.
+                                if (everyLimit || LocalPalette.current.depth != null) LimitWindowMeter(account.provider, window, LimitBarMetric.Remaining)
                                 formatBoundary(window.resetsAt, window.boundaryKind, LocalNow.current).takeIf { it.isNotBlank() }?.let { Text(it, color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1) }
                             }
                         }
@@ -190,10 +221,16 @@ internal fun HomeBreakdown(
     modelRows: Boolean = false,
     unpriced: Map<String, Long> = emptyMap(),
     count: Int = 5,
+    codexIncludesOllama: Boolean = false,
 ) {
     if (tokens.isEmpty()) {
         MutedCopy(appText(R.string.ui_no_activity_for_this_period_eeb25, "No activity for this period"))
         return
+    }
+    val shareStyle = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum")
+    val measurer = rememberTextMeasurer()
+    val shareWidth = with(LocalDensity.current) {
+        measurer.measure(formatPercent(100.0), style = shareStyle, maxLines = 1, softWrap = false).size.width.toDp()
     }
     // Rows keep their old pitch: the title/subtitle gap comes out of the space between rows.
     Column(verticalArrangement = Arrangement.spacedBy(10.dp - TitleSubtitleGap)) {
@@ -204,10 +241,22 @@ internal fun HomeBreakdown(
         entries.take(count.coerceIn(1, 50)).forEach { (name, count) ->
             HomeListRow(
                 name = name,
-                primary = "${formatCompactTokens(count)}  ${formatPercent(count.toDouble() / total * 100.0)}",
-                secondary = if (name in costs || (unpriced[name] ?: 0) > 0) displayUsageCost(costs[name] ?: 0.0, unpriced[name] ?: 0) else "",
+                primary = formatCompactTokens(count),
+                secondary = breakdownCostDetail(name, costs, unpriced, codexIncludesOllama).orEmpty(),
                 upstreamName = name,
                 modelRow = modelRows,
+                share = (count.toDouble() / total).toFloat(),
+                trailing = {
+                    Text(
+                        formatShare(count.toDouble() / total),
+                        modifier = Modifier.padding(start = 8.dp).width(shareWidth),
+                        color = Ink,
+                        style = shareStyle,
+                        maxLines = 1,
+                        softWrap = false,
+                        textAlign = TextAlign.End,
+                    )
+                },
             )
         }
     }
@@ -219,11 +268,12 @@ internal fun HomeDevices(devices: List<DeviceUsage>, period: DashboardPeriod, ag
         MutedCopy(appText(R.string.ui_no_devices_have_checked_in_759b6, "No devices have checked in"))
         return
     }
+    val date = currentPresentationDate()
     Column(verticalArrangement = Arrangement.spacedBy(10.dp - TitleSubtitleGap)) {
         devices.take(count.coerceIn(1, 50)).forEach { device ->
-            val deviceUsage = period.usage(device)
+            val deviceUsage = period.usage(device, date)
             val deviceTokens = deviceUsage.totalTokens.takeIf { it > 0 }
-                ?: if (devices.size == 1) aggregateUsage.totalTokens else 0L
+                ?: if (devices.size == 1 && period != DashboardPeriod.Yesterday) aggregateUsage.totalTokens else 0L
             HomeListRow(
                 name = device.hostname.ifBlank { device.id },
                 primary = if (device.stale) appText(R.string.ui_stale_189cc, "Stale") else formatCompactTokens(deviceTokens),
@@ -246,7 +296,14 @@ internal fun HomeListRow(
     modelRow: Boolean = false,
     literalName: Boolean = false,
     deviceKind: String? = null,
+    /** Drawn as a bar in a layered theme. */
+    share: Float? = null,
+    trailing: (@Composable () -> Unit)? = null,
 ) {
+    if (LocalPalette.current.depth != null) {
+        LayeredHomeRow(name, primary, secondary, color, upstreamName, modelRow, literalName, deviceKind, share, trailing)
+        return
+    }
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         when {
             deviceKind != null -> DeviceHardwareMark(deviceKind, color, size = 12.dp)
@@ -260,9 +317,39 @@ internal fun HomeListRow(
             if (secondary.isNotBlank()) Text(secondary, color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Text(primary, color = Ink, style = MaterialTheme.typography.bodySmall, maxLines = 1)
+        trailing?.invoke()
     }
 }
 
+/** The same facts with a tinted icon, and the share as a bar under the name. */
+@Composable
+private fun LayeredHomeRow(
+    name: String, primary: String, secondary: String, color: Color, upstreamName: String?, modelRow: Boolean, literalName: Boolean, deviceKind: String?,
+    share: Float?, trailing: (@Composable () -> Unit)?,
+) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        when {
+            deviceKind != null -> DeviceHardwareMark(deviceKind, color, size = 12.dp, tile = true)
+            upstreamName == null -> StatusDot(color, size = 8.dp)
+            modelRow -> ModelMark(upstreamName, accentFor(upstreamName), size = 8.dp, tile = true)
+            else -> UpstreamToolMark(upstreamName, accentFor(upstreamName), size = 8.dp, tile = true)
+        }
+        // A dot row lines up with the plain lines below it and keeps their smaller name; a tile row has no such lines.
+        val dot = deviceKind == null && upstreamName == null
+        val nameStyle = if (dot) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium
+        Spacer(Modifier.width(if (dot) 8.dp else 11.dp))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(if (dot) TitleSubtitleGap else 4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(if (literalName || modelRow) name else name.displayName(), color = Ink, style = nameStyle, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                Spacer(Modifier.width(8.dp))
+                Text(primary, color = Ink, style = nameStyle, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                trailing?.invoke()
+            }
+            if (share != null) UsageBar(share, accentFor(upstreamName ?: name))
+            if (secondary.isNotBlank()) Text(secondary, color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
 
 @Composable
 internal fun HomeActivity(activity: ActivityHeatmap, history: List<HistoryPoint>) {
@@ -332,7 +419,7 @@ private fun TrendDayRow(
                         modifier = Modifier.border(1.dp, Accent.copy(alpha = 0.5f), RoundedCornerShape(4.dp)).padding(horizontal = 4.dp, vertical = 1.dp))
                 }
                 Spacer(Modifier.width(8.dp))
-                Text(point?.let { "${formatCompactTokens(it.tokens)} · ${displayUsageCost(it.costUsd)}" } ?: appText(R.string.ui_no_recorded_usage_59dec, "No recorded usage"),
+                Text(point?.let { "${formatCompactTokens(it.tokens)} · ${displayShortCost(it.costUsd, it.unpricedTokens)}" } ?: appText(R.string.ui_no_recorded_usage_59dec, "No recorded usage"),
                     color = if (point != null) Ink else Muted, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }

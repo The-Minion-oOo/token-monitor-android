@@ -1,7 +1,28 @@
-# Desktop parity for v0.109.0
+# Desktop parity for v0.117.0
 
-I compare Android with desktop tag `v0.109.0`, peeled commit
-`2d2062ffa11dd8c5b7609eac2f61283a55380fa2`. Android reads the usage collected by desktop.
+I compare Android with desktop tag `v0.117.0`, peeled commit
+`51d3fec9c661920daf93d5b55c5f74c4c3d74bc4`. Android reads the usage collected by desktop.
+
+**Android v0.117.0 r1** adds System status for the computers that share their
+totals, a replay of the leaderboard's daily ranks, and a video of the recap.
+The Hub carries only each computer's totals, so the top apps, temperatures and
+hardware details of the desktop's System page stay on that computer. The phone
+measures nothing about itself. The desktop's window and dock changes, its card
+animations and the model names on its Live Flow cards don't apply to the phone.
+
+**Android v0.116.0 r1** shows subagents in Live Flow with their tokens and
+computer, groups work that T3 Code delegates to another device, keeps running
+sessions in place, and uses the desktop's new icon. The phone names the
+first five running subagents per session and counts the rest, unless only one is left. The desktop's Live Flow
+animation, custom model prices and leaderboard uploads stay on desktop. Its
+"Last 24 hours" view isn't released yet.
+
+**Android v0.115.0 r1** adds a view of the community leaderboard, Live Flow, tool
+health, usage export, the neutral Light and Dark themes, icons for every tool,
+Turkish lira, local number units, release notes in the app, a subscription
+summary, prepaid credit details, paged all-time projects, session devices and
+model shares, and a Trends filter. Joining the leaderboard, quota history and
+the desktop's 3D view stay on desktop. The Hub sends only current quota readings.
 
 **Android v0.109.0 r1** shows version 2 subscription plan history, custom
 service and account names, and credited top-ups. Use the desktop app to
@@ -167,15 +188,22 @@ spacing, hover and session-summary changes remain desktop-only.
 | Limits | Provider windows, remaining/used bars, reset/expiry countdowns, plan, source and optional account email; native-currency balances and spend |
 | Provider details | **r2:** reset-credit counts, expiry and grant eligibility; reported TypeSafe period/today/week tokens, input/output, requests and estimated spend |
 | Recorded payments | **r2:** recurring intervals and renewal/end dates, account binding, notes and dated top-up ledgers. Top-ups are not monthly subscriptions |
-| Display currency | USD, AUD, BRL, CAD, CHF, CNY, EUR, GBP, HKD, INR, JPY, KRW, SGD and TWD with saved automatic or manual rates. Provider balances and payments retain their recorded currencies. |
+| Display currency | USD, AUD, BRL, CAD, CHF, CNY, EUR, GBP, HKD, INR, JPY, KRW, SGD, TRY and TWD with saved automatic or manual rates. Provider balances and payments retain their recorded currencies. |
 | Live speed and burn | **r2:** optional recent aggregate/per-model output tokens/s or tokens/min from matched cumulative counters. Off by default; separate from existing session-average speed |
 | Languages | **r2:** English, Simplified/Traditional Chinese, Korean, Japanese, Brazilian Portuguese, Spanish, Hindi, Gujarati, Bengali, Tamil and Telugu; follows the phone or an explicit app choice |
 | Diagnostics | **r2:** preview, copy or share an allowlisted report with versions and state flags; no addresses, secrets, account identities, conversation text or cached responses |
-| Devices | Reported totals, clients, models, collection cadence, last upload and retained history |
+| Devices | Tool health, reported totals, clients, models, collection cadence, last upload and retained history |
 | Projects and sessions | Search, expandable tool/model shares, reported titles and session relationships. Codex/T3 continuations and subagents are grouped; forks and side chats stay separate |
 | Session context | Reported Running/Waiting/Idle state, context-window use, cache-hit percentage and optional prompt-cache estimates |
 | History | Overview cards, daily heatmap, period comparisons, model/tool exploration, bars and K-line ranges; missing days stay missing |
 | Service status | Public health, incidents and links for 12 service entries, including Copilot and both MiniMax regions |
+| Live Flow | Devices, projects and sessions with recent speed, up to three of each, and each session's subagents with their computer |
+| Community leaderboard | Optional and view-only: rankings, profiles, search, Near you, daily rank trends and a follow list kept on the phone |
+| System status | Optional: CPU, memory, GPU, network and disk of each sharing computer, with charts over 5 or 15 minutes from the moment the page opens |
+| Recap | A year or month in 3D, with a picture or a silent MP4 video to share |
+| Subscriptions | Monthly, yearly and total cost, 12-month chart, value of the tracked usage, plan history and top-ups |
+| Release notes | Every version up to the installed one, and the versions an update brings |
+| Export | Daily usage by tool or model as CSV, in the desktop's columns |
 | Appearance | Desktop TM1/TM2 themes, independent chart colour, light/dark following, tool marks, compact totals, text size, reduced motion and number animations |
 | Widgets | Responsive Usage widget and fixed four-page Pages widget; saved snapshots, one-shot Refresh, bounded one-hour Live and optional 30/60-minute background refresh |
 | Connections | Recommended Tailscale, optional home Wi-Fi/failover and separate opt-in public DNS HTTPS with system-CA TLS |

@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-banner-dark.png">
-    <img src="docs/images/readme-banner-light.png" alt="Token Monitor Android：首页、趋势和额度页面以及 Pages 小组件，均使用虚构数据。" width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-banner-dark.webp">
+    <img src="docs/images/readme-banner-light.webp" alt="Token Monitor Android：首页、趋势和额度页面以及 Pages 小组件，均使用虚构数据。" width="100%">
   </picture>
 </p>
 
@@ -33,8 +33,8 @@
 无需在手机上安装另一套采集器。
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-screens-dark.png">
-  <img src="docs/images/readme-screens-light.png" alt="使用虚构数据的五个应用页面：首页、工具费用与模型、趋势、额度和项目。" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-screens-dark.webp">
+  <img src="docs/images/readme-screens-light.webp" alt="使用虚构数据的五个应用页面：首页、工具费用与模型、趋势、额度和项目。" width="100%">
 </picture>
 
 <p align="center">
@@ -46,9 +46,8 @@
 
 ## 近期更新
 
-当前版本为 **v0.109.0 r2**。选中状态和配额进度更清晰，浮动按钮更大，首页加载和 Hub 连接异常时也有更明确的提示。
-设置页采用与桌面版一致的分组，并可选用 JetBrains Mono 字体。首页趋势曲线更平滑，列表间距更宽，用量小组件的概览尺寸新增七天图表。
-[版本说明](docs/releases/android-v0.109.0-r2.md)。
+当前版本为 **v0.117.0 r1**。现在可以查看每台电脑的 CPU、内存、GPU、网络和磁盘占用，按天回放排行榜的名次变化，并把年度回顾做成视频分享。
+[版本说明](docs/releases/android-v0.117.0-r1.md)。
 
 继续支持 v4 增量实时更新、会话推理强度和火山引擎个人套餐额度。
 以下语言、付款和显示功能继续保留。
@@ -77,8 +76,8 @@
 ## 不打开应用，也能查看
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-widgets-dark.png">
-  <img src="docs/images/readme-widgets-light.png" alt="Pages 小组件的四个页面：总览、额度、明细和活跃情况，均使用虚构数据。" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-widgets-dark.webp">
+  <img src="docs/images/readme-widgets-light.webp" alt="Pages 小组件的四个页面：总览、额度、明细和活跃情况，均使用虚构数据。" width="100%">
 </picture>
 
 **Usage** 小组件随尺寸调整内容。**Pages** 小组件在同一张卡片中切换总览、

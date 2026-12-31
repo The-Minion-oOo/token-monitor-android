@@ -17,13 +17,16 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RadialGradient
 import android.graphics.Shader
+import android.graphics.Typeface
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.text.SpannableStringBuilder
 import android.text.Spanned
+import android.text.format.DateFormat
 import android.text.style.ForegroundColorSpan
 import android.util.SizeF
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import androidx.compose.ui.graphics.Color
@@ -34,6 +37,7 @@ import io.github.theminionooo.tokenmonitor.R
 import io.github.theminionooo.tokenmonitor.data.storage.DisplayPreferences
 import io.github.theminionooo.tokenmonitor.data.storage.ReduceMotionMode
 import io.github.theminionooo.tokenmonitor.domain.HistoryPoint
+import io.github.theminionooo.tokenmonitor.domain.SessionUsage
 import io.github.theminionooo.tokenmonitor.domain.HubSnapshot
 import io.github.theminionooo.tokenmonitor.domain.LimitAccount
 import io.github.theminionooo.tokenmonitor.domain.LimitWindow
@@ -45,14 +49,17 @@ import io.github.theminionooo.tokenmonitor.ui.currentStreak
 import io.github.theminionooo.tokenmonitor.ui.displayName
 import io.github.theminionooo.tokenmonitor.ui.formatActiveDuration
 import io.github.theminionooo.tokenmonitor.ui.formatCompactTokens
+import io.github.theminionooo.tokenmonitor.ui.formatShare
 import io.github.theminionooo.tokenmonitor.ui.formatUsageCost
-import io.github.theminionooo.tokenmonitor.ui.formatBoundary
+import io.github.theminionooo.tokenmonitor.ui.formatWidgetBoundary
 import io.github.theminionooo.tokenmonitor.ui.formatTokens
 import io.github.theminionooo.tokenmonitor.ui.toolColor
 import io.github.theminionooo.tokenmonitor.ui.providerLabel
+import io.github.theminionooo.tokenmonitor.ui.isDelegated
 import io.github.theminionooo.tokenmonitor.ui.resolveInterfaceTheme
 import io.github.theminionooo.tokenmonitor.ui.upstreamToolAsset
 import io.github.theminionooo.tokenmonitor.ui.windowTitle
+import io.github.theminionooo.tokenmonitor.ui.widgetTimestampFormat
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -80,6 +87,25 @@ internal fun widgetLayout(width: Int, height: Int, fontScale: Float = 1f): Widge
 
 /** The stats column beside the figure grows the row past the figure once it holds three entries. */
 private const val LARGE_THREE_STATS_DP = 400
+/** Where the reading time starts in a narrow footer: the refresh icon and a gap. */
+private const val NARROW_TIME_START_DP = 28
+/** What a narrow header needs beside the date: the icon, the toggle and their gaps, then a one-sign status. */
+private const val NARROW_HEADER_DP = 84
+private const val NARROW_STATUS_DP = 8
+private const val NARROW_TITLE_START_DP = 26
+/** Connecting, updating or out of date. A dot, because "…" looks like missing text. */
+private const val NARROW_BUSY_SIGN = "●"
+/** The sign keeps its size with large text, because a wider one would push the toggle out of the narrowest widget. */
+private const val NARROW_SIGN_DP = 8.5f
+/** What a widget without figures needs around its message: the header, the button and the top padding. */
+private const val EMPTY_CHROME_DP = 100
+/** What a narrow quota row needs beside the name and the percentage: the logo, two gaps and the edge of the "%". */
+private const val NARROW_QUOTA_DP = 27
+/** The height of a quota row in the narrow layouts. The line that says there are none fills it, so nothing above moves. */
+private const val NO_LIMITS_DP = 23f
+/** From these heights a Compact has room for the tools, and then for the limits, without squeezing the figure. */
+private const val COMPACT_TOOLS_DP = 186
+private const val COMPACT_LIMITS_DP = 216
 private const val OVERVIEW_CHART_DP = 301
 /** From this height the overview has room for the small seven-day chart beside its figure. */
 private const val OVERVIEW_MINI_CHART_DP = 240
@@ -122,19 +148,18 @@ internal fun toolShares(snapshot: HubSnapshot, options: io.github.theminionooo.t
     return io.github.theminionooo.tokenmonitor.data.storage.orderedTools(snapshot.today.clients, snapshot.today.clientCosts, options).take(3).map { (name, tokens) -> name to tokens / total }
 }
 
-/** Messages, active time and streak for today; the week total fills in when a day has no such data. */
-internal fun widgetStats(history: List<HistoryPoint>, date: LocalDate?): List<Pair<String, String>> {
+/** Messages, active time and streak for today; the number of sessions fills in when one is missing. Both widgets show the week total elsewhere. */
+internal fun widgetStats(history: List<HistoryPoint>, date: LocalDate?, sessions: List<SessionUsage>, shortLabels: Boolean = false): List<Pair<String, String>> {
     val today = history.firstOrNull { it.label.take(10) == date?.toString() }
     val stats = mutableListOf<Pair<String, String>>()
     if (today != null && today.messages > 0) stats += formatTokens(today.messages) to appText(R.string.ui_messages_85cda, "MESSAGES")
-    if (today != null && today.activeTimeMs > 0) stats += formatActiveDuration(today.activeTimeMs) to appText(R.string.ui_active_today_2c30a, "ACTIVE TODAY")
+    // The desktop adds this up over computers and sessions, so it can pass the hours in a day.
+    if (today != null && today.activeTimeMs > 0) stats += formatActiveDuration(today.activeTimeMs) to
+        (if (shortLabels) appText(R.string.ui_active_time_4dd80, "ACTIVE TIME") else appText(R.string.ui_active_today_2c30a, "TOTAL ACTIVE TIME"))
     val streak = currentStreak(history, date ?: LocalDate.now())
     if (streak > 0) stats += (if (streak == 1) appText(R.string.ui_1_day_2d8a6, "1 day") else appText(R.string.ui_1_s_days_b2de9, "%1\$s days", streak)) to appText(R.string.ui_streak_fc661, "STREAK")
-    if (stats.size < 3) {
-        val end = date ?: LocalDate.now()
-        val week = history.filter { runCatching { LocalDate.parse(it.label.take(10)) }.getOrNull()?.let { day -> !day.isBefore(end.minusDays(6)) && !day.isAfter(end) } == true }
-        if (week.isNotEmpty()) stats += formatCompactTokens(week.sumOf { it.tokens }) to appText(R.string.ui_7_days_ba6e9, "7 DAYS")
-    }
+    val started = sessions.count { !it.isDelegated() && it.sessionKind != "background-review" }
+    if (stats.size < 3 && started > 0) stats += formatTokens(started.toLong()) to appText(R.string.ui_sessions_72114, "SESSIONS")
     return stats
 }
 
@@ -144,6 +169,18 @@ class UsageWidgetProvider : AppWidgetProvider() {
     override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) = updateAsync(context)
     override fun onDisabled(context: Context) = WidgetUpdateCoordinator.stopLiveIfUnused(context)
     override fun onDeleted(context: Context, ids: IntArray) { synchronized(frames) { ids.forEach { frames.remove(it) } } }
+
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action != WidgetLiveExpiry.ACTION) {
+            super.onReceive(context, intent)
+            return
+        }
+        val pending = goAsync()
+        val app = context.applicationContext
+        thread(name = "widget-live-expiry") {
+            try { WidgetUpdateCoordinator.refresh(app) } finally { pending?.finish() }
+        }
+    }
 
     private fun updateAsync(context: Context) {
         // Null when the provider is called directly rather than from a delivered broadcast.
@@ -174,39 +211,44 @@ class UsageWidgetProvider : AppWidgetProvider() {
             val fontScale = context.resources.configuration.fontScale.coerceAtLeast(1f)
             WidgetChartMeasurements(context).use { chartMeasurements ->
                 ids.forEach { id ->
-                    val frame = synchronized(frames) { counterFrame(frames[id], snapshot?.today?.totalTokens).also { frames[id] = it } }
-                    val options = manager.getAppWidgetOptions(id)
-                    fun sized(layout: WidgetLayout, size: SizeF) = render(context, snapshot, theme, layout, frame, motion, session, size, chartMeasurements)
-                    val views = if (Build.VERSION.SDK_INT >= 31) {
-                        // The launcher lists every size this widget can take; each gets a render drawn for exactly that space.
-                        val sizes = if (Build.VERSION.SDK_INT >= 33) {
-                            options.getParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES, SizeF::class.java)
+                    try {
+                        val frame = synchronized(frames) { counterFrame(frames[id], snapshot?.today?.totalTokens) }
+                        val options = manager.getAppWidgetOptions(id)
+                        fun sized(layout: WidgetLayout, size: SizeF) = render(context, snapshot, theme, layout, frame, motion, session, size, chartMeasurements)
+                        val views = if (Build.VERSION.SDK_INT >= 31) {
+                            // The launcher lists every size this widget can take; each gets a render drawn for exactly that space.
+                            val sizes = if (Build.VERSION.SDK_INT >= 33) {
+                                options.getParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES, SizeF::class.java)
+                            } else {
+                                @Suppress("DEPRECATION")
+                                options.getParcelableArrayList<SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES)
+                            }.orEmpty()
+                                .filter { it.width > 0 && it.height > 0 }.distinct().take(16)
+                            if (sizes.isEmpty()) {
+                                RemoteViews(WidgetLayout.entries.associate { layout ->
+                                    val size = SizeF(layout.width.toFloat(), layout.requiredHeight(fontScale))
+                                    size to sized(layout, size)
+                                })
+                            } else {
+                                RemoteViews(sizes.associateWith { size -> sized(widgetLayout(size.width.toInt(), size.height.toInt(), fontScale), size) })
+                            }
                         } else {
-                            @Suppress("DEPRECATION")
-                            options.getParcelableArrayList<SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES)
-                        }.orEmpty()
-                            .filter { it.width > 0 && it.height > 0 }.distinct().take(16)
-                        if (sizes.isEmpty()) {
-                            RemoteViews(WidgetLayout.entries.associate { layout ->
-                                val size = SizeF(layout.width.toFloat(), layout.requiredHeight(fontScale))
-                                size to sized(layout, size)
-                            })
-                        } else {
-                            RemoteViews(sizes.associateWith { size -> sized(widgetLayout(size.width.toInt(), size.height.toInt(), fontScale), size) })
+                            fun forSize(widthKey: String, heightKey: String): RemoteViews {
+                                val width = options.getInt(widthKey)
+                                val height = options.getInt(heightKey)
+                                val layout = widgetLayout(width, height, fontScale)
+                                return sized(layout, SizeF(width.coerceAtLeast(layout.width).toFloat(), height.coerceAtLeast(layout.height).toFloat()))
+                            }
+                            RemoteViews(
+                                forSize(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT),
+                                forSize(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT),
+                            )
                         }
-                    } else {
-                        fun forSize(widthKey: String, heightKey: String): RemoteViews {
-                            val width = options.getInt(widthKey)
-                            val height = options.getInt(heightKey)
-                            val layout = widgetLayout(width, height, fontScale)
-                            return sized(layout, SizeF(width.coerceAtLeast(layout.width).toFloat(), height.coerceAtLeast(layout.height).toFloat()))
-                        }
-                        RemoteViews(
-                            forSize(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT),
-                            forSize(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT),
-                        )
+                        manager.updateAppWidget(id, views)
+                        synchronized(frames) { frames[id] = frame }
+                    } catch (_: RuntimeException) {
+                        // A broken launcher allocation must not block other widget instances.
                     }
-                    manager.updateAppWidget(id, views)
                 }
             }
         }
@@ -224,11 +266,12 @@ class UsageWidgetProvider : AppWidgetProvider() {
             displayOptions: io.github.theminionooo.tokenmonitor.data.storage.DisplayOptions = DisplayPreferences(context).options.value,
             /** Clock for reset countdowns; showcase captures pass their fixture time. */
             now: Long = System.currentTimeMillis(),
+            use24Hour: Boolean = DateFormat.is24HourFormat(context),
         ): RemoteViews {
             val currency = io.github.theminionooo.tokenmonitor.data.storage.usageCurrency(displayOptions)
             val palette = Palette.from(theme)
-            val enabled = session.enabled && session.expiresAt > System.currentTimeMillis()
-            if (snapshot == null) return empty(context, layout, session, palette, enabled)
+            val enabled = session.enabled && session.expiresAt > now
+            if (snapshot == null) return empty(context, layout, size, session, palette, enabled)
             val density = context.resources.displayMetrics.density
             val contentWidth = ((size.width - 2 * layout.padding) * density).roundToInt().coerceAtLeast(1)
             val ink = palette.ink.toArgb()
@@ -236,9 +279,16 @@ class UsageWidgetProvider : AppWidgetProvider() {
             val accent = palette.accent.toArgb()
             val narrow = layout == WidgetLayout.Compact || layout == WidgetLayout.Portrait
             val heightDp = size.height
+            // The narrow shapes choose words that fit, because half a word or a lone "…" says nothing.
+            val words = WidgetWords(context)
+            fun widthOf(text: String, sp: Float) = words.width(text, sp)
+            fun fits(text: String, sp: Float, widthDp: Float) = words.fits(text, sp, widthDp)
+            val contentDp = size.width - 2 * layout.padding
             val views = RemoteViews(context.packageName, layout.resource)
-            val clock = DateTimeFormatter.ofPattern("HH:mm", AppLanguage.locale()).withZone(ZoneId.systemDefault())
-            val stamp = DateTimeFormatter.ofPattern("MMM d, HH:mm", AppLanguage.locale()).withZone(ZoneId.systemDefault())
+            val locale = AppLanguage.locale()
+            val zone = ZoneId.systemDefault()
+            val clock = widgetTimestampFormat(locale, zone, use24Hour, dateSkeleton = null)
+            val stamp = widgetTimestampFormat(locale, zone, use24Hour)
             val savedAt = clock.format(Instant.ofEpochMilli(snapshot.capturedAt))
 
             // Figure
@@ -253,22 +303,32 @@ class UsageWidgetProvider : AppWidgetProvider() {
             val date = snapshotDate(snapshot)
             val shortDate = date?.format(DateTimeFormatter.ofPattern("MMM d", AppLanguage.locale()))?.uppercase(AppLanguage.locale()) ?: appText(R.string.widget_today, "TODAY")
             val longDate = date?.format(DateTimeFormatter.ofPattern("EEE, MMM d", AppLanguage.locale()))?.uppercase(AppLanguage.locale()) ?: appText(R.string.widget_today, "TODAY")
-            if (narrow) views.setTextViewText(R.id.widget_date, shortDate)
+            val liveReading = enabled && session.connected
+            if (narrow) {
+                val numericDate = date?.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "Md"), locale))
+                val shown = if (liveReading && layout == WidgetLayout.Compact && heightDp < 150) listOf(savedAt) else listOfNotNull(shortDate, numericDate)
+                // Live and Saved leave the status empty; the others put one sign beside the toggle.
+                val room = contentDp - NARROW_HEADER_DP - if (liveReading || (!enabled && !session.refreshing && !session.connectionFailed && !session.homeNetworkApprovalRequired && !snapshot.stale)) 0 else NARROW_STATUS_DP
+                views.setTextViewText(R.id.widget_date, shown.firstOrNull { fits(it, 11f, room) }.orEmpty())
+            }
             val history = usageHistory(snapshot)
             val today = history.firstOrNull { it.label.take(10) == date?.toString() }
             val cost = formatUsageCost(snapshot.today.costUsd, snapshot.today.unpricedTokens, compact = true, currency = currency)
             views.setContentDescription(R.id.widget_cost, if (snapshot.today.unpricedTokens > 0)
                 appText(R.string.ui_1_s_estimated_cost_bf81a, "%1\$s estimated cost", formatUsageCost(snapshot.today.costUsd, snapshot.today.unpricedTokens, currency = currency)) else null)
             views.setTextViewText(R.id.widget_cost, when {
-                narrow -> if (today != null && today.messages > 0) appText(R.string.ui_1_s_2_s_msgs_db9eb, "%1\$s · %2\$s msgs", cost, formatCompactTokens(today.messages)) else appText(R.string.ui_1_s_est_cost_50933, "%1\$s est. cost", cost)
+                narrow -> (if (today != null && today.messages > 0) appText(R.string.ui_1_s_2_s_msgs_db9eb, "%1\$s · %2\$s msgs", cost, formatCompactTokens(today.messages)) else appText(R.string.ui_1_s_est_cost_50933, "%1\$s est. cost", cost))
+                    .takeIf { fits(it, 11f, contentDp) } ?: cost
                 layout == WidgetLayout.Wide -> "$cost · $longDate · $savedAt"
-                else -> appText(R.string.ui_1_s_estimated_cost_2_s_5c8d1, "%1\$s estimated cost · %2\$s", cost, longDate)
+                size.width >= 300 -> "${appText(R.string.ui_1_s_est_cost_50933, "%1\$s est. cost", cost)} · $shortDate · $savedAt"
+                // Too narrow for the words, never for when the reading was taken.
+                else -> "$cost · ${widgetTimestampFormat(locale, zone, use24Hour, dateSkeleton = "Md").format(Instant.ofEpochMilli(snapshot.capturedAt))}"
             })
 
             // Stats beside the figure
             if (!narrow) {
                 val slots = if (layout == WidgetLayout.Large && heightDp >= LARGE_THREE_STATS_DP) 3 else 2
-                val stats = widgetStats(history, date)
+                val stats = widgetStats(history, date, snapshot.today.sessions, shortLabels = true) // A longer caption would push the reading time off a narrow widget.
                 val ids = listOf(
                     Triple(R.id.widget_stat_1, R.id.widget_stat_1_value, R.id.widget_stat_1_label),
                     Triple(R.id.widget_stat_2, R.id.widget_stat_2_value, R.id.widget_stat_2_label),
@@ -291,18 +351,21 @@ class UsageWidgetProvider : AppWidgetProvider() {
                 enabled && session.connected -> "LIVE"
                 enabled -> "CONNECTING"
                 session.refreshing -> "UPDATING"
+                session.homeNetworkApprovalRequired -> "OPEN APP"
+                session.connectionFailed -> "OFFLINE"
                 snapshot.stale -> "STALE"
                 else -> "SAVED"
             }
             views.setTextViewText(R.id.widget_status, when {
                 // Narrow headers have no room for a label beside the toggle; the glowing knob says Live.
-                narrow -> if (status == "SAVED" || status == "LIVE") "" else "…"
-                // Narrow brand headers have no room for the time beside the toggle.
-                status == "SAVED" -> if (size.width < 300) displayLabel("SAVED") else appText(R.string.ui_saved_1_s_bb2d3, "SAVED · %1\$s", savedAt)
+                narrow -> when (status) { "SAVED", "LIVE" -> ""; in widgetAttentionStatuses -> "!"; else -> NARROW_BUSY_SIGN }
+                // A long "open app" would push the brand out of a small header.
+                status == "OPEN APP" && size.width < 300 -> appText(R.string.ui_open_33906, "OPEN")
                 else -> displayLabel(status)
             })
+            if (narrow) views.setTextViewTextSize(R.id.widget_status, TypedValue.COMPLEX_UNIT_DIP, NARROW_SIGN_DP)
             views.setContentDescription(R.id.widget_status, displayLabel(status).lowercase(AppLanguage.locale()).replaceFirstChar { it.titlecase(AppLanguage.locale()) })
-            views.setTextColor(R.id.widget_status, if (enabled && session.connected) accent else muted)
+            views.setTextColor(R.id.widget_status, if (enabled && session.connected) accent else if (status in widgetAttentionStatuses) palette.orangeText.toArgb() else muted)
             val updated = appText(R.string.ui_updated_1_s_62d23, "Updated %1\$s", stamp.format(Instant.ofEpochMilli(snapshot.capturedAt)))
             val detail = updated + when {
                 enabled -> appText(R.string.ui_live_until_1_s_beb93, " · Live until %1\$s", clock.format(Instant.ofEpochMilli(session.expiresAt)))
@@ -317,32 +380,45 @@ class UsageWidgetProvider : AppWidgetProvider() {
             if (narrow) {
                 val footer = layout == WidgetLayout.Portrait || heightDp >= 150
                 views.setViewVisibility(R.id.widget_footer, if (footer) View.VISIBLE else View.GONE)
-                views.setTextViewText(R.id.widget_time, if (enabled) appText(R.string.ui_until_1_s_5ec80, "Until %1\$s", clock.format(Instant.ofEpochMilli(session.expiresAt))) else appText(R.string.ui_updated_1_s_62d23, "Updated %1\$s", savedAt))
+                val updatedText = if (enabled && !session.connected) {
+                    appText(R.string.ui_until_1_s_5ec80, "Until %1\$s", clock.format(Instant.ofEpochMilli(session.expiresAt)))
+                } else appText(R.string.ui_updated_1_s_62d23, "Updated %1\$s", savedAt)
+                // The time of the reading matters more than the word before it. TalkBack always hears both.
+                views.setTextViewText(R.id.widget_time, if (fits(updatedText, 11f, contentDp - NARROW_TIME_START_DP)) updatedText else savedAt)
+                views.setContentDescription(R.id.widget_time, updatedText)
             }
 
             // Tool split
             if (layout != WidgetLayout.Wide) {
                 // RemoteViews is inflated by the launcher. Explicit text also applies the
                 // app's private language choice on Android 8–12, outside our Activity context.
-                views.setTextViewText(R.id.widget_no_limits, AppLanguage.wrap(context).getString(R.string.widget_no_limits))
+                val noLimits = AppLanguage.wrap(context).getString(R.string.widget_no_limits)
+                views.setTextViewText(R.id.widget_no_limits, noLimits)
+                // The line shrinks, or breaks between words, instead of being cut off. A narrow widget prefers larger words on two lines.
+                val oneLine = if (narrow) null else words.largest(noLimits, 11f, 8f, contentDp)
+                views.setTextViewTextSize(R.id.widget_no_limits, TypedValue.COMPLEX_UNIT_SP, oneLine ?: words.block(noLimits, 11f, contentDp, NO_LIMITS_DP))
                 if (layout == WidgetLayout.Large) views.setTextViewText(R.id.widget_limits_title, AppLanguage.wrap(context).getString(R.string.widget_limits))
                 val shares = toolShares(snapshot, displayOptions)
-                val showTools = shares.isNotEmpty() && (layout != WidgetLayout.Compact || heightDp >= 170)
+                val showTools = shares.isNotEmpty() && (layout != WidgetLayout.Compact || heightDp >= COMPACT_TOOLS_DP)
                 views.setViewVisibility(R.id.widget_tools, if (showTools) View.VISIBLE else View.GONE)
                 if (showTools) {
                     val colored = shares.map { (name, share) -> Triple(name, share, palette.toolColor(name).toArgb()) }
                     views.setImageViewBitmap(R.id.widget_tools_bar, toolsBar(palette, colored, contentWidth, (6 * density).roundToInt().coerceAtLeast(2)))
                     val legend = SpannableStringBuilder()
-                    colored.take(if (narrow) 2 else 3).forEachIndexed { index, (name, share, color) ->
+                    fun entry(name: String, share: Double) = " ${if (narrow) name.displayName().substringBefore(' ') else name.displayName()} ${formatShare(share)}"
+                    // Two tools in slightly smaller type say more than one.
+                    val both = colored.take(2).joinToString("  ") { (name, share, _) -> "●${entry(name, share)}" }
+                    val legendSp = if (!narrow) 11f else listOf(10f, 9f).firstOrNull { fits(both, it, contentDp) }
+                    colored.take(if (!narrow) 3 else if (legendSp == null) 1 else 2).forEachIndexed { index, (name, share, color) ->
                         if (index > 0) legend.append(if (narrow) "  " else "   ")
                         val start = legend.length
                         legend.append("●")
                         legend.setSpan(ForegroundColorSpan(color), start, start + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                        legend.append(" ${if (narrow) name.displayName().substringBefore(' ') else name.displayName()} ${(share * 100).roundToInt()}%")
+                        legend.append(entry(name, share))
                     }
                     views.setTextViewText(R.id.widget_tools_legend, legend)
                     views.setViewVisibility(R.id.widget_tools_legend, if (layout == WidgetLayout.Overview && heightDp < OVERVIEW_LEGEND_DP) View.GONE else View.VISIBLE)
-                    views.setTextViewTextSize(R.id.widget_tools_legend, android.util.TypedValue.COMPLEX_UNIT_SP, if (narrow) 10f else 11f)
+                    views.setTextViewTextSize(R.id.widget_tools_legend, TypedValue.COMPLEX_UNIT_SP, legendSp ?: 10f)
                     views.setTextColor(R.id.widget_tools_legend, ink)
                     views.setContentDescription(R.id.widget_tools, appText(R.string.ui_today_by_tool_68072, "Today by tool: ") + colored.joinToString(", ") { appText(R.string.ui_1_s_2_s_percent_436a1, "%1\$s %2\$s percent", it.first.displayName(), (it.second * 100).roundToInt()) })
                 }
@@ -350,6 +426,11 @@ class UsageWidgetProvider : AppWidgetProvider() {
 
             // Limits
             if (layout == WidgetLayout.Large) {
+                val compactStamp = widgetTimestampFormat(locale, zone, use24Hour, dateSkeleton = "Md")
+                val quotaLabelPaint = Paint().apply {
+                    typeface = Typeface.MONOSPACE
+                    textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 10f, context.resources.displayMetrics)
+                }
                 val quota = quotaBlocks(snapshot, displayOptions)
                 views.setViewVisibility(R.id.widget_no_limits, if (quota.isEmpty()) View.VISIBLE else View.GONE)
                 val blockIds = listOf(
@@ -382,17 +463,18 @@ class UsageWidgetProvider : AppWidgetProvider() {
                         views.setTextViewText(cell[2], appText(R.string.ui_1_s_left_e96f9, "%1\$s%% left", remaining.toInt()))
                         views.setTextColor(cell[2], if (tone == palette.success) ink else textTone(palette, tone).toArgb())
                         views.setImageViewBitmap(cell[3], quotaBar(palette, tone.toArgb(), remaining, if (windows.size == 1) contentWidth else cellWidth, (4 * density).roundToInt().coerceAtLeast(2)))
-                        val reset = formatBoundary(window.resetsAt, window.boundaryKind, now)
-                        views.setTextViewText(cell[4], reset)
+                        val reset = formatWidgetBoundary(window.resetsAt, window.boundaryKind, stamp, compactStamp)
+                        val labelWidth = if (windows.size == 1) contentWidth else cellWidth
+                        views.setTextViewText(cell[4], reset.fitting { quotaLabelPaint.measureText(it) <= labelWidth })
                         views.setTextColor(cell[4], muted)
-                        views.setContentDescription(cell[0], appText(R.string.ui_1_s_2_s_3_s_percent_remaining_4_s_64eec, "%1\$s, %2\$s, %3\$s percent remaining, %4\$s", label, title, remaining.toInt(), reset))
+                        views.setContentDescription(cell[0], appText(R.string.ui_1_s_2_s_3_s_percent_remaining_4_s_64eec, "%1\$s, %2\$s, %3\$s percent remaining, %4\$s", label, title, remaining.toInt(), reset.full))
                     }
                 }
             } else if (layout != WidgetLayout.Wide) {
                 val limits = quotaRows(snapshot, displayOptions).take(if (layout == WidgetLayout.Compact) 1 else 2)
-                val showLimits = limits.isNotEmpty() && (layout != WidgetLayout.Compact || heightDp >= 195)
+                val showLimits = limits.isNotEmpty() && (layout != WidgetLayout.Compact || heightDp >= COMPACT_LIMITS_DP)
                 // An empty limits block still says so, except in a Compact too short to hold the line.
-                views.setViewVisibility(R.id.widget_limits, if (showLimits || (limits.isEmpty() && (layout != WidgetLayout.Compact || heightDp >= 195))) View.VISIBLE else View.GONE)
+                views.setViewVisibility(R.id.widget_limits, if (showLimits || (limits.isEmpty() && (layout != WidgetLayout.Compact || heightDp >= COMPACT_LIMITS_DP))) View.VISIBLE else View.GONE)
                 views.setViewVisibility(R.id.widget_no_limits, if (limits.isEmpty()) View.VISIBLE else View.GONE)
                 val rowIds = listOf(
                     intArrayOf(R.id.widget_quota_1, R.id.widget_logo_1, R.id.widget_provider_1, R.id.widget_percent_1, R.id.widget_bar_1),
@@ -406,7 +488,14 @@ class UsageWidgetProvider : AppWidgetProvider() {
                     val window = windowTitle(item.window, item.siblings)
                     val remaining = item.remainingPercent
                     val tone = tone(palette, remaining)
-                    views.setTextViewText(row[2], if (narrow) provider else "$provider · $window")
+                    if (narrow) {
+                        val room = contentDp - NARROW_QUOTA_DP - widthOf("${remaining.toInt()}%", 12f)
+                        val (name, sp) = listOf(provider, provider.substringBefore(' ')).firstNotNullOfOrNull { name ->
+                            listOf(12f, 11f, 10f, 9f, 8f, 7f).firstOrNull { fits(name, it, room) }?.let { name to it }
+                        } ?: (provider.substringBefore(' ') to 7f)
+                        views.setTextViewText(row[2], name)
+                        views.setTextViewTextSize(row[2], TypedValue.COMPLEX_UNIT_SP, sp)
+                    } else views.setTextViewText(row[2], "$provider · $window")
                     views.setTextColor(row[2], ink)
                     views.setTextViewText(row[3], if (narrow) "${remaining.toInt()}%" else appText(R.string.ui_1_s_left_e96f9, "%1\$s%% left", remaining.toInt()))
                     views.setTextColor(row[3], if (tone == palette.success) ink else textTone(palette, tone).toArgb())
@@ -490,7 +579,7 @@ class UsageWidgetProvider : AppWidgetProvider() {
         }
 
         private fun mark(views: RemoteViews, id: Int, provider: String, palette: Palette) {
-            val asset = upstreamToolAsset(provider)
+            val asset = upstreamToolAsset(provider, limitProvider = true)
             views.setViewVisibility(id, if (asset == null) View.GONE else View.VISIBLE)
             if (asset != null) {
                 views.setImageViewResource(id, asset)
@@ -498,20 +587,38 @@ class UsageWidgetProvider : AppWidgetProvider() {
             }
         }
 
-        private fun empty(context: Context, layout: WidgetLayout, session: WidgetSession, palette: Palette, enabled: Boolean): RemoteViews {
+        private fun empty(context: Context, layout: WidgetLayout, size: SizeF, session: WidgetSession, palette: Palette, enabled: Boolean): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.usage_widget_empty)
             val small = layout == WidgetLayout.Compact || layout == WidgetLayout.Wide
             val narrow = layout == WidgetLayout.Compact || layout == WidgetLayout.Portrait
             val density = context.resources.displayMetrics.density
             val padding = (layout.padding * density).toInt()
             views.setViewPadding(R.id.widget_root, padding, (4 * density).toInt(), padding, padding)
-            views.setTextViewText(R.id.widget_title, if (narrow) appText(R.string.ui_usage_cf3bf, "USAGE") else appText(R.string.ui_token_monitor_b3a62, "TOKEN MONITOR"))
-            views.setTextViewText(R.id.widget_status, if (narrow) "" else if (enabled) appText(R.string.ui_waiting_c271b, "WAITING") else displayLabel("NO DATA"))
+            val words = WidgetWords(context)
+            val contentDp = size.width - 2 * layout.padding
+            if (narrow) {
+                val title = appText(R.string.ui_usage_cf3bf, "USAGE")
+                val sp = words.largest(title, 13f, 10f, contentDp - if (enabled) NARROW_HEADER_DP + NARROW_STATUS_DP else NARROW_TITLE_START_DP, bold = true, spacing = 0.06f)
+                views.setTextViewText(R.id.widget_title, if (sp == null) "" else title)
+                views.setTextViewTextSize(R.id.widget_title, TypedValue.COMPLEX_UNIT_SP, sp ?: 13f)
+            } else views.setTextViewText(R.id.widget_title, appText(R.string.ui_token_monitor_b3a62, "TOKEN MONITOR"))
+            views.setTextViewText(R.id.widget_status, if (narrow) (if (enabled) NARROW_BUSY_SIGN else "") else if (enabled) appText(R.string.ui_waiting_c271b, "WAITING") else displayLabel("NO DATA"))
+            if (narrow) views.setTextViewTextSize(R.id.widget_status, TypedValue.COMPLEX_UNIT_DIP, NARROW_SIGN_DP)
             views.setContentDescription(R.id.widget_status, if (enabled) appText(R.string.ui_connecting_to_hub_2ac86, "Connecting to Hub") else appText(R.string.ui_no_saved_data_c2434, "No saved data"))
             val waiting = enabled || session.refreshing
-            views.setTextViewText(R.id.widget_empty_title, if (waiting) { if (small) appText(R.string.ui_connecting_c1f3b, "Connecting") else appText(R.string.ui_waiting_for_usage_f46e7, "Waiting for usage") } else if (small) appText(R.string.ui_no_data_yet_8c48f, "No data yet") else appText(R.string.ui_no_saved_usage_e6df3, "No saved usage"))
+            val title = if (waiting) { if (small) appText(R.string.ui_connecting_c1f3b, "Connecting") else appText(R.string.ui_waiting_for_usage_f46e7, "Waiting for usage") } else if (small) appText(R.string.ui_no_data_yet_8c48f, "No data yet") else appText(R.string.ui_no_saved_usage_e6df3, "No saved usage")
+            val detail = if (session.homeNetworkApprovalRequired) {
+                io.github.theminionooo.tokenmonitor.data.network.homeNetworkApprovalMessage
+            } else if (enabled) appText(R.string.ui_live_is_connecting_to_your_hub_b313a, "Live is connecting to your Hub.") else if (narrow) appText(R.string.ui_check_your_hub_in_the_app_f4f26, "Check your Hub in the app.") else appText(R.string.ui_open_the_app_to_connect_or_check_your_hub_f6319, "Open the app to connect or check your Hub.")
+            // The message sits between the header and the button. It gets smaller before a word breaks or a line is lost.
+            val messageWidth = contentDp - 4
+            val messageHeight = size.height - EMPTY_CHROME_DP - layout.padding
+            val titleSp = words.block(title, 12f, messageWidth, if (small) messageHeight else messageHeight * 0.45f, bold = true)
+            views.setTextViewText(R.id.widget_empty_title, title)
+            views.setTextViewTextSize(R.id.widget_empty_title, TypedValue.COMPLEX_UNIT_SP, titleSp)
             views.setViewVisibility(R.id.widget_empty_detail, if (small) View.GONE else View.VISIBLE)
-            views.setTextViewText(R.id.widget_empty_detail, if (enabled) appText(R.string.ui_live_is_connecting_to_your_hub_b313a, "Live is connecting to your Hub.") else if (narrow) appText(R.string.ui_check_your_hub_in_the_app_f4f26, "Check your Hub in the app.") else appText(R.string.ui_open_the_app_to_connect_or_check_your_hub_f6319, "Open the app to connect or check your Hub."))
+            views.setTextViewText(R.id.widget_empty_detail, detail)
+            views.setTextViewTextSize(R.id.widget_empty_detail, TypedValue.COMPLEX_UNIT_SP, words.block(detail, 11f, messageWidth, messageHeight * 0.55f - 6))
             views.setTextViewText(R.id.widget_refresh, if (narrow || small) appText(R.string.ui_open_33906, "OPEN") else appText(R.string.ui_open_app_46274, "OPEN APP"))
             views.setContentDescription(R.id.widget_refresh, appText(R.string.ui_open_app_b329e, "Open app"))
             views.setContentDescription(R.id.widget_live, appText(R.string.ui_turn_widget_live_off_771bc, "Turn widget Live off"))

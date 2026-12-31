@@ -75,6 +75,17 @@ Tailscale's WireGuard tunnel. On the optional home-network (LAN) route it is not
 encrypted, so other devices on the same Wi-Fi could observe the Hub secret and
 usage data. Use the LAN route only on a network you trust, and prefer Tailscale.
 
+Home-network approval is saved with the specific Hub and address in encrypted
+storage. The app compares the active connection's IP network, gateway, DNS,
+search domains and transport with the configuration you confirmed. This check
+reduces accidental use of a private HTTP address away from home. An unrelated
+network can have the same settings, and a network that deliberately copies
+them can pass the check. HTTP still exposes the bearer and usage data on that
+connection.
+The app rechecks the match and binds the protected reads to the same Android
+network used for the Hub health check. A physical network that needs confirmation
+does not gain approval from another saved Hub.
+
 Before any request, including the identity check, the app confirms the route
 fits the phone's current networks. A Tailscale address or MagicDNS name is
 tried only when a VPN's link addresses include `100.64.0.0/10` or
@@ -123,6 +134,7 @@ Hub access uses these reads.
 - `GET /api/history`
 - `GET /api/subscriptions`
 - `GET /api/stats/stream`
+- `GET /api/fixed-ranges` for rolling ranges and `GET /api/all-time-projects` while Projects shows Total
 - `GET /api/sync/settings/modelAliases` while the dashboard is visible
 
 It does not call ingest, subscription mutation, or device deletion routes.
@@ -136,6 +148,39 @@ Two optional connection features operate only within private address ranges:
   Ethernet connection (never mobile data or a VPN) for a Hub by reading the
   unauthenticated `/api/health` endpoint. It runs only when tapped, never sends
   the secret, and stops as soon as one Hub answers.
+
+The **Leaderboard** view reads the desktop's public community ranking. It
+requests nothing until you tap **Show the leaderboard**, and hiding the view in
+Settings takes that permission back. After that, and only while the view is
+open, it reads:
+
+- `https://leaderboard.javis-ai.com/v1/`: rankings, daily ranks, public profiles and name search
+- `https://avatars.githubusercontent.com/`: profile pictures by GitHub account number
+
+These requests carry no Hub address, secret or usage. The service receives your
+search text and the GitHub account numbers of the people you follow and of the
+profile you pick as yours. Like any website, both hosts see the phone's internet
+address. The app keeps the follow list and your picked profile in app-private
+storage, which stays out of backups, and pictures only in memory. Redirects are
+refused. Joining the ranking makes usage public, so only the desktop does that.
+
+**System status** reads the totals your computers share with the Hub: CPU,
+memory, GPU, network and disk. It asks only while the page or its Home section
+shows, with the same secret as every other read. The readings stay in memory,
+and the phone sends none of its own.
+
+A **recap video** is made on the phone and kept in the app's cache. It leaves
+only through Android's share sheet or into a file you pick, and one older
+than a day is removed at the next export or share. Costs are left out unless you turn them on.
+
+**Export usage** in Trends writes a CSV file to the app's cache and opens
+Android's share sheet. The file has dates, tool or model names, tokens and cost,
+with no device, account, project or session names. Files older than a day are
+removed at the next export or report.
+
+**Report a bug** and **Suggest a feature** in Settings open a GitHub form in the
+browser. The address carries only the app version and the Android version. The
+app sends nothing itself, and what you submit on GitHub is public.
 
 The Status view reads public service-health feeds while it is visible, with
 up to four requests in flight. The requests carry neither Hub credentials

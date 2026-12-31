@@ -1,5 +1,6 @@
 package io.github.theminionooo.tokenmonitor.ui
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -81,8 +82,8 @@ internal fun AnchoredMenu(
     LaunchedEffect(Unit) { if (motionEnabled) reveal.animateTo(1f, tween(140, easing = DesktopEaseOut)) }
     Popup(popupPositionProvider = provider, onDismissRequest = onDismissRequest, properties = PopupProperties(focusable = true)) {
         Surface(
-            color = Shell,
-            shape = MaterialTheme.shapes.small,
+            color = LocalPalette.current.depth?.cardBottom ?: Shell,
+            shape = if (LocalPalette.current.depth == null) MaterialTheme.shapes.small else RoundedCornerShape(14.dp),
             border = BorderStroke(1.dp, StrongLine),
             shadowElevation = 12.dp,
             modifier = Modifier

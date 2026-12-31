@@ -11,7 +11,7 @@
             <LinearLayout android:layout_width="match_parent" android:layout_height="16dp" android:gravity="center_vertical" android:baselineAligned="false">
                 <ImageView android:id="@+id/widget_logo_1" android:layout_width="12dp" android:layout_height="12dp" android:layout_marginEnd="6dp" android:importantForAccessibility="no" />
                 <TextView android:id="@+id/widget_provider_1" style="@style/WidgetRow" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" />
-                <TextView android:id="@+id/widget_percent_1" style="@style/WidgetRow" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" />
+                <TextView android:id="@+id/widget_percent_1" style="@style/WidgetPercent" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" />
             </LinearLayout>
             <ImageView android:id="@+id/widget_bar_1" android:layout_width="match_parent" android:layout_height="4dp" android:layout_marginTop="3dp" android:scaleType="fitXY" android:importantForAccessibility="no" />
         </LinearLayout>
@@ -19,15 +19,15 @@
             <LinearLayout android:layout_width="match_parent" android:layout_height="16dp" android:gravity="center_vertical" android:baselineAligned="false">
                 <ImageView android:id="@+id/widget_logo_2" android:layout_width="12dp" android:layout_height="12dp" android:layout_marginEnd="6dp" android:importantForAccessibility="no" />
                 <TextView android:id="@+id/widget_provider_2" style="@style/WidgetRow" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" />
-                <TextView android:id="@+id/widget_percent_2" style="@style/WidgetRow" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" />
+                <TextView android:id="@+id/widget_percent_2" style="@style/WidgetPercent" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" />
             </LinearLayout>
             <ImageView android:id="@+id/widget_bar_2" android:layout_width="match_parent" android:layout_height="4dp" android:layout_marginTop="3dp" android:scaleType="fitXY" android:importantForAccessibility="no" />
         </LinearLayout>
-        <TextView android:id="@+id/widget_no_limits" style="@style/WidgetLabel" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/widget_no_limits" android:visibility="gone" />
+        <TextView android:id="@+id/widget_no_limits" style="@style/WidgetLabel" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/widget_no_limits" android:minHeight="23dp" android:gravity="center_vertical" android:maxLines="4" android:visibility="gone" />
         </LinearLayout>
         <LinearLayout android:id="@+id/widget_footer" android:layout_width="match_parent" android:layout_height="48dp" android:gravity="center_vertical" android:baselineAligned="false">
-            <include layout="@layout/widget_refresh_icon" android:layout_width="48dp" android:layout_height="48dp" />
-            <TextView android:id="@+id/widget_time" style="@style/WidgetLabel" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="4dp" android:text="" />
+            <include layout="@layout/widget_refresh_icon_start" android:layout_width="48dp" android:layout_height="48dp" />
+            <TextView android:id="@+id/widget_time" style="@style/WidgetFooterTime" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginStart="-20dp" android:text="" />
         </LinearLayout>
     </LinearLayout>
     <ImageView android:id="@+id/widget_surface_border" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/widget_border" android:importantForAccessibility="no" />

@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.dp
  */
 @Composable
 internal fun DetailLine(label: String, value: String) {
-    Row(modifier = Modifier.padding(start = 20.dp)) {
+    Row(modifier = Modifier.padding(start = rowIndent())) {
         Text(label, color = Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(64.dp))
         Text(
             value,
@@ -46,11 +46,13 @@ internal fun DesktopDetailRow(
     detail: String,
     color: Color,
     upstreamName: String? = null,
+    /** Off inside something that is already a card. */
+    card: Boolean = true,
 ) {
-    Column(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+    Column(modifier = Modifier.fillMaxWidth().then(if (card) Modifier.layerCard().cardInset() else Modifier).padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (upstreamName == null) StatusDot(color, size = 10.dp)
-            else UpstreamToolMark(upstreamName, color, size = 12.dp)
+            else UpstreamToolMark(upstreamName, color, size = 12.dp, tile = true)
             Spacer(Modifier.width(8.dp))
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(TitleSubtitleGap)) {
                 Text(label, color = Ink, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -62,6 +64,6 @@ internal fun DesktopDetailRow(
                 if (detail.isNotBlank()) Text(detail, color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1)
             }
         }
-        HorizontalDivider(color = Line)
+        RowDivider()
     }
 }
