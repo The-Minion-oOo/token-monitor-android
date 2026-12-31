@@ -146,8 +146,28 @@ Two optional connection features operate only within private address ranges:
   two saved addresses identifies itself as a Hub.
 - **Find** searches the private `/24` network of the phone's current Wi-Fi or
   Ethernet connection (never mobile data or a VPN) for a Hub by reading the
-  unauthenticated `/api/health` endpoint. It runs only when tapped, never sends
-  the secret, and stops as soon as one Hub answers.
+  unauthenticated `/api/health` endpoint. It never sends the secret, and stops as
+  soon as one Hub answers.
+
+The same search also runs without a tap when a paired Hub may have moved. That
+happens only while the dashboard is open, none of the saved addresses answer, and
+the phone is on the network that was confirmed for the saved home address. It
+runs at most once every 10 minutes and looks on the port the Hub used, then on
+the default port. What happens with a Hub it finds depends on the Hub:
+
+- **It proves that it knows the secret.** The app sends a random challenge with
+  the public health request. The Hub answers with an HMAC-SHA256 of the challenge
+  and of the address the phone reached it on, keyed with the secret. The secret
+  isn't sent for this, an old answer can't be used again, and another computer
+  can't pass off the real Hub's answer as its own. The app then switches to that
+  address and says so.
+- **It doesn't.** Older Hubs ignore the challenge. The app shows the address, and
+  the secret goes there only after you tap **Use it**.
+
+Either way the new address is saved only after the Hub accepted the secret, and
+it replaces the old one. If anything fails, the saved pairing stays as it was.
+The proof doesn't encrypt anything: home connections still use plain HTTP on your
+own network, as described above.
 
 The **Leaderboard** view reads the desktop's public community ranking. It
 requests nothing until you tap **Show the leaderboard**, and hiding the view in

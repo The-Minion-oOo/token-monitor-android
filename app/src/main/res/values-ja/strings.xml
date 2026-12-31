@@ -1114,4 +1114,11 @@
     <string name="pairing_qr_camera_denied">カメラへのアクセスがオフです。QR 画像は選択できます。</string>
     <string name="pairing_qr_camera_unavailable">カメラを使用できません。QR 画像を選ぶか、もう一度お試しください。</string>
     <string name="pairing_qr_camera_settings">Android の設定を開く</string>
+    <string name="hub_moved_to">Hub が %1$s に移動した可能性があります</string>
+    <string name="hub_moved_several">このネットワークで複数の Hub が応答しています。どれがあなたの Hub ですか？</string>
+    <string name="hub_moved_use">使用する</string>
+    <string name="hub_moved_checking">%1$s を確認中…</string>
+    <string name="hub_moved_refused">その Hub はシークレットを受け付けませんでした。</string>
+    <string name="hub_moved_unchanged">何も変更されていません。</string>
+    <string name="hub_moved_done">Hub が %1$s に移動しました。アドレスを更新しました。</string>
 </resources>
