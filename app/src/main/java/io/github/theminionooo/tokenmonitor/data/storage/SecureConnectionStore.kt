@@ -179,6 +179,15 @@ internal class SecureConnectionStore(
         write(SavedHubProfiles(id, entries), replaced?.id?.takeIf { resetAliases || it != id })
     }
 
+    fun updateVerifiedProfile(id: String, connection: HubConnection, expectedProfiles: SavedHubProfiles): SavedHubProfiles = synchronized(storeLock) {
+        val current = readProfiles()
+        if (current != expectedProfiles) throw SavedHubProfilesChanged()
+        val previous = current.entries.firstOrNull { it.id == id }
+            ?: throw IOException("Hub profile is no longer available.")
+        val updated = current.entries.map { if (it.id == id) it.copy(connection = connection) else it }
+        write(SavedHubProfiles(id, updated), id.takeIf { previous.connection.secret != connection.secret })
+    }
+
     fun activate(id: String): SavedHubProfiles? = synchronized(storeLock) {
         val current = readProfiles()
         if (current.entries.none { it.id == id }) return@synchronized null

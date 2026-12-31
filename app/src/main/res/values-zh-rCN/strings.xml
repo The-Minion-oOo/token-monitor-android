@@ -1100,11 +1100,18 @@
     <string name="recap_film_period">每根辐条是一天，颜色代表工具。</string>
     <string name="recap_film_city">%2$s 共 %1$s 个 Token。</string>
     <string name="recap_film_tool">%1$s 完成了 %2$s 的工作</string>
-    <string name="pairing_qr_hint">桌面版的同步设置里有“配对手机”吗？可以在这里使用它的二维码。没有的话，请自己输入地址和密钥。</string>
+    <string name="pairing_qr_connect">连接</string>
+    <string name="pairing_qr_hint">桌面版的同步设置里有“配对手机”吗？可以用它的二维码代替输入。</string>
     <string name="pairing_qr_invalid">这不是受支持的 Hub 配对二维码。请尝试其他二维码，或在下方输入连接信息。</string>
     <string name="pairing_qr_review">连接到此 Hub？</string>
     <string name="pairing_qr_local">连接后可通过专用网络访问此 Hub。</string>
     <string name="pairing_qr_internet">连接后可通过互联网加密访问此 Hub。</string>
     <string name="pairing_qr_tailscale">连接将使用 Tailscale 访问此 Hub。</string>
     <string name="pairing_qr_pick_image">选择二维码图片</string>
+    <string name="pairing_qr_scan_code">扫描二维码</string>
+    <string name="pairing_qr_camera_note">Token Monitor 只在读取 Hub 配对二维码时使用相机。读取完成或离开扫描界面后，相机会立即关闭。不会保存或上传任何内容。</string>
+    <string name="pairing_qr_camera_aim">请将 Hub 配对二维码放入框内。</string>
+    <string name="pairing_qr_camera_denied">相机权限已关闭。您仍然可以选择二维码图片。</string>
+    <string name="pairing_qr_camera_unavailable">无法使用相机。请选择二维码图片或重试。</string>
+    <string name="pairing_qr_camera_settings">打开 Android 设置</string>
 </resources>

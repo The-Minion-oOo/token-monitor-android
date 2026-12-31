@@ -1100,11 +1100,18 @@
     <string name="recap_film_period">Cada radio es un día, con el color de su herramienta.</string>
     <string name="recap_film_city">%1$s tokens en %2$s.</string>
     <string name="recap_film_tool">%1$s hizo el %2$s del trabajo</string>
-    <string name="pairing_qr_hint">¿Su escritorio muestra Vincular teléfono en los ajustes de sincronización? Use su código aquí. Si no, introduzca la dirección y el secreto.</string>
+    <string name="pairing_qr_connect">Conectar</string>
+    <string name="pairing_qr_hint">¿Su escritorio muestra Vincular teléfono en los ajustes de sincronización? Use su código en lugar de escribir.</string>
     <string name="pairing_qr_invalid">Este no es un código QR de emparejamiento del Hub compatible. Pruebe otro código o ingrese los datos abajo.</string>
     <string name="pairing_qr_review">¿Conectar a este Hub?</string>
     <string name="pairing_qr_local">Al conectar, permite el acceso a este Hub en su red privada.</string>
     <string name="pairing_qr_internet">Al conectar, permite el acceso cifrado a este Hub por Internet.</string>
     <string name="pairing_qr_tailscale">La conexión a este Hub usa Tailscale.</string>
     <string name="pairing_qr_pick_image">Elegir imagen QR</string>
+    <string name="pairing_qr_scan_code">Escanear código QR</string>
+    <string name="pairing_qr_camera_note">Token Monitor usa la cámara solo para leer un código QR de emparejamiento del Hub. La cámara se apaga al leer el código o al salir del escáner. No se guarda ni se sube nada.</string>
+    <string name="pairing_qr_camera_aim">Coloque el código QR de emparejamiento del Hub dentro del marco.</string>
+    <string name="pairing_qr_camera_denied">El acceso a la cámara está desactivado. Aún puede elegir una imagen QR.</string>
+    <string name="pairing_qr_camera_unavailable">La cámara no está disponible. Elija una imagen QR o inténtelo de nuevo.</string>
+    <string name="pairing_qr_camera_settings">Abrir la configuración de Android</string>
 </resources>

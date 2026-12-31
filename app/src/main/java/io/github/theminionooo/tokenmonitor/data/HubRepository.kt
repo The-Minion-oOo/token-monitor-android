@@ -40,6 +40,7 @@ import io.github.theminionooo.tokenmonitor.data.protocol.HubStreamProtocol
 import io.github.theminionooo.tokenmonitor.data.protocol.encodeStreamStats
 import io.github.theminionooo.tokenmonitor.data.storage.SecureConnectionStore
 import io.github.theminionooo.tokenmonitor.data.storage.HubProfileSummary
+import io.github.theminionooo.tokenmonitor.data.storage.SavedHubProfile
 import io.github.theminionooo.tokenmonitor.data.storage.SavedHubProfiles
 import io.github.theminionooo.tokenmonitor.data.storage.UnreadableSavedHubs
 import io.github.theminionooo.tokenmonitor.data.storage.SavedHubProfilesChanged
@@ -453,6 +454,50 @@ internal class HubRepository(
             confirmHomeNetworks = confirmHomeNetworks)
     }
 
+    suspend fun pairFromQr(connection: HubConnection, name: String, confirmHomeNetworks: suspend (List<String>) -> Boolean = { false }): String? {
+        val scanned = when (val validation = HubAddressValidator.validate(
+            connection.baseUrl, connection.secret, connection.allowLocalNetwork, connection.allowPublicHttps,
+        )) {
+            is HubAddressValidation.Allowed -> validation.connection
+            is HubAddressValidation.Rejected -> return validation.reason
+        }
+        val directMatches = savedProfiles.entries.filter {
+            canonicalPairingAddress(it.connection.baseUrl, it.connection.secret) == scanned.baseUrl
+        }
+        val direct = directMatches.firstOrNull { it.id == savedProfiles.activeId } ?: directMatches.firstOrNull()
+        if (direct != null) {
+            val candidate = direct.connection.copy(
+                baseUrl = scanned.baseUrl,
+                secret = scanned.secret,
+                allowLocalNetwork = direct.connection.allowLocalNetwork || scanned.allowLocalNetwork,
+                allowPublicHttps = direct.connection.allowPublicHttps || scanned.allowPublicHttps,
+                // As everywhere else, a new secret is only sent on a home network after that was approved again.
+                approvedHomeNetworks = if (direct.connection.secret == scanned.secret) direct.connection.approvedHomeNetworks else emptyMap(),
+            )
+            return confirmAndVerify(candidate, testAddress = scanned.baseUrl, updateProfile = direct, confirmHomeNetworks = confirmHomeNetworks)
+        }
+
+        // A configured fallback is a known alternate address only if its credential also matches.
+        val fallback = savedProfiles.entries.singleOrNull { profile ->
+            val saved = profile.connection
+            saved.secret == scanned.secret && saved.fallbackUrl?.let {
+                canonicalPairingAddress(it, saved.secret)
+            } == scanned.baseUrl
+        }
+        if (fallback != null) {
+            return confirmAndVerify(
+                fallback.connection.copy(fallbackUrl = scanned.baseUrl),
+                testAddress = scanned.baseUrl,
+                updateProfile = fallback,
+                confirmHomeNetworks = confirmHomeNetworks,
+            )
+        }
+        return confirmAndVerify(scanned, addedName = name, confirmHomeNetworks = confirmHomeNetworks)
+    }
+
+    private fun canonicalPairingAddress(url: String, secret: String): String? =
+        (HubAddressValidator.validate(url, secret, true, true) as? HubAddressValidation.Allowed)?.connection?.baseUrl
+
     suspend fun repairHomeAddress(rawAddress: String, confirmHomeNetworks: suspend (List<String>) -> Boolean = { false }): String? {
         val candidate = when (val result = prepareHomeAddressRepair(connection, rawAddress)) {
             is HubAddressValidation.Allowed -> result.connection
@@ -475,6 +520,7 @@ internal class HubRepository(
         testAddress: String? = null,
         addedName: String? = null,
         confirmExisting: Boolean = false,
+        updateProfile: SavedHubProfile? = null,
         confirmHomeNetworks: suspend (List<String>) -> Boolean,
     ): String? {
         if (savedHubsUnreadable) return savedHubsReadMessage()
@@ -504,7 +550,7 @@ internal class HubRepository(
         if (before != savedProfiles) return HubNetworkChanged().presentation
         val updated = candidate.copy(approvedHomeNetworks = candidate.approvedHomeNetworks + confirmed.mapValues { it.value.fingerprint })
         return verifyAndSave(updated, testAddress ?: confirmed.keys.firstOrNull().takeIf { confirmExisting },
-            addedName, confirmed)
+            addedName, confirmed, updateProfile)
     }
 
     private suspend fun verifyAndSave(
@@ -512,6 +558,7 @@ internal class HubRepository(
         testAddress: String?,
         addedName: String?,
         confirmed: Map<String, HomeLan>,
+        updateProfile: SavedHubProfile? = null,
     ): String? = coroutineScope {
         if (savedHubsUnreadable) return@coroutineScope savedHubsReadMessage()
         stopForegroundWork(HubTimingReason.VERIFY)
@@ -535,12 +582,13 @@ internal class HubRepository(
             if (generation != token) return@coroutineScope appText(R.string.ui_r2_connection_check_cancelled, "Connection check cancelled. Try again.")
             val previousConnection = connection
             val changedHub = previousConnection?.let { it.baseUrl != candidate.baseUrl || it.secret != candidate.secret } != false
-            val retainedWidgetSettings = if (addedName == null && previousConnection != null &&
+            val retainedWidgetSettings = if (addedName == null && updateProfile == null && previousConnection != null &&
                 previousConnection.secret != candidate.secret && previousConnection.copy(secret = candidate.secret, approvedHomeNetworks = candidate.approvedHomeNetworks) == candidate) {
                 widgetRefresh.settings
             } else null
             val saved = try {
-                connectionStore.save(candidate, resetAliases = changedHub, addedName = addedName,
+                if (updateProfile != null) connectionStore.updateVerifiedProfile(updateProfile.id, candidate, savedProfiles)
+                else connectionStore.save(candidate, resetAliases = changedHub, addedName = addedName,
                     newCacheIdentity = changedHub, expectedProfiles = savedProfiles)
             } catch (error: UnreadableSavedHubs) {
                 throw error
@@ -550,8 +598,10 @@ internal class HubRepository(
                 if (error is SavedHubProfilesChanged) retrySavedHubs()
                 return@coroutineScope appText(R.string.hub_profile_error, "Could not update saved Hubs. Try again.")
             }
-            if (saved.activeId != savedProfiles.activeId) {
-                val replaced = addedName == null && savedProfiles.activeId != null
+            val credentialChanged = updateProfile != null && updateProfile.connection.secret != candidate.secret
+            if (saved.activeId != savedProfiles.activeId || credentialChanged) {
+                // Selecting another saved Hub leaves the current one and its data in place.
+                val replaced = updateProfile == null && addedName == null && savedProfiles.activeId != null
                 adoptProfile(saved, deletePreviousCache = replaced, hydrate = false, retainedWidgetSettings = retainedWidgetSettings)
             } else {
                 savedProfiles = saved

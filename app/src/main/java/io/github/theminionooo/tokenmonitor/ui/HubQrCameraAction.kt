@@ -1,0 +1,127 @@
+package io.github.theminionooo.tokenmonitor.ui
+
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.withResumed
+import io.github.theminionooo.tokenmonitor.R
+import io.github.theminionooo.tokenmonitor.data.network.HubPairingQrCandidate
+import kotlinx.coroutines.launch
+
+private enum class ScanMessage { Denied, Settings, Unavailable }
+
+/** The scan button beside [choose] for a picture, which is all a device without a camera gets. [below] says how that went. */
+@Composable
+internal fun HubQrCameraAction(enabled: Boolean, onRead: (HubPairingQrCandidate) -> Unit, below: @Composable () -> Unit, choose: @Composable () -> Unit) {
+    val context = LocalContext.current
+    val available = remember(context) {
+        context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)
+    }
+    val activity = context.findActivity()
+    val owner = activity as? LifecycleOwner
+    if (!available || activity == null || owner == null) { SheetActions { choose() }; below(); return }
+    val scope = rememberCoroutineScope()
+    val canScan by rememberUpdatedState(enabled)
+    val permission = Manifest.permission.CAMERA
+    var open by remember { mutableStateOf(false) }
+    var requesting by remember { mutableStateOf(false) }
+    var rationale by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf<ScanMessage?>(null) }
+    val permissionRequest = rememberLauncherForActivityResult(RequestPermission()) { granted ->
+        if (requesting) {
+            requesting = false
+            if (granted) {
+                scope.launch {
+                    owner.lifecycle.withResumed {
+                        if (canScan && ContextCompat.checkSelfPermission(context, permission) ==
+                            PackageManager.PERMISSION_GRANTED
+                        ) open = true
+                    }
+                }
+            } else {
+                message = if (activity.shouldShowRequestPermissionRationale(permission)) {
+                    ScanMessage.Denied
+                } else {
+                    ScanMessage.Settings
+                }
+            }
+        }
+    }
+    val request = {
+        requesting = true
+        permissionRequest.launch(permission)
+    }
+    val scanLabel = appText(R.string.pairing_qr_scan_code, "Scan QR code")
+    val cameraNote = appText(
+        R.string.pairing_qr_camera_note,
+        "Token Monitor uses the camera only to read a Hub pairing QR code. The camera turns off as soon as the code is read or you leave the scanner. Nothing is saved or uploaded.",
+    )
+    val scan = {
+        message = null
+        when {
+            ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED -> open = true
+            activity.shouldShowRequestPermissionRationale(permission) -> rationale = true
+            else -> request()
+        }
+    }
+    SheetActions {
+        choose()
+        SheetButton(scanLabel, scan, SheetButtonKind.Plain, enabled = enabled && !requesting)
+    }
+    below()
+
+    message?.let { status ->
+        val explanation = when (status) {
+            ScanMessage.Denied, ScanMessage.Settings ->
+                appText(R.string.pairing_qr_camera_denied, "Camera access is off. You can still choose a QR image.")
+            ScanMessage.Unavailable ->
+                appText(R.string.pairing_qr_camera_unavailable, "The camera is unavailable. Choose a QR image or try again.")
+        }
+        Text(explanation, style = MaterialTheme.typography.bodySmall, color = Muted)
+        if (status == ScanMessage.Settings) {
+            TextButton(onClick = {
+                activity.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)))
+            }) { Text(appText(R.string.pairing_qr_camera_settings, "Open Android settings")) }
+        }
+    }
+    Text(cameraNote, style = MaterialTheme.typography.labelSmall, color = Muted)
+    if (rationale) {
+        ConfirmSheet(scanLabel, cameraNote, confirm = scanLabel, onDismiss = { rationale = false }, onConfirm = {
+            rationale = false
+            if (canScan) request()
+        })
+    }
+    if (open && enabled) {
+        HubQrCameraScanner(
+            owner = owner,
+            onClose = { open = false },
+            onUnavailable = {
+                open = false
+                message = ScanMessage.Unavailable
+            },
+            onRead = { candidate ->
+                if (open && canScan) {
+                    open = false
+                    onRead(candidate)
+                }
+            },
+        )
+    }
+}

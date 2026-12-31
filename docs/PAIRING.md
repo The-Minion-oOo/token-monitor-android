@@ -166,20 +166,29 @@ persists, tap **Reset saved Hubs** and confirm. This removes your saved pairings
 and cached readings from the phone while keeping your display preferences.
 Use the address and secret from the desktop to pair again.
 
-## Pairing from a QR image
+## Pairing with a QR code
+
+This comes with the next Android version and needs a computer that shows a code.
+Token Monitor for Rust is getting **Pair phone**, and I proposed the same for the
+desktop app in [Javis603/token-monitor#1596](https://github.com/Javis603/token-monitor/pull/1596).
+Without it, enter the address and secret as described above.
 
 When desktop Token Monitor shows **Pair phone**, choose the Hub address your
-phone can reach and save or crop the QR as an image. On Android, choose
-**Choose QR image** during setup or in **Saved Hubs → Add Hub**, then pick the
-image. Review the displayed address and tap **Connect** to verify and save it.
-For a public HTTPS address, turn on **Allow an internet Hub over HTTPS** in the
-review before tapping **Connect**. The switch starts off each time. Only
-**Connect** contacts the Hub, and cancelling keeps the previous pairing and
-internet access setting. The normal manual fields are available on the same
-screen.
+phone can reach. Use **Scan QR code** during Android setup or in **Saved Hubs →
+Add Hub** and point the camera at that code. The app requests camera permission
+only when you choose to scan and closes the scanner when it reads a pairing
+code. You can also transfer a saved image and use **Choose QR image**. The image
+picker works without camera permission, and manual pairing is available on the
+same screen.
 
-Treat the QR image like the Hub secret. Transfer it privately and delete copies
-after pairing. Android decodes the selected image on the phone.
+Review the displayed address. For a public HTTPS Hub, turn on **Allow an
+internet Hub over HTTPS** in the review. The switch starts off each time. Only
+**Connect** contacts the Hub, and cancelling keeps the previous pairing and
+internet access setting. A confirmed QR for an existing Hub address reuses
+that profile after verification.
+
+Treat the QR like the Hub secret. Transfer it privately and delete copies after
+pairing. Android decodes camera frames and selected images on the phone.
 
 ## Troubleshooting
 

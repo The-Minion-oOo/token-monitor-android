@@ -72,7 +72,7 @@ class InternetHubUiTest {
         var retries = 0
         var resets = 0
         screen(HubRepositoryState(savedHubsUnreadable = true, savedHubsResetAvailable = true), profileActions = HubProfileActions(
-            add = { _, _, _, _, _, _ -> },
+            add = { _, _, _, _, _, _ -> }, pairQr = { _, _ -> },
             select = {},
             rename = { _, _ -> },
             remove = {},
@@ -95,7 +95,7 @@ class InternetHubUiTest {
     @Test fun temporaryRecoveryShowsRetryFeedbackAndHidesReset() {
         val message = "Android still couldn't read your saved Hubs. Try again after restarting the app."
         screen(HubRepositoryState(savedHubsUnreadable = true), profileActions = HubProfileActions(
-            add = { _, _, _, _, _, _ -> }, select = {}, rename = { _, _ -> }, remove = {},
+            add = { _, _, _, _, _, _ -> }, pairQr = { _, _ -> }, select = {}, rename = { _, _ -> }, remove = {},
             retryRead = { connectionForm = ConnectionFormState(result = message, profileUpdateFailed = true) },
             resetUnreadable = { error("A temporary read failure must not offer reset") },
         ))
