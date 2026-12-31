@@ -639,11 +639,11 @@ private fun WelcomeSetup(
         }
         SampleUsageButton()
         savedHubs()
-        quickPair()
         Text(appText(R.string.ui_pair_with_your_desktop_e4ea0, "PAIR WITH YOUR DESKTOP"), color = Ink, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp))
         WelcomeStep(1, appText(R.string.ui_install_tailscale_on_the_desktop_and_this_phone_11bc0, "Install Tailscale on the desktop and this phone"), appText(R.string.ui_sign_both_into_the_same_tailnet_personal_use_is_free_27772, "Sign both into the same tailnet. Personal use is free."))
         WelcomeStep(2, appText(R.string.ui_host_the_hub_on_the_desktop_23e47, "Host the Hub on the desktop"), appText(R.string.ui_token_monitor_settings_multi_device_sync_host_hub_708d1, "Token Monitor → Settings → Multi-device Sync → Host Hub."))
         WelcomeStep(3, appText(R.string.ui_type_the_address_that_starts_with_100_a2c12, "Type the address that starts with 100."), appText(R.string.ui_just_the_numbers_from_the_desktop_s_list_tap_find_fo_9ff84, "Just the numbers from the desktop's list. Tap Find for the home address, paste the secret, and connect."))
+        quickPair()
         val layered = LocalPalette.current.depth != null
         Surface(color = if (layered) Color.Transparent else Recessed.copy(alpha = 0.76f), border = if (layered) null else BorderStroke(1.dp, Line), shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth().padding(top = 4.dp).layerCard()) {
             Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { fields(appText(R.string.ui_connect_6e288, "CONNECT")) }

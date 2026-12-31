@@ -7,9 +7,7 @@ import android.net.Uri
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -19,7 +17,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleOwner
@@ -30,16 +27,16 @@ import kotlinx.coroutines.launch
 
 private enum class ScanMessage { Denied, Settings, Unavailable }
 
-/** The scan button, then [choose] for a picture, which is all a device without a camera gets. */
+/** The scan button beside [choose] for a picture, which is all a device without a camera gets. [below] says how that went. */
 @Composable
-internal fun HubQrCameraAction(enabled: Boolean, onRead: (HubPairingQrCandidate) -> Unit, choose: @Composable () -> Unit) {
+internal fun HubQrCameraAction(enabled: Boolean, onRead: (HubPairingQrCandidate) -> Unit, below: @Composable () -> Unit, choose: @Composable () -> Unit) {
     val context = LocalContext.current
     val available = remember(context) {
         context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)
     }
     val activity = context.findActivity()
     val owner = activity as? LifecycleOwner
-    if (!available || activity == null || owner == null) { choose(); return }
+    if (!available || activity == null || owner == null) { SheetActions { choose() }; below(); return }
     val scope = rememberCoroutineScope()
     val canScan by rememberUpdatedState(enabled)
     val permission = Manifest.permission.CAMERA
@@ -76,20 +73,19 @@ internal fun HubQrCameraAction(enabled: Boolean, onRead: (HubPairingQrCandidate)
         R.string.pairing_qr_camera_note,
         "Token Monitor uses the camera only to read a Hub pairing QR code. The camera turns off as soon as the code is read or you leave the scanner. Nothing is saved or uploaded.",
     )
-    OutlinedButton(
-        enabled = enabled && !requesting,
-        modifier = Modifier.fillMaxWidth(),
-        onClick = {
-            message = null
-            when {
-                ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED -> open = true
-                activity.shouldShowRequestPermissionRationale(permission) -> rationale = true
-                else -> request()
-            }
-        },
-    ) { Text(scanLabel) }
-    choose()
-    Text(cameraNote, style = MaterialTheme.typography.bodySmall, color = Muted)
+    val scan = {
+        message = null
+        when {
+            ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED -> open = true
+            activity.shouldShowRequestPermissionRationale(permission) -> rationale = true
+            else -> request()
+        }
+    }
+    SheetActions {
+        choose()
+        SheetButton(scanLabel, scan, SheetButtonKind.Plain, enabled = enabled && !requesting)
+    }
+    below()
 
     message?.let { status ->
         val explanation = when (status) {
@@ -105,6 +101,7 @@ internal fun HubQrCameraAction(enabled: Boolean, onRead: (HubPairingQrCandidate)
             }) { Text(appText(R.string.pairing_qr_camera_settings, "Open Android settings")) }
         }
     }
+    Text(cameraNote, style = MaterialTheme.typography.labelSmall, color = Muted)
     if (rationale) {
         ConfirmSheet(scanLabel, cameraNote, confirm = scanLabel, onDismiss = { rationale = false }, onConfirm = {
             rationale = false

@@ -30,7 +30,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface as DialogSurface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -40,9 +39,14 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -76,20 +80,20 @@ internal fun HubQrCameraScanner(
         onDismissRequest = onClose,
         properties = DialogProperties(usePlatformDefaultWidth = false, securePolicy = SecureFlagPolicy.SecureOn),
     ) {
-        DialogSurface {
+        DialogSurface(color = LocalPalette.current.shell) {
             Column(
                 Modifier.fillMaxSize().padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text(appText(R.string.pairing_qr_scan_code, "Scan QR code"), style = MaterialTheme.typography.titleLarge)
+                Text(appText(R.string.pairing_qr_scan_code, "Scan QR code"), color = Ink, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
                 Text(
                     appText(R.string.pairing_qr_camera_aim, "Place the Hub pairing QR code inside the frame."),
-                    style = MaterialTheme.typography.bodyMedium,
+                    color = Muted, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center,
                 )
                 BoxWithConstraints(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                     val side = minOf(maxWidth, maxHeight)
-                    Box(Modifier.size(side).background(Color.Black), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(side).clip(RoundedCornerShape(18.dp)).background(Color.Black), contentAlignment = Alignment.Center) {
                         surfaceRequest?.let { request ->
                             // The embedded surface is composited into the secure dialog window.
                             CameraXViewfinder(request, Modifier.fillMaxSize(), implementationMode = ImplementationMode.EMBEDDED)
@@ -97,7 +101,7 @@ internal fun HubQrCameraScanner(
                         Box(Modifier.size(side * 0.75f).border(2.dp, Color.White, RoundedCornerShape(12.dp)))
                     }
                 }
-                TextButton(onClick = onClose) { Text(appText(R.string.ui_cancel_77dfd, "Cancel")) }
+                SheetButton(appText(R.string.ui_cancel_77dfd, "Cancel"), onClose, SheetButtonKind.Plain, modifier = Modifier.fillMaxWidth())
             }
         }
         LaunchedEffect(owner, rotation) {

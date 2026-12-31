@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -56,7 +55,7 @@ internal fun HubPairingQrEntry(enabled: Boolean, onConnect: (HubConnection) -> U
         }
         picking = false
     }
-    Text(appText(R.string.pairing_qr_hint, "Does your desktop show Pair phone in its sync settings? Use its code here. If not, enter the address and secret yourself."),
+    Text(appText(R.string.pairing_qr_hint, "Does your desktop show Pair phone in its sync settings? Use its code instead of typing."),
         color = Muted, style = MaterialTheme.typography.bodySmall)
     val canChoose = enabled && !picking && !reading && importedHub == null
     HubQrCameraAction(enabled = canChoose, onRead = { candidate ->
@@ -64,18 +63,15 @@ internal fun HubPairingQrEntry(enabled: Boolean, onConnect: (HubConnection) -> U
             invalidCode = false
             importedHub = candidate
         }
-    }) { OutlinedButton(
-        onClick = {
+    }, below = {
+        if (invalidCode) Text(appText(R.string.pairing_qr_invalid, "This is not a supported Hub pairing QR. Try another code or enter the details below."),
+            color = DangerText, style = MaterialTheme.typography.bodySmall)
+    }) {
+        SheetButton(appText(R.string.pairing_qr_pick_image, "Choose QR image"), {
             invalidCode = false
             picking = true
             pick.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly))
-        },
-        enabled = canChoose,
-        modifier = Modifier.fillMaxWidth(),
-    ) { Text(appText(R.string.pairing_qr_pick_image, "Choose QR image")) } }
-    if (invalidCode) {
-        Text(appText(R.string.pairing_qr_invalid, "This is not a supported Hub pairing QR. Try another code or enter the details below."),
-            color = DangerText, style = MaterialTheme.typography.bodySmall)
+        }, SheetButtonKind.Plain, enabled = canChoose)
     }
     importedHub?.let { hub ->
         HubPairingQrReview(hub, enabled, onDismiss = { importedHub = null }, onConnect = { connection ->
@@ -103,7 +99,7 @@ internal fun HubPairingQrReview(
     AppSheet(appText(R.string.pairing_qr_review, "Connect to this Hub?"), onDismiss, actions = { close ->
         SheetActions {
             SheetButton(appText(R.string.ui_cancel_77dfd, "Cancel"), close, SheetButtonKind.Plain)
-            SheetButton(appText(R.string.ui_connect_6e288, "Connect"), { if (enabled) hub.confirm(internetAllowed)?.let(onConnect) },
+            SheetButton(appText(R.string.pairing_qr_connect, "Connect"), { if (enabled) hub.confirm(internetAllowed)?.let(onConnect) },
                 enabled = enabled && (!hub.requiresInternetConsent || internetAllowed))
         }
     }) {

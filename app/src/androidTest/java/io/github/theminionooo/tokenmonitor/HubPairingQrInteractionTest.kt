@@ -77,7 +77,7 @@ class HubPairingQrInteractionTest {
         }
     }
 
-    private val connectLabel get() = appText(R.string.ui_connect_6e288, "Connect")
+    private val connectLabel get() = appText(R.string.pairing_qr_connect, "Connect")
     private val internetSwitch get() =
         appText(R.string.ui_allow_an_internet_hub_over_https_fcbdd, "Allow an internet Hub over HTTPS")
 

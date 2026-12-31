@@ -1100,7 +1100,8 @@
     <string name="recap_film_period">প্রতিটি শলাকা একটি দিন, রং টুলের।</string>
     <string name="recap_film_city">%2$s: %1$s টোকেন।</string>
     <string name="recap_film_tool">%1$s করেছে %2$s কাজ</string>
-    <string name="pairing_qr_hint">আপনার ডেস্কটপের সিঙ্ক সেটিংসে Pair phone দেখা যায়? তার কোড এখানে ব্যবহার করুন। না হলে ঠিকানা ও সিক্রেট নিজে লিখুন।</string>
+    <string name="pairing_qr_connect">সংযোগ করুন</string>
+    <string name="pairing_qr_hint">আপনার ডেস্কটপের সিঙ্ক সেটিংসে Pair phone দেখা যায়? টাইপ করার বদলে তার কোড ব্যবহার করুন।</string>
     <string name="pairing_qr_invalid">এই Hub পেয়ারিং QR সমর্থিত নয়। অন্য কোড চেষ্টা করুন অথবা নিচে তথ্য লিখুন।</string>
     <string name="pairing_qr_review">এই Hub-এ সংযোগ করবেন?</string>
     <string name="pairing_qr_local">সংযোগ করলে আপনার ব্যক্তিগত নেটওয়ার্কে এই Hub-এ অ্যাক্সেসের অনুমতি দেওয়া হয়।</string>
