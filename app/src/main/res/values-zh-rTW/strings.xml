@@ -1100,4 +1100,11 @@
     <string name="recap_film_period">每根輻條是一天，顏色代表工具。</string>
     <string name="recap_film_city">%2$s 共 %1$s 個 Token。</string>
     <string name="recap_film_tool">%1$s 完成了 %2$s 的工作</string>
+    <string name="pairing_qr_hint">桌面版的同步設定裡有「配對手機」嗎？可以在這裡使用它的 QR 碼。沒有的話，請自己輸入位址和密鑰。</string>
+    <string name="pairing_qr_invalid">這不是支援的 Hub 配對 QR 碼。請嘗試其他 QR 碼，或在下方輸入連線資訊。</string>
+    <string name="pairing_qr_review">連線到此 Hub？</string>
+    <string name="pairing_qr_local">連線後可透過私人網路存取此 Hub。</string>
+    <string name="pairing_qr_internet">連線後可透過網際網路加密存取此 Hub。</string>
+    <string name="pairing_qr_tailscale">連線將使用 Tailscale 存取此 Hub。</string>
+    <string name="pairing_qr_pick_image">選擇 QR 碼圖片</string>
 </resources>

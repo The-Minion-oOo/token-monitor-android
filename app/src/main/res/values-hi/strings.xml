@@ -1100,4 +1100,11 @@
     <string name="recap_film_period">हर तीली एक दिन है, रंग टूल का है।</string>
     <string name="recap_film_city">%2$s में %1$s टोकन।</string>
     <string name="recap_film_tool">%1$s ने %2$s काम किया</string>
+    <string name="pairing_qr_hint">क्या आपके डेस्कटॉप की सिंक सेटिंग में Pair phone दिखता है? उसका कोड यहाँ इस्तेमाल करें। नहीं तो पता और सीक्रेट खुद डालें।</string>
+    <string name="pairing_qr_invalid">यह Hub पेयरिंग QR समर्थित नहीं है। दूसरा कोड आज़माएँ या नीचे जानकारी भरें।</string>
+    <string name="pairing_qr_review">इस Hub से कनेक्ट करें?</string>
+    <string name="pairing_qr_local">कनेक्ट करने पर निजी नेटवर्क से इस Hub तक पहुँच की अनुमति मिलती है।</string>
+    <string name="pairing_qr_internet">कनेक्ट करने पर इंटरनेट से इस Hub तक एन्क्रिप्टेड पहुँच की अनुमति मिलती है।</string>
+    <string name="pairing_qr_tailscale">इस Hub से कनेक्ट करने के लिए Tailscale का इस्तेमाल होगा।</string>
+    <string name="pairing_qr_pick_image">QR इमेज चुनें</string>
 </resources>

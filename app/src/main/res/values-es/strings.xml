@@ -1100,4 +1100,11 @@
     <string name="recap_film_period">Cada radio es un día, con el color de su herramienta.</string>
     <string name="recap_film_city">%1$s tokens en %2$s.</string>
     <string name="recap_film_tool">%1$s hizo el %2$s del trabajo</string>
+    <string name="pairing_qr_hint">¿Su escritorio muestra Vincular teléfono en los ajustes de sincronización? Use su código aquí. Si no, introduzca la dirección y el secreto.</string>
+    <string name="pairing_qr_invalid">Este no es un código QR de emparejamiento del Hub compatible. Pruebe otro código o ingrese los datos abajo.</string>
+    <string name="pairing_qr_review">¿Conectar a este Hub?</string>
+    <string name="pairing_qr_local">Al conectar, permite el acceso a este Hub en su red privada.</string>
+    <string name="pairing_qr_internet">Al conectar, permite el acceso cifrado a este Hub por Internet.</string>
+    <string name="pairing_qr_tailscale">La conexión a este Hub usa Tailscale.</string>
+    <string name="pairing_qr_pick_image">Elegir imagen QR</string>
 </resources>

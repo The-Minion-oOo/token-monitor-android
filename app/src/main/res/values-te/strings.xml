@@ -1100,4 +1100,11 @@
     <string name="recap_film_period">ప్రతి ఊచ ఒక రోజు, రంగు సాధనానిది.</string>
     <string name="recap_film_city">%2$s: %1$s టోకెన్‌లు.</string>
     <string name="recap_film_tool">%1$s చేసిన పని: %2$s</string>
+    <string name="pairing_qr_hint">మీ డెస్క్‌టాప్ సింక్ సెట్టింగ్‌లలో Pair phone కనిపిస్తుందా? దాని కోడ్‌ను ఇక్కడ వాడండి. లేకపోతే చిరునామా, సీక్రెట్ మీరే నమోదు చేయండి.</string>
+    <string name="pairing_qr_invalid">ఇది మద్దతు ఉన్న Hub జత చేసే QR కాదు. మరో కోడ్ ప్రయత్నించండి లేదా కింద వివరాలను నమోదు చేయండి.</string>
+    <string name="pairing_qr_review">ఈ Hubకి కనెక్ట్ చేయాలా?</string>
+    <string name="pairing_qr_local">కనెక్ట్ చేస్తే మీ ప్రైవేట్ నెట్‌వర్క్‌లో ఈ Hubని యాక్సెస్ చేయవచ్చు.</string>
+    <string name="pairing_qr_internet">కనెక్ట్ చేస్తే ఇంటర్నెట్ ద్వారా ఈ Hubని ఎన్‌క్రిప్షన్‌తో యాక్సెస్ చేయవచ్చు.</string>
+    <string name="pairing_qr_tailscale">ఈ Hubకి కనెక్ట్ చేయడానికి Tailscale ఉపయోగించబడుతుంది.</string>
+    <string name="pairing_qr_pick_image">QR చిత్రాన్ని ఎంచుకోండి</string>
 </resources>
