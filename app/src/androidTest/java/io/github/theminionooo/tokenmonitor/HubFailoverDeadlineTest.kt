@@ -129,7 +129,7 @@ class HubFailoverDeadlineTest {
     }
 
     internal class FixtureHub(address: InetAddress, private val healthHeaderDelayMs: Long = 0,
-                             private val statsBodyDelayMs: Long = 0, private val secret: String = SECRET) : AutoCloseable {
+                             private val statsBodyDelayMs: Long = 0, private val secret: String = SECRET, private val refuse: Boolean = false) : AutoCloseable {
         private val server = ServerSocket(0, 16, address)
         val url = "http://${address.hostAddress}:${server.localPort}"
         val paths = CopyOnWriteArrayList<String>()
@@ -165,7 +165,8 @@ class HubFailoverDeadlineTest {
                 else -> "{}"
             }.toByteArray()
             val output = socket.getOutputStream()
-            output.write("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: ${body.size}\r\nConnection: close\r\n\r\n".toByteArray())
+            val status = if (refuse && path != "/api/health" && auth != "Bearer $secret") "401 Unauthorized" else "200 OK"
+            output.write("HTTP/1.1 $status\r\nContent-Type: application/json\r\nContent-Length: ${body.size}\r\nConnection: close\r\n\r\n".toByteArray())
             output.flush()
             if (path == "/api/stats") Thread.sleep(statsBodyDelayMs)
             output.write(body)
@@ -179,5 +180,5 @@ class HubFailoverDeadlineTest {
         }
     }
 
-    companion object { private const val SECRET = "synthetic-deadline-secret" }
+    companion object { internal const val SECRET = "synthetic-deadline-secret" }
 }

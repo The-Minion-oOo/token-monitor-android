@@ -34,6 +34,8 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 internal enum class DashboardDestination(val title: String) {
@@ -125,6 +127,28 @@ internal class DashboardViewModel(application: Application) : AndroidViewModel(a
     val discovery: StateFlow<HubDiscoveryState> = _discovery.asStateFlow()
     private var discoveryJob: Job? = null
 
+    private val hubMoves = HubMoveController(viewModelScope, home = repository::approvedHomeAddresses, search = { saved ->
+        val ports = saved.mapNotNull { runCatching { java.net.URI(it).port }.getOrNull()?.takeIf { port -> port > 0 } } + HubDiscovery.defaultPort
+        ports.distinct().firstNotNullOfOrNull { port ->
+            val found = hubDiscovery.findAll(port)
+            // A Hub that still answers at its old address has another problem than a new one.
+            if (saved.any { it in found }) return@HubMoveController emptyList()
+            found.takeIf { it.isNotEmpty() }
+        }.orEmpty()
+    }, prove = repository::provenHub, move = { address ->
+        WidgetLiveService.stop(getApplication())
+        repository.setWidgetActive(false)
+        repository.useMovedHub(address)
+    }, afterCheck = { updateForegroundWork() })
+    val hubMove: StateFlow<HubMove> = hubMoves.state
+    val hubMoveActions = HubMoveActions(use = hubMoves::use, dismiss = hubMoves::dismiss)
+
+    init {
+        viewModelScope.launch {
+            hubState.map { listOf(it.activeProfileId, it.hubLost, it.streamActive) }.distinctUntilChanged().collect { updateHubMove() }
+        }
+    }
+
     private var resumed = false
     private var pausedDashboardRelease: Job? = null
     private var connectionCheck: Job? = null
@@ -153,6 +177,7 @@ internal class DashboardViewModel(application: Application) : AndroidViewModel(a
         updateServiceStatus()
         updateLeaderboard()
         updateSystem()
+        updateHubMove()
         if (hadDashboard || check?.isActive == true) {
             // The ViewModel survives rotation, folding and night-mode recreation.
             pausedDashboardRelease = viewModelScope.launch {
@@ -412,11 +437,14 @@ internal class DashboardViewModel(application: Application) : AndroidViewModel(a
         HubRepositoryPool.release(repository)
     }
 
+    private fun updateHubMove() = hubState.value.run { hubMoves.update(activeProfileId, dashboardVisible, hubLost, streamActive) }
+
     private fun updateForegroundWork() {
         repository.setDashboardVisible(dashboardOwner, dashboardVisible)
         updateServiceStatus()
         updateLeaderboard()
         updateSystem()
+        updateHubMove()
     }
 
     /** The computers report more often while someone asks, so only a page that shows their status does. */

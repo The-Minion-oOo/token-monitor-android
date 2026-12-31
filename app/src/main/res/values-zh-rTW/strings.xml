@@ -1114,4 +1114,11 @@
     <string name="pairing_qr_camera_denied">相機存取已關閉。您仍可選擇 QR 碼圖片。</string>
     <string name="pairing_qr_camera_unavailable">無法使用相機。請選擇 QR 碼圖片或再試一次。</string>
     <string name="pairing_qr_camera_settings">開啟 Android 設定</string>
+    <string name="hub_moved_to">你的 Hub 可能已移到 %1$s</string>
+    <string name="hub_moved_several">此網路上有多個 Hub 回應。哪一個是你的？</string>
+    <string name="hub_moved_use">使用它</string>
+    <string name="hub_moved_checking">正在檢查 %1$s…</string>
+    <string name="hub_moved_refused">那個 Hub 不接受你的密鑰。</string>
+    <string name="hub_moved_unchanged">沒有變更任何內容。</string>
+    <string name="hub_moved_done">你的 Hub 已移到 %1$s。位址已更新。</string>
 </resources>

@@ -1114,4 +1114,11 @@
     <string name="pairing_qr_camera_denied">ক্যামেরা অ্যাক্সেস বন্ধ। আপনি এখনও একটি QR ছবি বেছে নিতে পারেন।</string>
     <string name="pairing_qr_camera_unavailable">ক্যামেরা উপলভ্য নয়। একটি QR ছবি বেছে নিন বা আবার চেষ্টা করুন।</string>
     <string name="pairing_qr_camera_settings">Android সেটিংস খুলুন</string>
+    <string name="hub_moved_to">আপনার Hub হয়তো %1$s-এ সরে গেছে</string>
+    <string name="hub_moved_several">এই নেটওয়ার্কে একাধিক Hub সাড়া দিচ্ছে। আপনার কোনটি?</string>
+    <string name="hub_moved_use">এটি ব্যবহার করুন</string>
+    <string name="hub_moved_checking">%1$s যাচাই করা হচ্ছে…</string>
+    <string name="hub_moved_refused">ওই Hub আপনার সিক্রেট গ্রহণ করেনি।</string>
+    <string name="hub_moved_unchanged">কিছুই বদলানো হয়নি।</string>
+    <string name="hub_moved_done">আপনার Hub %1$s-এ সরে গেছে। ঠিকানা আপডেট করা হয়েছে।</string>
 </resources>

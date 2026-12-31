@@ -236,6 +236,7 @@ internal fun EmptyDashboard(
             primary = appText(R.string.home_network_confirm, "Confirm home network") to homeNetwork.confirm,
             secondary = appText(R.string.ui_polish_connection_settings, "Connection settings") to onOpenSettings,
         )
+        LocalHubMove.current.shown -> Box(modifier.fillMaxSize().padding(horizontal = 14.dp), contentAlignment = Alignment.Center) { HubMovedNotice() }
         message != null -> HubProblemCard(
             modifier = modifier,
             icon = Icons.Outlined.Warning,

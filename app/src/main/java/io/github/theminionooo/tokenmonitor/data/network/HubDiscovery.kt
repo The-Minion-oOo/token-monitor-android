@@ -12,8 +12,9 @@ import java.util.concurrent.atomic.AtomicReference
 /**
  * Finds a Token Monitor Hub on the phone's current private network so nobody has to
  * type the home address. Only private ranges on Wi-Fi or Ethernet are searched (see
- * [PhoneNetworks.lanAddresses]), only the unauthenticated identity endpoint is read,
- * and it runs solely when the person taps Find.
+ * [PhoneNetworks.lanAddresses]) and only the unauthenticated identity endpoint is read.
+ * It runs when the person taps Find, and by itself when a paired Hub no longer answers at
+ * its home address while the app is open on the home network approved for it.
  */
 internal class HubDiscovery(
     private val probe: ((baseUrl: String, timeoutMs: Int) -> Boolean)? = null,
@@ -45,7 +46,21 @@ internal class HubDiscovery(
         winner.get()
     }
 
+    /** Every Hub that answers on [port], a few at most, so a person can tell two of them apart. */
+    suspend fun findAll(port: Int): List<String> = withContext(Dispatchers.IO) {
+        val permits = Semaphore(parallelProbes)
+        HubApiClient().use { client ->
+            val check = probe ?: client::probeHub
+            coroutineScope {
+                subnetPrefixes(addresses()).flatMap { (prefix, own) -> (1..254).filter { it != own }.map { "http://$prefix.$it:$port" } }
+                    .map { url -> async { permits.withPermit { url.takeIf { check(url, probeTimeoutMs) } } } }
+                    .awaitAll().filterNotNull().take(maxHubs)
+            }
+        }
+    }
+
     companion object {
+        private const val maxHubs = 3
         const val defaultPort = 17321
         // Gentle enough for a busy home router or a slow simulated network: a full sweep of a
         // silent subnet still finishes in about seven seconds, and a real Hub answers far sooner.

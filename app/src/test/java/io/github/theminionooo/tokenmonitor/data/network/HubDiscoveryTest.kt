@@ -31,6 +31,14 @@ class HubDiscoveryTest {
     }
 
     @Test
+    fun `every Hub on the asked port is reported`() = runBlocking {
+        val discovery = HubDiscovery(probe = { url, _ -> url.endsWith(":18915") && url.substringAfter("192.168.1.").substringBefore(':').toInt() in listOf(20, 40) }, addresses = { listOf("192.168.1.9") })
+        assertEquals(listOf("http://192.168.1.20:18915", "http://192.168.1.40:18915"), discovery.findAll(18915))
+        assertEquals(emptyList<String>(), discovery.findAll(17321))
+        assertEquals("A few are enough to choose from", 3, HubDiscovery(probe = { _, _ -> true }, addresses = { listOf("192.168.1.9") }).findAll(17321).size)
+    }
+
+    @Test
     fun `only private subnets are searched and the phone's own address is skipped`() {
         val prefixes = HubDiscovery.subnetPrefixes(
             listOf("192.168.1.57", "100.101.102.103", "169.254.10.4", "10.0.2.15", "8.8.8.8", "bad.address"),

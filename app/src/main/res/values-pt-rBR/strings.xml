@@ -1114,4 +1114,11 @@
     <string name="pairing_qr_camera_denied">O acesso à câmera está desativado. Você ainda pode escolher uma imagem QR.</string>
     <string name="pairing_qr_camera_unavailable">A câmera não está disponível. Escolha uma imagem QR ou tente novamente.</string>
     <string name="pairing_qr_camera_settings">Abrir as configurações do Android</string>
+    <string name="hub_moved_to">Seu Hub pode ter mudado para %1$s</string>
+    <string name="hub_moved_several">Mais de um Hub responde nesta rede. Qual é o seu?</string>
+    <string name="hub_moved_use">Usar</string>
+    <string name="hub_moved_checking">Verificando %1$s…</string>
+    <string name="hub_moved_refused">Esse Hub não aceitou seu segredo.</string>
+    <string name="hub_moved_unchanged">Nada foi alterado.</string>
+    <string name="hub_moved_done">Seu Hub mudou para %1$s. O endereço foi atualizado.</string>
 </resources>

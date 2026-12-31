@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hub_moved_to">Your Hub may have moved to %1$s</string>
+    <string name="hub_moved_several">More than one Hub answers on this network. Which one is yours?</string>
+    <string name="hub_moved_use">Use it</string>
+    <string name="hub_moved_checking">Checking %1$s…</string>
+    <string name="hub_moved_refused">That Hub didn\'t accept your secret.</string>
+    <string name="hub_moved_unchanged">Nothing was changed.</string>
+    <string name="hub_moved_done">Your Hub moved to %1$s. The address was updated.</string>
+</resources>

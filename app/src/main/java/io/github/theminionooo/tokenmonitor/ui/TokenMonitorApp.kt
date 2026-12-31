@@ -81,6 +81,7 @@ internal fun TokenMonitorApp(viewModel: DashboardViewModel) {
     val leaderboard by viewModel.leaderboardState.collectAsState()
     val system by viewModel.systemState.collectAsState()
     val discovery by viewModel.discovery.collectAsState()
+    val hubMove by viewModel.hubMove.collectAsState()
     val homeNetworks by viewModel.homeNetworkConfirmation.collectAsState()
     val uriHandler = LocalUriHandler.current
     val context = LocalContext.current
@@ -129,6 +130,8 @@ internal fun TokenMonitorApp(viewModel: DashboardViewModel) {
             LocalNow provides rememberNow(),
             LocalSessionTitles provides displayOptions.showSessionTitles,
             LocalSystem provides system,
+            LocalHubMove provides hubMove,
+            LocalHubMoveActions provides viewModel.hubMoveActions,
             LocalSystemActions provides viewModel.systemActions,
         ) {
             if (homeNetworks.isNotEmpty()) {

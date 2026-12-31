@@ -90,6 +90,7 @@ internal fun DashboardContent(
 ) {
     val snapshot = state.snapshot
     val showSessionTitles = LocalSessionTitles.current
+    val hubMoved = LocalHubMove.current.shown
     if (snapshot == null) {
         EmptyDashboard(modifier, state.message, { onChoose(DashboardDestination.Settings) }, hasConnection = state.hasConnection, secretRejected = state.secretRejected, onRetry = onRefresh, homeNetwork = homeNetwork)
         return
@@ -264,7 +265,8 @@ internal fun DashboardContent(
             }
         }
         if (spending != null) item { ToolSpendingPanel(spending) }
-        if (state.message != null && !state.streamActive && state.message != hubReconnectingNotice()) item {
+        if (hubMoved) item { HubMovedNotice() }
+        else if (state.message != null && !state.streamActive && state.message != hubReconnectingNotice()) item {
             if (homeNetwork != null) HomeNetworkNotice(homeNetwork) else StatusMessage(state.message, state.snapshot.stale)
         }
         if (destination != DashboardDestination.Home && homeReturnVisible && modelFilter == null) item { BackToHomeRow { onChoose(DashboardDestination.Home) } }

@@ -29,7 +29,10 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 import io.github.theminionooo.tokenmonitor.data.protocol.HubStreamProtocol
 import io.github.theminionooo.tokenmonitor.data.protocol.StatsStreamReceiver
 
@@ -174,7 +177,19 @@ internal class HubApiClient(
 
     /** A quick unauthenticated identity check used while looking for a Hub on the home network. */
     fun probeHub(baseUrl: String, timeoutMs: Int): Boolean = runCatching {
-        val http = openHubConnection(URL("$baseUrl/api/health")).apply {
+        readPublicHealth("$baseUrl/api/health", timeoutMs)?.let { HubProtocolParser.decodeHealth(it).run { ok && role == "hub" } } == true
+    }.getOrDefault(false)
+
+    /** Whether the Hub at [baseUrl] knows [secret], without telling it. False for every Hub that can't show it. */
+    fun hubKnowsSecret(baseUrl: String, secret: String, timeoutMs: Int): Boolean = runCatching {
+        val challenge = HubIdentityProof.challenge()
+        val answer = readPublicHealth("$baseUrl/api/health?challenge=$challenge", timeoutMs)?.let { Json.parseToJsonElement(it) as? JsonObject }?.get("identity") as? JsonObject
+        HubIdentityProof.matches((answer?.get("proof") as? JsonPrimitive)?.contentOrNull, secret, challenge, baseUrl)
+    }.getOrDefault(false)
+
+    /** The public identity a Hub shows to everyone, or null for any other answer. */
+    private fun readPublicHealth(url: String, timeoutMs: Int): String? {
+        val http = openHubConnection(URL(url)).apply {
             requestMethod = "GET"
             connectTimeout = timeoutMs
             readTimeout = timeoutMs * 2
@@ -184,16 +199,14 @@ internal class HubApiClient(
             setRequestProperty("User-Agent", "Token-Monitor-Android/${BuildConfig.VERSION_NAME}")
         }
         track(http)
-        try {
+        return try {
             finiteRead(http, timeoutMs * 3L) { deadline ->
-                http.responseCode in 200..299 && HubProtocolParser.decodeHealth(
-                    readBounded(http.inputStream, deadline = deadline, limit = maxProbeBytes),
-                ).let { it.ok && it.role == "hub" }
+                if (http.responseCode in 200..299) readBounded(http.inputStream, deadline = deadline, limit = maxProbeBytes) else null
             }
         } finally {
             release(http)
         }
-    }.getOrDefault(false)
+    }
 
     /** Lets the foreground loop reconnect with the same client and request ownership. */
     fun closeLiveStream() { liveStream.get()?.close() }

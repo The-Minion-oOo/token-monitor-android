@@ -100,6 +100,9 @@ import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.serialization.json.JsonObject
 
+/** Why an address was not saved. It is worth another try unless the Hub there turned the secret down. */
+internal class HubMoveProblem(val message: String, val retry: Boolean)
+
 internal data class HubRepositoryState(
     val hasConnection: Boolean = false,
     /** The saved Hub base address, for display only. The secret never enters UI state. */
@@ -112,6 +115,8 @@ internal data class HubRepositoryState(
     val allowPublicHttps: Boolean = false,
     val localNetworkPermissionRequired: Boolean = false,
     val homeNetworkApprovalRequired: Boolean = false,
+    /** No saved address answered, more than once in a row. */
+    val hubLost: Boolean = false,
     val snapshot: HubSnapshot? = null,
     val refreshing: Boolean = false,
     val streamActive: Boolean = false,
@@ -510,6 +515,51 @@ internal class HubRepository(
             confirmHomeNetworks = confirmHomeNetworks)
     }
 
+    /** The saved home addresses, but only on the network they were approved for. */
+    suspend fun approvedHomeAddresses(): List<String> {
+        val saved = connection ?: return emptyList()
+        if (!LocalNetworkAccess.granted(appContext)) return emptyList()
+        return withContext(Dispatchers.IO) {
+            EndpointFailover.candidates(saved, null).filter { url ->
+                HubAddressValidator.isLocalAddress(url) && homeNetwork.candidate(url)?.let { saved.approvesHomeNetwork(url, it.fingerprint) } == true
+            }
+        }
+    }
+
+    /** The first of [addresses] whose Hub proves that it knows this phone's secret. The secret itself isn't sent. */
+    suspend fun provenHub(addresses: List<String>): String? {
+        val secret = connection?.secret ?: return null
+        return withContext(Dispatchers.IO) {
+            HubApiClient().use { client -> addresses.firstOrNull { client.hubKnowsSecret(it, secret, timeoutMs = 1_500) } }
+        }
+    }
+
+    /**
+     * Tries the saved Hub at [rawAddress], which the person picked or which proved itself, and saves it there once it
+     * accepted the secret. It stays the same saved Hub, with its name, readings and widget settings. The approval of
+     * the home network moves along, because only the address on that same network changed.
+     */
+    suspend fun useMovedHub(rawAddress: String): HubMoveProblem? {
+        fun again(message: String) = HubMoveProblem(message, retry = true)
+        val saved = connection ?: return again(savedHubsReadMessage())
+        val profile = savedProfiles.active ?: return again(savedHubsReadMessage())
+        val old = approvedHomeAddresses().firstOrNull() ?: return again(HubNetworkChanged().presentation)
+        val address = when (val result = HubAddressValidator.validate(rawAddress, saved.secret, true)) {
+            is HubAddressValidation.Allowed -> result.connection.baseUrl.takeIf(HubAddressValidator::isLocalAddress) ?: return again(HubNetworkChanged().presentation)
+            is HubAddressValidation.Rejected -> return again(result.reason)
+        }
+        val moved = if (old == saved.baseUrl) saved.copy(baseUrl = address, fallbackUrl = saved.fallbackUrl?.takeIf { it != address })
+            else saved.copy(fallbackUrl = address.takeIf { it != saved.baseUrl })
+        val approvals = saved.approvedHomeNetworks - old + (address to saved.approvedHomeNetworks.getValue(old))
+        val problem = confirmAndVerify(moved.copy(approvedHomeNetworks = approvals), testAddress = address, updateProfile = profile) { false }
+        return when (problem) {
+            null -> null
+            appText(R.string.ui_r2_secret_rejected, "The Hub rejected the secret. Check the connection settings.") ->
+                HubMoveProblem(appText(R.string.hub_moved_refused, "That Hub didn't accept your secret."), retry = false)
+            else -> again(problem)
+        }
+    }
+
     suspend fun confirmSavedHomeNetworks(confirmHomeNetworks: suspend (List<String>) -> Boolean): String? {
         val saved = connection ?: return savedHubsReadMessage()
         return confirmAndVerify(saved, confirmHomeNetworks = confirmHomeNetworks, confirmExisting = true)
@@ -904,7 +954,8 @@ internal class HubRepository(
                             widgetRefresh.failure(System.currentTimeMillis(), true)
                             WidgetRefreshScheduler.reconcileAsync(appContext)
                         }
-                        _state.update { it.copy(refreshing = false, streamActive = false, widgetLiveActive = false, secretRejected = rejected) }
+                        _state.update { it.copy(refreshing = false, streamActive = false, widgetLiveActive = false, secretRejected = rejected,
+                            hubLost = !rejected && !connected && attempt > 0) }
                         if (rejected) {
                             clearReconnectNotice()
                             _state.update { it.copy(message = error.presentation) }
@@ -956,7 +1007,7 @@ internal class HubRepository(
         limitPresentationJob?.cancel()
         limitPresentationJob = null
         cancelStreamFlush()
-        _state.update { it.copy(refreshing = false, streamActive = false, widgetLiveActive = false) }
+        _state.update { it.copy(refreshing = false, streamActive = false, widgetLiveActive = false, hubLost = false) }
         pendingCacheWrite?.let { persist(it, force = true) }
     }
 
