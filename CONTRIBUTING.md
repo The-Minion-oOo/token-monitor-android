@@ -41,7 +41,9 @@ keep it that way.
    checklist to track the checks that apply. Mark a check after it passes and
    record the result and where it ran. Attach the test-data screenshot for UI
    work. CI must be green before merge.
-6. Squash-merge. The pull request title becomes the commit subject.
+6. Merge with a merge commit, so every commit stays in `main`. Keep each commit
+   one clear step with a subject that explains it. The pull request title becomes
+   the subject of the merge.
 
 Use the [Android release issue template](.github/ISSUE_TEMPLATE/release.md) to
 track release checks that span the code PR, publishing and the docs PR.

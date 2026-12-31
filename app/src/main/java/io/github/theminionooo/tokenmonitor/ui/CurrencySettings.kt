@@ -25,6 +25,9 @@ internal fun displayUsageCost(value: Double, unpricedTokens: Long = 0, compact: 
     formatUsageCost(value, unpricedTokens, compact, LocalUsageCurrency.current)
 
 @Composable
+internal fun displayShortCost(value: Double, unpricedTokens: Long = 0) = formatShortCost(value, unpricedTokens, LocalUsageCurrency.current)
+
+@Composable
 internal fun CurrencyRateEffect(options: DisplayOptions, onChange: (DisplayOptions) -> Unit, content: @Composable (() -> Unit, String) -> Unit) {
     val scope = rememberCoroutineScope()
     val current by rememberUpdatedState(options)

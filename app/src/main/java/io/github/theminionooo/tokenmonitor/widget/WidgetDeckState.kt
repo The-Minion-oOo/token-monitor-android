@@ -6,6 +6,7 @@ import io.github.theminionooo.tokenmonitor.data.protocol.decodeModelAliases
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.res.Configuration
+import android.text.format.DateFormat
 import android.util.SizeF
 import io.github.theminionooo.tokenmonitor.data.protocol.HubProtocolParser
 import io.github.theminionooo.tokenmonitor.data.storage.DisplayPreferences
@@ -51,7 +52,15 @@ internal fun loadWidgetSnapshot(context: Context): WidgetSnapshot {
     // A completed quiet run supersedes an old explicit-session error. Failed quiet runs
     // use STALE rather than retaining an unrelated process-local OFFLINE message.
     val settled = snapshot != null && (failed.successAt >= snapshot.capturedAt || failed.stale(snapshot.capturedAt))
-    val displayedSession = if (settled && !session.enabled && !session.refreshing) session.copy(note = null) else session
+    val displayedSession = when {
+        session.enabled || session.refreshing -> session
+        failed.homeNetworkApprovalRequired -> session.copy(
+            note = io.github.theminionooo.tokenmonitor.data.network.homeNetworkApprovalMessage,
+            connectionFailed = false, homeNetworkApprovalRequired = true,
+        )
+        settled -> session.copy(note = null, connectionFailed = false)
+        else -> session
+    }
     val names = snapshot?.let { current ->
         store.readModelAliases(profileId)
             ?.let(::decodeModelAliases)?.takeIf { it.revision == current.stats.modelAliasRevision }?.resolver(current)
@@ -68,7 +77,8 @@ internal fun loadWidgetDeck(context: Context, widgetId: Int, source: WidgetSnaps
     val systemDark = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
     val theme = resolveInterfaceTheme(display.themeCode, display.followSystemTheme, systemDark)
     return WidgetDeckRenderState(
-        data = prepareWidgetDeck(source.snapshot, source.session, displayOptions = display, modelNames = source.modelNames),
+        data = prepareWidgetDeck(source.snapshot, source.session, displayOptions = display, modelNames = source.modelNames,
+            use24Hour = DateFormat.is24HourFormat(context)),
         theme = theme,
         size = widgetDeckSize(context, widgetId),
     )

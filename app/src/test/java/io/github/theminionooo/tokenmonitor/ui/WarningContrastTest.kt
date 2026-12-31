@@ -8,7 +8,7 @@ import org.junit.Test
 import kotlin.math.pow
 
 class WarningContrastTest {
-    private val lightThemes = listOf(InterfaceTheme.Porcelain, InterfaceTheme.fromCode("TM1-2563EB-FFFFFF-101010-777777")!!)
+    private val lightThemes = listOf(InterfaceTheme.Porcelain, InterfaceTheme.Light, InterfaceTheme.fromCode("TM1-2563EB-FFFFFF-101010-777777")!!)
 
     @Test fun lightThemesDrawWarningTextAtWcagAaOnEverySurface() {
         lightThemes.forEach { theme ->
@@ -39,13 +39,13 @@ class WarningContrastTest {
     }
 
     @Test fun fillsKeepTheOriginalWarningColorsAndDarkTextMatchesThem() {
-        listOf(InterfaceTheme.Default, InterfaceTheme.Obsidian, InterfaceTheme.Porcelain).forEach { theme ->
+        listOf(InterfaceTheme.Default, InterfaceTheme.Obsidian, InterfaceTheme.Porcelain, InterfaceTheme.Light, InterfaceTheme.Dark).forEach { theme ->
             val palette = Palette.from(theme)
             assertEquals(Color(0xFFF4A073), palette.orange)
             assertEquals(Color(0xFFF47788), palette.danger)
             assertEquals(Color(0xFFF1D973), palette.yellow)
         }
-        listOf(InterfaceTheme.Default, InterfaceTheme.Obsidian).forEach { theme ->
+        listOf(InterfaceTheme.Default, InterfaceTheme.Obsidian, InterfaceTheme.Dark).forEach { theme ->
             val palette = Palette.from(theme)
             assertEquals(palette.orange, palette.orangeText)
             assertEquals(palette.danger, palette.dangerText)

@@ -1,5 +1,6 @@
 package io.github.theminionooo.tokenmonitor.ui
 
+import android.annotation.SuppressLint
 import android.app.LocaleManager
 import android.content.Context
 import android.content.res.Configuration
@@ -9,6 +10,8 @@ import androidx.annotation.StringRes
 import java.util.Locale
 
 /** Framework locales on Android 13+, a small private preference on Android 8–12. */
+// bind() keeps a configuration context derived from the application.
+@SuppressLint("StaticFieldLeak")
 internal object AppLanguage {
     val choices = linkedMapOf(
         "" to "System", "en" to "English", "zh-CN" to "简体中文", "zh-TW" to "繁體中文",

@@ -10,6 +10,15 @@ import io.github.theminionooo.tokenmonitor.data.protocol.HubProtocolParser
 import io.github.theminionooo.tokenmonitor.data.protocol.StatsStreamReceiver
 import io.github.theminionooo.tokenmonitor.data.protocol.encodeStreamStats
 import io.github.theminionooo.tokenmonitor.domain.HubSnapshot
+import io.github.theminionooo.tokenmonitor.domain.UsagePeriod
+import io.github.theminionooo.tokenmonitor.domain.usageHistoryInput
+import io.github.theminionooo.tokenmonitor.ui.DashboardPeriod
+import io.github.theminionooo.tokenmonitor.ui.HomeSessionInputs
+import io.github.theminionooo.tokenmonitor.ui.SessionToolInputs
+import io.github.theminionooo.tokenmonitor.ui.SessionRow
+import io.github.theminionooo.tokenmonitor.ui.groupSessions
+import java.time.Instant
+import java.time.ZoneOffset
 import java.io.File
 import kotlinx.serialization.json.*
 import org.junit.Assert.assertEquals
@@ -22,6 +31,7 @@ class SnapshotUpdatePerformanceTest {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val directory = File(context.filesDir, "performance").apply { mkdirs() }
         File(directory, "snapshot-updates.json").writeText(measureStreamStatsDecoding().toString())
+        File(directory, "dashboard-preparation.json").writeText(measureDashboardPreparation().toString())
     }
 
     private fun measureStreamStatsDecoding(): JsonArray = buildJsonArray {
@@ -59,4 +69,47 @@ class SnapshotUpdatePerformanceTest {
             }
         }
     }
+    /** Clock-only updates reuse the same session and daily history inputs. */
+    private fun measureDashboardPreparation(): JsonArray = buildJsonArray {
+        val wire = SyntheticPerformanceSnapshot.create(1024 * 1024).wire
+        val snapshot = decodeStatsUpdate(wire, emptyList())
+        val date = Instant.ofEpochMilli(snapshot.capturedAt).atZone(ZoneOffset.UTC).toLocalDate()
+        val period = DashboardPeriod.Last30
+        val sessions = snapshot.month.sessions
+        val sessionKey = SessionToolInputs(sessions)
+        val evidence = HomeSessionInputs(snapshot.month.sessions, snapshot.today.sessions)
+        val historyKey = usageHistoryInput(snapshot)
+        val grouped = groupSessions(sessions, evidence.today + evidence.month)
+        val rolling = period.rollingUsage(historyKey, date)
+        val expected = grouped to rolling
+
+        for (reuse in listOf(false, true, true, false, false, true)) {
+            fun prepare(update: HubSnapshot): Pair<List<SessionRow>, UsagePeriod> {
+                val observed = HomeSessionInputs(update.month.sessions, update.today.sessions)
+                val history = usageHistoryInput(update)
+                val rows = if (reuse && SessionToolInputs(update.month.sessions) == sessionKey && observed == evidence) grouped
+                    else groupSessions(update.month.sessions, observed.today + observed.month)
+                val total = if (reuse && history == historyKey) rolling else period.rollingUsage(history, date)
+                return rows to total
+            }
+            repeat(5) { prepare(snapshot) }
+            System.gc()
+            SystemClock.sleep(100)
+            val before = Debug.getRuntimeStat("art.gc.bytes-allocated")!!.toLong()
+            val start = SystemClock.elapsedRealtimeNanos()
+            val count = 24
+            var prepared = expected
+            repeat(count) { prepared = prepare(snapshot.copy(capturedAt = snapshot.capturedAt + it + 1L)) }
+            val elapsed = (SystemClock.elapsedRealtimeNanos() - start) / 1e6 / count
+            val allocated = (Debug.getRuntimeStat("art.gc.bytes-allocated")!!.toLong() - before) / count
+            assertEquals(expected, prepared)
+            add(buildJsonObject {
+                put("sessions", sessions.size)
+                put("path", if (reuse) "reuse" else "recompute")
+                put("meanMs", elapsed)
+                put("allocatedBytesPerUpdate", allocated)
+            })
+        }
+    }
+
 }

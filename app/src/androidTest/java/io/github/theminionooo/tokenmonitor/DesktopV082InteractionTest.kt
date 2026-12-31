@@ -51,7 +51,7 @@ class DesktopV082InteractionTest {
         var home by mutableStateOf(true)
         compose.setContent { Surface { CompositionLocalProvider(LocalNow provides now) {
             if (home) HomeSessionsModule(HomeSessionInputs(emptyList(), rows)) {}
-            else LazyColumn { sessionItems(rows, DashboardPeriod.Today) }
+            else LazyColumn { fixtureSessionItems(rows, DashboardPeriod.Today) }
         } } }
         compose.waitUntil(5_000) { compose.onAllNodesWithText("Cache hit 60%", substring = true, useUnmergedTree = true).fetchSemanticsNodes().size == 2 }
         compose.onAllNodesWithText("Cache estimate", substring = true, useUnmergedTree = true).assertCountEquals(1)

@@ -9,6 +9,7 @@ import androidx.test.espresso.action.GeneralClickAction
 import androidx.test.espresso.action.Press
 import androidx.test.espresso.action.Tap
 import androidx.test.espresso.matcher.RootMatchers.isDialog as isDialogWindow
+import android.view.WindowManager
 import androidx.test.espresso.matcher.ViewMatchers.isRoot as isRootView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -40,9 +41,10 @@ class InternetHubUiTest {
 
     private var disabledCalls = 0
     private var savedPairing by mutableStateOf(HubRepositoryState())
+    private var connectionForm by mutableStateOf(ConnectionFormState())
     private val dialogTitle = "Turn off internet access?"
 
-    private fun screen(state: HubRepositoryState, theme: InterfaceTheme = InterfaceTheme.Default) {
+    private fun screen(state: HubRepositoryState, theme: InterfaceTheme = InterfaceTheme.Default, profileActions: HubProfileActions? = null) {
         savedPairing = state
         check(context.packageName.endsWith(".preview"))
         val palette = Palette.from(theme)
@@ -51,9 +53,10 @@ class InternetHubUiTest {
                 CompositionLocalProvider(LocalPalette provides palette, LocalInteractionMotion provides false) {
                     Box(Modifier.size(393.dp, 820.dp).background(palette.shell).testTag("https-screen")) {
                         DashboardScaffold(state = savedPairing, destination = DashboardDestination.Settings,
-                            form = ConnectionFormState(), displayOptions = DisplayOptions(), serviceStatus = ServiceStatusState(),
+                            form = connectionForm, displayOptions = DisplayOptions(), serviceStatus = ServiceStatusState(),
                             onChoose = {}, onRefresh = {}, onSaveConnection = { _, _, _, _, internet -> savedConsent = internet },
                             displayActions = noDisplaySettingsActions,
+                            profileActions = profileActions,
                             onDisablePublicHttps = {
                                 disabledCalls++
                                 savedPairing = savedPairing.copy(allowPublicHttps = false)
@@ -63,6 +66,43 @@ class InternetHubUiTest {
                 }
             }
         }
+    }
+
+    @Test fun recoveryRequiresConfirmationAndOffersRetry() {
+        var retries = 0
+        var resets = 0
+        screen(HubRepositoryState(savedHubsUnreadable = true, savedHubsResetAvailable = true), profileActions = HubProfileActions(
+            add = { _, _, _, _, _, _ -> },
+            select = {},
+            rename = { _, _ -> },
+            remove = {},
+            retryRead = { retries++ },
+            resetUnreadable = { resets++ },
+        ))
+        compose.onNodeWithText("Android couldn't read your saved Hubs.").assertIsDisplayed()
+        compose.onNodeWithText("PAIR WITH YOUR DESKTOP").assertDoesNotExist()
+        compose.onNodeWithText("Try again").performClick()
+        compose.runOnIdle { assertEquals(1, retries) }
+        compose.onNodeWithText("Reset saved Hubs").performClick()
+        compose.onNodeWithText("Cancel").assertIsDisplayed().performClick()
+        compose.runOnIdle { assertEquals(0, resets) }
+        compose.onNodeWithText("Reset saved Hubs").performClick()
+        compose.onNode(isDialog()).assertExists()
+        compose.onAllNodes(hasText("Reset saved Hubs") and hasClickAction()).onLast().performClick()
+        compose.runOnIdle { assertEquals(1, resets) }
+    }
+
+    @Test fun temporaryRecoveryShowsRetryFeedbackAndHidesReset() {
+        val message = "Android still couldn't read your saved Hubs. Try again after restarting the app."
+        screen(HubRepositoryState(savedHubsUnreadable = true), profileActions = HubProfileActions(
+            add = { _, _, _, _, _, _ -> }, select = {}, rename = { _, _ -> }, remove = {},
+            retryRead = { connectionForm = ConnectionFormState(result = message, profileUpdateFailed = true) },
+            resetUnreadable = { error("A temporary read failure must not offer reset") },
+        ))
+        compose.onNodeWithText("Reset saved Hubs").assertDoesNotExist()
+        compose.onNodeWithText(message).assertDoesNotExist()
+        compose.onNodeWithText("Try again").performClick()
+        compose.onNodeWithText(message).assertIsDisplayed()
     }
 
     private fun capture(name: String) {
@@ -119,17 +159,30 @@ class InternetHubUiTest {
         context.openFileOutput("https-dialog-$name.png", 0).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
+    private fun keyboardShowing(inDialog: Boolean = true): Boolean {
+        var showing = false
+        onView(isRootView()).let { if (inDialog) it.inRoot(isDialogWindow()) else it }.check { view, error ->
+            if (error != null) throw error
+            showing = ViewCompat.getRootWindowInsets(view)?.isVisible(WindowInsetsCompat.Type.ime()) != false
+        }
+        return showing
+    }
+
     private fun waitForDialogFocus() {
         compose.waitUntil(timeoutMillis = 5_000) {
-            if (compose.onAllNodes(hasText("Cancel") and isFocused()).fetchSemanticsNodes().isEmpty()) false
-            else {
-                var keyboardVisible = false
-                onView(isRootView()).inRoot(isDialogWindow()).check { view, error ->
-                    if (error != null) throw error
-                    keyboardVisible = ViewCompat.getRootWindowInsets(view)?.isVisible(WindowInsetsCompat.Type.ime()) != false
-                }
-                !keyboardVisible
-            }
+            compose.onAllNodes(hasText("Cancel") and isFocused()).fetchSemanticsNodes().isNotEmpty() && !keyboardShowing()
+        }
+        // Android can still move focus or bring the keyboard back while the window settles; neither may stick.
+        repeat(5) {
+            android.os.SystemClock.sleep(100)
+            compose.waitForIdle()
+            compose.onNodeWithText("Cancel").assertIsFocused()
+            assertFalse("The keyboard is showing over the dialog", keyboardShowing())
+        }
+        onView(isRootView()).inRoot(isDialogWindow()).check { view, error ->
+            if (error != null) throw error
+            val mode = (view.layoutParams as WindowManager.LayoutParams).softInputMode
+            assertEquals(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN, mode and WindowManager.LayoutParams.SOFT_INPUT_MASK_STATE)
         }
     }
 
@@ -182,6 +235,32 @@ class InternetHubUiTest {
         assertPairingUnchanged(initial)
     }
 
+    private fun shell(command: String): String = android.os.ParcelFileDescriptor.AutoCloseInputStream(
+        InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(command)).bufferedReader().use { it.readText().trim() }
+
+    @Test fun theDialogTakesFocusFromAFieldWithItsKeyboardOpen() {
+        // Emulators have a hardware keyboard, which otherwise keeps the soft one away.
+        val setting = "secure show_ime_with_hard_keyboard"
+        val before = shell("settings get $setting")
+        shell("settings put $setting 1")
+        try {
+            val initial = internetPairing()
+            screen(initial)
+            openConnection()
+            repeat(3) {
+                compose.onNodeWithText(initial.connectionUrl!!).performScrollTo().performClick().assertIsFocused()
+                compose.waitUntil("The field's keyboard opens", 10_000) { keyboardShowing(inDialog = false) }
+                toggle().performScrollTo().performClick()
+                compose.onNodeWithText(dialogTitle).assertIsDisplayed()
+                waitForDialogFocus()
+                compose.onNodeWithText("Cancel").performClick()
+                assertPairingUnchanged(initial)
+            }
+        } finally {
+            if (before == "null") shell("settings delete $setting") else shell("settings put $setting $before")
+        }
+    }
+
     @Test fun outsideTapDismissesWithoutChangingPairing() {
         val initial = internetPairing()
         screen(initial)
@@ -192,9 +271,8 @@ class InternetHubUiTest {
         onView(isRootView()).inRoot(isDialogWindow()).perform(GeneralClickAction(Tap.SINGLE, { view ->
             val origin = IntArray(2)
             view.getLocationOnScreen(origin)
-            // Stay outside the native dialog window, away from the screen's gesture edge.
-            if (origin[0] > 10) floatArrayOf(origin[0] - 10f, origin[1] + view.height / 2f)
-            else floatArrayOf(origin[0] + view.width / 2f, origin[1] - 10f)
+            // The dimmed page above the sheet, clear of the status bar.
+            floatArrayOf(origin[0] + view.width / 2f, origin[1] + view.height * 0.2f)
         }, Press.FINGER))
         compose.waitForIdle()
         assertPairingUnchanged(initial)

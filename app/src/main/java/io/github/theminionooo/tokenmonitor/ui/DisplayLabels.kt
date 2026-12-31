@@ -14,15 +14,20 @@ internal fun displayLabel(key: String): String = when (key) {
     "Status" -> appText(R.string.label_status, "Status")
     "Projects" -> appText(R.string.label_projects, "Projects")
     "Trends" -> appText(R.string.label_trends, "Trends")
+    "Live Flow" -> appText(R.string.label_live_flow, "Live Flow")
+    "Leaderboard" -> appText(R.string.label_leaderboard, "Leaderboard")
+    io.github.theminionooo.tokenmonitor.data.storage.DisplayOptions.SYSTEM -> appText(R.string.label_system_status, "System status")
     "Settings" -> appText(R.string.label_settings, "Settings")
     "DAY" -> appText(R.string.label_day, "DAY")
     "MONTH" -> appText(R.string.label_month, "MONTH")
+    "YDAY" -> appText(R.string.label_yday, "YDAY")
     "WEEK" -> appText(R.string.label_week, "WEEK")
     "TOTAL" -> appText(R.string.label_total, "TOTAL")
     "7 DAYS" -> appText(R.string.ui_7_days_ba6e9, "7 DAYS")
     "30 DAYS" -> appText(R.string.ui_30_days_f1f09, "30 DAYS")
     "Today" -> appText(R.string.label_today, "Today")
     "This month" -> appText(R.string.label_this_month, "This month")
+    "Yesterday" -> appText(R.string.label_yesterday, "Yesterday")
     "This week" -> appText(R.string.label_this_week, "This week")
     "Last 7 days" -> appText(R.string.label_last_7_days, "Last 7 days")
     "Last 30 days" -> appText(R.string.label_last_30_days, "Last 30 days")
@@ -49,13 +54,18 @@ internal fun displayLabel(key: String): String = when (key) {
     "STALE" -> appText(R.string.label_stale, "STALE")
     "SAVED" -> appText(R.string.label_saved, "SAVED")
     "OFFLINE" -> appText(R.string.label_offline, "OFFLINE")
+    "OPEN APP" -> appText(R.string.ui_open_app_46274, "OPEN APP")
     "NO DATA" -> appText(R.string.label_no_data, "NO DATA")
     else -> key
 }
 
-/** Theme chip and summary names: Default and Custom are words, Obsidian and Porcelain are names and stay. */
+/** Theme chip and summary names: Default, Light, Dark and Custom are words, Obsidian and Porcelain are names and stay. */
 internal fun themeLabel(id: String): String = when (id) {
     "default" -> appText(R.string.ui_r2_theme_default, "Default")
+    "light" -> appText(R.string.ui_theme_light, "Light")
+    "dark" -> appText(R.string.ui_theme_dark, "Dark")
+    "calm-dark" -> appText(R.string.theme_calm_dark, "Calm dark")
+    "calm-light" -> appText(R.string.theme_calm_light, "Calm light")
     "custom" -> appText(R.string.ui_r2_theme_custom, "Custom")
     else -> id.replaceFirstChar { it.titlecase(java.util.Locale.US) }
 }

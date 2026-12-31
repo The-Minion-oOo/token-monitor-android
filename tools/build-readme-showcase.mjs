@@ -9,7 +9,9 @@ import path from 'node:path';
 const require = createRequire(import.meta.url);
 const sharp = require('sharp');
 const root = fileURLToPath(new URL('../docs/images/', import.meta.url));
-const at = (file) => path.join(root, file + '.png');
+const at = (file, type = 'png') => path.join(root, `${file}.${type}`);
+// Dark gradients need more shades than a 256-colour PNG has. WebP keeps them smooth in a smaller file.
+const smooth = { quality: 92, smartSubsample: true, effort: 6 };
 const sans = 'Segoe UI, Helvetica, Arial, sans-serif';
 const mono = 'Consolas, Menlo, monospace';
 
@@ -115,7 +117,7 @@ async function render(name, m, W, H, layers, overlay) {
   }
   if (overlay) composites.push({ input: svg(W, H, overlay), left: 0, top: 0 });
   // Square corners on a solid backdrop, so pictures line up with GitHub's square tables.
-  await sharp(svg(W, H, backdrop(m, W, H))).composite(composites).png({ compressionLevel: 9, palette: true, quality: 95, effort: 10, dither: 0.6 }).toFile(at(name));
+  await sharp(svg(W, H, backdrop(m, W, H))).composite(composites).webp(smooth).toFile(at(name, 'webp'));
 }
 
 const icon = { buffer: await sharp(at('app-icon')).resize(96).png().toBuffer() };
@@ -216,8 +218,9 @@ for (const [mode, m] of Object.entries(modes)) {
 }
 // Social preview: the dark banner with square corners at the 1280×640 card GitHub shows for links.
 // Upload it under the repository's Settings → General → Social preview.
-await sharp(at('readme-banner-dark')).flatten({ background: modes.dark.bg[2] }).resize(1280, 640)
-  .png({ compressionLevel: 9, palette: true, quality: 95, effort: 10, dither: 0.6 }).toFile(at('social-preview'));
+// GitHub accepts only PNG or JPG for the social preview.
+await sharp(at('readme-banner-dark', 'webp')).flatten({ background: modes.dark.bg[2] }).resize(1280, 640)
+  .png({ compressionLevel: 9 }).toFile(at('social-preview'));
 
 // Line icons for the README and Pair guide. One teal that reads on GitHub's light and dark
 // backgrounds, drawn on a 24-unit grid and saved at 64 px for display at 20–32 px.

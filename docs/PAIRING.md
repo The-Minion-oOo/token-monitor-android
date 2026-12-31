@@ -41,13 +41,19 @@ and shows every computer.
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="images/pair-steps-dark.png">
-    <img src="images/pair-steps-light.png" alt="The first-run screen with fields for the Hub address and secret, and Settings → Connection with a made-up home address and the Find button." width="600">
+    <source media="(prefers-color-scheme: dark)" srcset="images/pair-steps-dark.webp">
+    <img src="images/pair-steps-light.webp" alt="The first-run screen with fields for the Hub address and secret, and Settings → Connection with a made-up home address and the Find button." width="600">
   </picture>
 </p>
 
 <details>
 <summary><b>Android 17 asks for local-network access</b></summary>
+
+When prompted, choose **Confirm home network** on your home Wi-Fi. Approval is
+specific to the Hub and its saved address. For a Hub saved before this change,
+open **Settings → Connection** once while at home and choose **Confirm home
+network**. Android can use the saved approval after you restart and unlock your
+phone.
 
 Android 17 asks for permission the first time you choose Home Wi-Fi or tap **Find**.
 If you say no, the saved pairing stays and a Tailscale route still works. Tap
@@ -110,7 +116,12 @@ usually takes the direct local path.
 
 For a Hub that already runs online, such as the desktop project's Cloudflare
 Worker Hub, or a Node Hub behind an HTTPS proxy with a valid certificate. The
-[Cloudflare Hub guide](CLOUDFLARE_HUB.md) covers the whole setup.
+[Cloudflare Hub guide](CLOUDFLARE_HUB.md) covers the Worker setup.
+
+On desktop v0.111.0 and later, a Hub that already has an HTTPS reverse proxy can
+list its HTTPS address for pairing. On the desktop, open **Host hub on this device
+→ HTTPS reverse proxy**. Use the HTTPS address shown there in the steps below.
+See the [desktop Hub configuration guide](https://github.com/Javis603/token-monitor/blob/v0.111.0/docs/configuration.md) for proxy setup.
 
 1. In the app's **Settings → Connection**, turn on **Allow an internet Hub over HTTPS**.
 2. Enter the Hub's public name, such as `hub.example.com`, as the **Hub address**.
@@ -149,6 +160,11 @@ enter its address and secret, and connect. A name is optional.
 - Each Hub keeps its own saved usage and background refresh settings.
 - **Edit** renames or removes a Hub. Removing the active Hub takes you back to
   setup.
+
+If Android can't read Saved Hubs, tap **Try again** first. If the message
+persists, tap **Reset saved Hubs** and confirm. This removes your saved pairings
+and cached readings from the phone while keeping your display preferences.
+Use the address and secret from the desktop to pair again.
 
 ## Pairing from a QR image
 

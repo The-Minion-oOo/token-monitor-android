@@ -45,6 +45,17 @@ drawn bitmap matches the view it lands in.
 | Overview | Brand header, figure with two stats, tool split, one window from 190 dp and a second from 221 dp. From 240 dp a small 32 dp tall seven-day chart with one-letter day labels sits under the stats, as wide as they are, beside the figure; at 301 dp it gives way to the full fixed-height seven-day chart. |
 | Detailed | Overview content plus a third stat, every window with its reset in two columns per provider, and the week total on the chart. |
 
+Compact and Portrait pick words that fit instead of cutting them. "Updated" goes
+before the reading time does, the message count before the cost, and the second
+tool before the first. The date turns numeric, then leaves. The tool line and the
+quota names shrink a little first. The Refresh icon lines up with the text above it,
+and its 48 dp target reaches under the start of the time. Without figures, the title
+leaves when it does not fit, and the message gets smaller before a word breaks.
+The line that says there are no quota windows takes the height of one quota row, so
+the figure stays where it is. It takes two lines or shrinks to fit. A Compact
+shows the tools from 186 dp and the limits from 216 dp, so the figure keeps its size. In the larger
+layouts it shrinks to 8 sp before it takes a second line.
+
 There is no button row. Live is a toggle and Refresh a vector icon, both in the
 header and both on 48 dp touch targets. The visible Live track is 40×22 dp; Refresh
 has no visible enclosing circle.
@@ -54,7 +65,10 @@ the height the launcher reports, so nothing is clipped at a declared minimum.
 
 ## Non-ideal states
 
-Saved and Connecting keep the last figures and their snapshot date. A widget with no
+Saved and Connecting keep the last figures and their snapshot date. Offline and
+Open app, for a home network that needs approval, do too, in the warning color. The
+stat values have 15 dp each without font padding or fallback line spacing, so Korean, Chinese and Japanese
+units aren't cut off. A widget with no
 snapshot shows a short message and an `OPEN APP` action; while a Live session is
 waiting for its first data the Stop control stays available. Missing quota data is
 labeled, and a missing calendar day is a dash rather than a zero bar. Reduced motion
@@ -117,6 +131,7 @@ and a custom code, plus a real AppWidgetHost recolor on theme change.
 medium and large sizes in dark and light themes, checks provider metadata,
 page-state wrapping, identical bitmap dimensions and aspect ratios, accessible
 controls, and covers saved, stale, offline, empty, and v0.54-compatible snapshots. The gallery
-images come from the same layouts through `tools/capture-showcase.ps1`.
+images come from the same layouts through `tools/capture-showcase.ps1`. The samples in
+Android's widget list are such pictures too; `tools/build-showcase.mjs` puts them in the app.
 
 Physical-phone coverage is recorded separately in [Validation](VALIDATION.md).

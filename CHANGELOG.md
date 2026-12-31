@@ -2,6 +2,133 @@
 
 ## Unreleased
 
+## v0.117.0 r1 — 2026-12-30
+
+- I updated the desktop compatibility baseline to v0.117.0 and checked shared computer readings and the reworked live stream against both released Hubs.
+- I added System status, a page and a Home section with each sharing computer's CPU, memory, GPU, network and disk. It is off at first and asks the Hub only while it shows.
+- The leaderboard has Rank trends, a replay of the daily ranks behind the monthly and all-time lists.
+- Recap can be made into a silent video in portrait, square or wide, with costs and names optional. The phone makes it and sends it nowhere.
+- In Live Flow, finished sessions keep their order when late usage arrives, and a computer that only helped takes a free place before an unrelated one.
+- A leaderboard refresh asks for two pages at a time.
+- On the Pages widget, the status moves up when the date and time are below it, and the refresh icon stays beside the Live switch. Turning Live on or off no longer shifts them.
+- The Activity and Breakdown pages of that widget write billions as 7.6B instead of 7616M, like the Overview, and the week's cost is no longer cut off.
+- Android's list of widgets shows pictures of the real widgets. The old samples had a cut-off date and out-of-date content, and on Android 11 and older both widgets showed the same picture.
+- The small Usage widget no longer cuts words off, with or without figures. The time of the last update always shows, and the refresh icon lines up with the text above it. A gray dot replaces the "…" beside the switch while it connects, updates or is out of date.
+- The "%" in the widget's limits keeps its right edge on phones that draw it slightly wider.
+- The Usage widget shows the whole "No quota windows reported" line when a connection has no limits. The small sizes, and larger ones in some languages, cut it off. The figure above it no longer moves down.
+- The total on the small widget stays large at every height. The tools and the limits appear only when there is room for them.
+
+## v0.116.0 r1 — 2026-12-29
+
+- I updated the desktop compatibility baseline to v0.116.0 and checked delegated T3 Code sessions against both released Hubs.
+- Live Flow shows a session's subagents with their tokens and computer, and running sessions keep their place while usage changes. Work that T3 Code hands to another computer sits under its session.
+- The app and widgets use the desktop's new icon.
+- The leaderboard asks for your own place together with the list, keeps its place in the first 250 after a refresh, and no longer shows when someone joined.
+- In the Calm themes, the line under Home's total now follows the selected period and says what it covers. It showed the last 30 days whichever period was open.
+- The Calm themes line up the details under each session, tool, model, project and device, and long session names are no longer cut short. Leaderboard rows and the quota summary are cards too.
+- A confirmation closes the on-screen keyboard itself and keeps the focus on Cancel.
+- A leaderboard profile has its own Day, Week, Month and All buttons, and going back keeps the list as it was. The profile page has cards in the Calm themes.
+- The widgets show today's messages again instead of repeating the seven-day total, and no longer call the added-up active time "Active today", because it can pass 24 hours. On the Pages widget, the refresh icon and the page dots no longer touch the text.
+- Messages in Trends keeps the counts of recent days after a quick update.
+
+## v0.115.0 r2 — 2026-12-27
+
+- I added Calm dark and Calm light, two themes with raised cards, soft light behind the page and quiet colors. Each tool keeps one color in its icon, bars and charts. They switch with each other when "Follow phone light and dark" is on.
+- They replace Colorful. A phone that used it now shows Calm dark.
+
+## v0.115.0 r1 — 2026-12-27
+
+- I updated the desktop compatibility baseline to v0.115.0. The app asks the Hub for devices without their sessions, which it already gets from the main stats, so connecting downloads less.
+- Recap headings in Hindi and Bengali no longer wrap early or split a word, and Portuguese has a single full stop on the streak page.
+- Spanish times such as "hace 5 min" start in lowercase, and very large totals use T for trillions.
+- I added Live Flow, which shows the device, project and session at work right now, with live speed.
+- I added a view of the desktop's community leaderboard, with profiles, search and a follow list. It contacts the service only after you allow it, and it sends none of your usage.
+- Home can list every account and limit with bars. Devices explains why a tool shows no usage or old numbers. Trends exports your daily usage as a CSV file.
+- Limits has a subscription summary with monthly, yearly and total cost, a 12-month chart and the value of your usage. It also shows Claude's prepaid credit with its expiry and MiMo's gift and cash balances.
+- App updates shows full release notes, including skipped versions, and what changed in the installed one.
+- Sessions name their computer and split tokens by model. Projects under Total reads the full list from the Hub. Trends can chart only the tools or models you choose.
+- Every popup is now a sheet from the bottom of the screen, with a close button, a swipe down and full-width buttons. Swiping on from the last page goes round to Home.
+- Settings has a Help and feedback section that opens the GitHub forms for bugs and ideas. The diagnostic report moved there.
+- I added Colorful, a theme with livelier icons and charts on the Default look. The Recap card says where to find it later.
+- Chinese, Japanese and Korean can shorten large numbers with their own units.
+- Every desktop tool and quota provider has its own icon, including GitHub Copilot, Kiro, Amp and Antigravity. ERNIE models have one too, and newer Hunyuan, Kimi and Muse names are recognized.
+- I fixed five icons that Android's widgets couldn't load. The Pages widget stopped updating on a page that showed Gemini CLI, Goose, LongCat or Manus.
+- I added the desktop's neutral Light and Dark themes. With "Follow phone light and dark" on, they switch with each other.
+- An account name that is an email address is shortened while account emails are hidden.
+- Costs can be shown in Turkish lira, and Tools calls Claude by the desktop's name. The theme and currency choices highlight only the one you picked.
+
+## v0.114.0 r2 — 2026-12-25
+
+- I added Recap, a 3D story of a year or a month with a drive through a city built from your days. Open it from Trends, or from Home when a new one is ready.
+
+## v0.114.0 r1 — 2026-12-24
+
+- I updated the desktop compatibility baseline to v0.114.0 and checked WorkBuddy credits and large uploads against both released Hubs.
+- Yesterday and the rolling ranges keep their model details after midnight while a desktop sleeps.
+- LongCat models and Gemini CLI have their own icons.
+
+## v0.113.0 r1 — 2026-12-23
+
+- I verified live usage and Muse Web quota reads against desktop v0.113.0.
+- Period, range and chart buttons keep their whole words at large text sizes.
+- The app and both widgets round shares the same way and show "<1%" for small ones. The Pages widget's Overview calls its seven-day total "7 days" instead of "This week".
+- A day with unpriced tokens shows its cost as incomplete ("+ ?") on Home and in the heatmap. List text no longer shows through the bottom menu.
+
+## v0.112.0 r1 — 2026-12-23
+
+- I updated the desktop compatibility baseline to v0.112.0 and added the Raven and Augment Code tool labels.
+- Tool and model details stay in place in Yesterday and rolling ranges while the desktop uploads new usage.
+- I fixed the Usage widget's active time and streak, which were cut off in Korean, Chinese and Japanese. Both widgets now show when their numbers were read, and say OFFLINE or OPEN APP when they need attention.
+- When a home network needs approval, Home and Settings ask for it with a Confirm button instead of reporting a broken connection.
+- Ollama has its own icon and colour. Low quota windows stand out at the top of Limits, and large costs fit in the header.
+- Sessions and Projects offer Today and Month when a range has no rows. Recent translations match each language's reviewed wording, and docs/GLOSSARY.md lists the terms.
+- I refreshed the README illustrations and switched them to WebP.
+- I updated AndroidX Core to 1.20.0.
+
+## v0.111.0 r1 — 2026-12-21
+
+- I updated the desktop compatibility baseline to v0.111.0 and documented pairing through an existing HTTPS reverse proxy.
+- Home keeps the token counts aligned across Tools and Models as percentages change.
+- Blocked Antigravity five-hour quotas keep their reset time. A working Muse Web reading hides the empty Muse Code placeholder.
+
+## v0.110.0 r4 — 2026-12-20
+
+- Tap Ollama in Tools to see the models the Hub attributes to it. The Models view explains partial coverage.
+- I added support for exact Hub breakdowns in Yesterday and rolling ranges. Older Hubs continue to use dated history.
+
+## v0.110.0 r3 — 2026-12-19
+
+- I fixed the Ollama token split so it appears on both Home and Tools. The Codex row shows the reported cost and labels that it includes Ollama.
+- I verified that stock desktop v0.110.0 keeps the original tool totals, model details and costs.
+
+## v0.110.0 r2 — 2026-12-19
+
+- I added an Ollama row to the Home Tools token ranking when the Hub reports its share of Codex usage. Day, Month and Total count those tokens once.
+- Stock desktop v0.110.0 and older Hubs continue to show this usage under Codex.
+
+## v0.110.0 r1 — 2026-12-19
+
+- Verify Android against the released desktop v0.110.0 Node Hub and Cloudflare Worker.
+- Label Gemini app limits separately from Gemini CLI usage. Check two Gemini accounts and Hermes Agent allowances and credits against both Hubs.
+- Verify that Today and Month roll over at the device's local boundary when it stops tracking a tool, and that All Time keeps its earlier usage.
+
+## v0.109.0 r4 — 2026-12-17
+
+- Add Yesterday to the dashboard and the default range choices.
+- Give saved-Hub reads a retry and offer a confirmed recovery when the local key or registry is damaged. Keep widget refresh preferences when only a verified Hub secret changes.
+- Remember home-network approval per Hub and address so scheduled Wi-Fi widgets can refresh after reboot and first unlock.
+- Show the last confirmed Live reading time, clear expired widget frames when the Live service process dies, and keep the stream through brief dashboard recreation.
+- Format widget timestamps in the app's language and the phone's clock format. Explain when Android blocks quota alerts.
+- Update the Gradle wrapper to 9.9.4 and the Gradle setup action to 6.5.0.
+
+## v0.109.0 r3 — 2026-12-15
+
+- Swipe between dashboard views and see the compact total after scrolling. Dates and the 360 dp layouts are easier to read.
+- Translate the app's own text across all 11 language packs and keep usage figures in Western digits.
+- Show reset dates and times on widgets and return to the saved reading after a normal Live expiry.
+- Preserve the saved Hub registry during failed credential reads, handle duplicate device IDs, and bound finite Hub requests.
+- Prepare Sessions grouping off the UI thread and reuse rolling totals between data changes.
+
 ## v0.109.0 r2 — 2026-12-13
 
 - In Porcelain, make the active tab and filter easier to spot. Quota meters use provider colours, with orange and red warnings as a window runs low.

@@ -52,7 +52,7 @@ class DesktopV085InteractionTest {
         val data = snapshot("session-tools")
         compose.setContent { Screen(data) }
         compose.onNodeWithText("All tools").assertIsSelected()
-        compose.onNodeWithText("Claude Code").performClick().assertIsSelected()
+        compose.onNodeWithText("Claude").performClick().assertIsSelected()
         compose.onNodeWithText("Release plan").assertIsDisplayed()
         compose.onNodeWithText("Review changes").assertIsDisplayed()
         compose.onNodeWithText("Editor chat").assertDoesNotExist()
@@ -60,7 +60,7 @@ class DesktopV085InteractionTest {
         compose.onNodeWithText("Write tests").assertIsDisplayed()
         capture("v085-session-filter")
         compose.onNodeWithText("Release plan").performClick()
-        compose.onNodeWithText("Claude Code").performClick()
+        compose.onNodeWithText("Claude").performClick()
         compose.onNodeWithText("All tools").assertIsSelected()
         compose.onNodeWithText("Editor chat").assertIsDisplayed()
         org.junit.Assert.assertEquals(250L, data.today.totalTokens)
@@ -70,7 +70,7 @@ class DesktopV085InteractionTest {
         val original = snapshot("session-tools")
         var data by mutableStateOf(original)
         compose.setContent { Screen(data) }
-        compose.onNodeWithText("Claude Code").performClick()
+        compose.onNodeWithText("Claude").performClick()
         compose.onNode(hasSetTextAction()).performTextInput("Review")
         compose.onNodeWithText("Review changes").assertIsDisplayed()
         compose.onNodeWithText("Release plan").assertDoesNotExist()

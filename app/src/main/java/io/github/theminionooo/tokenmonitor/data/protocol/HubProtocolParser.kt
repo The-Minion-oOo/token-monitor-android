@@ -2,7 +2,12 @@ package io.github.theminionooo.tokenmonitor.data.protocol
 
 // Source origin: tm-android-1fe514ceeabd3cccd77ffd1f
 
+import io.github.theminionooo.tokenmonitor.domain.LimitCredit
+import io.github.theminionooo.tokenmonitor.domain.CreditGrant
 import io.github.theminionooo.tokenmonitor.domain.DeviceUsage
+import io.github.theminionooo.tokenmonitor.domain.retainDeviceHistories
+import io.github.theminionooo.tokenmonitor.domain.FixedRangeTotals
+import io.github.theminionooo.tokenmonitor.domain.FixedRangePublication
 import io.github.theminionooo.tokenmonitor.domain.HubHealth
 import io.github.theminionooo.tokenmonitor.domain.HubHistory
 import io.github.theminionooo.tokenmonitor.domain.HistoryAttribution
@@ -19,7 +24,9 @@ import io.github.theminionooo.tokenmonitor.domain.PromptCache
 import java.time.Instant
 import io.github.theminionooo.tokenmonitor.domain.SessionUsage
 import io.github.theminionooo.tokenmonitor.domain.Subscription
+import io.github.theminionooo.tokenmonitor.domain.SystemReading
 import io.github.theminionooo.tokenmonitor.domain.UsagePeriod
+import io.github.theminionooo.tokenmonitor.domain.ToolHealth
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -35,6 +42,8 @@ import kotlinx.serialization.json.longOrNull
  * Android client renders and intentionally ignores unknown fields.
  */
 object HubProtocolParser {
+    private val projectRevision = Regex("[a-f0-9]{64}")
+    private const val MAX_PROJECT_PAGES = 32
     private val limitProductId = Regex("[a-z][a-z0-9-]{0,63}")
     private val deviceKinds = setOf("computer", "desktop", "laptop", "mini", "workstation", "server", "cloud", "linux")
     private val CLAUDE_PLAN_LABELS = setOf("Free", "Pro", "Max", "Ultra", "Team", "Enterprise", "Max 5x", "Max 20x")
@@ -64,6 +73,44 @@ object HubProtocolParser {
         return root.array("devices").mapNotNull { it.objectOrNull()?.toDeviceDto()?.toDomain() }
     }
 
+    internal fun decodeFixedRangeIndex(raw: String, publication: FixedRangePublication): List<FixedRangeTotals> {
+        val root = parseObject(raw)
+        if (root.string("revision") != publication.revision || root.string("observedAt") != publication.observedAt) {
+            return emptyList()
+        }
+        return root.objectField("ranges").orEmpty().entries.take(31).mapNotNull { (key, row) ->
+            val range = row.objectOrNull() ?: return@mapNotNull null
+            val start = runCatching { java.time.LocalDate.parse(range.string("start")) }.getOrNull()
+                ?: return@mapNotNull null
+            val end = runCatching { java.time.LocalDate.parse(range.string("end")) }.getOrNull()
+                ?: return@mapNotNull null
+            if (end < start || java.time.temporal.ChronoUnit.DAYS.between(start, end) > 29) return@mapNotNull null
+            val totals = range.objectField("totals") ?: return@mapNotNull null
+            if ((totals.long("totalTokens") ?: -1) < 0) return@mapNotNull null
+            FixedRangeTotals(key, start, end, JsonObject(totals - setOf("sessions", "projects")).toPeriodDto().toDomain())
+        }
+    }
+
+    /** How many pages a device's all-time projects take, or null when they belong to another revision. */
+    internal fun decodeProjectPageCount(raw: String, revision: String): Int? = parseObject(raw)
+        .takeIf { it.string("revision") == revision }?.long("pageCount")?.takeIf { it in 1..MAX_PROJECT_PAGES }?.toInt()
+
+    internal fun decodeProjectPage(raw: String): List<ProjectUsage> = parseObject(raw).array("rows").mapNotNull { row ->
+        val pair = (row as? JsonArray)?.takeIf { it.size == 2 } ?: return@mapNotNull null
+        pair[1].objectOrNull()?.toProjectDto(pair[0].stringOrNull() ?: return@mapNotNull null)?.toDomain()
+    }
+
+    /** Desktop v0.117.0: what each sharing computer reported last. [now] is when the answer arrived. */
+    internal fun decodeSystemReadings(raw: String, now: Long): List<SystemReading> = parseObject(raw).array("devices").mapNotNull { element ->
+        val row = element.objectOrNull() ?: return@mapNotNull null
+        fun number(name: String, max: Double = Double.MAX_VALUE) = (row[name] as? JsonPrimitive)?.takeIf { !it.isString }?.doubleOrNull?.takeIf { it.isFinite() && it in 0.0..max }
+        val id = row.string("deviceId")?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+        val total = number("total")?.takeIf { it > 0 } ?: return@mapNotNull null
+        val ram = number("ram", total) ?: return@mapNotNull null
+        SystemReading(id, now - (number("ageMs") ?: 0.0).toLong(), number("cpu", 100.0), number("gpu", 100.0), ram, total,
+            number("rx"), number("tx"), number("read"), number("write"))
+    }.distinctBy { it.deviceId }
+
     fun decodeHistory(raw: String): HubHistory = parseObject(raw).toHistoryDto().toDomain()
 
     fun decodeSubscriptions(raw: String): HubSubscriptions = parseObject(raw).toSubscriptionsDto().toDomain()
@@ -84,17 +131,13 @@ object HubProtocolParser {
         val devices = devicesRaw?.let(::decodeDevices).orEmpty()
         // The stats record advances with SSE. /devices is retained only for its
         // detailed history, never to overwrite newer device counters or removals.
-        val stats = parsedStats.copy(devices = parsedStats.devices.map { current ->
-            val saved = devices.firstOrNull { it.id == current.id }
-            if (saved != null && current.history.daily.isEmpty() && current.history.monthly.isEmpty()) {
-                current.copy(history = saved.history, historyAvailable = current.historyAvailable ?: saved.historyAvailable)
-            } else current
-        })
+        val stats = parsedStats.copy(devices = retainDeviceHistories(parsedStats.devices, devices))
         val savedHistory = decodedHistory ?: historyRaw?.let(::decodeHistory) ?: HubHistory()
         val history = HubHistory(
             daily = mergeHistory(savedHistory.daily, stats.historyPreview.daily),
             monthly = mergeHistory(savedHistory.monthly, stats.historyPreview.monthly),
             lifetimeActiveDays = stats.historyPreview.lifetimeActiveDays,
+            dailyTotals = savedHistory.dailyTotals,
         )
         return HubSnapshot(
             health = decodeHealth(healthRaw),
@@ -117,8 +160,11 @@ object HubProtocolParser {
         stats.toStatsDto().toDomain()
     }.getOrNull()
 
-    private fun parseObject(raw: String): JsonObject = json.parseToJsonElement(raw).objectOrNull()
-        ?: throw HubProtocolException("The Hub returned a JSON value where an object was expected.")
+    private fun parseObject(raw: String): JsonObject {
+        requireHubJsonDepth(raw)
+        return json.parseToJsonElement(raw).objectOrNull()
+            ?: throw HubProtocolException("The Hub returned a JSON value where an object was expected.")
+    }
 
     private fun decodeHealthDto(root: JsonObject) = HubHealthDto(
         ok = root.boolean("ok") ?: false,
@@ -146,10 +192,17 @@ object HubProtocolParser {
                 .orEmpty(),
             historyPreview = objectField("historyPreview")?.toHistoryDto() ?: HubHistoryDto(),
             subscriptionsUpdatedAt = string("subscriptionsUpdatedAt"),
+            fixedRangeRevisions = objectField("fixedRangeRevisions").orEmpty().mapNotNull { (deviceId, value) ->
+                (value as? JsonPrimitive)?.takeIf { it.isString }?.content?.takeIf { it.isNotBlank() }
+                    ?.let { deviceId to it }
+            }.toMap(),
             modelAliasRevision = settingsRevision(objectField("syncSettingsRevisions")?.get("modelAliases")),
             limitAccountPresentationRevision = settingsRevision(objectField("syncSettingsRevisions")?.get("limitAccountPresentation")),
             staleAfterMs = long("staleAfterMs"),
             projectsIncomplete = boolean("projectsIncomplete") == true,
+            allTimeProjectRevisions = objectField("allTimeProjectRevisions").orEmpty().mapNotNull { (deviceId, value) ->
+                (value as? JsonPrimitive)?.takeIf { it.isString }?.content?.takeIf(projectRevision::matches)?.let { deviceId to it }
+            }.toMap(),
         )
     }
 
@@ -174,6 +227,8 @@ object HubProtocolParser {
         ).all { (camel, snake) -> long(camel) != null || long(snake) != null }
         return HubPeriodDto(
             throughputAvailable = throughputCapability ?: hasThroughputShape,
+            codexOllamaTokens = long("codexOllamaTokens") ?: 0,
+            codexOllamaModels = longMap("codexOllamaModels"),
             modelThroughput = objectField("modelThroughput")?.mapNotNull { (model, value) ->
                 val counters = value.objectOrNull() ?: return@mapNotNull null
                 val tokens = counters.long("timedTokens")?.takeIf { it >= 0 } ?: return@mapNotNull null
@@ -240,6 +295,8 @@ object HubProtocolParser {
         modelTokens = positiveLongMap("models"),
         nativeSessionId = string("nativeSessionId").trim(),
         t3ThreadId = string("t3ThreadId").trim(),
+        // The two come as one fact: without its own thread, the delegating one says nothing.
+        t3ParentThreadId = string("t3ParentThreadId").trim().takeIf { string("t3ThreadId").isNotBlank() && it != string("t3ThreadId").trim() }.orEmpty(),
         parentSessionId = string("parentSessionId").trim(),
         parentClient = string("parentClient").trim(),
         liveActivity = objectField("liveActivity")?.let { activity ->
@@ -289,6 +346,24 @@ object HubProtocolParser {
         periods = objectField("periods")?.mapValues { (_, value) ->
             value.objectOrNull()?.toPeriodDto() ?: HubPeriodDto()
         }.orEmpty(),
+        toolHealth = objectField("clientHealth")?.objectField("clients").orEmpty().entries.take(200).mapNotNull { (client, value) ->
+            value.objectOrNull()?.let { client to it.toToolHealth() }
+        }.toMap(),
+        allTimeProjectsOmitted = boolean("allTimeProjectsOmitted") == true,
+        allTimeProjectsIncomplete = boolean("allTimeProjectsIncomplete") == true,
+        projectsEnabled = boolean("projectsEnabled") != false,
+    )
+
+    private fun JsonObject.toToolHealth() = ToolHealth(
+        state = when (string("overall")) {
+            "healthy" -> ToolHealth.State.Healthy
+            "waiting" -> ToolHealth.State.Waiting
+            "attention" -> ToolHealth.State.Attention
+            "unavailable" -> ToolHealth.State.Unavailable
+            else -> ToolHealth.State.Unknown
+        },
+        code = array("diagnostics").firstNotNullOfOrNull { it.objectOrNull()?.string("code")?.takeIf(String::isNotBlank) }.orEmpty(),
+        lastSuccessAt = objectField("collection")?.string("lastSuccessAt").orEmpty(),
     )
 
     private fun JsonObject.toLimitAccountDto() = HubLimitAccountDto(
@@ -317,6 +392,7 @@ object HubProtocolParser {
             it in setOf("Console", "Desktop Membership", "Membership")
         }.orEmpty() else "",
         spend = toLimitSpendDto(),
+        credit = toLimitCredit(),
         resetCredits = objectField("resetCredits")?.let { credits ->
             HubResetCreditsDto(
                 credits.long("availableCount")?.takeIf { it >= 0 }, credits.string("nextExpiresAt"),
@@ -334,6 +410,28 @@ object HubProtocolParser {
                 count("inputTokens"), count("outputTokens"), count("requests"), usage.double("standardCost")?.takeIf { it >= 0 })
         },
     )
+
+    /** The parts of a prepaid balance that a quota window has no room for. */
+    private fun JsonObject.toLimitCredit(): LimitCredit? {
+        val provider = string("provider")
+        if (provider !in setOf("claude", "typesafe", "mimo")) return null
+        val balance = objectField("balance") ?: return null
+        val currency = balance.string("currency").uppercase(java.util.Locale.US)
+        if (!currency.matches(Regex("[A-Z]{3}"))) return null
+        fun amount(source: JsonObject, key: String) = source.double(key)?.takeIf { it.isFinite() && it >= 0 }
+        val grants = if (provider == "mimo") emptyList() else balance.array("tranches").take(50).mapNotNull { value ->
+            val grant = value.objectOrNull() ?: return@mapNotNull null
+            CreditGrant(amount(grant, "amount") ?: return@mapNotNull null, grant.string("currency").uppercase(java.util.Locale.US).ifBlank { currency }, grant.string("expiresAt"))
+        }
+        val shown = array("windows").any { it.objectOrNull()?.let { window -> window.double("remaining") != null || window.string("metric") == "credits" } == true }
+        return LimitCredit(
+            currency = currency,
+            amount = if (provider == "claude" && !shown) amount(balance, "amount") else null,
+            gift = if (provider == "mimo") amount(balance, "giftBalance") else null,
+            cash = if (provider == "mimo") amount(balance, "cashBalance") else null,
+            grants = grants,
+        ).takeIf { it.amount != null || it.gift != null || it.cash != null || it.grants.isNotEmpty() }
+    }
 
     private fun JsonObject.toLimitSpendDto(): HubLimitSpendDto? {
         val provider = string("provider")
@@ -388,6 +486,7 @@ object HubProtocolParser {
                 ?.takeIf { it in 0..Int.MAX_VALUE.toLong() && summary.strictBoolean("activeDaysComplete") == true }
                 ?.toInt()
         },
+        dailyTotals = array("dailyTotals").mapNotNull { it.objectOrNull()?.toHistoryPointDto("date") },
     )
 
     private fun JsonObject.toHistoryPointDto(labelField: String) = HubHistoryPointDto(
@@ -465,6 +564,8 @@ object HubProtocolParser {
             HubSubscriptionPeriod(
                 period.string("planName"), start, end,
                 period.long("amountMinor")?.takeIf { it >= 0 }, period.string("currency"),
+                interval = period.string("interval"), intervalCount = (period.long("intervalCount") ?: 0).toIntSafely(),
+                autoRenew = period.boolean("autoRenew") ?: true, nextRenewalOverride = period.string("nextRenewalOverride"),
             )
         }.sortedByDescending { it.startDate },
     )
@@ -490,17 +591,22 @@ object HubProtocolParser {
         limits = HubLimits(limitsUpdatedAt, limits.map { it.toDomain() }),
         historyPreview = historyPreview.toDomain(),
         subscriptionsUpdatedAt = subscriptionsUpdatedAt,
+        fixedRangeRevisions = fixedRangeRevisions,
         modelAliasRevision = modelAliasRevision,
         limitAccountPresentationRevision = limitAccountPresentationRevision,
         staleAfterMs = staleAfterMs,
         projectsIncomplete = projectsIncomplete,
+        allTimeProjectRevisions = allTimeProjectRevisions,
     )
 
     private fun HubPeriodDto.toDomain(): UsagePeriod {
         val missing = unpricedTokens.coerceIn(0, totalTokens.coerceAtLeast(0))
-        val byClient = boundedUnpricedMap(clientUnpricedTokens, clients, missing)
+        val byClient = boundedTokenMap(clientUnpricedTokens, clients, missing)
+        val ollama = codexOllamaTokens.coerceIn(0, minOf(totalTokens, clients["codex"] ?: 0).coerceAtLeast(0))
         return UsagePeriod(
             throughputAvailable = throughputAvailable,
+            codexOllamaTokens = ollama,
+            codexOllamaModels = boundedTokenMap(codexOllamaModels - "unknown", clientModels["codex"].orEmpty(), ollama),
             modelThroughput = modelThroughput.mapValues { (_, value) -> io.github.theminionooo.tokenmonitor.domain.ThroughputCounters(value.timedTokens, value.timedOutputTokens, value.timedDurationMs) },
             timedTokens = timedTokens,
             timedOutputTokens = timedOutputTokens,
@@ -525,9 +631,9 @@ object HubProtocolParser {
             sessions = sessions.map { it.toDomain() },
             unpricedTokens = missing,
             clientUnpricedTokens = byClient,
-            modelUnpricedTokens = boundedUnpricedMap(modelUnpricedTokens, models, missing),
+            modelUnpricedTokens = boundedTokenMap(modelUnpricedTokens, models, missing),
             clientModelUnpricedTokens = clientModelUnpricedTokens.mapValues { (client, counts) ->
-                boundedUnpricedMap(counts, clientModels[client].orEmpty(),
+                boundedTokenMap(counts, clientModels[client].orEmpty(),
                     byClient[client] ?: 0)
             },
         )
@@ -572,6 +678,7 @@ object HubProtocolParser {
         modelTokens = modelTokens,
         nativeSessionId = nativeSessionId,
         t3ThreadId = t3ThreadId,
+        t3ParentThreadId = t3ParentThreadId,
         parentSessionId = parentSessionId,
         parentClient = parentClient,
         liveActivity = liveActivity?.let { LiveActivity(it.state, it.observedAt) },
@@ -597,6 +704,10 @@ object HubProtocolParser {
         history = history.toDomain(),
         trackedClients = trackedClients,
         periods = periods.mapValues { it.value.toDomain() },
+        toolHealth = toolHealth,
+        allTimeProjectsOmitted = allTimeProjectsOmitted,
+        allTimeProjectsIncomplete = allTimeProjectsIncomplete,
+        projectsEnabled = projectsEnabled,
     )
 
     private fun HubLimitAccountDto.toDomain() = LimitAccount(
@@ -613,6 +724,7 @@ object HubProtocolParser {
         productLabel = productLabel,
         region = region,
         stale = stale,
+        credit = credit,
         spend = spend?.let {
             io.github.theminionooo.tokenmonitor.domain.LimitSpend(
                 it.currency, it.today, it.week, it.month, it.allTime, it.trackingSince, it.locallyTracked,
@@ -650,6 +762,7 @@ object HubProtocolParser {
         daily = daily.map { it.toDomain() },
         monthly = monthly.map { it.toDomain() },
         lifetimeActiveDays = lifetimeActiveDays,
+        dailyTotals = dailyTotals.map { it.toDomain() },
     )
 
     private fun HubHistoryPointDto.toDomain() = HistoryPoint(
@@ -701,7 +814,8 @@ object HubProtocolParser {
         customName = customName,
         customAccountName = customAccountName,
         periods = periods.map {
-            io.github.theminionooo.tokenmonitor.domain.SubscriptionPeriod(it.planName, it.startDate, it.endDate, it.amountMinor, it.currency)
+            io.github.theminionooo.tokenmonitor.domain.SubscriptionPeriod(it.planName, it.startDate, it.endDate, it.amountMinor, it.currency,
+                it.interval, it.intervalCount, it.autoRenew, it.nextRenewalOverride)
         },
         nextRenewalOverride = nextRenewalOverride,
         endDate = endDate,
@@ -709,7 +823,7 @@ object HubProtocolParser {
         amountReported = amountReported,
     )
 
-    private fun boundedUnpricedMap(counts: Map<String, Long>, tokens: Map<String, Long>, total: Long): Map<String, Long> {
+    private fun boundedTokenMap(counts: Map<String, Long>, tokens: Map<String, Long>, total: Long): Map<String, Long> {
         var remaining = total
         return counts.mapNotNull { (key, count) ->
             val bounded = count.coerceIn(0, (tokens[key] ?: 0).coerceAtLeast(0)).coerceAtMost(remaining)

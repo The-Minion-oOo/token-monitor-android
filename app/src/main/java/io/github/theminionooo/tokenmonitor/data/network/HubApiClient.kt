@@ -1,5 +1,8 @@
 package io.github.theminionooo.tokenmonitor.data.network
 
+import android.net.Network
+import java.util.concurrent.ConcurrentHashMap
+
 import io.github.theminionooo.tokenmonitor.R
 import io.github.theminionooo.tokenmonitor.ui.appText
 import io.github.theminionooo.tokenmonitor.BuildConfig
@@ -12,9 +15,13 @@ import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.Proxy
 import java.net.URL
+import java.net.SocketTimeoutException
 import java.nio.charset.StandardCharsets
+import java.util.concurrent.ScheduledThreadPoolExecutor
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
+import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -60,11 +67,14 @@ internal class HubResponseTooLargeException : HubApiException(200, appText(R.str
 internal class HubApiClient(
     private val timing: HubTimingRecorder = HubTimings.recorder,
     private val timingRun: Int = 0,
+    private val homeNetworkForRequest: ((HubConnection) -> Network)? = null,
     private val beforeRequest: (HubConnection) -> Unit = {},
 ) : Closeable {
     private val requests = mutableSetOf<HttpURLConnection>()
+    private val verifiedHomeNetworks = ConcurrentHashMap<String, Network>()
     private var closed = false
     private val received = AtomicLong()
+    private val liveStream = AtomicReference<SseSession?>()
     val receivedBytes: Long get() = received.get()
 
     override fun close() {
@@ -75,23 +85,28 @@ internal class HubApiClient(
         pending.forEach { it.disconnect() }
     }
 
+    private fun track(http: HttpURLConnection) = synchronized(requests) {
+        if (closed) {
+            http.disconnect()
+            throw CancellationException("Hub request cancelled")
+        }
+        requests.add(http)
+    }
+
     private fun release(http: HttpURLConnection, group: RequestGroup? = null) {
         group?.remove(http)
         synchronized(requests) { requests.remove(http) }
         http.disconnect()
     }
     suspend fun loadSnapshot(connection: HubConnection, healthBudget: HubHealthConnectBudget = HubHealthConnectBudget.Normal): WireHubSnapshot {
-        val health = get(connection, "/api/health", authenticated = false, connectTimeoutMs = healthBudget.timeoutMs)
-        val identity = runCatching { HubProtocolParser.decodeHealth(health) }.getOrNull()
-        if (identity?.ok != true || identity.role != "hub") {
-            throw HubApiException(200, appText(R.string.ui_r2_not_a_hub, "The address is not a Token Monitor Hub."))
-        }
+        val health = verifyHealth(connection, healthBudget.timeoutMs)
         // Identity must be verified first. The four independent reads then share
         // a two-request budget and are all complete before publishing a snapshot.
         val bodies = coroutineScope {
             val permits = Semaphore(2)
             val group = RequestGroup()
-            val paths = listOf("/api/stats", "/api/devices", "/api/history", "/api/subscriptions")
+            // Only the devices' history is used, so v0.115 Hubs can leave their sessions out. Older Hubs ignore the option.
+            val paths = listOf("/api/stats", "/api/devices?sessions=0", "/api/history", "/api/subscriptions")
             try {
                 paths.mapIndexed { index, path ->
                     async(Dispatchers.IO) {
@@ -119,17 +134,40 @@ internal class HubApiClient(
 
     /** Widgets use aggregate limits and history, not device details or subscriptions. */
     fun loadWidgetSnapshot(connection: HubConnection, previous: WireHubSnapshot?): WireHubSnapshot {
-        val health = get(connection, "/api/health", authenticated = false)
-        val identity = HubProtocolParser.decodeHealth(health)
-        if (!identity.ok || identity.role != "hub") throw HubApiException(200, appText(R.string.ui_r2_not_a_hub, "The address is not a Token Monitor Hub."))
+        val health = verifyHealth(connection, HubHealthConnectBudget.Normal.timeoutMs)
         return WireHubSnapshot(health, get(connection, "/api/stats"), previous?.devices,
             getOptional(connection, "/api/history"), previous?.subscriptions, System.currentTimeMillis())
+    }
+
+    private fun verifyHealth(connection: HubConnection, timeoutMs: Int): String {
+        verifiedHomeNetworks.remove(connection.baseUrl)
+        var boundNetwork: Network? = null
+        val health = get(connection, "/api/health", authenticated = false, connectTimeoutMs = timeoutMs,
+            onNetwork = { boundNetwork = it })
+        val identity = runCatching { HubProtocolParser.decodeHealth(health) }.getOrNull()
+        if (identity?.ok != true || identity.role != "hub") {
+            throw HubApiException(200, appText(R.string.ui_r2_not_a_hub, "The address is not a Token Monitor Hub."))
+        }
+        boundNetwork?.let { verifiedHomeNetworks[connection.baseUrl] = it }
+        return health
     }
 
     fun getSubscriptions(connection: HubConnection): String = get(connection, "/api/subscriptions")
     fun getModelAliases(connection: HubConnection): String? = getOptional(connection, "/api/sync/settings/modelAliases")
     fun getLimitAccountPresentation(connection: HubConnection): String? =
         getOptional(connection, "/api/sync/settings/limitAccountPresentation")
+
+    fun getFixedRangeIndex(connection: HubConnection, deviceId: String): String? =
+        getOptional(connection, "/api/fixed-ranges?daily=1&deviceId=${java.net.URLEncoder.encode(deviceId, "UTF-8")}")
+
+    fun getProjectPageIndex(connection: HubConnection, deviceId: String): String? =
+        getOptional(connection, "/api/all-time-projects?deviceId=${java.net.URLEncoder.encode(deviceId, "UTF-8")}")
+
+    fun getProjectPage(connection: HubConnection, deviceId: String, revision: String, page: Int): String? =
+        getOptional(connection, "/api/all-time-projects?deviceId=${java.net.URLEncoder.encode(deviceId, "UTF-8")}&revision=$revision&page=$page")
+
+    /** How the sharing computers are doing right now. Asking makes them report more often, so only a visible page asks. */
+    fun getSystemReadings(connection: HubConnection): String = get(connection, "/api/system")
 
     /** Reads the changing aggregate only; detailed history remains in the initial snapshot. */
     fun getStats(connection: HubConnection): String = get(connection, "/api/stats")
@@ -145,12 +183,20 @@ internal class HubApiClient(
             setRequestProperty("Accept", "application/json")
             setRequestProperty("User-Agent", "Token-Monitor-Android/${BuildConfig.VERSION_NAME}")
         }
+        track(http)
         try {
-            http.responseCode in 200..299 && HubProtocolParser.decodeHealth(readBounded(http.inputStream)).let { it.ok && it.role == "hub" }
+            finiteRead(http, timeoutMs * 3L) { deadline ->
+                http.responseCode in 200..299 && HubProtocolParser.decodeHealth(
+                    readBounded(http.inputStream, deadline = deadline, limit = maxProbeBytes),
+                ).let { it.ok && it.role == "hub" }
+            }
         } finally {
-            http.disconnect()
+            release(http)
         }
     }.getOrDefault(false)
+
+    /** Lets the foreground loop reconnect with the same client and request ownership. */
+    fun closeLiveStream() { liveStream.get()?.close() }
 
     /** Blocks until the server closes the stream or [SseSession.close] is called. */
     suspend fun streamStats(
@@ -179,32 +225,37 @@ internal class HubApiClient(
                 if (!accepted) release(opened)
             }
         }
+        val session = SseSession(http)
+        liveStream.set(session)
         try {
-            val session = SseSession(http)
             onOpen(session)
+            if (session.closed.get()) return
             http.inputStream.bufferedReader(StandardCharsets.UTF_8).use { reader ->
                 readEvents(reader, session, onEvent)
             }
         } finally {
+            liveStream.compareAndSet(session, null)
             release(http)
         }
     }
 
     private fun get(connection: HubConnection, path: String, authenticated: Boolean = true, group: RequestGroup? = null,
-                    connectTimeoutMs: Int = HubHealthConnectBudget.Normal.timeoutMs): String {
+                    connectTimeoutMs: Int = HubHealthConnectBudget.Normal.timeoutMs, onNetwork: ((Network?) -> Unit)? = null): String {
         val endpoint = HubTimingEndpoint.fromPath(path)
         val request = timing.nextRequest()
         val bodyBytes = BodyBytes()
         var status = 0
         return timing.measure(HubTimingStage.REQUEST, endpoint, request, { status }, { bodyBytes.value }, run = timingRun) {
-            val http = open(connection, path, authenticated, request = request, group = group, connectTimeoutMs = connectTimeoutMs)
+            val http = open(connection, path, authenticated, request = request, group = group, connectTimeoutMs = connectTimeoutMs, onNetwork = onNetwork)
             try {
-                timing.measure(HubTimingStage.HEADERS, endpoint, request, status = { status }, run = timingRun) { status = http.responseCode }
-                if (status !in 200..299) throw responseException(http)
-                // Refuse an announced oversized body before downloading it.
-                if (http.contentLengthLong > maxResponseBytes) throw HubResponseTooLargeException()
-                timing.measure(HubTimingStage.BODY, endpoint, request, { status }, { bodyBytes.value }, run = timingRun) {
-                    readBounded(http.inputStream, bodyBytes)
+                finiteRead(http, responseDeadlineMs) { deadline ->
+                    timing.measure(HubTimingStage.HEADERS, endpoint, request, status = { status }, run = timingRun) { status = http.responseCode }
+                    if (status !in 200..299) throw responseException(http)
+                    // Refuse an announced oversized body before downloading it.
+                    if (http.contentLengthLong > maxResponseBytes) throw HubResponseTooLargeException()
+                    timing.measure(HubTimingStage.BODY, endpoint, request, { status }, { bodyBytes.value }, run = timingRun) {
+                        readBounded(http.inputStream, bodyBytes, deadline)
+                    }
                 }
             } finally {
                 release(http, group)
@@ -228,12 +279,20 @@ internal class HubApiClient(
         request: Int = 0,
         group: RequestGroup? = null,
         connectTimeoutMs: Int = HubHealthConnectBudget.Normal.timeoutMs,
+        onNetwork: ((Network?) -> Unit)? = null,
     ): HttpURLConnection {
-        timing.measure(HubTimingStage.ROUTE, HubTimingEndpoint.fromPath(path), request, run = timingRun) {
+        val network = timing.measure(HubTimingStage.ROUTE, HubTimingEndpoint.fromPath(path), request, run = timingRun) {
             HubAddressValidator.requireAllowed(connection)
             beforeRequest(connection)
+            val selected = homeNetworkForRequest?.takeIf { HubAddressValidator.isLocalAddress(connection.baseUrl) }
+                ?.invoke(connection)
+            if (authenticated && selected != null && verifiedHomeNetworks[connection.baseUrl] != selected) {
+                throw HubNetworkChanged()
+            }
+            selected
         }
-        val http = openHubConnection(URL(connection.baseUrl + path)).apply {
+        onNetwork?.invoke(network)
+        val http = openHubConnection(URL(connection.baseUrl + path), network).apply {
             requestMethod = "GET"
             connectTimeout = connectTimeoutMs
             readTimeout = 35_000
@@ -244,13 +303,7 @@ internal class HubApiClient(
             headers.forEach(::setRequestProperty)
             if (authenticated) setRequestProperty("Authorization", "Bearer ${connection.secret}")
         }
-        synchronized(requests) {
-            if (closed) {
-                http.disconnect()
-                throw CancellationException("Hub request cancelled")
-            }
-            requests.add(http)
-        }
+        track(http)
         try {
             group?.add(http)
         } catch (cancelled: CancellationException) {
@@ -308,17 +361,33 @@ internal class HubApiClient(
         }
     }
 
-    private fun readBounded(stream: InputStream, bodyBytes: BodyBytes? = null): String {
+    /** Applies to finite reads only. A healthy open event stream may run much longer. */
+    private fun <T> finiteRead(http: HttpURLConnection, timeoutMs: Long, read: (Long) -> T): T {
+        val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMs)
+        val timer = deadlines.schedule({ http.disconnect() }, timeoutMs, TimeUnit.MILLISECONDS)
+        try {
+            return read(deadline).also { checkDeadline(deadline) }
+        } finally {
+            timer.cancel(false)
+        }
+    }
+
+    private fun checkDeadline(deadline: Long) {
+        if (System.nanoTime() - deadline >= 0L) throw SocketTimeoutException("Hub response deadline reached")
+    }
+
+    private fun readBounded(stream: InputStream, bodyBytes: BodyBytes? = null, deadline: Long, limit: Int = maxResponseBytes): String {
         val output = ByteArrayOutputStream()
         val buffer = ByteArray(8 * 1024)
         var totalBytes = 0
         while (true) {
+            checkDeadline(deadline)
             val read = stream.read(buffer)
             if (read == -1) break
             received.addAndGet(read.toLong())
             bodyBytes?.let { it.value += read }
             totalBytes += read
-            if (totalBytes > maxResponseBytes) {
+            if (totalBytes > limit) {
                 throw HubResponseTooLargeException()
             }
             output.write(buffer, 0, read)
@@ -359,6 +428,15 @@ internal class HubApiClient(
 
     private companion object {
         const val maxResponseBytes = 2 * 1024 * 1024
+        const val maxProbeBytes = 32 * 1024
+        const val responseDeadlineMs = 45_000L
+        val deadlines = ScheduledThreadPoolExecutor(2) { task ->
+            Thread(task, "hub-read-deadline").apply { isDaemon = true }
+        }.apply {
+            removeOnCancelPolicy = true
+            setKeepAliveTime(5, TimeUnit.SECONDS)
+            allowCoreThreadTimeOut(true)
+        }
         // A stats response accepted by GET must also fit inside the stream's JSON envelope.
         const val maxSseEventChars = io.github.theminionooo.tokenmonitor.data.protocol.MAX_STREAM_EVENT_CHARS
         const val maxSseLineChars = maxSseEventChars + 6
@@ -366,6 +444,12 @@ internal class HubApiClient(
 }
 
 /** Cleartext private routes must never disclose their bearer secret to the system HTTP proxy. */
-internal fun openHubConnection(url: URL): HttpURLConnection =
-    (if (url.protocol.equals("http", ignoreCase = true)) url.openConnection(Proxy.NO_PROXY)
-    else url.openConnection()) as HttpURLConnection
+internal fun openHubConnection(url: URL, network: Network? = null): HttpURLConnection {
+    val cleartext = url.protocol.equals("http", ignoreCase = true)
+    return when {
+        network != null && cleartext -> network.openConnection(url, Proxy.NO_PROXY)
+        network != null -> network.openConnection(url)
+        cleartext -> url.openConnection(Proxy.NO_PROXY)
+        else -> url.openConnection()
+    } as HttpURLConnection
+}

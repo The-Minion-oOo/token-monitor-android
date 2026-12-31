@@ -1,0 +1,119 @@
+{
+  "devices": [
+    {
+      "deviceId": "synthetic-v114-usage",
+      "updatedAt": "2026-12-25T04:39:07.933Z",
+      "historyAvailable": true,
+      "periods": {
+        "today": {
+          "capabilities": {
+            "tokenComponents": false,
+            "throughput": false
+          },
+          "totalTokens": 100,
+          "costUsd": 1,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "outputTokens": 0,
+          "unclassifiedTokens": 100,
+          "timedTokens": 0,
+          "timedOutputTokens": 0,
+          "timedDurationMs": 0,
+          "clients": {
+            "claude": 100
+          },
+          "clientCosts": {
+            "claude": 1
+          },
+          "clientCacheReads": {},
+          "clientCacheWrites": {},
+          "clientOutputs": {},
+          "clientUnclassifiedTokens": {
+            "claude": 100
+          },
+          "models": {
+            "longcat-flash-chat": 100
+          },
+          "modelCosts": {
+            "longcat-flash-chat": 1
+          },
+          "modelCacheReads": {},
+          "modelCacheWrites": {},
+          "modelOutputs": {},
+          "modelUnclassifiedTokens": {
+            "longcat-flash-chat": 100
+          },
+          "clientModels": {
+            "claude": {
+              "longcat-flash-chat": 100
+            }
+          },
+          "clientModelCosts": {},
+          "projects": {},
+          "sessions": {
+            "claude:live": {
+              "client": "claude",
+              "sessionId": "live",
+              "totalTokens": 1,
+              "costUsd": 0,
+              "messageCount": 0,
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "reasoningTokens": 0,
+              "timedOutputTokens": 0,
+              "timedDurationMs": 0,
+              "startedAt": "",
+              "lastUsedAt": "2026-12-25T04:39:07.933Z",
+              "contextTokens": 0,
+              "contextWindow": 0,
+              "projectId": "",
+              "projectLabel": "",
+              "title": "",
+              "sessionKind": "",
+              "models": {},
+              "modelCosts": {},
+              "providers": {}
+            }
+          }
+        }
+      },
+      "history": {
+        "daily": [
+          {
+            "date": "2026-12-25",
+            "tokens": 100,
+            "cost": 1,
+            "cacheReadTokens": 60,
+            "cacheWriteTokens": 10,
+            "outputTokens": 20,
+            "unclassifiedTokens": 0,
+            "tokenComponentsAvailable": true,
+            "perClient": {
+              "claude": {
+                "tokens": 100,
+                "cost": 1,
+                "cacheReadTokens": 60,
+                "cacheWriteTokens": 10,
+                "outputTokens": 20,
+                "unclassifiedTokens": 0
+              }
+            },
+            "perModel": {
+              "longcat-flash-chat": {
+                "tokens": 100,
+                "cost": 1,
+                "cacheReadTokens": 60,
+                "cacheWriteTokens": 10,
+                "outputTokens": 20,
+                "unclassifiedTokens": 0
+              }
+            }
+          }
+        ],
+        "monthly": []
+      }
+    }
+  ]
+}

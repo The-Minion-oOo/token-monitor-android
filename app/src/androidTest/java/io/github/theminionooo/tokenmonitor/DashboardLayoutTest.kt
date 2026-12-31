@@ -14,6 +14,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import io.github.theminionooo.tokenmonitor.data.HubRepositoryState
 import io.github.theminionooo.tokenmonitor.data.protocol.HubProtocolParser
 import io.github.theminionooo.tokenmonitor.data.storage.DisplayOptions
+import io.github.theminionooo.tokenmonitor.data.storage.RankingMetric
 import io.github.theminionooo.tokenmonitor.domain.*
 import io.github.theminionooo.tokenmonitor.ui.*
 import org.junit.Rule
@@ -58,6 +59,31 @@ class DashboardLayoutTest {
         save("trends")
     }
 
+    @Test fun homeTokenColumnStaysAlignedAsSharesChange() {
+        val palette = Palette.from(InterfaceTheme.Porcelain)
+        var other by mutableLongStateOf(98_000_000)
+        compose.setContent {
+            MaterialTheme(colorScheme = tokenMonitorColors(palette), typography = tokenMonitorTypography(1)) {
+                CompositionLocalProvider(LocalPalette provides palette) {
+                    Column(Modifier.width(360.dp).padding(14.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                        HomeBreakdown(mapOf("claude" to 2_000_000, "codex" to other), emptyMap(), RankingMetric.Tokens)
+                        HomeBreakdown(mapOf("demo-small" to 2_000_000, "demo-large" to other), emptyMap(), RankingMetric.Tokens, modelRows = true)
+                    }
+                }
+            }
+        }
+
+        fun rightEdges() = compose.onAllNodesWithText("2.0M").fetchSemanticsNodes().map { it.boundsInRoot.right }
+        val before = rightEdges()
+        org.junit.Assert.assertEquals(2, before.size)
+        org.junit.Assert.assertEquals(before[0], before[1])
+        for ((peer, label) in listOf(18_000_000L to "10%", 0L to "100%")) {
+            compose.runOnIdle { other = peer }
+            compose.onAllNodesWithText(label).assertCountEquals(2)
+            org.junit.Assert.assertEquals(before, rightEdges())
+        }
+    }
+
     @Test fun compactExplorerFiltersAndUsesThemedDetails() {
         val today = LocalDate.now().toString()
         val entries = (1..8).associate { "demo-model-$it" to HistoryAttribution(it * 1000L, it.toDouble()) }
@@ -76,10 +102,10 @@ class DashboardLayoutTest {
         compose.onNodeWithText("demo-model-1").assertDoesNotExist()
         compose.onNodeWithText("demo-model-8").performClick()
         compose.onNodeWithText("8,000 tokens across 1 recorded day").assertIsDisplayed()
-        compose.onNodeWithText("CLOSE").assertIsDisplayed()
+        compose.onNodeWithText("Done").assertIsDisplayed()
         val bitmap = compose.onNode(isDialog()).captureToImage().asAndroidBitmap()
         instrumentation.targetContext.openFileOutput("details.png", 0).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
-        compose.onNodeWithText("CLOSE").performClick()
+        compose.onNodeWithContentDescription("Close").performClick()
         compose.onNodeWithContentDescription("Find a tool or model").assertIsDisplayed()
     }
 

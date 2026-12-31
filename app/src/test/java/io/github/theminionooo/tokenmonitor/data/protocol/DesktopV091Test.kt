@@ -22,7 +22,8 @@ class DesktopV091Test {
         for (prefix in listOf("", "worker/")) {
             val rows = HubProtocolParser.decodeSubscriptions(read(prefix + "v091-subscriptions")).entries
             val recurring = rows.filter { it.kind == "subscription" }.associateBy { it.currency }
-            assertEquals(usageCurrencies.toSet(), recurring.keys)
+            // Desktop added TRY in v0.109, after this fixture.
+            assertEquals(usageCurrencies.toSet() - "TRY", recurring.keys)
             for ((code, row) in recurring) {
                 val wholeUnits = code == "JPY" || code == "KRW"
                 assertEquals(if (wholeUnits) 1_234_500L else 1234L, row.amountMinor)

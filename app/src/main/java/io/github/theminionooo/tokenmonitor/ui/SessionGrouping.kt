@@ -58,8 +58,11 @@ private fun SessionUsage.parentKey(): String? {
     return if (parent != client || parentSessionId != id) "$parent:$parentSessionId" else null
 }
 
+/** Started by another session, on this device or, through T3 Code, on another one. */
+internal fun SessionUsage.isDelegated(): Boolean = !isBackgroundReview() && (parentKey() != null || t3ParentThreadId.isNotBlank())
+
 /** Continuation files of one conversation share a T3 App thread or a verified Codex native id. */
-private fun SessionUsage.conversationIdentity(): String = when {
+internal fun SessionUsage.conversationIdentity(): String = when {
     t3ThreadId.isNotBlank() -> "t3:$t3ThreadId"
     client == "codex" && nativeSessionId.isNotBlank() -> "codex:$nativeSessionId"
     // Its own namespace, so a Codex session id can never alias a native conversation id.
@@ -105,7 +108,7 @@ private fun groupConversations(sessions: List<SessionUsage>): List<SessionRow> {
     // Independent conversations need neither alias resolution nor parent walks (desktop v0.70). Any link,
     // including a missing or cross-client parent, or a repeated identity takes the full path below.
     val identities = HashSet<String>()
-    if (sessions.none { it.parentKey() != null || !identities.add(it.conversationIdentity()) }) {
+    if (sessions.none { it.isDelegated() || !identities.add(it.conversationIdentity()) }) {
         return sessions.map { SessionRow(key = it.accountingKey(), display = it) }
     }
     val byKey = LinkedHashMap<String, SessionUsage>()
@@ -116,10 +119,13 @@ private fun groupConversations(sessions: List<SessionUsage>): List<SessionRow> {
         val previous = aliases[session.conversationIdentity()]
         if (previous == null || session.accountingKey() < previous.accountingKey()) aliases[session.conversationIdentity()] = session
     }
+    // Work from another device names only the thread it came from. A thread that isn't listed stays a missing parent.
+    fun parentKeyOf(session: SessionUsage): String? = session.parentKey()
+        ?: session.t3ParentThreadId.takeIf { it.isNotBlank() && !session.isBackgroundReview() }?.let { "t3:$it" }?.let { aliases[it]?.accountingKey() ?: it }
     val parentLinks = HashMap<String, Pair<String, String>>()
     val conflicts = HashSet<String>()
     byKey.values.forEach { session ->
-        val parentKey = session.parentKey() ?: return@forEach
+        val parentKey = parentKeyOf(session) ?: return@forEach
         val identity = session.conversationIdentity()
         val link = byKey[parentKey]?.conversationIdentity() ?: parentKey
         if (link == identity) return@forEach
@@ -133,7 +139,7 @@ private fun groupConversations(sessions: List<SessionUsage>): List<SessionRow> {
         val seen = HashSet<String>()
         var current = canonical(session)
         while (current.accountingKey() !in seen) {
-            val parentKey = (if (current.conversationIdentity() in conflicts) current.parentKey()
+            val parentKey = (if (current.conversationIdentity() in conflicts) parentKeyOf(current)
                 else parentLinks[current.conversationIdentity()]?.second) ?: break
             seen += current.accountingKey()
             val next = canonical(byKey[parentKey] ?: break)
@@ -158,7 +164,7 @@ private fun groupConversations(sessions: List<SessionUsage>): List<SessionRow> {
             representative && key in grouped -> null
             representative && key in children -> conversationRow(session, children.getValue(key), session.conversationIdentity() in conflicts,
                 session.conversationIdentity() !in conflicts && parentLinks[session.conversationIdentity()] != null)
-            else -> SessionRow(key = key, display = session, subagent = session.parentKey() != null)
+            else -> SessionRow(key = key, display = session, subagent = session.isDelegated())
         }
     }
 }

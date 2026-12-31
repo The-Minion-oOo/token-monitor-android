@@ -43,6 +43,8 @@ internal data class HubPeriodDto(
     val modelUnpricedTokens: Map<String, Long> = emptyMap(),
     val clientModelUnpricedTokens: Map<String, Map<String, Long>> = emptyMap(),
     val modelThroughput: Map<String, HubThroughputDto> = emptyMap(),
+    val codexOllamaTokens: Long = 0,
+    val codexOllamaModels: Map<String, Long> = emptyMap(),
 )
 
 internal data class HubThroughputDto(val timedTokens: Long, val timedOutputTokens: Long, val timedDurationMs: Long)
@@ -87,6 +89,7 @@ internal data class HubSessionDto(
     val modelTokens: Map<String, Long> = emptyMap(),
     val nativeSessionId: String = "",
     val t3ThreadId: String = "",
+    val t3ParentThreadId: String = "",
     val parentSessionId: String = "",
     val parentClient: String = "",
     val liveActivity: HubLiveActivityDto? = null,
@@ -116,6 +119,10 @@ internal data class HubDeviceDto(
     val trackedClients: List<String> = emptyList(),
     val periods: Map<String, HubPeriodDto> = emptyMap(),
     val deviceKind: String = "computer",
+    val toolHealth: Map<String, io.github.theminionooo.tokenmonitor.domain.ToolHealth> = emptyMap(),
+    val allTimeProjectsOmitted: Boolean = false,
+    val allTimeProjectsIncomplete: Boolean = false,
+    val projectsEnabled: Boolean = true,
 )
 
 internal data class HubLimitWindowDto(
@@ -153,6 +160,7 @@ internal data class HubLimitAccountDto(
     val source: String = "",
     val region: String = "",
     val stale: Boolean = false,
+    val credit: io.github.theminionooo.tokenmonitor.domain.LimitCredit? = null,
 )
 
 internal data class HubResetCreditsDto(val availableCount: Long?, val nextExpiresAt: String, val expirations: List<String>, val grants: List<HubResetGrantDto>)
@@ -175,6 +183,7 @@ internal data class HubLimitSpendDto(
 
 internal data class HubStatsDto(
     val updatedAt: String = "",
+    val fixedRangeRevisions: Map<String, String> = emptyMap(),
     val periods: Map<String, HubPeriodDto> = emptyMap(),
     val devices: List<HubDeviceDto> = emptyList(),
     val limitsUpdatedAt: String = "",
@@ -185,6 +194,7 @@ internal data class HubStatsDto(
     val staleAfterMs: Long? = null,
     val limitAccountPresentationRevision: Long? = null,
     val projectsIncomplete: Boolean = false,
+    val allTimeProjectRevisions: Map<String, String> = emptyMap(),
 )
 
 internal data class HubHistoryPointDto(
@@ -217,6 +227,7 @@ internal data class HubHistoryDto(
     val daily: List<HubHistoryPointDto> = emptyList(),
     val monthly: List<HubHistoryPointDto> = emptyList(),
     val lifetimeActiveDays: Int? = null,
+    val dailyTotals: List<HubHistoryPointDto> = emptyList(),
 )
 
 internal data class HubSubscriptionDto(
@@ -257,6 +268,10 @@ internal data class HubSubscriptionPeriod(
     val endDate: String,
     val amountMinor: Long?,
     val currency: String,
+    val interval: String = "",
+    val intervalCount: Int = 0,
+    val autoRenew: Boolean = true,
+    val nextRenewalOverride: String = "",
 )
 
 internal data class HubSubscriptionsDto(

@@ -3,31 +3,37 @@
 I keep one record for each release. Emulator results and phone checks describe
 the builds and scenarios they name; neither establishes battery savings.
 
-## Current release: v0.109.0 r2
+## Current release: v0.117.0 r1
 
-I published source `6d87fa935f533b1bc002a032098eb2dbe6d305cd` from [PR #285](https://github.com/The-Minion-oOo/token-monitor-android/pull/285),
-with desktop v0.109.0 pinned at `2d2062ffa11dd8c5b7609eac2f61283a55380fa2`.
+I published source `85453b6d6fc817e250b36c3c13e1da922b3119b6` with [compatibility PR #377](https://github.com/The-Minion-oOo/token-monitor-android/pull/377).
+Desktop v0.117.0 is pinned at `51d3fec9c661920daf93d5b55c5f74c4c3d74bc4`.
 All five required jobs passed on the tagged commit.
-[Build](https://github.com/The-Minion-oOo/token-monitor-android/actions/runs/49163494011) ·
-[API 36, 37 and 26](https://github.com/The-Minion-oOo/token-monitor-android/actions/runs/49163494062) ·
-[Hub and Worker contract](https://github.com/The-Minion-oOo/token-monitor-android/actions/runs/49163494159).
+[Build](https://github.com/The-Minion-oOo/token-monitor-android/actions/runs/52825589588) · [API 36, 37 and 26](https://github.com/The-Minion-oOo/token-monitor-android/actions/runs/52825589341) ·
+[Hub and Worker contract](https://github.com/The-Minion-oOo/token-monitor-android/actions/runs/52825589225).
 
-The checks cover 555 JVM tests with released contract responses, 174 native
-cases on each API 36 and 37 emulator, lint, and the debug and release builds.
-I installed the signed APK over v0.109.0 r1 on API 26 and checked launch and resume.
-I checked the UI polish and Usage widget with a preview build on my phone.
-The signed release was checked on emulators.
+The checks cover 699 JVM tests, 227 interactions each on API 36 and 37, lint, and
+debug and optimized release builds. The contract puts the readings of two
+synthetic computers on both released Hubs and reads them back, and one device
+test decodes a recap video to find both the scene and the words in it. With
+made-up data I viewed the new pages in Calm dark, Calm light and Dark, at large
+text, and in Tamil and Portuguese, and made a full video in each shape. On my
+phone, Rank trends stayed at 120 Hz and a 71-second video took 40 seconds.
+
+I installed the signed APK over v0.116.0 r1 on an Android 17 emulator. The saved
+pairing and the Calm light theme carried over. In that signed build I opened
+System status with its chart, played Rank trends and made a square video. After
+publishing, v0.116.0 r1 offered this update with its notes under App updates.
 
 | Release asset | Value |
 | --- | --- |
-| APK | `token-monitor-android-v0.109.0-r2.apk` |
-| Package and version code | `io.github.theminionooo.tokenmonitor` · `1090002` |
-| Size | 3,588,280 bytes |
-| APK SHA-256 | `2766abc3da4de1efe846134c93af9438deae36b211782c6559a5a76fdc440452` |
+| APK | `token-monitor-android-v0.117.0-r1.apk` |
+| Package and version code | `io.github.theminionooo.tokenmonitor` · `1170001` |
+| Size | 4,251,707 bytes |
+| APK SHA-256 | `af918c990f6b4beeb59ebd078214fe69be89368911f850596442cb9780a94ad0` |
 | Signing certificate SHA-256 | `eed5a820371ac158c038e5a55243b2e4e7f10ffdf764963b2808d152d3821c2c` |
 
-The draft and public APK, checksum and update manifest matched the signed
-bundle. Latest and the update endpoint return [Android v0.109.0 r2](https://github.com/The-Minion-oOo/token-monitor-android/releases/tag/android-v0.109.0-r2).
+The draft and public downloads matched the signed APK, checksum and update
+manifest. GitHub serves [Android v0.117.0 r1](https://github.com/The-Minion-oOo/token-monitor-android/releases/tag/android-v0.117.0-r1) as Latest.
 
 ## Release checks and limits
 
@@ -51,6 +57,21 @@ build on my phone. Builds before v0.60.0 r7 are recorded in the
 
 | Release | Date | Desktop baseline | Main checks | Phone check |
 | --- | --- | --- | --- | --- |
+| v0.117.0 r1 | 2026-12-30 | v0.117.0 | System status, Rank trends, recap video, tidier widgets. 699 JVM, 227 per API 36 and 37, optimized API 26, signed API 37 upgrade | Rank trends and recap video, in a test build |
+| v0.116.0 r1 | 2026-12-29 | v0.116.0 | Subagents in Live Flow, T3 Code work from another device, new icon, corrected widget figures. 683 JVM, 218 per API 36 and 37, optimized API 26, signed API 37 upgrade | No |
+| v0.115.0 r2 | 2026-12-27 | v0.115.0 | Calm dark and Calm light themes in place of Colorful. 666 JVM, 214 per API 36 and 37, optimized API 26, signed API 37 upgrade | No |
+| v0.115.0 r1 | 2026-12-27 | v0.115.0 | Live Flow, leaderboard view, subscription summary, in-app release notes and one popup style. 660 JVM, 213 per API 36 and 37, optimized API 26, signed API 37 upgrade | No |
+| v0.114.0 r2 | 2026-12-25 | v0.114.0 | Recap, a 3D story of a year or a month. 610 JVM, 203 per API 36 and 37, optimized API 26, signed API 37 upgrade | No |
+| v0.114.0 r1 | 2026-12-24 | v0.114.0 | WorkBuddy credit packages, range details from a sleeping desktop, LongCat and Gemini CLI icons. 598 JVM, 198 per API 36 and 37, signed API 26 and 37 upgrades | No |
+| v0.113.0 r1 | 2026-12-23 | v0.113.0 | Muse Web quota, full labels at large text sizes and consistent shares. 594 JVM, 198 per API 36 and 37, optimized API 26 | Signed upgrade, Tailscale pairing and widget preferences confirmed |
+| v0.112.0 r1 | 2026-12-23 | v0.112.0 | Rolling ranges, widget reading times and Home Wi-Fi prompts. 586 JVM, 196 per API 36 and 37, optimized API 26 | Signed upgrade, Home Wi-Fi pairing and widget preferences confirmed |
+| v0.111.0 r1 | 2026-12-21 | v0.111.0 | Aligned Home counts, Antigravity reset and Muse rows. 580 JVM, 191 per API 36 and 37, signed API 26 upgrade | In-app upgrade, saved Home Wi-Fi pairing and Home alignment confirmed after publication |
+| v0.110.0 r4 | 2026-12-20 | v0.110.0 | Ollama model details and exact range reads. 578 JVM, 190 per API 36 and 37, signed API 26 upgrade | Signed in-place update confirmed |
+| v0.110.0 r3 | 2026-12-19 | v0.110.0 | Matching Ollama rows, combined Codex cost, stock Hub compatibility. 575 JVM, 190 per API 36 and 37, signed API 26 upgrade | No |
+| v0.110.0 r2 | 2026-12-19 | v0.110.0 | Optional Ollama split and stock Hub fallback. 575 JVM, 190 per API 36 and 37, signed API 26 upgrade | No |
+| v0.110.0 r1 | 2026-12-19 | v0.110.0 | Gemini and Hermes limits and device-local usage rollover. 573 JVM, 189 per API 36 and 37, signed API 26 upgrade | No |
+| v0.109.0 r4 | 2026-12-17 | v0.109.0 | Saved-Hub recovery, Yesterday, Live and LAN widget refresh. 571 JVM, 189 per API 36 and 37, signed API 26 upgrade | Signed upgrade and LAN widget refresh after reboot |
+| v0.109.0 r3 | 2026-12-15 | v0.109.0 | Dashboard polish, translations, saved-Hub protection and widget fixes. 561 JVM, 177 per API 36 and 37, signed API 26 upgrade | No |
 | v0.109.0 r2 | 2026-12-13 | v0.109.0 | Dashboard and Settings polish, plus the Usage widget chart. 555 JVM, 174 per API 36 and 37, signed API 26 upgrade | Preview only |
 | v0.109.0 r1 | 2026-12-13 | v0.109.0 | Version 2 subscriptions, retained stale quotas and streamlined live updates. 546 JVM, 174 per API 36 and 37, signed API 26 upgrade | No |
 | v0.108.0 r1 | 2026-12-07 | v0.108.0 | Codex top-up credits and Antigravity weekly blocks. 543 JVM, 171 per API 36 and 37, signed API 26 upgrade | No |

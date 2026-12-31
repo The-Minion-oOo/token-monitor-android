@@ -10,6 +10,7 @@ data class HubConnection(
     val allowLocalNetwork: Boolean,
     val fallbackUrl: String? = null,
     val allowPublicHttps: Boolean = false,
+    val approvedHomeNetworks: Map<String, String> = emptyMap(),
 ) {
     // The generated data-class text would print the secret into logs and crash reports.
     override fun toString() = "HubConnection(baseUrl=$baseUrl, secret=<redacted>, allowLocalNetwork=$allowLocalNetwork, fallbackUrl=$fallbackUrl, allowPublicHttps=$allowPublicHttps)"
@@ -54,6 +55,8 @@ data class UsagePeriod(
     val modelUnpricedTokens: Map<String, Long> = emptyMap(),
     val clientModelUnpricedTokens: Map<String, Map<String, Long>> = emptyMap(),
     val modelThroughput: Map<String, ThroughputCounters> = emptyMap(),
+    val codexOllamaTokens: Long = 0,
+    val codexOllamaModels: Map<String, Long> = emptyMap(),
 )
 
 data class ThroughputCounters(val timedTokens: Long, val timedOutputTokens: Long, val timedDurationMs: Long)
@@ -100,6 +103,8 @@ data class SessionUsage(
     val nativeSessionId: String = "",
     /** T3 Code App thread identity joining continuations and delegated runs. */
     val t3ThreadId: String = "",
+    /** The T3 thread on another device that handed this work over (desktop v0.116). That device alone knows the parent's session. */
+    val t3ParentThreadId: String = "",
     /** The session that started this subagent or background review, in [parentClient]'s id space. */
     val parentSessionId: String = "",
     /** Blank means the child's own client. */
@@ -137,7 +142,19 @@ data class DeviceUsage(
     val trackedClients: List<String>,
     val periods: Map<String, UsagePeriod>,
     val deviceKind: String = "computer",
+    /** Why each tracked tool shows what it shows, by tool id. Empty when the desktop doesn't report it. */
+    val toolHealth: Map<String, ToolHealth> = emptyMap(),
+    /** The device's all-time projects were too large for the ordinary answer; the Hub serves them in pages. */
+    val allTimeProjectsOmitted: Boolean = false,
+    /** The Hub itself has only some of them. */
+    val allTimeProjectsIncomplete: Boolean = false,
+    val projectsEnabled: Boolean = true,
 )
+
+/** The desktop collector's own verdict on one tool. [code] is the first reason it gives, if any. */
+data class ToolHealth(val state: State, val code: String = "", val lastSuccessAt: String = "") {
+    enum class State { Healthy, Waiting, Attention, Unavailable, Unknown }
+}
 
 data class LimitWindow(
     val kind: String,
@@ -174,7 +191,12 @@ data class LimitAccount(
     val source: String = "",
     val region: String = "",
     val stale: Boolean = false,
+    val credit: LimitCredit? = null,
 )
+
+/** Prepaid money behind an account. [amount] is set only when no quota window shows it already. */
+data class LimitCredit(val currency: String, val amount: Double? = null, val gift: Double? = null, val cash: Double? = null, val grants: List<CreditGrant> = emptyList())
+data class CreditGrant(val amount: Double, val currency: String, val expiresAt: String)
 
 data class ResetCredits(val availableCount: Long?, val nextExpiresAt: String, val expirations: List<String>, val grants: List<ResetGrant>)
 data class ResetGrant(val id: String, val label: String, val resetsLeft: Long?, val resetsTotal: Long?, val startsAt: String,
@@ -224,12 +246,19 @@ data class HistoryPoint(
     val perClient: Map<String, HistoryAttribution> = emptyMap(),
     val perModel: Map<String, HistoryAttribution> = emptyMap(),
     val unpricedTokens: Long = 0,
+    val clientModels: Map<String, Map<String, Long>> = emptyMap(),
+    val clientModelCosts: Map<String, Map<String, Double>> = emptyMap(),
+    val clientModelUnpricedTokens: Map<String, Map<String, Long>> = emptyMap(),
+    val codexOllamaTokens: Long = 0,
+    val codexOllamaModels: Map<String, Long> = emptyMap(),
 )
 
 data class HubHistory(
     val daily: List<HistoryPoint> = emptyList(),
     val monthly: List<HistoryPoint> = emptyList(),
     val lifetimeActiveDays: Int? = null,
+    /** Every recorded day as bare totals; [daily] holds only the latest 370 days, but with tools and models. */
+    val dailyTotals: List<HistoryPoint> = emptyList(),
 )
 
 data class Subscription(
@@ -269,6 +298,11 @@ data class SubscriptionPeriod(
     val endDate: String,
     val amountMinor: Long?,
     val currency: String,
+    /** Blank or zero in records from before desktop kept these per plan. */
+    val interval: String = "",
+    val intervalCount: Int = 0,
+    val autoRenew: Boolean = true,
+    val nextRenewalOverride: String = "",
 )
 
 data class HubSubscriptions(
@@ -278,6 +312,7 @@ data class HubSubscriptions(
 
 data class HubStats(
     val updatedAt: String = "",
+    val fixedRangeRevisions: Map<String, String> = emptyMap(),
     val periods: Map<String, UsagePeriod> = emptyMap(),
     val devices: List<DeviceUsage> = emptyList(),
     val limits: HubLimits = HubLimits(),
@@ -287,6 +322,7 @@ data class HubStats(
     val staleAfterMs: Long? = null,
     val limitAccountPresentationRevision: Long? = null,
     val projectsIncomplete: Boolean = false,
+    val allTimeProjectRevisions: Map<String, String> = emptyMap(),
 )
 
 data class HubSnapshot(

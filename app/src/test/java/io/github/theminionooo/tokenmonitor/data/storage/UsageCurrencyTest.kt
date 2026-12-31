@@ -38,9 +38,18 @@ class UsageCurrencyTest {
         assertNull(parseExchangeRates("""{"date":"2026-10-26","usd":{"cny":7}}"""))
         val rates = usageCurrencies.filterNot { it == "USD" }.joinToString(",") { "\"${it.lowercase()}\":2" }
         val parsed = parseExchangeRates("""{"date":"2026-10-26","usd":{$rates}}""")!!.rates
-        assertEquals(14, parsed.size)
+        assertEquals(15, parsed.size)
         val aud = usageCurrency(DisplayOptions(currencyCode = "AUD", exchangeRates = parsed))
         assertEquals(UsageCurrency("AUD", 2.0), aud)
         assertTrue(decodeRates(encodeRates(mapOf("USD" to 1.0, "CNY" to -1.0))).keys == setOf("USD"))
+    }
+
+    @Test fun paymentsConvertWithoutAFetchedRate() {
+        assertEquals(usageCurrencies.toSet(), paymentRates(DisplayOptions()).keys)
+        assertEquals(0.89, paymentRates(DisplayOptions()).getValue("EUR"), 0.0)
+        val saved = DisplayOptions(currencyCode = "EUR", exchangeRates = mapOf("EUR" to 0.9, "JPY" to 150.0))
+        assertEquals(0.9, paymentRates(saved).getValue("EUR"), 0.0)
+        assertEquals(0.95, paymentRates(saved.copy(manualCurrencyRate = true, manualRates = mapOf("EUR" to 0.95, "JPY" to 1.0))).getValue("EUR"), 0.0)
+        assertEquals(150.0, paymentRates(saved.copy(manualCurrencyRate = true, manualRates = mapOf("JPY" to 1.0))).getValue("JPY"), 0.0)
     }
 }

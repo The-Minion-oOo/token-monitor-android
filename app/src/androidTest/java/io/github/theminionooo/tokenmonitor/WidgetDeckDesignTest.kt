@@ -3,8 +3,10 @@ package io.github.theminionooo.tokenmonitor
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetHost
 import android.content.ComponentName
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Paint
 import android.graphics.drawable.BitmapDrawable
 import android.os.Bundle
 import android.os.ParcelFileDescriptor
@@ -14,9 +16,16 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.core.content.res.ResourcesCompat
 import io.github.theminionooo.tokenmonitor.data.protocol.HubProtocolParser
+import io.github.theminionooo.tokenmonitor.ui.AppLanguage
 import io.github.theminionooo.tokenmonitor.ui.InterfaceTheme
+import io.github.theminionooo.tokenmonitor.ui.Palette
+import io.github.theminionooo.tokenmonitor.ui.formatWidgetBoundary
+import io.github.theminionooo.tokenmonitor.ui.widgetTimestampFormat
 import io.github.theminionooo.tokenmonitor.widget.SwipeWidgetProvider
+import io.github.theminionooo.tokenmonitor.widget.UsageWidgetProvider
+import io.github.theminionooo.tokenmonitor.widget.WidgetLayout
 import io.github.theminionooo.tokenmonitor.widget.WidgetDeckGrid
 import io.github.theminionooo.tokenmonitor.widget.WidgetDeckPage
 import io.github.theminionooo.tokenmonitor.widget.WidgetDeckPageState
@@ -27,6 +36,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.roundToInt
+import java.time.Instant
+import java.time.ZoneOffset
+import java.util.Locale
 
 class WidgetDeckDesignTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
@@ -45,6 +57,69 @@ class WidgetDeckDesignTest {
         showcaseNow,
         false,
     )
+
+    @Test fun localizedQuotaDatesAndSavedClockFitTheSmallestWidgets() {
+        val now = Instant.parse("2026-12-15T16:05:00Z").toEpochMilli()
+        val snapshot = showcaseSnapshot().copy(capturedAt = now)
+        val languageMarkers = mapOf("en" to "Dec", "ja" to "12月", "ko" to "12월", "zh-CN" to "12月", "zh-TW" to "12月")
+        val grid = WidgetDeckGrid.Limits
+        val widths = listOf(grid.LEFT_RIGHT_EDGE - grid.LEFT_TEXT_X, WidgetDeckGrid.RIGHT - grid.RIGHT_TEXT_X)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
+            typeface = ResourcesCompat.getFont(context, R.font.jetbrains_mono_regular)
+            textSize = WidgetDeckGrid.Type.SECONDARY
+        }
+        val compactPaint = Paint(paint).apply { textSize = grid.MIN_RESET_SIZE }
+        try {
+            for (language in AppLanguage.choices.keys.filter(String::isNotBlank)) {
+                val locale = Locale.forLanguageTag(language)
+                val localized = context.createConfigurationContext(Configuration(context.resources.configuration).apply { setLocale(locale) })
+                AppLanguage.bind(localized)
+                for (use24Hour in listOf(false, true)) {
+                    val clockText = if (use24Hour) "16:05" else "4:05"
+                    val data = prepareWidgetDeck(snapshot, WidgetSession(), now, ZoneOffset.UTC, locale, use24Hour = use24Hour)
+                    languageMarkers[language]?.let { marker ->
+                        assertTrue("$language ${data.statusDescription}", data.statusDescription.contains(marker) && data.statusDescription.contains(clockText))
+                    }
+                    for (group in data.limitGroups) {
+                        for ((index, limit) in group.windows.withIndex()) {
+                            val width = widths[index]
+                            val label = limit.reset.fitting { paint.measureText(it) <= width }
+                            assertTrue("$language quota label clips: $label", label.isNotBlank() && compactPaint.measureText(label) <= width)
+                        }
+                    }
+                    for (kind in listOf("reset", "expiry", "mixed")) {
+                        val boundary = formatWidgetBoundary("2026-12-31T23:59:00Z", kind,
+                            widgetTimestampFormat(locale, ZoneOffset.UTC, use24Hour),
+                            widgetTimestampFormat(locale, ZoneOffset.UTC, use24Hour, "Md"))
+                        val label = boundary.fitting { paint.measureText(it) <= widths.first() }
+                        val labelWidth = compactPaint.measureText(label)
+                        assertTrue("$language $kind label clips at $labelWidth units: $label", labelWidth <= widths.first())
+                    }
+                    val large = WidgetLayout.Large
+                    val largeSize = SizeF(large.width.toFloat(), large.height.toFloat())
+                    val usage = UsageWidgetProvider.render(localized, snapshot, InterfaceTheme.Default, large,
+                        size = largeSize, use24Hour = use24Hour).apply(localized, FrameLayout(localized))
+                    layoutAtMost(usage, largeSize)
+                    val resetIds = listOf(R.id.widget_cell_1_1_reset, R.id.widget_cell_1_2_reset, R.id.widget_cell_2_1_reset, R.id.widget_cell_2_2_reset)
+                    val labels = resetIds.map { usage.findViewById<TextView>(it) }.filter { it.layout != null && it.text.isNotEmpty() }
+                    assertTrue("$language Usage widget did not lay out the quota labels", labels.isNotEmpty())
+                    for (line in labels) {
+                        assertEquals("$language Usage widget label clips at ${line.width}px: ${line.text}", 0, line.layout.getEllipsisCount(0))
+                    }
+                    if (language in languageMarkers || language == "es") {
+                        val size = SizeF(250f, 110f)
+                        val bitmap = WidgetDeckRenderer.renderBitmap(localized, WidgetDeckPage.Limits, data, Palette.from(InterfaceTheme.Default), size)
+                        try {
+                            val suffix = if (use24Hour) "24h" else "12h"
+                            localized.openFileOutput("widget-localized-limits-$language-$suffix.png", 0).use {
+                                bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
+                            }
+                        } finally { bitmap.recycle() }
+                    }
+                }
+            }
+        } finally { AppLanguage.bind(context) }
+    }
 
     private val showcaseNow = java.time.Instant.parse("2026-09-07T12:00:00Z").toEpochMilli()
 
@@ -82,9 +157,19 @@ class WidgetDeckDesignTest {
             val density = context.resources.displayMetrics.density
             assertEquals((previewSize.width * density).toInt(), preview.width)
             assertEquals((previewSize.height * density).toInt(), preview.height)
-            assertEquals("3,474,544", preview.findViewById<TextView>(R.id.swipe_preview_tokens).text.toString())
+            assertEquals(R.drawable.widget_sample_pages, info.previewImage)
+            val picture = preview.findViewById<ImageView>(R.id.widget_sample).drawable
+            assertEquals("The sample keeps the card's shape", WidgetDeckGrid.ASPECT, picture.intrinsicWidth / picture.intrinsicHeight.toFloat(), 0.01f)
             capture(preview, "widget-deck-picker-preview.png")
         }
+    }
+
+    /** Compose reads compact arc flags such as "0 01.5" that Android's own loader refuses, and the widgets use Android's. */
+    @Test fun everyMarkLoadsOutsideCompose() {
+        val broken = R.drawable::class.java.fields
+            .filter { field -> listOf("upstream_", "view_", "device_", "action_").any(field.name::startsWith) }
+            .filter { runCatching { checkNotNull(context.getDrawable(it.getInt(null))) }.isFailure }
+        assertEquals(emptyList<String>(), broken.map { it.name })
     }
 
     @Test fun allPagesUseOneExactCanvasSize() {
@@ -217,7 +302,7 @@ class WidgetDeckDesignTest {
                         assertInside(view, R.id.swipe_page_previous, size)
                         assertInside(view, R.id.swipe_page_next, size)
                         val header = WidgetDeckGrid.Header
-                        assertCovers(view, R.id.widget_refresh, size, header.REFRESH_X + header.REFRESH_SIZE / 2f, header.REFRESH_Y + header.REFRESH_SIZE / 2f)
+                        assertCovers(view, R.id.widget_refresh, size, header.refreshX(header.isSmall(WidgetDeckRenderer.frameSize(size).width), 80f) + header.REFRESH_SIZE / 2f, header.REFRESH_Y + header.REFRESH_SIZE / 2f)
                         assertCovers(view, R.id.widget_live, size, header.TOGGLE_LEFT + header.TOGGLE_WIDTH / 2f, header.TOGGLE_TOP + header.TOGGLE_HEIGHT / 2f)
                         assertCovers(view, R.id.swipe_page_previous, size, header.CHEVRON_LEFT_X, header.CHEVRON_Y)
                         assertCovers(view, R.id.swipe_page_next, size, header.CHEVRON_RIGHT_X, header.CHEVRON_Y)
@@ -232,6 +317,10 @@ class WidgetDeckDesignTest {
                             assertTrue("$page $size control $id is shorter than 48dp", control.height >= 48 * density - 1)
                             assertTrue("$page $size control $id needs an accessibility label", !control.contentDescription.isNullOrBlank())
                         }
+                        // A launcher updates the views it has, which must not pile up a second set of controls.
+                        WidgetDeckRenderer.render(context, page, data, theme, size).reapply(context, view)
+                        layout(view, size)
+                        assertEquals(1, view.findViewById<android.view.ViewGroup>(R.id.swipe_controls).childCount)
                         capture(view, "widget-deck-${page.name.lowercase()}-${InterfaceTheme.idOf(theme)}-${size.width.toInt()}x${size.height.toInt()}.png")
                         if (size == SizeF(360f, 220f) && theme in listOf(InterfaceTheme.Default, InterfaceTheme.Porcelain)) {
                             val stale = prepareWidgetDeck(showcaseSnapshot().copy(stale = true), WidgetSession(), showcaseNow)
@@ -277,7 +366,7 @@ class WidgetDeckDesignTest {
         assertTrue(!old.today.throughputAvailable)
         val saved = prepareWidgetDeck(old, WidgetSession(), now = old.capturedAt)
         val stale = prepareWidgetDeck(old, WidgetSession(), now = old.capturedAt + (old.stats.staleAfterMs ?: 300_000L) + 1)
-        val offline = prepareWidgetDeck(old, WidgetSession(note = "Connection refused"), now = old.capturedAt)
+        val offline = prepareWidgetDeck(old, WidgetSession(note = "Connection refused", connectionFailed = true), now = old.capturedAt)
         val empty = prepareWidgetDeck(null, WidgetSession(), now = old.capturedAt)
         assertEquals("SAVED", saved.status)
         assertEquals("STALE", stale.status)

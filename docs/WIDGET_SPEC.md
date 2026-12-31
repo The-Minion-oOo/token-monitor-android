@@ -31,7 +31,8 @@ The card in each is 1382 pixels wide, so one reference unit below is
   number below at 1.08 dp per unit, and a 320 dp card at 0.88 dp per unit.
 - There is no separate compact layout. A smaller test or launcher allocation is
   the same card drawn smaller. The launcher minimum (250×110 dp, card 200×110 dp)
-  scales to 0.55 dp per unit and is the same picture.
+  scales to 0.55 dp per unit and is the same picture, except that a card narrower
+  than 278 dp keeps the refresh icon in front of the status (see Header).
 - Bitmaps are rendered at the launcher's display density with a 1200-pixel
   width cap, then handed to one `ImageView`. Charts, bars and the heatmap are
   drawn straight onto that canvas, never as separate bitmaps that get scaled.
@@ -69,9 +70,9 @@ legible on a launcher without reading as primary text. "muted" is the palette
 muted color unchanged. Tabular figures come from the `tnum` feature.
 
 Text never shrinks to fit except the Overview display total. Everything else is
-ellipsized at its column width. Token figures in rows use one decimal below
-100K and below 100M and none above ("764K", "2.5M", "199M") so number columns
-stay narrow.
+ellipsized at its column width. Token figures in rows and on Activity use one
+decimal below 100 of a unit and none above ("85.8K", "764K", "2.5M", "199M",
+"7.6B") so number columns stay narrow. Units go up to T.
 
 ## Palette roles
 
@@ -102,8 +103,9 @@ All colors come from the dashboard `Palette` for the active theme.
 | App icon | 22×22 at (18, 20), centered on the brand and page lines |
 | Brand "TOKEN MONITOR" | x 48, baseline 30 |
 | Page "OVERVIEW · 1/4" | x 48, baseline 43 |
-| Refresh icon | 16×16 at (238, 20); moves left only as far as a longer status word needs to keep 6 units clear |
-| Status text | right edge 296, baseline 31; never shortened with an ellipsis |
+| Refresh icon | 14×14 at (282, 20), level with the toggle and 10 units before it, in every state |
+| Status text | right edge 273, baseline 24.5 above a reading time, otherwise 31; never shortened with an ellipsis |
+| Reading time | page type, right edge 273, baseline 37.5, spaced like the brand and page lines |
 | Live toggle | 40×22 at (306, 16), radius 11 |
 | Toggle knob | radius 8, center 11 units from the active end |
 | Left chevron | center (9, 100), 6 wide, 10 tall |
@@ -114,9 +116,33 @@ The toggle track is accent at 18 percent over the shell with an accent stroke
 when Live; otherwise the overlay color with a strong line stroke and a muted
 knob.
 
-LIVE, SAVED and STALE leave the refresh icon at x 238. OFFLINE, NO DATA, UPDATING
-and CONNECTING are wider, so the icon moves left (to about x 207 for
-CONNECTING) and the brand and page lines end 8 units before it.
+The refresh icon and the toggle never move, so a change of status only changes
+the text beside them. Every status with a reading shows when it was taken on a
+second line: the local clock time while LIVE, otherwise the compact numeric
+date and time, because a saved frame can stay up past midnight. The status then
+moves up, so that both lines together are centered on the toggle at y 27. The
+brand and the page label leave 8 units clear of the wider of the two lines. When
+Live ends, the widget shows the saved reading with its current status.
+
+On a card narrower than 278 dp the toggle's touch target would fall below 48 dp
+beside the refresh icon. There the text keeps its right edge at 296 and the icon
+sits in front of it, at x 238 or 9 units before the wider line, whichever is
+further left. The baselines and the icon's y stay the same.
+
+OFFLINE means a connection failure. OPEN APP means the home network needs
+approval in the app. Both take the warning text color; the other saved states
+stay muted. The accessible reading time includes the
+date. A one-time, non-wakeup redraw at the Live deadline can clear an expired
+frame if the service process was killed. It renders saved data without reading
+the Hub. A normal Stop or expiry cancels that pending redraw.
+
+The responsive Usage widget shows the last reading's clock time in its
+existing metadata or footer in every state, and uses the same OFFLINE and OPEN
+APP labels. Narrow shapes show "!" beside the toggle for both. Below 300 dp wide,
+OPEN APP becomes OPEN and the cost line keeps only the cost and
+the compact numeric date and time. The smallest compact shape uses
+the header date slot for the time while Live. The Live status and the full
+brand stay in their existing header slots on wider shapes.
 
 Touch targets are separate transparent views in `usage_widget_deck.xml` and are
 not drawn. The widget root is padded to the fitted card, so every target is
@@ -127,8 +153,9 @@ padding; older versions get one portrait and one landscape frame:
 - Page changes: 48 dp columns at the card's left and right edges, 96 dp tall,
   centered on the chevrons.
 - Refresh and Live: a 48 dp strip along the card's top edge. Refresh spans
-  x 188 … 276 and Live x 276 … 364, so each covers its drawn control at every
-  card size and is at least 48 dp wide on the smallest card.
+  x 201 … 301 and Live x 301 … 364. On a card narrower than 278 dp Refresh spans
+  x 176 … 276 and Live x 276 … 364. Each covers its drawn control and is at
+  least 48 dp wide at every card size.
 
 ## Overview
 
@@ -139,17 +166,19 @@ padding; older versions get one portrait and one landscape frame:
 | "$1.67 estimated cost" (body, muted) | x 18, baseline 124 |
 | Vertical divider | x 243, y 54 … 128, line color |
 | Stats column | x 257; three rows at 26-unit pitch starting at row top 50 |
-| Stat value (stat) | baseline row top + 12 |
+| Stat value (stat) | baseline row top + 12; a value wider than its column shrinks to fit |
 | Stat caption | baseline row top + 22 |
-| Segmented tool bar | x 18 … 346, y 135 … 141, radius 3 |
-| Legend | three equal slots from x 18; dot radius 3 at slot x + 4, y 154 in the vendor color; text (legend, ink) at slot x + 13, baseline 158 |
-| Rule | y 167, x 18 … 346 |
-| "THIS WEEK" caption | x 18, baseline 184 |
-| Week tokens (stat) | x 88, baseline 184 |
+| Segmented tool bar | x 18 … 346, y 133 … 139, radius 3 |
+| Legend | three equal slots from x 18; dot radius 3 at slot x + 4, y 152 in the vendor color; text (legend, ink) at slot x + 13, baseline 156 |
+| Rule | y 164.5, x 18 … 346 |
+| "7 DAYS" caption | x 18, baseline 180.5, clear of the page dots; the last seven days, as on Activity |
+| Week tokens (stat) | x 88, baseline 180.5 |
 | "· $15.68" (body, muted) | follows the week tokens with one space |
 
-Stats are, in order, messages today, active time today, and the streak; the
-seven-day total fills a missing row. The legend names use the tool display
+Stats are, in order, messages today, total active time today, and the streak;
+the number of sessions today fills a missing row. The seven-day total has its own
+row below and never repeats here. Active time adds up every computer and every
+session, so it can pass 24 hours, and its caption says "TOTAL ACTIVE TIME". The legend names use the tool display
 name; the segmented bar uses the same order and colors as the legend.
 
 ## Limits
@@ -171,12 +200,20 @@ left. At most two providers.
 | Title "CODEX · WEEKLY" (bold mono 10, uppercase, +0.04 em, label color) | baseline row top + 14 |
 | Percent (figure) plus " left" (regular mono 13, ink) | baseline row top + 36 |
 | Bar | y row top + 42 … row top + 46.5, radius 2.25, track strong line |
-| Reset (secondary) | baseline row top + 57 |
+| Reset or expiry date and local time (secondary) | baseline row top + 57, inside its existing cell |
 
 The title is "Provider · Window" when that fits the cell, otherwise the window
 name alone. The percent takes the ink color above 35 percent remaining and the
 risk tone below. One provider draws one row. No limits draws the "no limits"
-empty state.
+empty state. Show the reported boundary as an absolute local date and time.
+The reset, expiry and saved reading timestamps use the app language's date order
+and the phone's 12- or 24-hour setting, with Western digits. If the full label
+doesn't fit, use a shorter label and the locale's compact numeric date with the
+same time. A compact label can go from 9 to 8 reference units if needed to
+keep the date, time, and AM or PM marker visible.
+Keep the distinction between reset, expiry, and a combined boundary. Keep the
+text legible at the minimum widget size and after midnight.
+Relative countdowns remain in the open app and the active Live notification.
 
 ## Breakdown
 
@@ -232,7 +269,7 @@ Fewer rows leave the remaining space empty; row pitch never changes.
 | Column divider | x 214, y 54 … 186 |
 | "7 DAYS" section | x 18, baseline 60 |
 | Week tokens (stat) | x 18, baseline 79 |
-| "TOKENS · $15.68" (secondary) | follows the week tokens with one space |
+| "TOKENS · $15.68" (secondary) | follows the week tokens with one space; "· $15.68" when that does not fit before the peak |
 | "PEAK 6.1M" (caption) | right edge 204, baseline 79 |
 | Chart plot | x 38 … 204, y 92 … 168 |
 | Axis labels (axis) | x 18, at the 100, 67, 33 percent gridlines and 0 at the floor |
@@ -260,6 +297,9 @@ drawn only at columns that contain the first day of a month.
 - A failed scheduled background refresh keeps every figure and its saved timestamp.
   It uses the existing STALE status until a newer successful snapshot arrives,
   including after process restart. It does not enable Live or show UPDATING.
+  When home-network approval is needed, the status description tells the
+  reader to open Token Monitor and confirm the network. With no saved reading,
+  the centered empty message gives the same instruction.
   The status positions, colours, type sizes and touch targets stay the same.
 
 - No snapshot: header plus the centered empty message in body muted text,

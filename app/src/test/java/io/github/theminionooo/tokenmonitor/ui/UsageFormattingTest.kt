@@ -15,6 +15,8 @@ class UsageFormattingTest {
         assertEquals("214.9M", formatCompactTokens(214_949_999))
         assertEquals("999.9M", formatCompactTokens(999_949_999))
         assertEquals("1.0B", formatCompactTokens(1_000_000_000))
+        assertEquals("999.9B", formatCompactTokens(999_949_999_999))
+        assertEquals("1.2T", formatCompactTokens(1_234_000_000_000))
     }
 
     @Test fun compactTokensThatRoundUpToAThousandMoveToTheNextUnit() {
@@ -23,6 +25,7 @@ class UsageFormattingTest {
         assertEquals("1.0M", formatCompactTokens(999_999))
         assertEquals("1.0B", formatCompactTokens(999_950_000))
         assertEquals("1.0B", formatCompactTokens(999_999_999))
+        assertEquals("1.0T", formatCompactTokens(999_950_000_000))
     }
 
     @Test fun balancesPrintLikeTheDesktopInTheirOwnCurrency() {
@@ -37,9 +40,15 @@ class UsageFormattingTest {
         assertEquals("CatPaw", "catpaw".displayName())
     }
 
-    @Test fun billionsHaveNoLargerUnitToCarryInto() {
-        assertEquals("12.3B", formatCompactTokens(12_345_678_901))
-        assertEquals("1000.0B", formatCompactTokens(999_999_999_999))
+    @Test fun trillionsHaveNoLargerUnitToCarryInto() {
+        assertEquals("12.3T", formatCompactTokens(12_345_678_901_000))
+        assertEquals("1000.0T", formatCompactTokens(999_999_999_999_000))
+    }
+
+    @Test fun liraUsesItsSymbolLikeTheDesktop() {
+        val lira = io.github.theminionooo.tokenmonitor.data.storage.UsageCurrency("TRY", 50.0)
+        assertEquals("₺1,250.00", formatUsageCost(25.0, currency = lira))
+        assertEquals("₺15.0K", formatShortCost(300.0, currency = lira))
     }
 
     @Test fun uniqueKeysLeaveDistinctKeysAloneAndSuffixRepeats() {

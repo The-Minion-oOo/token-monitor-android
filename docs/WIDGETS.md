@@ -52,7 +52,9 @@ drops to the next layout down rather than clipping.
 ![The five widget layouts](images/widget-gallery.png)
 
 The widget is set in the dashboard's own type: monospace labels and section titles,
-a tabular sans-serif figure, and the same `Reset 1d 13h` countdowns the app shows.
+a tabular sans-serif figure, and a local reset or expiry date and time. Widget
+timestamps use the app language and the phone's clock setting, for example
+`Reset Dec 14, 4:05 PM`. The open app shows a countdown.
 The card takes the launcher's system corner radius on Android 12 and newer. Quota
 bars and the seven-day chart are drawn at the exact pixel size the launcher reports
 for the widget, so nothing is scaled after the fact and edges stay sharp at any size.
@@ -60,8 +62,10 @@ All four pages share the same text roles and supporting-label contrast. Long nam
 truncate instead of forcing a smaller page-specific type scale, and sparse Breakdown
 data remains top-aligned rather than stretching across the card.
 
-Stats beside the figure are today's messages and active time from the Hub's history,
-the current streak, and the week's tokens when a day has none of those. The tool bar
+Stats beside the figure are today's messages, the total active time and the current
+streak. The number of sessions today fills in when one of those is missing. Active time
+adds up every computer and every session, so it can pass 24 hours in one day. The Usage
+widget shortens its caption to "ACTIVE TIME" so the reading time keeps its room. The tool bar
 splits today's tokens by tool in the vendor colors the app uses. The detailed layout
 lists every reported window, two per provider, with the tightest first; the smaller
 layouts show the lowest remaining window for each of up to two providers, which is
@@ -94,7 +98,8 @@ the app.
 
 The label beside the toggle reads `LIVE` in the accent color while a session is
 connected, `CONNECTING` or `UPDATING` while one is in progress, and `SAVED · 18:17`
-otherwise. The narrow layouts drop the label and keep the toggle. Accessibility labels carry the full state and
+otherwise. The narrow layouts drop the label and keep the toggle, with a gray dot beside
+it while the widget is connecting, updating or out of date and "!" when it needs attention. Accessibility labels carry the full state and
 the saved timestamp. Figures come from the snapshot date, which may be older than
 today when the phone has been offline; Live does not invent intermediate readings,
 and the count rolls only when the total actually changes.
@@ -191,7 +196,10 @@ Android restores an eligible persisted job after reboot; force-stopping the app
 can prevent work until it is opened again.
 
 A run lasts at most 45 seconds, yields to the dashboard and widget Live/Refresh,
-and never opens a stream or shows a notification. Wi-Fi only permits unmetered
+and never opens a stream or shows a notification. A LAN-only job can use a saved
+home-network approval after you unlock the phone following a restart. If that
+approval is missing, confirm the network in **Settings → Connection**. The
+widget keeps its last reading while it waits for a successful refresh. Wi-Fi only permits unmetered
 Wi-Fi. With Tailscale on, the check follows the network underneath the VPN,
 because a VPN can report itself as metered even over home Wi-Fi; it fails closed
 over cellular or when the Wi-Fi underneath cannot be confirmed. The job itself
@@ -266,7 +274,7 @@ That comparison helps separate the job's impact from unrelated phone activity.
 - **The count uses smaller type:** full comma-separated numbers shrink to fit. A
   wider widget gives them room; the count is never abbreviated.
 - **Changing colors:** choose a theme in Settings → Appearance. Widgets follow
-  Default, Obsidian, Porcelain and pasted desktop theme codes, and saved widgets
+  Default, Light, Dark, Obsidian, Porcelain, Calm dark, Calm light and pasted desktop theme codes, and saved widgets
   recolor without a new fetch. With **Follow phone light and dark** on, a widget
   picks up a day/night switch at its next update: opening the app, Refresh, Live,
   or the phone changing mode while the app process is alive. The launcher picker

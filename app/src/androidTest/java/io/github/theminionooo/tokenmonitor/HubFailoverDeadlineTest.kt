@@ -128,8 +128,8 @@ class HubFailoverDeadlineTest {
         override fun close() { server.close(); held.forEach { runCatching { it.close() } } }
     }
 
-    private class FixtureHub(address: InetAddress, private val healthHeaderDelayMs: Long = 0,
-                             private val statsBodyDelayMs: Long = 0) : AutoCloseable {
+    internal class FixtureHub(address: InetAddress, private val healthHeaderDelayMs: Long = 0,
+                             private val statsBodyDelayMs: Long = 0, private val secret: String = SECRET) : AutoCloseable {
         private val server = ServerSocket(0, 16, address)
         val url = "http://${address.hostAddress}:${server.localPort}"
         val paths = CopyOnWriteArrayList<String>()
@@ -156,7 +156,7 @@ class HubFailoverDeadlineTest {
                 if (header.isNullOrEmpty()) break
                 if (header.startsWith("Authorization:", true)) auth = header.substringAfter(':').trim()
             }
-            if (if (path == "/api/health") auth != null else auth != "Bearer $SECRET") authCorrect = false
+            if (if (path == "/api/health") auth != null else auth != "Bearer $secret") authCorrect = false
             paths.add(path)
             if (path == "/api/health") Thread.sleep(healthHeaderDelayMs)
             val body = when (path) {

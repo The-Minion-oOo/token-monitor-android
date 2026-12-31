@@ -1,0 +1,68 @@
+{
+  "updatedAt": "2026-12-27T17:25:51.067Z",
+  "periods": {
+    "today": {
+      "totalTokens": 100,
+      "costUsd": 1,
+      "clients": {
+        "workbuddy": 100
+      },
+      "clientCosts": {
+        "workbuddy": 1
+      },
+      "sessions": {
+        "workbuddy:synthetic-v115-parent": {
+          "client": "workbuddy",
+          "sessionId": "synthetic-v115-parent",
+          "totalTokens": 70,
+          "costUsd": 0,
+          "messageCount": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "reasoningTokens": 0,
+          "timedOutputTokens": 0,
+          "timedDurationMs": 0,
+          "startedAt": "",
+          "lastUsedAt": "2026-12-27T17:25:52.223Z",
+          "contextTokens": 0,
+          "contextWindow": 0,
+          "projectId": "",
+          "projectLabel": "",
+          "title": "",
+          "sessionKind": "",
+          "models": {},
+          "modelCosts": {},
+          "providers": {}
+        },
+        "workbuddy:synthetic-v115-child": {
+          "client": "workbuddy",
+          "sessionId": "synthetic-v115-child",
+          "totalTokens": 30,
+          "costUsd": 0,
+          "messageCount": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "reasoningTokens": 0,
+          "timedOutputTokens": 0,
+          "timedDurationMs": 0,
+          "startedAt": "",
+          "lastUsedAt": "2026-12-27T17:25:51.067Z",
+          "contextTokens": 0,
+          "contextWindow": 0,
+          "projectId": "",
+          "projectLabel": "",
+          "title": "",
+          "sessionKind": "",
+          "models": {},
+          "modelCosts": {},
+          "providers": {},
+          "parentSessionId": "synthetic-v115-parent"
+        }
+      }
+    }
+  }
+}

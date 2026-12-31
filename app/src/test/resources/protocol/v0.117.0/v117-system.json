@@ -1,0 +1,28 @@
+{
+  "devices": [
+    {
+      "deviceId": "synthetic-v117-desk",
+      "cpu": 41.5,
+      "ram": 8589934592,
+      "gpu": 12,
+      "rx": 250000,
+      "tx": 12000,
+      "read": 4000000,
+      "write": 900000,
+      "total": 17179869184,
+      "ageMs": 1000
+    },
+    {
+      "deviceId": "synthetic-v117-laptop",
+      "cpu": 5,
+      "ram": 4294967296,
+      "gpu": null,
+      "rx": 100,
+      "tx": 50,
+      "read": null,
+      "write": null,
+      "total": 8589934592,
+      "ageMs": 1000
+    }
+  ]
+}

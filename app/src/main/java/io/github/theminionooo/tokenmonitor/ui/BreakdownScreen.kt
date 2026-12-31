@@ -54,6 +54,7 @@ internal fun LazyListScope.breakdownItems(
     displayOptions: DisplayOptions = DisplayOptions(),
     modelQuery: String = "",
     toolModels: Map<String, Map<String, Long>> = emptyMap(),
+    codexIncludesOllama: Boolean = false,
 ) {
     val query = modelQuery.trim()
     val visible = if (query.isEmpty()) tokens else tokens.filterKeys { it.contains(query, ignoreCase = true) }
@@ -73,12 +74,8 @@ internal fun LazyListScope.breakdownItems(
             DesktopUsageRow(
                 name = name,
                 totalTokens = count,
-                detail = when {
-                    name in costs || (unpriced[name] ?: 0) > 0 ->
-                        displayUsageCost(costs[name] ?: 0.0, unpriced[name] ?: 0)
-                    showMissingCost -> appText(R.string.ui_spending_cost_unavailable, "Cost not reported")
-                    else -> ""
-                },
+                detail = breakdownCostDetail(name, costs, unpriced, codexIncludesOllama)
+                    ?: if (showMissingCost) appText(R.string.ui_spending_cost_unavailable, "Cost not reported") else "",
                 ratio = count.toFloat() / maximum,
                 cacheReadTokens = cacheReads[name] ?: 0L,
                 outputTokens = outputs[name] ?: 0L,
@@ -108,18 +105,18 @@ internal fun DesktopUsageRow(
     var expanded by rememberSaveable(name) { mutableStateOf(false) }
     val motionEnabled = LocalInteractionMotion.current
     val rowModifier = if (onToolSelected != null) {
-        Modifier.fillMaxWidth().clickable(onClickLabel = appText(R.string.ui_models_used_through_1_s_0366e, "Models used through %1\$s", name)) { onToolSelected(name) }.padding(vertical = 2.dp)
+        Modifier.fillMaxWidth().layerCard().clickable(onClickLabel = appText(R.string.ui_models_used_through_1_s_0366e, "Models used through %1\$s", name)) { onToolSelected(name) }.cardInset().padding(vertical = 2.dp)
     } else if (hasBreakdown) {
-        Modifier.fillMaxWidth().clickable { expanded = !expanded }.padding(vertical = 2.dp)
+        Modifier.fillMaxWidth().layerCard().clickable { expanded = !expanded }.cardInset().padding(vertical = 2.dp)
     } else {
-        Modifier.fillMaxWidth().padding(vertical = 2.dp)
+        Modifier.fillMaxWidth().layerCard().cardInset().padding(vertical = 2.dp)
     }
     Column(modifier = rowModifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            if (modelRow) ModelMark(name, accentFor(name), size = 10.dp)
-            else UpstreamToolMark(name, accentFor(name), size = 10.dp)
+            if (modelRow) ModelMark(name, accentFor(name), size = 10.dp, tile = true)
+            else UpstreamToolMark(name, accentFor(name), size = 10.dp, tile = true)
             Spacer(Modifier.width(8.dp))
-            Text(if (modelRow) name else name.displayName(), color = Ink, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(if (modelRow) name else name.displayName(), color = Ink, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f), maxLines = rowNameLines(), overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.width(10.dp))
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(TitleSubtitleGap)) {
                 RowTokenValue(totalTokens)
@@ -148,7 +145,7 @@ internal fun DesktopUsageRow(
                 unclassifiedTokens = unclassifiedTokens,
             )
         }
-        HorizontalDivider(color = Line)
+        RowDivider()
     }
 }
 
@@ -173,11 +170,11 @@ internal fun TokenComponentBreakdown(
         add(Triple(appText(R.string.ui_output_4bed3, "Output"), output, null))
         if (unclassified > 0) add(Triple(appText(R.string.ui_unclassified_390c4, "Unclassified"), unclassified, null))
     }
-    Column(modifier = Modifier.padding(start = 20.dp, end = 2.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+    Column(modifier = Modifier.padding(start = rowIndent(), end = 2.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
         rows.forEach { (label, value, percent) ->
             Row {
                 Text(label, color = Muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
-                percent?.let { Text(formatPercent(it), color = Muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(end = 12.dp)) }
+                percent?.let { Text(formatShare(it / 100.0), color = Muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(end = 12.dp)) }
                 Text(formatTokens(value), color = Ink, style = MaterialTheme.typography.bodySmall)
             }
         }
@@ -188,14 +185,14 @@ internal fun TokenComponentBreakdown(
 internal fun ToolShareSummary(tools: List<Pair<String, Long>>) {
     val total = tools.sumOf { it.second }.coerceAtLeast(1L)
     val shown = tools.take(4)
-    Column(modifier = Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier = Modifier.fillMaxWidth().then(if (LocalPalette.current.depth == null) Modifier.padding(top = 2.dp, bottom = 10.dp) else Modifier.layerCard().cardInset(vertical = 14.dp)), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         StackedUsageBar(1f, tools.map { (name, count) -> accentFor(name) to count.toFloat() }, height = 8.dp)
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
             shown.forEach { (name, count) ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     StatusDot(accentFor(name), size = 6.dp)
                     Spacer(Modifier.width(5.dp))
-                    Text("${name.displayName()} ${formatPercent(count * 100.0 / total)}", color = Ink, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                    Text("${name.displayName()} ${formatShare(count.toDouble() / total)}", color = Ink, style = MaterialTheme.typography.labelSmall, maxLines = 1)
                 }
             }
         }

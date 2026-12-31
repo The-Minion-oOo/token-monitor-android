@@ -45,7 +45,7 @@ internal fun SampleUsageButton() {
     if (open) {
         val today = currentPresentationDate()
         val history = remember(today) { sampleUsageHistory(today) }
-        UsageDetailDialog(appText(R.string.usage_report_sample, "Sample data"), onDismiss = { open = false }) {
+        AppSheet(appText(R.string.usage_report_sample, "Sample data"), onDismiss = { open = false }) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 WeeklyUsageReportButton(history, sample = true)
                 UsageOverview(history)

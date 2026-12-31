@@ -22,13 +22,14 @@ internal fun ProjectUsage.matchesSearch(query: String): Boolean {
 }
 
 internal fun usageListEmptyMessage(sessions: Boolean, period: DashboardPeriod, searching: Boolean): String {
-    val periodName = period.label.lowercase(AppLanguage.locale())
     return when {
         period.statsKey == null && sessions -> appText(R.string.ui_r2_sessions_day_month_total_only, "The Hub reports sessions for Day, Month, and Total only.")
         period.statsKey == null -> appText(R.string.ui_r2_projects_day_month_total_only, "The Hub reports projects for Day, Month, and Total only.")
         searching && sessions -> appText(R.string.ui_r2_no_sessions_match_search, "No sessions match this search.")
         searching -> appText(R.string.ui_r2_no_projects_match_search, "No projects match this search.")
-        sessions -> appText(R.string.ui_r2_no_session_detail_for_period, "No session detail is available for %1\$s.", periodName)
-        else -> appText(R.string.ui_r2_no_project_attribution_for_period, "No project attribution is available for %1\$s.", periodName)
+        period == DashboardPeriod.Today && sessions -> appText(R.string.ui_no_sessions_today, "No sessions yet today.")
+        period == DashboardPeriod.Today -> appText(R.string.ui_no_projects_today, "No project activity yet today.")
+        sessions -> appText(R.string.ui_no_sessions_period, "No sessions in this period.")
+        else -> appText(R.string.ui_no_projects_period, "No project activity in this period.")
     }
 }

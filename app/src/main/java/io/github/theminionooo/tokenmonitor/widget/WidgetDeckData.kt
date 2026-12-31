@@ -11,10 +11,12 @@ import io.github.theminionooo.tokenmonitor.domain.HubSnapshot
 import io.github.theminionooo.tokenmonitor.domain.snapshotDate
 import io.github.theminionooo.tokenmonitor.domain.usageHistory
 import io.github.theminionooo.tokenmonitor.ui.buildActivityHeatmap
+import io.github.theminionooo.tokenmonitor.ui.WidgetBoundaryLabel
+import io.github.theminionooo.tokenmonitor.ui.formatWidgetBoundary
+import io.github.theminionooo.tokenmonitor.ui.widgetTimestampFormat
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 internal enum class WidgetDeckPage(val subtitle: Int) {
@@ -37,7 +39,7 @@ internal data class WidgetDeckLimitRow(
     val provider: String,
     val title: String,
     val remainingPercent: Double,
-    val reset: String,
+    val reset: WidgetBoundaryLabel,
 )
 
 /** One provider and its two tightest windows, tightest first; a Limits row. */
@@ -62,6 +64,8 @@ internal data class WidgetDeckData(
     val activeDays: Int,
     val messagesToday: Long,
     val currency: io.github.theminionooo.tokenmonitor.data.storage.UsageCurrency = io.github.theminionooo.tokenmonitor.data.storage.UsageCurrency(),
+    /** When the shown reading was taken: the clock time while Live, otherwise with its date. */
+    val readingTime: String? = null,
 ) {
     val hasData: Boolean get() = snapshot != null
 }
@@ -74,13 +78,15 @@ internal fun prepareWidgetDeck(
     locale: Locale = io.github.theminionooo.tokenmonitor.ui.AppLanguage.locale(),
     displayOptions: io.github.theminionooo.tokenmonitor.data.storage.DisplayOptions = io.github.theminionooo.tokenmonitor.data.storage.DisplayOptions(),
     modelNames: ModelNames = ModelNames(),
+    use24Hour: Boolean = true,
 ): WidgetDeckData {
     val liveEnabled = session.enabled && session.expiresAt > now
     val age = snapshot?.capturedAt?.takeIf { it > 0 }?.let { (now - it).coerceAtLeast(0) }
     val staleAfter = snapshot?.stats?.staleAfterMs ?: 5 * 60_000L
     val stale = snapshot?.stale == true || (age != null && age > staleAfter)
     val status = when {
-        session.note != null -> "OFFLINE"
+        session.homeNetworkApprovalRequired -> "OPEN APP"
+        session.connectionFailed -> "OFFLINE"
         liveEnabled && session.connected -> "LIVE"
         liveEnabled -> "CONNECTING"
         session.refreshing -> "UPDATING"
@@ -88,17 +94,24 @@ internal fun prepareWidgetDeck(
         snapshot == null -> "NO DATA"
         else -> "SAVED"
     }
-    val clock = DateTimeFormatter.ofPattern("HH:mm", locale).withZone(zoneId)
+    val clock = widgetTimestampFormat(locale, zoneId, use24Hour)
+    val compactClock = widgetTimestampFormat(locale, zoneId, use24Hour, dateSkeleton = "Md")
     val saved = snapshot?.capturedAt?.takeIf { it > 0 }?.let { clock.format(Instant.ofEpochMilli(it)) }
+    // A saved frame can outlive its day without another redraw, so only a Live reading may leave out the date.
+    val readingTime = snapshot?.capturedAt?.takeIf { it > 0 }?.let {
+        val format = if (status == "LIVE") widgetTimestampFormat(locale, zoneId, use24Hour, dateSkeleton = null) else compactClock
+        format.format(Instant.ofEpochMilli(it))
+    }
     val statusDescription = buildString {
         append(io.github.theminionooo.tokenmonitor.ui.displayLabel(status).lowercase(locale).replaceFirstChar { it.titlecase(locale) })
         saved?.let { append(appText(R.string.ui_snapshot_saved_at_1_s_bb686, ". Snapshot saved at %1\$s", it)) }
         session.note?.let { append(". $it") }
     }
     val emptyMessage = when {
+        session.homeNetworkApprovalRequired -> io.github.theminionooo.tokenmonitor.data.network.homeNetworkApprovalMessage
         liveEnabled -> appText(R.string.ui_connecting_to_your_hub_588c6, "Connecting to your Hub…")
         session.refreshing -> appText(R.string.ui_refreshing_your_saved_usage_cfa3c, "Refreshing your saved usage…")
-        session.note != null -> appText(R.string.ui_hub_offline_open_token_monitor_to_check_the_connecti_1565d, "Hub offline. Open Token Monitor to check the connection.")
+        session.connectionFailed -> appText(R.string.ui_hub_offline_open_token_monitor_to_check_the_connecti_1565d, "Hub offline. Open Token Monitor to check the connection.")
         else -> appText(R.string.ui_open_token_monitor_to_connect_or_refresh_your_hub_59e24, "Open Token Monitor to connect or refresh your Hub.")
     }
     val date = snapshot?.let { snapshotDate(it, zoneId) } ?: Instant.ofEpochMilli(now).atZone(zoneId).toLocalDate()
@@ -125,7 +138,7 @@ internal fun prepareWidgetDeck(
                     provider = io.github.theminionooo.tokenmonitor.ui.limitDisplayProvider(account),
                     title = io.github.theminionooo.tokenmonitor.ui.windowTitle(window, account.windows),
                     remainingPercent = remaining,
-                    reset = io.github.theminionooo.tokenmonitor.ui.formatBoundary(window.resetsAt, window.boundaryKind, now),
+                    reset = formatWidgetBoundary(window.resetsAt, window.boundaryKind, clock, compactClock),
                 )
             }
         }.sortedBy { it.remainingPercent }
@@ -139,11 +152,12 @@ internal fun prepareWidgetDeck(
         snapshot = snapshot,
         liveEnabled = liveEnabled,
         status = status,
+        readingTime = readingTime,
         statusDescription = statusDescription,
         emptyMessage = emptyMessage,
         date = date,
         history = history,
-        stats = widgetStats(history, date).take(3),
+        stats = widgetStats(history, date, snapshot?.today?.sessions.orEmpty()).take(3),
         tools = period?.let { rows(it.clients, it.clientCosts, it.clientUnpricedTokens, 3, tools = true) }.orEmpty(),
         models = period?.let { rows(it.models, it.modelCosts, it.modelUnpricedTokens, 4) }.orEmpty(),
         limitGroups = limitGroups,
@@ -153,3 +167,6 @@ internal fun prepareWidgetDeck(
         currency = io.github.theminionooo.tokenmonitor.data.storage.usageCurrency(displayOptions),
     )
 }
+
+/** Statuses that need the person: drawn in the warning colour in both widgets. */
+internal val widgetAttentionStatuses = setOf("OFFLINE", "OPEN APP")

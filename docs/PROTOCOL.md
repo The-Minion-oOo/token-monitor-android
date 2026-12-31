@@ -41,7 +41,7 @@ never prints it.
 | --- | --- | --- |
 | `GET /api/health` | No | Verify that the target identifies itself as a Hub. |
 | `GET /api/stats` | Bearer secret | Main snapshot: periods, limits, devices, projects, sessions, and history preview. |
-| `GET /api/devices` | Bearer secret | Device periods, platform metadata, tracked tools, cadence, and retained per-device history. |
+| `GET /api/devices` | Bearer secret | Retained per-device history. Android adds `?sessions=0`, which v0.115 and newer Hubs use to leave sessions out. |
 | `GET /api/history` | Bearer secret | Daily/monthly totals and per-tool/per-model trend attribution. |
 | `GET /api/subscriptions` | Bearer secret | Subscription dashboard. |
 | `GET /api/sync/settings/modelAliases` | Bearer secret | Optional revisioned desktop display settings, fetched only by the visible dashboard. |
@@ -554,6 +554,43 @@ feed and Zed uses Instatus. Copilot health, incidents and maintenance are
 scoped to the Copilot and Copilot AI Model Providers components on GitHub's
 status page.
 
+## Ollama usage attribution
+
+A compatible Hub can send optional `periods.*.codexOllamaTokens` in Day, Month,
+and All Time. With token ranking, Android shows the Ollama portion on Home and in Tools
+and subtracts the same amount from Codex. It bounds the count by the period and
+Codex totals. An optional `periods.*.codexOllamaModels` map supplies per-model
+counts within that same subset. Android bounds the map by the subset total and
+the Hub's Codex model counts. The Ollama Models view combines those counts with
+directly reported Ollama models and explains partial coverage.
+The Codex Models view keeps the combined data. A missing count leaves tokens
+in their original row. Cost ranking keeps the original accounting rows.
+
+Rolling ranges use dated History rows. Android replaces the live day's saved
+row with current totals, retaining its tool-to-model and Ollama detail.
+Yesterday uses the saved date when the Hub has no exact publication.
+
+When a visible dashboard shows Yesterday, Week, Last 7 days or Last 30 days,
+it can read the authenticated fixed-range index for devices with a revision in
+stats. Android checks the revision, observation time and selected dates. An
+index keyed by date must cover every date in the window. Android checks that
+the device history reconstructs the aggregate before replacing a device's
+contribution with its exact totals. Other devices keep their dated history.
+
+A Hub withdraws a device's revision after each upload until the desktop
+publishes the next one. Android keeps the last verified index through that gap.
+Its completed days stay in place and the device's live Today replaces the day in
+progress. When the device starts a new day, Android uses dated history until it
+reads a new index. An index keyed by date is read again after five minutes, or
+sooner if it no longer covers the device's current day.
+
+Android reads the index only. It does not download session or project pages.
+
+Older Hubs keep the daily-history view. Its tool and model totals are separate,
+so a model breakdown can cover only part of a range. The desktop's native Week
+starts on Monday. Android keeps its existing locale-based start and uses an
+exact Week only if the dates match or the Hub publishes all the individual days.
+
 ## Model alias settings
 
 Released desktop v0.87.0 supplies `syncSettingsRevisions.modelAliases` in stats and
@@ -840,3 +877,108 @@ reported currencies. The same reader accepts older responses.
 I verified version 2 subscription reads and incremental usage through the
 released Node and Worker Hubs. Both Hubs preserved a stale offline quota
 when the same provider was disabled on another device.
+
+## Desktop v0.111.0
+
+The optional HTTPS address in desktop Host settings advertises an existing
+reverse proxy. Android reads the same authenticated Hub endpoints through its
+existing opt-in HTTPS route.
+
+An Antigravity five-hour window blocked by its exhausted weekly quota can
+still report its own reset time. Android shows the window as exhausted and
+keeps that reset. An empty, unconfigured Muse Code entry is hidden when the
+same Hub reports a current or retained Muse Web reading. A populated or retained
+Muse Code reading stays visible.
+
+## Desktop v0.112.0
+
+Android shows the Hub's `raven` and `augment` client rows as Raven and Augment
+Code. I checked both totals against the released Node and Worker responses.
+Both Hubs also kept the Antigravity plan from the same signed-in account when
+the CLI provided the newer quota. Android reads the resulting quota and plan
+through its existing fields.
+
+## Desktop v0.113.0
+
+I checked the released Node Hub's coalesced live updates and verified that the
+existing v4 reader accepts its snapshots, deltas, and freshness events.
+The released Node Hub and Worker also preserve the fresh Muse Web quota and
+the `unauthorized` status when the desktop session expires. Limits shows
+“Sign in again” for that status. Sign-in takes place on desktop.
+
+## Desktop v0.114.0
+
+A used-up WorkBuddy package now counts towards the total until it expires. I ran
+the released collector and checked that both Hubs return the same remaining
+percentage and credit balance. Android reads them through its existing fields.
+
+A desktop upload over the size limit gives up its oldest Month sessions before
+the 30-day token breakdown. I checked that both Hubs keep the breakdown and that
+Android reads it.
+
+A sleeping desktop's fixed-range index ends on its last day. Android reads that
+index up to that day and counts nothing after it, so a rolling range keeps its
+model details past midnight. If dated history has a later row, Android uses
+history for that device.
+
+## Desktop v0.115.0
+
+`GET /api/devices?sessions=0` leaves out each period's sessions. Android uses
+only the device history from this response and reads sessions from
+`/api/stats`, so it sends the option every time. Older Hubs ignore it and return
+the full list. I checked on both released Hubs that nothing else changes.
+
+WorkBuddy subagents carry the existing `parentSessionId` field. I ran the
+released collector on a synthetic transcript and checked that both Hubs keep the
+link and that Android groups the subagent under its parent.
+
+Each device in `/api/stats` lists its own sessions. Live Flow uses that to show
+which device a session runs on. `devices[].clientHealth` gives Android the reason
+a tracked tool shows no usage or old numbers.
+
+A device with a large project list sets `allTimeProjectsOmitted`, and the Hub
+serves that list in pages. While Projects shows Total, Android reads
+`/api/all-time-projects?deviceId=…` for the page count, then each page with the
+revision from `allTimeProjectRevisions`. It merges the devices by project label
+and reads a device again after five minutes. The notice about missing projects
+stays when any device's list is incomplete.
+
+The community leaderboard runs on its own service, not through the Hub. Android
+reads its public ranking after you allow it. See [Security](SECURITY.md).
+
+## Desktop v0.116.0
+
+A session can carry `t3ParentThreadId`. When T3 Code delegates a task to another
+device, that device knows only the thread the task came from, so it publishes
+the thread ID beside its own `t3ThreadId`. Android looks for a visible session
+with that thread and groups the task under it. If none is listed, the task keeps
+a row of its own, marked as a subagent. An ordinary `parentSessionId` wins, and
+a value without its own `t3ThreadId` is ignored.
+
+The conversation belongs to the device of its main session. Live Flow draws the
+device line from there and names the helping device beside the subagent. I sent
+one such pair from two synthetic devices through both released Hubs, then
+grouped the answers in Android. Older Hubs leave the field out.
+
+## Desktop v0.117.0
+
+`GET /api/system` returns the latest totals of each computer that shares them:
+
+```json
+{"devices":[{"deviceId":"desk","cpu":41.5,"ram":8589934592,"gpu":null,
+  "rx":250000,"tx":12000,"read":4000000,"write":900000,
+  "total":17179869184,"ageMs":1200}]}
+```
+
+`cpu` and `gpu` are percentages, `ram` and `total` are bytes, and the other four
+are bytes per second. A value the computer can't measure is `null`. The Hub
+keeps one reading per computer, in memory, and forgets it after 45 seconds.
+Computers report every 10 seconds while somebody reads and every 30 otherwise,
+so Android asks every 5 seconds, only while System status shows. The charts
+start when the page opens, because the Hub has no history.
+
+A Hub without a secret answers 403, and an older one answers 404. Android then
+explains what is missing and asks again once a minute. It never sends readings.
+
+The Hub now prepares its live updates once for all listeners. The events are the
+same, so Android's stream needed no change.

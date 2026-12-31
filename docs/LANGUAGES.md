@@ -38,6 +38,9 @@ Tool, provider, model and plan names, projects, session titles, notes, quota
 windows the app doesn't know and remote error text remain as reported.
 Diagnostic report field names remain stable English keys for troubleshooting.
 
+[The glossary](GLOSSARY.md) lists the word I use for each idea in every language.
+Check it before adding or changing a string, so one thing keeps one name.
+
 I check resource coverage, format placeholders, emulator switching, font fallback
 and captured dashboard/widget renders. These checks do not replace native-speaker
 wording review. Corrections are welcome: include the language, current wording,
