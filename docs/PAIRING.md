@@ -66,7 +66,15 @@ routes until you allow it again.
 ### If the desktop's address changes
 
 Home routers sometimes give the desktop a new address, and the phone then can't
-find it. To fix it, at home:
+find it. Open the app at home. When none of the saved addresses answer, it looks
+for the Hub on your home Wi-Fi by itself:
+
+- If the Hub can prove that it knows your secret, the app switches to the new
+  address and tells you. This needs a Hub that supports it.
+- With any other Hub, the app shows the address it found and asks. Tap **Use it**
+  if it's yours, or **Not now** to leave everything as it is.
+
+You can also do it yourself, at home:
 
 1. Open **Settings → Connection** and tap **Find**, or type the new address.
 2. Tap **Test and save home address**.
@@ -77,9 +85,14 @@ saves it and keeps everything else as it was. If it doesn't, nothing changes.
 <details>
 <summary><b>How Find works</b></summary>
 
-**Find** runs only when you tap it. It stays within private home-network
-addresses and asks each one only for the Hub's public identity. Your secret
-isn't sent until you connect or test an address.
+**Find** runs when you tap it. The app also searches by itself, but only while it
+is open, none of the saved addresses answer, and the phone is on the home network
+you confirmed for that Hub. It then searches at most once every 10 minutes, and
+never on mobile data or another Wi-Fi.
+
+A search stays within private home-network addresses and asks each one only for
+the Hub's public identity. Your secret isn't sent until you connect, test an
+address, tap **Use it**, or the Hub proves that it already knows the secret.
 
 The home address must be private: it starts with `10.`, `172.16` to `172.31`
 or `192.168.`, or ends in `.local`. Public addresses are refused.
@@ -196,7 +209,7 @@ pairing. Android decodes camera frames and selected images on the phone.
 | --- | --- |
 | **Connection refused** | Desktop Token Monitor is running, **Host Hub** is on, and no firewall blocks it. |
 | **Unauthorized** | The secret changed. Copy the current **Hub secret** from the desktop and connect again. |
-| Home Wi-Fi stopped working | The desktop's address changed. Tap **Find**, then **Test and save home address**. |
+| Home Wi-Fi stopped working | The desktop's address changed. Open the app at home and it looks for the new one, or tap **Find**, then **Test and save home address**. |
 | **Find** finds nothing | The phone is on the same Wi-Fi as the desktop, and Android 17's local-network access is allowed. |
 | Works at home but not away | Both devices show online in Tailscale, and the **Hub address** is the `100.` address. |
 | The "Tailscale" address starts with `169.254` | That's a Windows placeholder. Use the `100.` address shown in the Tailscale app. |

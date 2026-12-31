@@ -267,11 +267,27 @@ known address verifies and selects or updates its saved Hub profile.
 
 `HubDiscovery` enumerates the phone's private IPv4 addresses, derives up to two
 `/24` prefixes, and probes each host's `/api/health` with a short timeout and
-bounded parallelism. It runs only on a tap of Find, touches only
-private ranges, and never sends the secret.
+bounded parallelism. It touches only private ranges and never sends the secret.
 
 A discovery result fills the form but does not change stored pairing. The
 explicit test-and-save action is the boundary between discovery and persistence.
+
+### A Hub that moved
+
+`HubMoveController` runs the same search without a tap when
+`HubRepositoryState.hubLost` says that no saved address answered, the dashboard
+is visible, and `approvedHomeAddresses()` finds the phone on the network that was
+approved for a saved home address. It waits 10 minutes between searches.
+
+`HubIdentityProof` then asks each Hub it found to show that it knows the secret:
+`GET /api/health?challenge=…` returns `identity.proof`, an HMAC-SHA256 of a fixed
+label, the challenge and the address the Hub was reached on. A Hub that doesn't
+support this answers the usual health JSON, so it needs no version check.
+
+A proven Hub is switched to at once; any other one is only offered in
+`HubMovedNotice`. Both go through `useMovedHub()`, which checks the address with
+the secret before it replaces the old one, and carries the network approval over
+to it.
 
 ## Storage
 
