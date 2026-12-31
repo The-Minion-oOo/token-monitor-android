@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- I updated the desktop compatibility baseline to v0.118.0 and checked storage, Vercel limits, several Antigravity logins and OpenCode subagents against both released Hubs.
+- A phone can pair by scanning a pairing QR code with the camera, or from a saved picture of it. The camera runs only while the scanner is open.
+- When the computer with the Hub gets a new home address, the app looks for it on the home network. A Hub that proves it knows the shared secret is used right away. For any other Hub the app asks first, and your secret goes only to the one you choose.
+- System status shows how much storage each computer uses and has available, and can sort by it. The desktop on that computer needs v0.118.0.
+- Limits shows Vercel AI Gateway: the Token Pass with the money behind it, its 5-hour limit and the Gateway credits.
+- When a tool has several accounts and emails are hidden, each one is named by its masked email.
+- A session stays marked as finished while its tool is still open, instead of losing the mark.
+- A provider that works with an API key says "Update API key" or "Add API key" instead of asking to sign in.
+- With local number units, Home's tools and models keep their decimals, so 6000万 reads 6000.0万.
+
 ## v0.117.0 r1 — 2026-12-30
 
 - I updated the desktop compatibility baseline to v0.117.0 and checked shared computer readings and the reworked live stream against both released Hubs.

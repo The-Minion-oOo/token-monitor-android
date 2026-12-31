@@ -154,7 +154,7 @@ phone reaches it:
 | History and trends | Day, week, month and custom ranges; activity heatmaps and charts by tool or model; a 3D recap of any year or month with a picture or video to share; usage export for spreadsheets |
 | Projects and sessions | Searchable usage, running sessions and available context, speed and cache details |
 | Live Flow | Which device works on which project and session right now, with recent speed and each session's subagents |
-| System status | How busy each computer is: CPU, memory, GPU, network and disk, when it shares them with the Hub |
+| System status | How busy each computer is: CPU, memory, GPU, storage, network and disk, when it shares them with the Hub |
 | Community leaderboard | The public ranking from the desktop app with daily rank trends, view-only and off until you allow it |
 | Accounts and services | Provider allowances, reported spend and wallet balances, subscriptions and service status |
 | Appearance | Default, Light, Dark, Obsidian, Porcelain, Calm dark and Calm light themes, desktop theme codes, text size and motion controls |

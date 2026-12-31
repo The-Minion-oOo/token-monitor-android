@@ -185,7 +185,7 @@ storage, which stays out of backups, and pictures only in memory. Redirects are
 refused. Joining the ranking makes usage public, so only the desktop does that.
 
 **System status** reads the totals your computers share with the Hub: CPU,
-memory, GPU, network and disk. It asks only while the page or its Home section
+memory, GPU, storage, network and disk. It asks only while the page or its Home section
 shows, with the same secret as every other read. The readings stay in memory,
 and the phone sends none of its own.
 

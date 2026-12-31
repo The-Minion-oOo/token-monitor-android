@@ -1,7 +1,13 @@
-# Desktop parity for v0.117.0
+# Desktop parity for v0.118.0
 
-I compare Android with desktop tag `v0.117.0`, peeled commit
-`51d3fec9c661920daf93d5b55c5f74c4c3d74bc4`. Android reads the usage collected by desktop.
+I compare Android with desktop tag `v0.118.0`, peeled commit
+`4f931b9b37fb373cf59f2503b3fd024201ade713`. Android reads the usage collected by desktop.
+
+**Android v0.118.0 r1** adds each computer's storage to System status and the
+Vercel AI Gateway limits. Several Antigravity logins show as separate accounts,
+OpenCode subagents sit under the session that started them, and a finished turn
+keeps its mark while the tool stays open. Adding or switching an Antigravity
+login stays on desktop.
 
 **Android v0.117.0 r1** adds System status for the computers that share their
 totals, a replay of the leaderboard's daily ranks, and a video of the recap.
@@ -199,7 +205,7 @@ spacing, hover and session-summary changes remain desktop-only.
 | Service status | Public health, incidents and links for 12 service entries, including Copilot and both MiniMax regions |
 | Live Flow | Devices, projects and sessions with recent speed, up to three of each, and each session's subagents with their computer |
 | Community leaderboard | Optional and view-only: rankings, profiles, search, Near you, daily rank trends and a follow list kept on the phone |
-| System status | Optional: CPU, memory, GPU, network and disk of each sharing computer, with charts over 5 or 15 minutes from the moment the page opens |
+| System status | Optional: CPU, memory, GPU, storage, network and disk I/O of each sharing computer, with charts over 5 or 15 minutes from the moment the page opens |
 | Recap | A year or month in 3D, with a picture or a silent MP4 video to share |
 | Subscriptions | Monthly, yearly and total cost, 12-month chart, value of the tracked usage, plan history and top-ups |
 | Release notes | Every version up to the installed one, and the versions an update brings |
