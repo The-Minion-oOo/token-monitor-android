@@ -1100,6 +1100,7 @@
     <string name="recap_film_period">દરેક આરો એક દિવસ છે, રંગ સાધનનો છે.</string>
     <string name="recap_film_city">%2$s માં %1$s ટોકન.</string>
     <string name="recap_film_tool">%1$s એ %2$s કામ કર્યું</string>
+    <string name="pairing_qr_hint">તમારા ડેસ્કટોપની સિંક સેટિંગમાં Pair phone દેખાય છે? તેનો કોડ અહીં વાપરો. નહીં તો સરનામું અને સિક્રેટ જાતે દાખલ કરો.</string>
     <string name="pairing_qr_invalid">આ Hub પેરિંગ QR સમર્થિત નથી. બીજો કોડ અજમાવો અથવા નીચે વિગતો દાખલ કરો.</string>
     <string name="pairing_qr_review">આ Hub સાથે કનેક્ટ કરવું છે?</string>
     <string name="pairing_qr_local">કનેક્ટ કરવાથી ખાનગી નેટવર્ક પર આ Hub ની ઍક્સેસ મળે છે.</string>

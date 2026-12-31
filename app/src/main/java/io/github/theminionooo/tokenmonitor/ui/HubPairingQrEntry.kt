@@ -7,13 +7,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.theminionooo.tokenmonitor.R
 import io.github.theminionooo.tokenmonitor.data.network.HubPairingQrCandidate
@@ -53,6 +53,8 @@ internal fun HubPairingQrEntry(enabled: Boolean, onConnect: (HubConnection) -> U
             }
         }
     }
+    Text(appText(R.string.pairing_qr_hint, "Does your desktop show Pair phone in its sync settings? Use its code here. If not, enter the address and secret yourself."),
+        color = Muted, style = MaterialTheme.typography.bodySmall)
     OutlinedButton(
         onClick = {
             invalidCode = false
@@ -88,39 +90,24 @@ internal fun HubPairingQrReview(
         hub.requiresInternetConsent -> appText(R.string.pairing_qr_internet, "Connect allows encrypted access to this Hub over the internet.")
         else -> appText(R.string.pairing_qr_tailscale, "Connect uses Tailscale to reach this Hub.")
     }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(appText(R.string.pairing_qr_review, "Connect to this Hub?")) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(hub.baseUrl)
-                Text(explanation)
-                if (hub.requiresInternetConsent) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().toggleable(
-                            value = internetAllowed,
-                            enabled = enabled,
-                            role = Role.Switch,
-                            onValueChange = { internetAllowed = it },
-                        ),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        Text(
-                            appText(R.string.ui_allow_an_internet_hub_over_https_fcbdd, "Allow an internet Hub over HTTPS"),
-                            modifier = Modifier.weight(1f),
-                        )
-                        Switch(checked = internetAllowed, onCheckedChange = null, enabled = enabled)
-                    }
-                }
+    AppSheet(appText(R.string.pairing_qr_review, "Connect to this Hub?"), onDismiss, actions = { close ->
+        SheetActions {
+            SheetButton(appText(R.string.ui_cancel_77dfd, "Cancel"), close, SheetButtonKind.Plain)
+            SheetButton(appText(R.string.ui_connect_6e288, "Connect"), { if (enabled) hub.confirm(internetAllowed)?.let(onConnect) },
+                enabled = enabled && (!hub.requiresInternetConsent || internetAllowed))
+        }
+    }) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(hub.baseUrl, color = Ink, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+            Text(explanation, color = Muted, style = MaterialTheme.typography.bodyMedium)
+            if (hub.requiresInternetConsent) Row(
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(value = internetAllowed, enabled = enabled, role = Role.Switch, onValueChange = { internetAllowed = it }),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(appText(R.string.ui_allow_an_internet_hub_over_https_fcbdd, "Allow an internet Hub over HTTPS"), color = Ink, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                Switch(checked = internetAllowed, onCheckedChange = null, enabled = enabled)
             }
-        },
-        confirmButton = {
-            TextButton(
-                enabled = enabled && (!hub.requiresInternetConsent || internetAllowed),
-                onClick = { if (enabled) hub.confirm(internetAllowed)?.let(onConnect) },
-            ) { Text(appText(R.string.ui_connect_6e288, "Connect")) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(appText(R.string.ui_cancel_77dfd, "Cancel")) } },
-    )
+        }
+    }
 }

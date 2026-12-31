@@ -1100,6 +1100,7 @@
     <string name="recap_film_period">살 하나가 하루이며 색은 도구를 나타냅니다.</string>
     <string name="recap_film_city">%2$s에 %1$s 토큰.</string>
     <string name="recap_film_tool">%1$s: 작업의 %2$s 담당</string>
+    <string name="pairing_qr_hint">데스크톱의 동기화 설정에 “휴대전화 페어링”이 있나요? 그 코드를 여기서 사용하세요. 없으면 주소와 비밀 키를 직접 입력하세요.</string>
     <string name="pairing_qr_invalid">지원되는 Hub 페어링 QR이 아닙니다. 다른 코드를 사용해 보거나 아래에 정보를 입력하세요.</string>
     <string name="pairing_qr_review">이 Hub에 연결할까요?</string>
     <string name="pairing_qr_local">연결하면 사설 네트워크에서 이 Hub에 액세스할 수 있습니다.</string>

@@ -29,6 +29,13 @@ class HubPairingQrTest {
         assertTrue(internet.allowPublicHttps)
     }
 
+    @Test fun anAddedFieldDoesNotStopPairing() {
+        val named = code("http://100.70.10.5").dropLast(1) + ",\"name\":\"Studio\",\"extra\":{\"a\":[1]}}"
+        assertEquals("http://100.70.10.5:17321", decodeHubPairingQr(named)?.baseUrl)
+        // The Rust app and the desktop write other letters as escapes, so every scanner reads the same bytes.
+        assertEquals("ü😀", decodeHubPairingQr("""{"type":"token-monitor-hub","version":1,"url":"http://100.70.10.5","secret":"\u00fc\ud83d\ude00"}""")?.confirm(false)?.secret)
+    }
+
     @Test fun scannerRejectsUnrecognizedCodesAndUnsafeDestinations() {
         val good = code("http://100.70.10.5")
         listOf(
@@ -46,7 +53,6 @@ class HubPairingQrTest {
             code("http://127.0.0.1"),
             code("http://100.70.10.5", ""),
             code("http://100.70.10.5", "synthetic\r\nheader"),
-            good.dropLast(1) + ",\"extra\":true}",
             "[".repeat(90) + good + "]".repeat(90),
             " ".repeat(4097),
         ).forEach { assertNull(decodeHubPairingQr(it)) }

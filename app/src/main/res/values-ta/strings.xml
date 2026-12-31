@@ -1100,6 +1100,7 @@
     <string name="recap_film_period">ஒவ்வொரு ஆரமும் ஒரு நாள், நிறம் கருவியைக் குறிக்கும்.</string>
     <string name="recap_film_city">%2$s: %1$s டோக்கன்கள்.</string>
     <string name="recap_film_tool">%1$s செய்த வேலை: %2$s</string>
+    <string name="pairing_qr_hint">உங்கள் டெஸ்க்டாப்பின் ஒத்திசைவு அமைப்புகளில் Pair phone உள்ளதா? அதன் குறியீட்டை இங்கே பயன்படுத்தவும். இல்லையெனில் முகவரியையும் ரகசியத்தையும் நீங்களே உள்ளிடவும்.</string>
     <string name="pairing_qr_invalid">இந்த Hub இணைப்பு QR குறியீடு ஆதரிக்கப்படவில்லை. வேறு குறியீட்டை முயலவும் அல்லது கீழே விவரங்களை உள்ளிடவும்.</string>
     <string name="pairing_qr_review">இந்த Hub உடன் இணைக்கவா?</string>
     <string name="pairing_qr_local">இணைப்பது தனிப்பட்ட நெட்வொர்க்கில் இந்த Hub ஐ அணுக அனுமதிக்கும்.</string>

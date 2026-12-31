@@ -1100,6 +1100,7 @@
     <string name="recap_film_period">1 本が 1 日で、色はツールを表します。</string>
     <string name="recap_film_city">%2$s は %1$s トークン。</string>
     <string name="recap_film_tool">%1$s が作業の %2$s を担当</string>
+    <string name="pairing_qr_hint">デスクトップの同期設定に「スマートフォンをペアリング」がありますか？そのコードをここで使えます。ない場合は、アドレスとシークレットを入力してください。</string>
     <string name="pairing_qr_invalid">この Hub ペアリング QR コードには対応していません。別のコードを試すか、下に接続情報を入力してください。</string>
     <string name="pairing_qr_review">この Hub に接続しますか？</string>
     <string name="pairing_qr_local">接続するとプライベートネットワーク経由でこの Hub にアクセスできます。</string>
