@@ -170,7 +170,7 @@ internal fun HomeLimits(accounts: List<LimitAccount>, displayOptions: DisplayOpt
                 }
                 if (account.hasUnavailableAntigravityCliQuota()) {
                     Spacer(Modifier.width(10.dp))
-                    Text(limitStatusLabel(account.status), color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                    Text(limitStatusLabel(account.status, account.provider), color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1)
                 }
             }
             if (account.windows.isEmpty()) {
@@ -241,7 +241,7 @@ internal fun HomeBreakdown(
         entries.take(count.coerceIn(1, 50)).forEach { (name, count) ->
             HomeListRow(
                 name = name,
-                primary = formatCompactTokens(count),
+                primary = formatCompactTokens(count, keepZeros = true),
                 secondary = breakdownCostDetail(name, costs, unpriced, codexIncludesOllama).orEmpty(),
                 upstreamName = name,
                 modelRow = modelRows,

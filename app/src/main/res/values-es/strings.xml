@@ -1046,7 +1046,7 @@
     <string name="flow_more">%1$s más</string>
     <string name="system_memory">Memoria</string>
     <string name="system_network">Red</string>
-    <string name="system_disk">Disco</string>
+    <string name="system_disk">E/S de disco</string>
     <string name="system_down">Bajada</string>
     <string name="system_read">Lectura</string>
     <string name="system_up">Subida</string>
@@ -1121,4 +1121,9 @@
     <string name="hub_moved_refused">Ese Hub no aceptó su secreto.</string>
     <string name="hub_moved_unchanged">No se cambió nada.</string>
     <string name="hub_moved_done">Su Hub ahora está en %1$s. La dirección se actualizó.</string>
+    <string name="system_storage">Almacenamiento</string>
+    <string name="system_used">En uso</string>
+    <string name="system_storage_free">%1$s disponibles</string>
+    <string name="limits_add_api_key">Añadir clave de API</string>
+    <string name="limits_update_api_key">Actualizar clave de API</string>
 </resources>

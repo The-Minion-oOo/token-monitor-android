@@ -63,10 +63,13 @@ internal fun LazyListScope.limitItems(
     }
 }
 
+/** Nobody signs in to these; the desktop reads them with a key. */
+private val apiKeyProviders = setOf("deepseek", "factory", "minimax", "openrouter", "vercel")
+
 /** The desktop's wording for a provider row that has no quota window to draw. */
-internal fun limitStatusLabel(status: String): String = when (status) {
-    "notConfigured" -> appText(R.string.ui_not_signed_in_848d8, "Not signed in")
-    "unauthorized" -> appText(R.string.ui_sign_in_again_7842f, "Sign in again")
+internal fun limitStatusLabel(status: String, provider: String = ""): String = when (status) {
+    "notConfigured" -> if (provider in apiKeyProviders) appText(R.string.limits_add_api_key, "Add API key") else appText(R.string.ui_not_signed_in_848d8, "Not signed in")
+    "unauthorized" -> if (provider in apiKeyProviders) appText(R.string.limits_update_api_key, "Update API key") else appText(R.string.ui_sign_in_again_7842f, "Sign in again")
     "disabled" -> appText(R.string.ui_disabled_f4f44, "Disabled")
     "noSyncedData" -> appText(R.string.ui_no_synced_data_10b38, "No synced data")
     "rateLimited", "sourceRateLimited" -> appText(R.string.ui_limited_ceeaa, "Limited")
@@ -91,7 +94,7 @@ internal fun LimitAccountRow(account: LimitAccount, displayOptions: DisplayOptio
             }
             if (account.windows.isEmpty() || account.hasUnavailableAntigravityCliQuota()) {
                 Spacer(Modifier.width(10.dp))
-                Text(limitStatusLabel(account.status), color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                Text(limitStatusLabel(account.status, account.provider), color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1)
             }
         }
         if (account.windows.isNotEmpty()) {
@@ -123,6 +126,7 @@ internal fun LimitAccountRow(account: LimitAccount, displayOptions: DisplayOptio
                                 Text(display, color = quotaTextColor(textRisk), style = MaterialTheme.typography.labelSmall)
                             }
                             LimitWindowMeter(account.provider, window, displayOptions.limitBarMetric)
+                            tokenPassAmounts(account.provider, window, displayOptions.limitBarMetric == LimitBarMetric.Used)?.let { Text(it, color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                             if (window.detail.isNotBlank() && !window.isCodexTopUp(account.provider)) Text(window.detail, color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
                             formatBoundary(window.resetsAt, window.boundaryKind, LocalNow.current).takeIf { it.isNotBlank() }?.let { Text(it, color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1) }
                         }

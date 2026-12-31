@@ -46,7 +46,11 @@ internal fun dashboardLimitAccounts(accounts: List<LimitAccount>, options: Displ
     val reported = if (hasMuseWeb) accounts.filterNot {
         it.provider == "muse" && it.source == "cli" && it.status == "notConfigured" && !it.stale && it.windows.isEmpty()
     } else accounts
-    return visibleLimitAccounts(reported.map { it.withBlockedFiveHourQuota() }, options)
+    val visible = visibleLimitAccounts(reported.map { it.withBlockedFiveHourQuota() }, options)
+    if (options.showAccountEmails) return visible
+    // Several logins of one tool would look the same with their emails hidden, so each is named by its masked one.
+    val logins = visible.groupingBy { limitDisplayProvider(it) }.eachCount()
+    return visible.map { if (logins.getValue(limitDisplayProvider(it)) > 1 && it.accountName.isBlank()) it.copy(accountName = it.accountEmail) else it }
 }
 
 internal fun quotaRemainingPercent(window: LimitWindow): Double? =
@@ -78,6 +82,15 @@ internal fun limitReportedAmount(provider: String, window: LimitWindow): Double?
     window.metric == "spend" -> window.used
     provider == "ollama" && window.metric == "credits" -> window.remaining
     else -> null
+}
+
+/** Vercel's monthly Token Pass reads as a percentage; this is the money behind it. */
+internal fun tokenPassAmounts(provider: String, window: LimitWindow, showUsed: Boolean): String? {
+    if (provider != "vercel" || window.metric != "credits" || window.showMeter == false) return null
+    val limit = window.limit?.takeIf { it.isFinite() && it > 0 } ?: return null
+    val remaining = window.remaining?.takeIf { it.isFinite() } ?: return null
+    val amount = if (showUsed) (limit - remaining).coerceAtLeast(0.0) else remaining
+    return "${formatWindowAmount(amount, window.currency)} / ${formatWindowAmount(limit, window.currency)}"
 }
 
 internal fun limitQuotaCount(account: LimitAccount, window: LimitWindow, showUsed: Boolean): String? {

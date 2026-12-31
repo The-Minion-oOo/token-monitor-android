@@ -1,5 +1,6 @@
 package io.github.theminionooo.tokenmonitor.ui.system
 
+import io.github.theminionooo.tokenmonitor.domain.StorageReading
 import io.github.theminionooo.tokenmonitor.domain.SystemAnswer
 import io.github.theminionooo.tokenmonitor.domain.SystemHistory
 import io.github.theminionooo.tokenmonitor.domain.SystemReading
@@ -27,6 +28,13 @@ class SystemControllerTest {
     private fun until(done: (SystemState) -> Boolean) = runBlocking { withTimeout(5_000) { while (!done(system.state.value)) delay(5) } }
 
     @After fun stop() = scope.cancel()
+
+    @Test fun `drives are counted in the makers' gigabytes and sort like the other shares`() {
+        assertEquals(listOf("994.7 GB", "2000 GB", "0.5 GB"), listOf(994_662_584_320.0, 2e12, 5e8).map(::formatStorage))
+        val rows = listOf(reading("full", 1).copy(storage = StorageReading(10.0, 1.0)), reading("empty", 1).copy(storage = StorageReading(10.0, 9.0)), reading("older", 1))
+        val state = SystemState(sharing = rows.map { it.deviceId }.toSet(), history = SystemHistory().plus(rows))
+        assertEquals(listOf("full", "empty", "older"), systemOrder(state, emptyMap(), SystemMetric.Storage))
+    }
 
     @Test fun `the Hub is asked only while the page shows`() {
         system.refresh()

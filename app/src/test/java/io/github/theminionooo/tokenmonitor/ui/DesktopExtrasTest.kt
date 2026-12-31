@@ -11,6 +11,7 @@ class DesktopExtrasTest {
     @Test fun `local units follow the desktop's rounding`() {
         val units = localTokenUnits(Locale.JAPAN)!!
         assertEquals("9,999", formatLocalTokens(9_999, units))
+        assertEquals("Lists keep their decimals", listOf("1.00万", "6000.0万"), listOf(10_000L, 60_000_000L).map { formatLocalTokens(it, units, keepZeros = true) })
         assertEquals("1万", formatLocalTokens(10_000, units))
         assertEquals("1.23万", formatLocalTokens(12_345, units))
         assertEquals("347.5万", formatLocalTokens(3_474_544, units))

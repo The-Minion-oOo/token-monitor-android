@@ -96,7 +96,7 @@ class VendorMappingTest {
             "fx mcode mistral prime-agent jcode junie opencodereview raven augment"
         val providers = "claude codex opencode hermes cursor antigravity cline factory kimi grok copilot zed commandcode mimo muse zai zaiteam kiro " +
             "workbuddy qoder deepseek devin minimax mistral gemini typesafe openrouter volcengine ollama trae alibaba stepfun notion manus hark " +
-            "opendesign thirdparty"
+            "opendesign vercel thirdparty"
         assertEquals(emptyList<String>(), tools.split(' ').filter { upstreamToolAsset(it) == null })
         assertEquals(emptyList<String>(), providers.split(' ').filter { upstreamToolAsset(it, limitProvider = true) == null })
         // The tool's own mark, not the one of the vendor its name suggests.

@@ -41,6 +41,8 @@ class DesktopLabelFormattingTest {
     fun providerStatusLabelsFollowDesktop() {
         assertEquals("Not signed in", limitStatusLabel("notConfigured"))
         assertEquals("Sign in again", limitStatusLabel("unauthorized"))
+        assertEquals("Add API key", limitStatusLabel("notConfigured", "vercel"))
+        assertEquals("Update API key", limitStatusLabel("unauthorized", "vercel"))
         assertEquals("Limited", limitStatusLabel("rateLimited"))
         assertEquals("No quota reported", limitStatusLabel("ok"))
         assertEquals("Not available", limitStatusLabel(""))

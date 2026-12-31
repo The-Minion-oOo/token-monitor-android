@@ -64,6 +64,7 @@ internal enum class SystemMetric(private val light: Long, private val dark: Long
     Cpu(0xFF147960, 0xFF71DFBD, { it.cpu }),
     Memory(0xFF7550B3, 0xFFB69AFA, { it.ramShare }),
     Gpu(0xFF2767AB, 0xFF7FBAFF, { it.gpu }),
+    Storage(0xFF95620C, 0xFFEBBF72, { it.storage?.usedShare }),
     Network(0xFF006E87, 0xFF5CD4EB, { it.rx }, { it.tx }),
     Disk(0xFFA04B0E, 0xFFFFB072, { it.read }, { it.write });
 
@@ -81,11 +82,19 @@ internal fun SystemMetric.label(): String = when (this) {
     SystemMetric.Memory -> appText(R.string.system_memory, "Memory")
     SystemMetric.Gpu -> "GPU"
     SystemMetric.Network -> appText(R.string.system_network, "Network")
-    SystemMetric.Disk -> appText(R.string.system_disk, "Disk")
+    SystemMetric.Storage -> appText(R.string.system_storage, "Storage")
+    SystemMetric.Disk -> appText(R.string.system_disk, "Disk I/O")
 }
 
 private fun firstLabel(metric: SystemMetric) = if (metric == SystemMetric.Network) appText(R.string.system_down, "Down") else appText(R.string.system_read, "Read")
 private fun secondLabel(metric: SystemMetric) = if (metric == SystemMetric.Network) appText(R.string.system_up, "Up") else appText(R.string.system_write, "Write")
+
+/** The two amounts a row spells out, or null for one with a single number. */
+private fun rowAmounts(metric: SystemMetric, reading: SystemReading): List<Pair<String, String>>? = when (metric) {
+    SystemMetric.Network, SystemMetric.Disk -> listOf(firstLabel(metric) to formatSpeed(metric.first(reading)), secondLabel(metric) to formatSpeed(metric.second?.invoke(reading)))
+    SystemMetric.Storage -> reading.storage?.let { listOf(appText(R.string.system_used, "Used") to formatStorage(it.used), appText(R.string.system_available, "Available") to formatStorage(it.free)) }
+    else -> null
+}
 
 internal fun formatShareOf(value: Double?): String = value?.let { "${Math.round(it)}%" } ?: "—"
 
@@ -96,6 +105,9 @@ internal fun formatMemory(bytes: Double): String {
     val text = if (unit.first == GIB) String.format(java.util.Locale.US, "%.1f", amount).removeSuffix(".0") else Math.round(amount).toString()
     return "$text ${unit.second}"
 }
+
+/** Drives in decimal gigabytes, as their makers count them. */
+internal fun formatStorage(bytes: Double): String = String.format(java.util.Locale.US, "%.1f", bytes / 1e9).removeSuffix(".0") + " GB"
 
 /** Speeds in decimal units, as network and disk makers count them. */
 internal fun formatSpeed(bytes: Double?): String {
@@ -226,9 +238,12 @@ private fun SystemCard(id: String, name: String, device: DeviceUsage?, history: 
                 ).joinToString(" · "), color = Muted, style = MaterialTheme.typography.labelSmall)
             }
         }
-        SystemMetric.entries.forEach { item ->
-            MetricRow(item, reading, open = metric == item) { metric = if (metric == item) null else item }
-            if (metric == item) MetricChart(item, history.byDevice[id].orEmpty())
+        // An older desktop doesn't report its drives. They fill too slowly for a chart.
+        SystemMetric.entries.filter { it != SystemMetric.Storage || reading.storage != null }.forEach { item ->
+            key(item) {
+                MetricRow(item, reading, open = metric == item, onClick = if (item == SystemMetric.Storage) null else ({ metric = if (metric == item) null else item }))
+                if (metric == item) MetricChart(item, history.byDevice[id].orEmpty())
+            }
         }
         RowDivider()
     }
@@ -236,12 +251,13 @@ private fun SystemCard(id: String, name: String, device: DeviceUsage?, history: 
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun MetricRow(metric: SystemMetric, reading: SystemReading, open: Boolean, onClick: () -> Unit) {
+private fun MetricRow(metric: SystemMetric, reading: SystemReading, open: Boolean, onClick: (() -> Unit)?) {
     val color = metric.color(LocalPalette.current)
     val state = if (open) appText(R.string.system_chart_shown, "Chart shown") else appText(R.string.system_chart_hidden, "Chart hidden")
     Column(
-        Modifier.fillMaxWidth().clickable(onClickLabel = appText(R.string.system_chart, "Show or hide the chart"), onClick = onClick)
-            .semantics(mergeDescendants = true) { stateDescription = state }.padding(vertical = 7.dp),
+        Modifier.fillMaxWidth()
+            .then(if (onClick == null) Modifier else Modifier.clickable(onClickLabel = appText(R.string.system_chart, "Show or hide the chart"), onClick = onClick))
+            .semantics(mergeDescendants = true) { if (onClick != null) stateDescription = state }.padding(vertical = 7.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -249,12 +265,13 @@ private fun MetricRow(metric: SystemMetric, reading: SystemReading, open: Boolea
             Spacer(Modifier.width(8.dp))
             Text(metric.label(), color = Ink, style = MaterialTheme.typography.bodySmall, fontWeight = if (open) FontWeight.SemiBold else null)
             Spacer(Modifier.width(10.dp).weight(1f))
-            when (metric) {
-                SystemMetric.Memory -> Text("${formatMemory(reading.ram)} / ${formatMemory(reading.total)}", color = Ink, style = MaterialTheme.typography.bodySmall)
+            val amounts = rowAmounts(metric, reading)
+            when {
+                metric == SystemMetric.Memory -> Text("${formatMemory(reading.ram)} / ${formatMemory(reading.total)}", color = Ink, style = MaterialTheme.typography.bodySmall)
                 // One below the other when both don't fit, never broken inside.
-                SystemMetric.Network, SystemMetric.Disk -> FlowRow(Modifier.weight(3f), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    listOf(firstLabel(metric) to metric.first(reading), secondLabel(metric) to metric.second?.invoke(reading)).forEach { (label, speed) ->
-                        Text("$label ${formatSpeed(speed)}", color = Ink, style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false)
+                amounts != null -> FlowRow(Modifier.weight(3f), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    amounts.forEach { (label, amount) ->
+                        Text("$label $amount", color = Ink, style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false)
                     }
                 }
                 else -> Text(formatShareOf(metric.first(reading)), color = Ink, style = MaterialTheme.typography.bodySmall)
@@ -369,6 +386,16 @@ internal fun HomeSystem(snapshot: HubSnapshot) {
                             }
                             metric.first(reading)?.let { UsageBar((it / 100).toFloat(), metric.color(palette)) }
                         }
+                    }
+                }
+                reading.storage?.let { storage ->
+                    Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(SystemMetric.Storage.label(), color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                            Text(appText(R.string.system_storage_free, "%1\$s available", formatStorage(storage.free)), color = Muted, style = MaterialTheme.typography.labelSmall)
+                            Text(formatShareOf(storage.usedShare), color = Ink, style = MaterialTheme.typography.labelSmall)
+                        }
+                        UsageBar((storage.usedShare / 100).toFloat(), SystemMetric.Storage.color(palette))
                     }
                 }
             }

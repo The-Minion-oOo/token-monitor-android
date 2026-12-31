@@ -1046,7 +1046,7 @@
     <string name="flow_more">ほか %1$s 件</string>
     <string name="system_memory">メモリ</string>
     <string name="system_network">ネットワーク</string>
-    <string name="system_disk">ディスク</string>
+    <string name="system_disk">ディスク I/O</string>
     <string name="system_down">受信</string>
     <string name="system_read">読み込み</string>
     <string name="system_up">送信</string>
@@ -1121,4 +1121,9 @@
     <string name="hub_moved_refused">その Hub はシークレットを受け付けませんでした。</string>
     <string name="hub_moved_unchanged">何も変更されていません。</string>
     <string name="hub_moved_done">Hub が %1$s に移動しました。アドレスを更新しました。</string>
+    <string name="system_storage">ストレージ</string>
+    <string name="system_used">使用中</string>
+    <string name="system_storage_free">空き %1$s</string>
+    <string name="limits_add_api_key">APIキーを追加</string>
+    <string name="limits_update_api_key">APIキーを更新</string>
 </resources>

@@ -24,6 +24,7 @@ import io.github.theminionooo.tokenmonitor.domain.PromptCache
 import java.time.Instant
 import io.github.theminionooo.tokenmonitor.domain.SessionUsage
 import io.github.theminionooo.tokenmonitor.domain.Subscription
+import io.github.theminionooo.tokenmonitor.domain.StorageReading
 import io.github.theminionooo.tokenmonitor.domain.SystemReading
 import io.github.theminionooo.tokenmonitor.domain.UsagePeriod
 import io.github.theminionooo.tokenmonitor.domain.ToolHealth
@@ -108,8 +109,14 @@ object HubProtocolParser {
         val total = number("total")?.takeIf { it > 0 } ?: return@mapNotNull null
         val ram = number("ram", total) ?: return@mapNotNull null
         SystemReading(id, now - (number("ageMs") ?: 0.0).toLong(), number("cpu", 100.0), number("gpu", 100.0), ram, total,
-            number("rx"), number("tx"), number("read"), number("write"))
+            number("rx"), number("tx"), number("read"), number("write"), row["storage"].objectOrNull()?.toStorageReading())
     }.distinctBy { it.deviceId }
+
+    private fun JsonObject.toStorageReading(): StorageReading? {
+        fun bytes(name: String) = this[name].numberOrNull()?.takeIf { !it.isString }?.doubleOrNull?.takeIf { it.isFinite() }
+        val total = bytes("total")?.takeIf { it > 0 } ?: return null
+        return StorageReading(total, bytes("free")?.takeIf { it in 0.0..total } ?: return null)
+    }
 
     fun decodeHistory(raw: String): HubHistory = parseObject(raw).toHistoryDto().toDomain()
 

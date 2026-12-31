@@ -1046,7 +1046,7 @@
     <string name="flow_more">మరో %1$s</string>
     <string name="system_memory">మెమరీ</string>
     <string name="system_network">నెట్‌వర్క్</string>
-    <string name="system_disk">డిస్క్</string>
+    <string name="system_disk">డిస్క్ I/O</string>
     <string name="system_down">డౌన్</string>
     <string name="system_read">రీడ్</string>
     <string name="system_up">అప్</string>
@@ -1121,4 +1121,9 @@
     <string name="hub_moved_refused">ఆ Hub మీ సీక్రెట్‌ను అంగీకరించలేదు.</string>
     <string name="hub_moved_unchanged">ఏదీ మారలేదు.</string>
     <string name="hub_moved_done">మీ Hub %1$s కు మారింది. చిరునామా నవీకరించబడింది.</string>
+    <string name="system_storage">స్టోరేజ్</string>
+    <string name="system_used">వాడినది</string>
+    <string name="system_storage_free">%1$s అందుబాటులో</string>
+    <string name="limits_add_api_key">API కీని జోడించండి</string>
+    <string name="limits_update_api_key">API కీని అప్‌డేట్ చేయండి</string>
 </resources>

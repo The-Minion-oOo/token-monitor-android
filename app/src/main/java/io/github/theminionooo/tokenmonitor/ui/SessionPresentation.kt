@@ -125,7 +125,9 @@ private val liveActivityClients = setOf("claude", "codex", "antigravity")
  */
 internal fun sessionActivityState(session: SessionUsage, now: Long, observationGraceMs: Long = 0): SessionActivityState {
     if (session.archived) return SessionActivityState.Idle
-    liveActivityState(session, now, observationGraceMs)?.let { return it }
+    // Quiet right after a finished turn is that turn's end, so it stays marked as finished.
+    liveActivityState(session, now, observationGraceMs)
+        ?.takeUnless { it == SessionActivityState.Idle && session.turnEnded == true }?.let { return it }
     val lastUsed = runCatching { Instant.parse(session.lastUsedAt).toEpochMilli() }.getOrNull()
         ?: return SessionActivityState.Idle
     val recent = now - lastUsed <= SESSION_RUNNING_WINDOW_MS
