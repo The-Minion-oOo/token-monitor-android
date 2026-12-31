@@ -62,8 +62,8 @@ internal fun localTokenUnits(locale: Locale): List<String>? = when (locale.langu
     else -> null
 }
 
-/** Two decimals below ten and one above, without trailing zeros, like the desktop. [narrow] keeps widget columns to three or four digits. */
-internal fun formatLocalTokens(tokens: Long, suffixes: List<String>, narrow: Boolean = false): String {
+/** Two decimals below ten and one above, like the desktop, which drops trailing zeros except in lists ([keepZeros]). [narrow] keeps widget columns to three or four digits. */
+internal fun formatLocalTokens(tokens: Long, suffixes: List<String>, narrow: Boolean = false, keepZeros: Boolean = false): String {
     if (tokens < 10_000L) return formatTokens(tokens)
     fun shown(index: Int): java.math.BigDecimal {
         val scaled = tokens.toBigDecimal().movePointLeft(4 * (index + 1))
@@ -73,12 +73,12 @@ internal fun formatLocalTokens(tokens: Long, suffixes: List<String>, narrow: Boo
     var index = suffixes.indices.last { tokens.toBigDecimal().movePointLeft(4 * (it + 1)) >= java.math.BigDecimal.ONE }
     // 99,999,999 is 1億, not 10000万.
     if (index < suffixes.lastIndex && shown(index) >= java.math.BigDecimal(10_000)) index++
-    return shown(index).stripTrailingZeros().toPlainString() + suffixes[index]
+    return shown(index).let { if (keepZeros) it else it.stripTrailingZeros() }.toPlainString() + suffixes[index]
 }
 
-internal fun formatCompactTokens(tokens: Long): String {
+internal fun formatCompactTokens(tokens: Long, keepZeros: Boolean = false): String {
     if (tokens < 10_000L) return formatTokens(tokens)
-    if (useLocalTokenUnits) localTokenUnits(AppLanguage.locale())?.let { return formatLocalTokens(tokens, it) }
+    if (useLocalTokenUnits) localTokenUnits(AppLanguage.locale())?.let { return formatLocalTokens(tokens, it, keepZeros = keepZeros) }
     var index = compactUnits.indexOfLast { tokens >= it.first }
     var tenths = tenthsOf(tokens, compactUnits[index].first)
     // A value that rounds up to 1000.0 of a unit belongs to the next one: 999,960 is 1.0M, not 1000.0K.
@@ -418,6 +418,7 @@ private val providerLabels = mapOf(
     "volcengine" to "Volcengine",
     "trae" to "Trae CN",
     "alibaba" to "Alibaba Cloud",
+    "vercel" to "Vercel",
     "thirdparty" to "Third-party APIs",
     "notion" to "Notion AI",
     "muse" to "Muse", "muse-code" to "Muse Code", "muse-web" to "Muse",

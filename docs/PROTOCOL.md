@@ -982,3 +982,25 @@ explains what is missing and asks again once a minute. It never sends readings.
 
 The Hub now prepares its live updates once for all listeners. The events are the
 same, so Android's stream needed no change.
+
+## Desktop v0.118.0
+
+A reading from `GET /api/system` can carry `storage`, the size of all drives and
+the free part in bytes:
+
+```json
+{"storage":{"total":994662584320,"free":380184330240}}
+```
+
+Older desktops leave it out, and Android then shows no storage row. A size that
+isn't positive, or a free part outside it, counts as missing.
+
+Vercel is a limit provider with up to three windows. `5-hour` and `Token Pass`
+are percentages with an amount in US dollars behind them. `Gateway Credits`, and
+a Token Pass of unknown size, have `showMeter: false`, so Android shows the money
+without a bar. The Gateway balance can be negative.
+
+A session whose turn has ended stays marked as finished when its
+`liveActivity.state` is `idle`. `running` and `waiting` still win.
+Antigravity's saved logins and an OpenCode subagent's `parentSessionId` use
+fields Android already reads.

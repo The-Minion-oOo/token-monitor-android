@@ -15,8 +15,16 @@ internal data class SystemReading(
     val tx: Double? = null,
     val read: Double? = null,
     val write: Double? = null,
+    /** All drives together, from desktop v0.118.0 on. */
+    val storage: StorageReading? = null,
 ) {
     val ramShare: Double get() = ram / total * 100
+}
+
+/** Bytes. */
+internal data class StorageReading(val total: Double, val free: Double) {
+    val used: Double get() = total - free
+    val usedShare: Double get() = used / total * 100
 }
 
 /** What the Hub answered when it was asked how its computers are doing. */

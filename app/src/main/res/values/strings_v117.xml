@@ -2,7 +2,7 @@
 <resources>
     <string name="system_memory">Memory</string>
     <string name="system_network">Network</string>
-    <string name="system_disk">Disk</string>
+    <string name="system_disk">Disk I/O</string>
     <string name="system_down">Down</string>
     <string name="system_read">Read</string>
     <string name="system_up">Up</string>

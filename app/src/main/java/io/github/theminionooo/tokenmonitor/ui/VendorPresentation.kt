@@ -54,6 +54,7 @@ private val toolMarks = mapOf(
     "trae" to ToolMark(R.drawable.upstream_logo_trae, 0xFF32F08C),
     "alibaba" to ToolMark(R.drawable.upstream_logo_alibaba, 0xFF615CED),
     "opendesign" to ToolMark(R.drawable.upstream_logo_opendesign),
+    "vercel" to ToolMark(R.drawable.upstream_logo_vercel),
     "thirdparty" to ToolMark(R.drawable.upstream_logo_thirdparty, 0xFF8090A6),
 )
 

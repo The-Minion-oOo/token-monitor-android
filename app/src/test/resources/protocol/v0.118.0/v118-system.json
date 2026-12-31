@@ -1,0 +1,32 @@
+{
+  "devices": [
+    {
+      "deviceId": "synthetic-v118-desk",
+      "cpu": 20,
+      "ram": 4294967296,
+      "gpu": null,
+      "rx": 100,
+      "tx": 50,
+      "read": null,
+      "write": null,
+      "total": 8589934592,
+      "storage": {
+        "total": 994662584320,
+        "free": 380184330240
+      },
+      "ageMs": 1000
+    },
+    {
+      "deviceId": "synthetic-v118-older",
+      "cpu": 20,
+      "ram": 4294967296,
+      "gpu": null,
+      "rx": 100,
+      "tx": 50,
+      "read": null,
+      "write": null,
+      "total": 8589934592,
+      "ageMs": 1000
+    }
+  ]
+}

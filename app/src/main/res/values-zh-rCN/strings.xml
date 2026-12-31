@@ -1046,7 +1046,7 @@
     <string name="flow_more">另有 %1$s 个</string>
     <string name="system_memory">内存</string>
     <string name="system_network">网络</string>
-    <string name="system_disk">磁盘</string>
+    <string name="system_disk">磁盘 I/O</string>
     <string name="system_down">下载</string>
     <string name="system_read">读取</string>
     <string name="system_up">上传</string>
@@ -1121,4 +1121,9 @@
     <string name="hub_moved_refused">那个 Hub 不接受你的密钥。</string>
     <string name="hub_moved_unchanged">没有更改任何内容。</string>
     <string name="hub_moved_done">你的 Hub 已移到 %1$s。地址已更新。</string>
+    <string name="system_storage">存储空间</string>
+    <string name="system_used">已用</string>
+    <string name="system_storage_free">%1$s 可用</string>
+    <string name="limits_add_api_key">添加 API 密钥</string>
+    <string name="limits_update_api_key">更新 API 密钥</string>
 </resources>

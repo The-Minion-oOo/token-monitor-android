@@ -7,4 +7,9 @@
     <string name="hub_moved_refused">That Hub didn\'t accept your secret.</string>
     <string name="hub_moved_unchanged">Nothing was changed.</string>
     <string name="hub_moved_done">Your Hub moved to %1$s. The address was updated.</string>
+    <string name="system_storage">Storage</string>
+    <string name="system_used">Used</string>
+    <string name="system_storage_free">%1$s available</string>
+    <string name="limits_add_api_key">Add API key</string>
+    <string name="limits_update_api_key">Update API key</string>
 </resources>

@@ -1046,7 +1046,7 @@
     <string name="flow_more">আরও %1$sটি</string>
     <string name="system_memory">মেমরি</string>
     <string name="system_network">নেটওয়ার্ক</string>
-    <string name="system_disk">ডিস্ক</string>
+    <string name="system_disk">ডিস্ক I/O</string>
     <string name="system_down">ডাউন</string>
     <string name="system_read">রিড</string>
     <string name="system_up">আপ</string>
@@ -1121,4 +1121,9 @@
     <string name="hub_moved_refused">ওই Hub আপনার সিক্রেট গ্রহণ করেনি।</string>
     <string name="hub_moved_unchanged">কিছুই বদলানো হয়নি।</string>
     <string name="hub_moved_done">আপনার Hub %1$s-এ সরে গেছে। ঠিকানা আপডেট করা হয়েছে।</string>
+    <string name="system_storage">স্টোরেজ</string>
+    <string name="system_used">ব্যবহৃত</string>
+    <string name="system_storage_free">%1$s খালি</string>
+    <string name="limits_add_api_key">API কী যোগ করুন</string>
+    <string name="limits_update_api_key">API কী আপডেট করুন</string>
 </resources>

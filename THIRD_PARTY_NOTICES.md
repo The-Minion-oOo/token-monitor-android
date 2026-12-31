@@ -25,6 +25,8 @@ Reasonix, DeepSeek Harness, Cherry Studio, LM Studio, Unsloth, Prime Agent, Jcod
 Augment Code, ERNIE, TypeSafe, Volcengine, Trae, Alibaba Cloud, OpenDesign and third-party APIs from
 [Token Monitor v0.115.0](https://github.com/Javis603/token-monitor/tree/v0.115.0/assets/icons).
 Jcode's dots are averaged so the mark stays clear at icon size.
+The Vercel mark is adapted from
+[Token Monitor v0.118.0](https://github.com/Javis603/token-monitor/blob/v0.118.0/assets/icons/vercel.svg).
 The app icon is the one from
 [Token Monitor v0.116.0](https://github.com/Javis603/token-monitor/blob/v0.116.0/assets/icon.png).
 Shared interface translations are adapted from the

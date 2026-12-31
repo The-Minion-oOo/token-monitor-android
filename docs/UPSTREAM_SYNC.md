@@ -2,8 +2,10 @@
 
 ## Version rule
 
-Android v0.117.0 r1 targets desktop tag `v0.117.0`, peeled commit
-`51d3fec9c661920daf93d5b55c5f74c4c3d74bc4`, in Gradle and `upstream.json`.
+Android v0.118.0 r1 targets desktop tag `v0.118.0`, peeled commit
+`4f931b9b37fb373cf59f2503b3fd024201ade713`, in Gradle and `upstream.json`.
+I checked that both released Hubs carry a computer's storage, the three Vercel
+readings, two Antigravity logins and an OpenCode subagent's parent.
 I checked that both released Hubs return the readings a computer shares, only
 with the secret, and that the reworked live stream still delivers every update.
 I checked that both released Hubs keep the link between a T3 Code session and

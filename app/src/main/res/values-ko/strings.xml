@@ -1046,7 +1046,7 @@
     <string name="flow_more">%1$s개 더</string>
     <string name="system_memory">메모리</string>
     <string name="system_network">네트워크</string>
-    <string name="system_disk">디스크</string>
+    <string name="system_disk">디스크 I/O</string>
     <string name="system_down">다운로드</string>
     <string name="system_read">읽기</string>
     <string name="system_up">업로드</string>
@@ -1121,4 +1121,9 @@
     <string name="hub_moved_refused">그 Hub가 비밀 키를 받아들이지 않았습니다.</string>
     <string name="hub_moved_unchanged">변경된 내용은 없습니다.</string>
     <string name="hub_moved_done">Hub가 %1$s(으)로 옮겨졌습니다. 주소를 업데이트했습니다.</string>
+    <string name="system_storage">저장 공간</string>
+    <string name="system_used">사용 중</string>
+    <string name="system_storage_free">%1$s 사용 가능</string>
+    <string name="limits_add_api_key">API 키 추가</string>
+    <string name="limits_update_api_key">API 키 업데이트</string>
 </resources>
