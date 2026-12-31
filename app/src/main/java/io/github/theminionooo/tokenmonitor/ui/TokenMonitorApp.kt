@@ -85,7 +85,9 @@ internal fun TokenMonitorApp(viewModel: DashboardViewModel) {
     val homeNetworks by viewModel.homeNetworkConfirmation.collectAsState()
     val uriHandler = LocalUriHandler.current
     val context = LocalContext.current
-    val withLocalNetworkAccess = rememberLocalNetworkAction(viewModel::localNetworkPermissionDenied)
+    val withLocalNetworkAccess = rememberLocalNetworkAction(onDenied = viewModel::localNetworkPermissionDenied)
+    // A code with a Tailscale address still pairs when Android keeps the home network off limits.
+    val withOptionalLocalNetworkAccess = rememberLocalNetworkAction(runWhenDenied = true) {}
     val systemAnimationsEnabled = Settings.Global.getFloat(
         context.contentResolver,
         Settings.Global.ANIMATOR_DURATION_SCALE,
@@ -210,7 +212,8 @@ internal fun TokenMonitorApp(viewModel: DashboardViewModel) {
                             }
                         },
                         pairQr = { connection, name ->
-                            withLocalNetworkAccess(connection.allowLocalNetwork) {
+                            val access = if (connection.fallbackUrl != null) withOptionalLocalNetworkAccess else withLocalNetworkAccess
+                            access(connection.allowLocalNetwork || connection.fallbackUrl != null) {
                                 viewModel.pairFromQr(connection, name)
                             }
                         },

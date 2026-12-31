@@ -25,6 +25,7 @@ import com.google.zxing.qrcode.QRCodeWriter
 import io.github.theminionooo.tokenmonitor.domain.HubConnection
 import io.github.theminionooo.tokenmonitor.ui.HubPairingQrEntry
 import io.github.theminionooo.tokenmonitor.ui.appText
+import io.github.theminionooo.tokenmonitor.ui.displayLabel
 import java.io.File
 import java.util.concurrent.atomic.AtomicReference
 import org.junit.Assert.assertEquals
@@ -77,19 +78,33 @@ class HubPairingQrInteractionTest {
         }
     }
 
+    @Test fun aCodeWithTwoAddressesShowsBothBeforeConnecting() {
+        val home = "http://192.168.1.20:17324"
+        withPairingImage("http://100.70.10.5:17324", home) { pick, paired ->
+            pick()
+            compose.onNodeWithText(home).assertIsDisplayed()
+            compose.onNodeWithText(displayLabel("Home Wi-Fi")).assertIsDisplayed()
+            compose.onNodeWithText(appText(R.string.pairing_qr_home, "Connect uses Tailscale, or your home Wi-Fi when Tailscale doesn't answer.")).assertIsDisplayed()
+            assertNull(paired.get())
+            compose.onNodeWithText(connectLabel).performClick()
+            assertEquals(home, paired.get()?.fallbackUrl)
+        }
+    }
+
     private val connectLabel get() = appText(R.string.pairing_qr_connect, "Connect")
     private val internetSwitch get() =
         appText(R.string.ui_allow_an_internet_hub_over_https_fcbdd, "Allow an internet Hub over HTTPS")
 
     private fun withPairingImage(
         address: String,
+        home: String? = null,
         verify: (() -> Unit, AtomicReference<HubConnection?>) -> Unit,
     ) {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val folder = File(context.cacheDir, "usage-reports").apply { mkdirs() }
         val file = File.createTempFile("test-pairing-", ".png", folder)
         val secret = "synthetic-qr-secret"
-        val raw = """{"type":"token-monitor-hub","version":1,"url":"$address","secret":"$secret"}"""
+        val raw = """{"type":"token-monitor-hub","version":1,"url":"$address","secret":"$secret"${home?.let { ",\"homeUrl\":\"$it\"" }.orEmpty()}}"""
         val matrix = QRCodeWriter().encode(raw, BarcodeFormat.QR_CODE, 360, 360)
         val pixels = IntArray(360 * 360) { i -> if (matrix[i % 360, i / 360]) Color.BLACK else Color.WHITE }
         val bitmap = Bitmap.createBitmap(pixels, 360, 360, Bitmap.Config.ARGB_8888)

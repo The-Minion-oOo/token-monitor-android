@@ -1107,6 +1107,7 @@
     <string name="pairing_qr_local">সংযোগ করলে আপনার ব্যক্তিগত নেটওয়ার্কে এই Hub-এ অ্যাক্সেসের অনুমতি দেওয়া হয়।</string>
     <string name="pairing_qr_internet">সংযোগ করলে ইন্টারনেটে এই Hub-এ এনক্রিপ্ট করা অ্যাক্সেসের অনুমতি দেওয়া হয়।</string>
     <string name="pairing_qr_tailscale">এই Hub-এ সংযোগ করতে Tailscale ব্যবহার করা হবে।</string>
+    <string name="pairing_qr_home">সংযোগ করতে Tailscale ব্যবহার করা হবে, আর Tailscale সাড়া না দিলে আপনার হোম Wi-Fi।</string>
     <string name="pairing_qr_pick_image">QR ছবি বেছে নিন</string>
     <string name="pairing_qr_scan_code">QR কোড স্ক্যান করুন</string>
     <string name="pairing_qr_camera_note">Token Monitor শুধু Hub পেয়ারিং QR কোড পড়তে ক্যামেরা ব্যবহার করে। কোডটি পড়া হলে বা স্ক্যানার থেকে বের হলে ক্যামেরা বন্ধ হয়ে যায়। কিছুই সংরক্ষণ বা আপলোড করা হয় না।</string>

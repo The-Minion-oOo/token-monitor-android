@@ -1107,6 +1107,7 @@
     <string name="pairing_qr_local">Al conectar, permite el acceso a este Hub en su red privada.</string>
     <string name="pairing_qr_internet">Al conectar, permite el acceso cifrado a este Hub por Internet.</string>
     <string name="pairing_qr_tailscale">La conexión a este Hub usa Tailscale.</string>
+    <string name="pairing_qr_home">La conexión usa Tailscale, o su Wi-Fi doméstico cuando Tailscale no responde.</string>
     <string name="pairing_qr_pick_image">Elegir imagen QR</string>
     <string name="pairing_qr_scan_code">Escanear código QR</string>
     <string name="pairing_qr_camera_note">Token Monitor usa la cámara solo para leer un código QR de emparejamiento del Hub. La cámara se apaga al leer el código o al salir del escáner. No se guarda ni se sube nada.</string>

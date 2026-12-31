@@ -16,7 +16,7 @@ import kotlinx.coroutines.launch
 
 /** Request access only after a person chooses a LAN operation. Nothing is retried after denial. */
 @Composable
-internal fun rememberLocalNetworkAction(onDenied: () -> Unit): (Boolean, () -> Unit) -> Unit {
+internal fun rememberLocalNetworkAction(runWhenDenied: Boolean = false, onDenied: () -> Unit): (Boolean, () -> Unit) -> Unit {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val lifecycle = (context.findActivity() as? LifecycleOwner)?.lifecycle
@@ -24,7 +24,7 @@ internal fun rememberLocalNetworkAction(onDenied: () -> Unit): (Boolean, () -> U
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         val action = pending
         pending = null
-        if (granted && action != null && lifecycle != null) {
+        if ((granted || runWhenDenied) && action != null && lifecycle != null) {
             scope.launch { lifecycle.withResumed { action() } }
         } else if (!granted) onDenied()
     }
