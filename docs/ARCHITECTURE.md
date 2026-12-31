@@ -263,6 +263,24 @@ internet switch, which starts off. Connect then reuses route validation, the
 unauthenticated Hub identity check and encrypted profile storage. Rescanning a
 known address verifies and selects or updates its saved Hub profile.
 
+The code is one JSON object, and the fields are read by name:
+
+| Field | Value |
+| --- | --- |
+| `type` | `token-monitor-hub` |
+| `version` | `1` |
+| `url` | The main address |
+| `homeUrl` | Optional: a private home address, read only beside a Tailscale `url` |
+| `secret` | The Hub secret, for both addresses |
+
+Other fields are ignored, and so is a `homeUrl` that isn't a valid private
+address, so `url` still pairs. A new optional field needs no new version. A change
+to what these fields mean does. `planHubPairing` decides which saved Hub a code
+belongs to. The main address is enough. The home address counts only with the same
+secret, because private addresses repeat from one network to the next, and never
+for a Hub with an internet address, which keeps its own entry. With two addresses,
+`EndpointFailover` tries the main one first and then the home one.
+
 ### Finding a Hub on Wi-Fi
 
 `HubDiscovery` enumerates the phone's private IPv4 addresses, derives up to two

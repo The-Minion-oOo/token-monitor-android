@@ -200,6 +200,15 @@ internet Hub over HTTPS** in the review. The switch starts off each time. Only
 internet access setting. A confirmed QR for an existing Hub address reuses
 that profile after verification.
 
+A code can hold two addresses, the Tailscale one and the home Wi-Fi one. The
+review then shows both, and the app switches between them as it does when you
+type them. If Tailscale doesn't answer while you pair at home, the app uses the
+home address after you confirm the home network. Without that confirmation it
+pairs over Tailscale only. If the phone already has this Hub under one of the
+addresses, the scan adds the other one to the same entry. A code with one address
+works as before. For now no released desktop makes a code with two. I agreed the
+format with Token Monitor for Rust, which is getting it.
+
 Treat the QR like the Hub secret. Transfer it privately and delete copies after
 pairing. Android decodes camera frames and selected images on the phone.
 
