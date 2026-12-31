@@ -23,7 +23,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: Javis603/token-monitor
-          ref: 51d3fec9c661920daf93d5b55c5f74c4c3d74bc4
+          ref: 4f931b9b37fb373cf59f2503b3fd024201ade713
           path: upstream-contract-source
           persist-credentials: false
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -39,7 +39,7 @@ jobs:
       - name: Exercise the released Hub with isolated synthetic data
         run: >-
           node tools/check-hub-contract.mjs --upstream-repo upstream-contract-source
-          --approved-commit 51d3fec9c661920daf93d5b55c5f74c4c3d74bc4
+          --approved-commit 4f931b9b37fb373cf59f2503b3fd024201ade713
       - name: Parse actual Hub responses in Android's compatibility tests
         env:
           TOKEN_MONITOR_CONTRACT_DIR: ${{ github.workspace }}/app/build/hub-contract
