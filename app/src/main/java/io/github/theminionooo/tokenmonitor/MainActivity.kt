@@ -1,7 +1,10 @@
 package io.github.theminionooo.tokenmonitor
 
+import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -22,7 +25,9 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         HubTimings.recorder.mark(HubTimingStage.ACTIVITY_CREATE)
         io.github.theminionooo.tokenmonitor.ui.AppLanguage.bind(this)
-        enableEdgeToEdge()
+        // Older phones have no night mode, so the default bar would be white behind the white buttons of a dark theme.
+        if (Build.VERSION.SDK_INT < 29) enableEdgeToEdge(navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT))
+        else enableEdgeToEdge()
         WindowCompat.getInsetsController(window, window.decorView).apply {
             isAppearanceLightStatusBars = false
             isAppearanceLightNavigationBars = false
