@@ -86,7 +86,7 @@ class HubFailoverDeadlineTest {
                         assertTrue("A real stalled TCP connection must consume the normal budget", failed.durationUs >= 9_000_000)
                     } else {
                         assertTrue("The shorter dial must still reach a real connection timeout", failed.durationUs >= 1_500_000)
-                        assertTrue("The healthy fallback must not wait for the normal ten-second dial", failed.durationUs < 8_000_000)
+                        assertTrue("The healthy fallback must not wait for the normal ten-second dial, but it took ${failed.durationUs / 1000} ms", failed.durationUs < 8_000_000)
                     }
                     assertEquals(5, fallback.paths.size)
                     assertTrue(fallback.authCorrect)
