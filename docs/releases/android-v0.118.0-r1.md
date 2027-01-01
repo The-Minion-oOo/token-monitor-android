@@ -12,6 +12,7 @@ I updated Android for desktop Token Monitor v0.118.0. The phone can now pair by 
 ## Improved
 
 - When a tool has several accounts and emails are hidden, each one is named by its masked email, such as w\*\*\*k@example.com. That helps with the several Antigravity logins the desktop can now read.
+- Your desktop can recognize your phone as the same one on Wi-Fi and Tailscale. For that, the app sends your own Hub a random label that says nothing about the phone. Token Monitor Rust is getting a view that uses it.
 - OpenCode subagents sit under the session that started them.
 - A provider that works with an API key now says "Update API key" or "Add API key" instead of asking you to sign in.
 - With Chinese, Japanese or Korean number units, tools and models on Home keep their decimals.

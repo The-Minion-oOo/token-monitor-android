@@ -37,6 +37,12 @@ therefore required before the Hub can bind to a Tailscale or LAN address. The
 Android app always sends the secret as `Authorization: Bearer <secret>` and
 never prints it.
 
+Reads with the secret also send `x-token-monitor-phone`: 32 lowercase hexadecimal
+characters, random for each saved Hub and the same on both of its addresses. It is
+a label for showing connected phones and never a permission. The released Hubs
+ignore it. A Hub has to accept requests without it, because v0.117.0 and older
+don't send it.
+
 | Read endpoint | Authentication | Android use |
 | --- | --- | --- |
 | `GET /api/health` | No | Verify that the target identifies itself as a Hub. |

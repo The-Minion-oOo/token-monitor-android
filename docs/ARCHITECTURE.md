@@ -317,7 +317,7 @@ to it.
 
 | Store | Content | Mechanism |
 | --- | --- | --- |
-| `SecureConnectionStore` | Saved Hub names, addresses, secrets and home-network approvals | AES-GCM with a non-exportable Android Keystore key and ciphertext in app-private preferences |
+| `SecureConnectionStore` | Saved Hub names, addresses, secrets, phone labels and home-network approvals | AES-GCM with a non-exportable Android Keystore key and ciphertext in app-private preferences |
 | `SnapshotCache` | Last successful wire snapshot for each saved Hub | Private gzip files written atomically, with the original cache retained for the migrated pairing |
 | `DisplayPreferences` | Non-secret display choices | Plain app-private preferences, exposed as a `StateFlow` |
 | `WidgetRefreshPreferences` | Background consent, interval, Wi-Fi choice and run metadata for each saved Hub | App-private preferences containing scheduling values only |

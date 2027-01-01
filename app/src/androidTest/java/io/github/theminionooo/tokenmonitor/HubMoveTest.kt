@@ -93,6 +93,10 @@ class HubMoveTest {
             assertEquals("The approval moves along", setOf(hub.url), saved.active?.connection?.approvedHomeNetworks?.keys)
             assertEquals(widget, WidgetRefreshPreferences(context, id).settings)
             assertTrue(hub.authCorrect)
+            assertEquals("It stays the same phone for the desktop", before.active?.phoneLabel, saved.active?.phoneLabel)
+            val (health, reads) = hub.phones.partition { it.first.startsWith("/api/health") }
+            assertEquals("The public check carries no label", setOf<String?>(null), health.map { it.second }.toSet())
+            assertEquals("Every read carries the saved one", setOf(saved.active?.phoneLabel), reads.map { it.second }.toSet())
         }
         WidgetRefreshPreferences(context, id).clear()
     }

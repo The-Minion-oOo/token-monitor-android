@@ -32,7 +32,12 @@ internal fun validHubProfileId(id: String): Boolean = id == LEGACY_HUB_PROFILE |
 
 private val HOME_NETWORK_FINGERPRINT = Regex("[a-f0-9]{64}")
 
-internal data class SavedHubProfile(val id: String, val name: String, val connection: HubConnection)
+/**
+ * [phoneLabel] is a random name this phone uses with this one Hub, so the desktop can tell that Wi-Fi and Tailscale
+ * are the same phone. It is made here, comes from nothing on the phone, and is deleted with the saved Hub.
+ */
+internal data class SavedHubProfile(val id: String, val name: String, val connection: HubConnection, val phoneLabel: String? = null)
+internal fun newPhoneLabel(): String = UUID.randomUUID().toString().replace("-", "")
 internal data class HubProfileSummary(val id: String, val name: String, val address: String)
 internal data class SavedHubProfiles(val activeId: String? = null, val entries: List<SavedHubProfile> = emptyList()) {
     val active get() = entries.firstOrNull { it.id == activeId }
@@ -74,6 +79,13 @@ internal class SecureConnectionStore(
     fun profilesOrNull(): SavedHubProfiles? = try { checkedProfiles() } catch (_: UnreadableSavedHubs) { null }
 
     fun checkedProfiles(): SavedHubProfiles = synchronized(storeLock) { readProfiles() }
+
+    /** Like [checkedProfiles], and gives Hubs saved by an older version their label. Without one the app works as before. */
+    fun labeledProfiles(): SavedHubProfiles = synchronized(storeLock) {
+        val current = readProfiles()
+        if (current.entries.none { it.phoneLabel == null }) current
+        else try { write(current) } catch (_: Exception) { current }
+    }
 
     // Only a genuinely empty store can seed a new registry. Mutations must preserve unreadable data.
     private fun readProfiles(): SavedHubProfiles = try {
@@ -160,6 +172,7 @@ internal class SecureConnectionStore(
         addedName: String? = null,
         newCacheIdentity: Boolean = false,
         expectedProfiles: SavedHubProfiles? = null,
+        phoneLabel: String? = null,
     ): SavedHubProfiles = synchronized(storeLock) {
         val current = readProfiles()
         // A temporary read failure can make an existing registry look unpaired.
@@ -173,7 +186,8 @@ internal class SecureConnectionStore(
                 UUID.randomUUID().toString().replace("-", "")
             else -> previous?.id ?: LEGACY_HUB_PROFILE
         }
-        val saved = SavedHubProfile(id, cleanName(addedName ?: previous?.name.orEmpty()), connection)
+        val saved = SavedHubProfile(id, cleanName(addedName ?: previous?.name.orEmpty()), connection,
+            previous?.phoneLabel?.takeIf { previous.id == id } ?: phoneLabel)
         val replaced = previous?.takeIf { addedName == null }
         val entries = if (replaced == null) current.entries + saved else current.entries.map { if (it.id == replaced.id) saved else it }
         write(SavedHubProfiles(id, entries), replaced?.id?.takeIf { resetAliases || it != id })
@@ -218,7 +232,8 @@ internal class SecureConnectionStore(
 
     private fun aliasKey(id: String): String = if (id == LEGACY_HUB_PROFILE) "model_aliases" else "model_aliases_$id"
 
-    private fun write(profiles: SavedHubProfiles, clearAliasesFor: String? = null): SavedHubProfiles {
+    private fun write(changed: SavedHubProfiles, clearAliasesFor: String? = null): SavedHubProfiles {
+        val profiles = changed.copy(entries = changed.entries.map { if (it.phoneLabel == null) it.copy(phoneLabel = newPhoneLabel()) else it })
         val payload = buildJsonObject {
             put("activeId", profiles.activeId)
             put("entries", buildJsonArray {
@@ -226,6 +241,7 @@ internal class SecureConnectionStore(
                     put("id", profile.id)
                     put("name", profile.name)
                     put("pairing", encode(profile.connection))
+                    put("phone", profile.phoneLabel)
                     if (profile.connection.approvedHomeNetworks.isNotEmpty()) {
                         put("homeNetworks", buildJsonObject {
                             profile.connection.approvedHomeNetworks.forEach { (url, fingerprint) -> put(url, fingerprint) }
@@ -269,7 +285,8 @@ internal class SecureConnectionStore(
             val approvals = listOfNotNull(pairing.baseUrl, pairing.fallbackUrl).mapNotNull { url ->
                 homeNetworks?.string(url)?.takeIf { it.matches(HOME_NETWORK_FINGERPRINT) }?.let { url to it }
             }.toMap()
-            SavedHubProfile(id, cleanName(entry.string("name").orEmpty()), pairing.copy(approvedHomeNetworks = approvals))
+            SavedHubProfile(id, cleanName(entry.string("name").orEmpty()), pairing.copy(approvedHomeNetworks = approvals),
+                entry.string("phone")?.takeIf(profileIdPattern::matches))
         }
         check(entries.map { it.id }.toSet().size == entries.size)
         val activeId = payload.string("activeId")

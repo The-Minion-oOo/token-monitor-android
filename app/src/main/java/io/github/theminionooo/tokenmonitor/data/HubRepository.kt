@@ -44,6 +44,7 @@ import io.github.theminionooo.tokenmonitor.data.storage.HubProfileSummary
 import io.github.theminionooo.tokenmonitor.data.storage.SavedHubProfile
 import io.github.theminionooo.tokenmonitor.data.storage.SavedHubProfiles
 import io.github.theminionooo.tokenmonitor.data.storage.UnreadableSavedHubs
+import io.github.theminionooo.tokenmonitor.data.storage.newPhoneLabel
 import io.github.theminionooo.tokenmonitor.data.storage.SavedHubProfilesChanged
 import io.github.theminionooo.tokenmonitor.data.storage.LEGACY_HUB_PROFILE
 import io.github.theminionooo.tokenmonitor.data.storage.SerialDiskQueue
@@ -210,7 +211,7 @@ internal class HubRepository(
     private var savedHubsFailure: UnreadableSavedHubs? = null
     private val savedHubsUnreadable get() = savedHubsFailure != null
     private var savedProfiles = try {
-        connectionStore.checkedProfiles()
+        connectionStore.labeledProfiles()
     } catch (error: UnreadableSavedHubs) {
         savedHubsFailure = error
         SavedHubProfiles()
@@ -280,7 +281,7 @@ internal class HubRepository(
         val token = generation
         val deadline = SystemClock.elapsedRealtime() + 45_000L
         val run = WidgetRefreshRun(deadline)
-        val api = HubApiClient(timing, homeNetworkForRequest = ::requireHomeNetwork) {
+        val api = HubApiClient(timing, homeNetworkForRequest = ::requireHomeNetwork, phoneLabel = savedProfiles.active?.phoneLabel) {
             if (token != generation || dashboardVisible || widgetActive ||
                 refreshPreferences.settings != settings || refreshPreferences.record.secretRejected || !WidgetUpdateCoordinator.hasWidgets(appContext)) {
                 throw CancellationException("Scheduled widget refresh ended")
@@ -586,8 +587,11 @@ internal class HubRepository(
         if (savedHubsUnreadable) return@coroutineScope savedHubsReadMessage()
         stopForegroundWork(HubTimingReason.VERIFY)
         val token = generation
+        // The check already uses the label that is saved afterwards, so the desktop doesn't see two phones.
+        val sameHub = connection?.let { it.baseUrl == candidate.baseUrl && it.secret == candidate.secret } == true
+        val phoneLabel = (updateProfile ?: savedProfiles.active?.takeIf { addedName == null && sameHub })?.phoneLabel ?: newPhoneLabel()
         val api = HubApiClient(timing, timing.nextRun(),
-            homeNetworkForRequest = { route -> requireHomeNetwork(route, confirmed[route.baseUrl]) }) { route ->
+            homeNetworkForRequest = { route -> requireHomeNetwork(route, confirmed[route.baseUrl]) }, phoneLabel = phoneLabel) { route ->
             if (generation != token) throw CancellationException("Connection check cancelled")
             requireRouteAllowed(route)
         }.also { activeApi = it }
@@ -612,7 +616,7 @@ internal class HubRepository(
             val saved = try {
                 if (updateProfile != null) connectionStore.updateVerifiedProfile(updateProfile.id, candidate, savedProfiles)
                 else connectionStore.save(candidate, resetAliases = changedHub, addedName = addedName,
-                    newCacheIdentity = changedHub, expectedProfiles = savedProfiles)
+                    newCacheIdentity = changedHub, expectedProfiles = savedProfiles, phoneLabel = phoneLabel)
             } catch (error: UnreadableSavedHubs) {
                 throw error
             } catch (cancelled: CancellationException) {
@@ -693,7 +697,7 @@ internal class HubRepository(
     }
 
     fun retrySavedHubs(): Boolean {
-        val readable = try { connectionStore.checkedProfiles() } catch (error: UnreadableSavedHubs) {
+        val readable = try { connectionStore.labeledProfiles() } catch (error: UnreadableSavedHubs) {
             markSavedHubsUnreadable(error)
             return false
         }
@@ -823,7 +827,7 @@ internal class HubRepository(
         if (mode == HubWorkMode.Idle || mode != desiredWorkMode || foregroundJob?.isActive == true) return
         val token = generation
         val run = timing.nextRun()
-        val api = HubApiClient(timing, run, homeNetworkForRequest = ::requireHomeNetwork) { route ->
+        val api = HubApiClient(timing, run, homeNetworkForRequest = ::requireHomeNetwork, phoneLabel = savedProfiles.active?.phoneLabel) { route ->
             if (generation != token || desiredWorkMode != mode) throw CancellationException("Hub work ended")
             requireRouteAllowed(route)
         }.also { activeApi = it }

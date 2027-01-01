@@ -66,11 +66,15 @@ internal open class HubApiException(
 /** A GET body over the phone's size cap; optional endpoints treat it like an omitted one. */
 internal class HubResponseTooLargeException : HubApiException(200, appText(R.string.ui_r2_response_too_large, "The Hub response is too large for this phone dashboard."))
 
+internal const val PHONE_LABEL_HEADER = "x-token-monitor-phone"
+
 /** A deliberately small GET-only client for the Token Monitor Hub. */
 internal class HubApiClient(
     private val timing: HubTimingRecorder = HubTimings.recorder,
     private val timingRun: Int = 0,
     private val homeNetworkForRequest: ((HubConnection) -> Network)? = null,
+    /** Goes only where the secret goes. See [io.github.theminionooo.tokenmonitor.data.storage.SavedHubProfile]. */
+    private val phoneLabel: String? = null,
     private val beforeRequest: (HubConnection) -> Unit = {},
 ) : Closeable {
     private val requests = mutableSetOf<HttpURLConnection>()
@@ -314,7 +318,10 @@ internal class HubApiClient(
             setRequestProperty("Accept", accept)
             setRequestProperty("User-Agent", "Token-Monitor-Android/${BuildConfig.VERSION_NAME}")
             headers.forEach(::setRequestProperty)
-            if (authenticated) setRequestProperty("Authorization", "Bearer ${connection.secret}")
+            if (authenticated) {
+                setRequestProperty("Authorization", "Bearer ${connection.secret}")
+                phoneLabel?.let { setRequestProperty(PHONE_LABEL_HEADER, it) }
+            }
         }
         track(http)
         try {

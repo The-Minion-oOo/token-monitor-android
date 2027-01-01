@@ -102,6 +102,13 @@ HTTPS Hubs retain normal proxy support and system-CA certificate verification.
 
 The desktop Hub secret is sent as a bearer credential only to the validated Hub address. It is never logged or included in diagnostics.
 
+Requests that carry the secret also carry a phone label in `x-token-monitor-phone`.
+With it, a desktop can tell that Wi-Fi and Tailscale are the same phone. The label
+is 32 random characters that the app makes once for each saved Hub, so two Hubs
+can't compare them. It contains nothing from the phone, such as a serial number,
+the model or an Android ID. It is stored encrypted with the saved Hub and deleted
+with it. The public health check and the search for a Hub never send it.
+
 The unauthenticated health response must identify a Token Monitor Hub before the
 first protected request is sent. HTTP redirects are rejected so an authenticated
 request cannot move the bearer secret to another host.
