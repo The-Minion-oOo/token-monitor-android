@@ -1116,6 +1116,7 @@
     <string name="pairing_qr_camera_unavailable">కెమెరా అందుబాటులో లేదు. QR చిత్రాన్ని ఎంచుకోండి లేదా మళ్లీ ప్రయత్నించండి.</string>
     <string name="pairing_qr_camera_settings">Android సెట్టింగ్‌లను తెరవండి</string>
     <string name="hub_moved_to">మీ Hub %1$s కు మారి ఉండవచ్చు</string>
+    <string name="hub_moved_other">%1$s వద్ద ఒక Hub స్పందిస్తోంది, కానీ మీ Hub కంటే వేరే పోర్ట్‌లో. అది మరో Hub కావచ్చు.</string>
     <string name="hub_moved_several">ఈ నెట్‌వర్క్‌లో ఒకటి కంటే ఎక్కువ Hubలు స్పందిస్తున్నాయి. మీది ఏది?</string>
     <string name="hub_moved_use">దీన్ని వాడండి</string>
     <string name="hub_moved_checking">%1$s తనిఖీ చేస్తోంది…</string>

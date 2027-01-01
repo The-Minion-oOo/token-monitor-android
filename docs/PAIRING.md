@@ -87,8 +87,13 @@ saves it and keeps everything else as it was. If it doesn't, nothing changes.
 
 **Find** runs when you tap it. The app also searches by itself, but only while it
 is open, none of the saved addresses answer, and the phone is on the home network
-you confirmed for that Hub. It then searches at most once every 10 minutes, and
-never on mobile data or another Wi-Fi.
+you confirmed for that Hub. It then searches about once a minute for the first
+five minutes and at most once every 10 minutes after that, never on mobile data
+or another Wi-Fi.
+
+If you run two Hubs on one computer, the app may find the other one first. It
+then says that this Hub uses a different port than yours. Choose **Not now**; the
+app keeps looking for your own.
 
 A search stays within private home-network addresses and asks each one only for
 the Hub's public identity. Your secret isn't sent until you connect, test an

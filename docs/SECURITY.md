@@ -152,8 +152,9 @@ Two optional connection features operate only within private address ranges:
 The same search also runs without a tap when a paired Hub may have moved. That
 happens only while the dashboard is open, none of the saved addresses answer, and
 the phone is on the network that was confirmed for the saved home address. It
-runs at most once every 10 minutes and looks on the port the Hub used, then on
-the default port. What happens with a Hub it finds depends on the Hub:
+runs about once a minute for the first five minutes and at most once every 10
+minutes after that. It looks on the port the Hub used, then on the default port,
+and says so when a Hub answers only on that other port. What happens with a Hub it finds depends on the Hub:
 
 - **It proves that it knows the secret.** The app sends a random challenge with
   the public health request. The Hub answers with an HMAC-SHA256 of the challenge

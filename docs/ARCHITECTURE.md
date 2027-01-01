@@ -295,7 +295,13 @@ explicit test-and-save action is the boundary between discovery and persistence.
 `HubMoveController` runs the same search without a tap when
 `HubRepositoryState.hubLost` says that no saved address answered, the dashboard
 is visible, and `approvedHomeAddresses()` finds the phone on the network that was
-approved for a saved home address. It waits 10 minutes between searches.
+approved for a saved home address. It searches once a minute for the first five
+minutes, because a desktop may need a moment to open its Hub at the new address,
+and every 10 minutes after that.
+
+It looks on the port of the saved Hub first and on the default port only when
+nothing answers there. A Hub on another port is marked with `HubMove.otherPort`,
+and the notice says that it may be a different Hub.
 
 `HubIdentityProof` then asks each Hub it found to show that it knows the secret:
 `GET /api/health?challenge=…` returns `identity.proof`, an HMAC-SHA256 of a fixed

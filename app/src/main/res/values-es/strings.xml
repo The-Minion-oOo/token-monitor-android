@@ -1116,6 +1116,7 @@
     <string name="pairing_qr_camera_unavailable">La cámara no está disponible. Elija una imagen QR o inténtelo de nuevo.</string>
     <string name="pairing_qr_camera_settings">Abrir la configuración de Android</string>
     <string name="hub_moved_to">Es posible que su Hub esté ahora en %1$s</string>
+    <string name="hub_moved_other">Un Hub responde en %1$s, pero en un puerto distinto al del suyo. Puede que sea otro Hub.</string>
     <string name="hub_moved_several">Más de un Hub responde en esta red. ¿Cuál es el suyo?</string>
     <string name="hub_moved_use">Usar</string>
     <string name="hub_moved_checking">Comprobando %1$s…</string>
