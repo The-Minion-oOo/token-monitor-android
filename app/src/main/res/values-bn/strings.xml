@@ -1137,4 +1137,6 @@
     <string name="flow_minutes_ago">5 মিনিট আগে</string>
     <string name="flow_now">এখন</string>
     <string name="flow_speed_waiting">নতুন ব্যবহারের অপেক্ষায়…</string>
+    <string name="hub_lists_no_sessions">আপনার Hub এখানে ব্যবহার গোনে, কিন্তু কোনো সেশন পাঠায় না।</string>
+    <string name="hub_lists_no_projects">আপনার Hub এখানে ব্যবহার গোনে, কিন্তু কোনো প্রজেক্ট পাঠায় না।</string>
 </resources>

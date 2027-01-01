@@ -1137,4 +1137,6 @@
     <string name="flow_minutes_ago">5 நிமி. முன்</string>
     <string name="flow_now">இப்போது</string>
     <string name="flow_speed_waiting">புதிய பயன்பாட்டிற்காகக் காத்திருக்கிறது…</string>
+    <string name="hub_lists_no_sessions">உங்கள் Hub இங்கே பயன்பாட்டைக் கணக்கிடுகிறது, ஆனால் எந்த அமர்வையும் அனுப்புவதில்லை.</string>
+    <string name="hub_lists_no_projects">உங்கள் Hub இங்கே பயன்பாட்டைக் கணக்கிடுகிறது, ஆனால் எந்தத் திட்டத்தையும் அனுப்புவதில்லை.</string>
 </resources>
