@@ -942,6 +942,11 @@ Each device in `/api/stats` lists its own sessions. Live Flow uses that to show
 which device a session runs on. `devices[].clientHealth` gives Android the reason
 a tracked tool shows no usage or old numbers.
 
+`devices[].agentVersion` is the version of the app that collects on that computer.
+Javis's desktop sends its release number, such as `0.118.0`. Token Monitor Rust
+sends its own, such as `0.1.0-preview.7`, which Android shows as Rust Preview 7.
+A computer that leaves it out has no version in Devices.
+
 A device with a large project list sets `allTimeProjectsOmitted`, and the Hub
 serves that list in pages. While Projects shows Total, Android reads
 `/api/all-time-projects?deviceId=…` for the page count, then each page with the

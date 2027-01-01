@@ -506,6 +506,12 @@ each `liveFlow` passes that order to the next. Speeds come from the same matched
 counters as Live throughput. The moving lines are drawn without recomposing the
 cards and stop with reduced motion.
 
+`SpeedHistory` keeps the Hub's speed of the last five minutes for the chart. It
+lives in `DashboardViewModel` and notes every new reading while the app is open,
+on any view. Settings pauses the live updates, so nothing is noted there.
+Nothing is saved either, so the chart starts empty after a restart or with
+another Hub. A pause of more than 30 seconds leaves a gap in the line.
+
 `ui/leaderboard` is separate from the Hub. `LeaderboardController` starts every
 request and checks the permission first. The service publishes a new ranking
 every minute, so a page from another version makes the app read the pages again

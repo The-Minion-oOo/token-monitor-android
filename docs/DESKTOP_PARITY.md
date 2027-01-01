@@ -198,12 +198,12 @@ spacing, hover and session-summary changes remain desktop-only.
 | Live speed and burn | **r2:** optional recent aggregate/per-model output tokens/s or tokens/min from matched cumulative counters. Off by default; separate from existing session-average speed |
 | Languages | **r2:** English, Simplified/Traditional Chinese, Korean, Japanese, Brazilian Portuguese, Spanish, Hindi, Gujarati, Bengali, Tamil and Telugu; follows the phone or an explicit app choice |
 | Diagnostics | **r2:** preview, copy or share an allowlisted report with versions and state flags; no addresses, secrets, account identities, conversation text or cached responses |
-| Devices | Tool health, reported totals, clients, models, collection cadence, last upload and retained history |
+| Devices | Token Monitor version, tool health, reported totals, clients, models, collection cadence, last upload and retained history |
 | Projects and sessions | Search, expandable tool/model shares, reported titles and session relationships. Codex/T3 continuations and subagents are grouped; forks and side chats stay separate |
 | Session context | Reported Running/Waiting/Idle state, context-window use, cache-hit percentage and optional prompt-cache estimates |
 | History | Overview cards, daily heatmap, period comparisons, model/tool exploration, bars and K-line ranges; missing days stay missing |
-| Service status | Public health, incidents and links for 12 service entries, including Copilot and both MiniMax regions |
-| Live Flow | Devices, projects and sessions with recent speed, up to three of each, and each session's subagents with their computer |
+| Service status | Public health, incidents and links for 12 service entries, including Copilot and both MiniMax regions. You choose which ones show |
+| Live Flow | Devices, projects and sessions with recent speed, up to three of each, a speed chart of the last five minutes, and each session's subagents with their computer |
 | Community leaderboard | Optional and view-only: rankings, profiles, search, Near you, daily rank trends and a follow list kept on the phone |
 | System status | Optional: CPU, memory, GPU, storage, network and disk I/O of each sharing computer, with charts over 5 or 15 minutes from the moment the page opens |
 | Recap | A year or month in 3D, with a picture or a silent MP4 video to share |
