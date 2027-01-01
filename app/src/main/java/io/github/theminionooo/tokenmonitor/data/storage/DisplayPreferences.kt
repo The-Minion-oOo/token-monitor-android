@@ -61,6 +61,12 @@ internal data class DisplayOptions(
     val showLiveRateModels: Boolean = false,
     /** Home lists every account and window with a bar instead of the first few as text. */
     val showEveryHomeLimit: Boolean = false,
+    /** How many accounts Home lists while it does not list them all. */
+    val homeLimitAccounts: Int = 3,
+    /** Home colors its activity map by tokens. Otherwise by cost, as on the desktop. */
+    val homeActivityTokens: Boolean = false,
+    /** Services the Status page leaves out, by id. */
+    val hiddenServices: Set<String> = emptySet(),
     /** Compact totals in 万/億/조 style units; only Chinese, Japanese and Korean have them. */
     val localTokenUnits: Boolean = false,
 ) {
@@ -73,6 +79,8 @@ internal data class DisplayOptions(
     companion object {
         /** Off until it is turned on, as on the desktop: it needs computers that share their status. */
         const val SYSTEM = "System status"
+        /** As many as the desktop allows. */
+        const val MAX_HOME_LIMIT_ACCOUNTS = 12
         // Keep Android's existing defaults when upgrading a saved layout.
         val defaultHomeListCounts = mapOf("Tools" to 5, "Models" to 5, "Sessions" to 5, "Devices" to 3)
         val defaultViews = listOf("Home", "Tools", "Status", "Devices", "Models", "Projects", "Sessions", "Limits", "Trends", "Live Flow", "Leaderboard", SYSTEM)
@@ -168,6 +176,9 @@ internal class DisplayPreferences(context: Context) {
             putString("live_rate_mode", next.liveRateMode.name)
             putBoolean("live_rate_models", next.showLiveRateModels)
             putBoolean("home_every_limit", next.showEveryHomeLimit)
+            putInt("home_limit_accounts", next.homeLimitAccounts)
+            putBoolean("home_activity_tokens", next.homeActivityTokens)
+            putString("hidden_services", encodeDisplayList(next.hiddenServices))
             putBoolean("local_token_units", next.localTokenUnits)
         }
         io.github.theminionooo.tokenmonitor.ui.useLocalTokenUnits = next.localTokenUnits
@@ -211,6 +222,9 @@ internal class DisplayPreferences(context: Context) {
         liveRateMode = preferences.getString("live_rate_mode", null).enumOrDefault(LiveRateMode.Off),
         showLiveRateModels = preferences.getBoolean("live_rate_models", false),
         showEveryHomeLimit = preferences.getBoolean("home_every_limit", false),
+        homeLimitAccounts = preferences.getInt("home_limit_accounts", 3).coerceIn(1, DisplayOptions.MAX_HOME_LIMIT_ACCOUNTS),
+        homeActivityTokens = preferences.getBoolean("home_activity_tokens", false),
+        hiddenServices = decodeDisplayList(preferences.getString("hidden_services", null)).toSet(),
         localTokenUnits = preferences.getBoolean("local_token_units", false),
     ).also { io.github.theminionooo.tokenmonitor.ui.useLocalTokenUnits = it.localTokenUnits }
 

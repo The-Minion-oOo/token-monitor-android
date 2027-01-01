@@ -446,9 +446,21 @@ internal fun ConnectionScreen(
                             }
                             if (module == "Limits" && module in displayOptions.visibleHomeModules) {
                                 val change = LocalDisplayChange.current
+                                if (!displayOptions.showEveryHomeLimit) HomeListCountControl(
+                                    module, displayOptions.homeLimitAccounts, DisplayOptions.MAX_HOME_LIMIT_ACCOUNTS,
+                                    if (displayOptions.homeLimitAccounts == 1) appText(R.string.home_limit_account, "1 account")
+                                    else appText(R.string.home_limit_accounts, "%1\$s accounts", displayOptions.homeLimitAccounts),
+                                ) { change(displayOptions.copy(homeLimitAccounts = it)) }
                                 SettingsToggle(appText(R.string.home_every_limit, "Every limit on Home"),
-                                    appText(R.string.home_every_limit_detail, "List all accounts and their limits with bars, instead of three accounts with two limits each."),
+                                    appText(R.string.home_every_limit_detail, "List all accounts and their limits with bars, instead of the number above with two limits each."),
                                     displayOptions.showEveryHomeLimit) { change(displayOptions.copy(showEveryHomeLimit = it)) }
+                            }
+                            if (module == "Activity" && module in displayOptions.visibleHomeModules) {
+                                val change = LocalDisplayChange.current
+                                Text(appText(R.string.home_activity_color, "Color the map by"), color = Muted, style = MaterialTheme.typography.labelSmall)
+                                TactileSegmentedControl(listOf(appText(R.string.ui_tokens_00341, "TOKENS") to true, appText(R.string.ui_cost_75fde, "COST") to false), displayOptions.homeActivityTokens) {
+                                    change(displayOptions.copy(homeActivityTokens = it))
+                                }
                             }
                         }
                     }

@@ -359,6 +359,7 @@ object HubProtocolParser {
         allTimeProjectsOmitted = boolean("allTimeProjectsOmitted") == true,
         allTimeProjectsIncomplete = boolean("allTimeProjectsIncomplete") == true,
         projectsEnabled = boolean("projectsEnabled") != false,
+        appVersion = string("agentVersion").trim().take(40),
     )
 
     private fun JsonObject.toToolHealth() = ToolHealth(
@@ -715,6 +716,7 @@ object HubProtocolParser {
         allTimeProjectsOmitted = allTimeProjectsOmitted,
         allTimeProjectsIncomplete = allTimeProjectsIncomplete,
         projectsEnabled = projectsEnabled,
+        appVersion = appVersion,
     )
 
     private fun HubLimitAccountDto.toDomain() = LimitAccount(

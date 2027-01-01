@@ -982,7 +982,7 @@
     <string name="flow_per_second">Token/秒</string>
     <string name="flow_summary">裝置：%1$s · 執行中的會話：%2$s</string>
     <string name="home_every_limit">在首頁顯示全部額度</string>
-    <string name="home_every_limit_detail">以進度條列出所有帳號及其額度，而不是只顯示三個帳號、每個兩項。</string>
+    <string name="home_every_limit_detail">以進度條列出所有帳號及其額度，而不是按上面的數量顯示、每個兩項。</string>
     <string name="home_limit_accounts">%1$s 個帳號</string>
     <string name="label_leaderboard">排行榜</string>
     <string name="label_live_flow">即時流向</string>
@@ -1128,4 +1128,13 @@
     <string name="system_storage_free">%1$s 可用</string>
     <string name="limits_add_api_key">新增 API 金鑰</string>
     <string name="limits_update_api_key">更新 API 金鑰</string>
+    <string name="status_choose">選擇服務</string>
+    <string name="status_hidden">已隱藏 %1$s 項</string>
+    <string name="home_limit_account">1 個帳號</string>
+    <string name="home_activity_color">熱力圖著色依據</string>
+    <string name="flow_last_minutes">最近 5 分鐘</string>
+    <string name="flow_highest">最高：%1$s</string>
+    <string name="flow_minutes_ago">5 分鐘前</string>
+    <string name="flow_now">現在</string>
+    <string name="flow_speed_waiting">等待新的用量…</string>
 </resources>

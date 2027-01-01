@@ -25,6 +25,8 @@ private val toolMarks = mapOf(
     "droid" to ToolMark(R.drawable.upstream_logo_droid),
     "factory" to ToolMark(R.drawable.upstream_logo_droid),
     "copilot" to ToolMark(R.drawable.upstream_logo_copilot),
+    // The status page of Copilot is GitHub's.
+    "github" to ToolMark(R.drawable.upstream_logo_copilot),
     "pi" to ToolMark(R.drawable.upstream_logo_pi),
     "omp" to ToolMark(R.drawable.upstream_logo_omp, 0xFFED4ABF),
     "senpi" to ToolMark(R.drawable.upstream_logo_senpi, 0xFF00D4FF),

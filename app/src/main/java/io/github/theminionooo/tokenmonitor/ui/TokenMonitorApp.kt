@@ -35,6 +35,8 @@ import androidx.compose.material3.Scaffold
 import io.github.theminionooo.tokenmonitor.ui.leaderboard.LeaderboardActions
 import io.github.theminionooo.tokenmonitor.ui.leaderboard.LeaderboardScreen
 import io.github.theminionooo.tokenmonitor.ui.leaderboard.LeaderboardState
+import io.github.theminionooo.tokenmonitor.ui.live.LocalSpeedHistory
+import io.github.theminionooo.tokenmonitor.ui.live.RecordSpeed
 import io.github.theminionooo.tokenmonitor.ui.system.LocalSystem
 import io.github.theminionooo.tokenmonitor.ui.system.LocalSystemActions
 import io.github.theminionooo.tokenmonitor.domain.FixedRangePublication
@@ -116,6 +118,7 @@ internal fun TokenMonitorApp(viewModel: DashboardViewModel) {
             }
         }
     }
+    RecordSpeed(repositoryState.snapshot, repositoryState.streamActive, repositoryState.connectionUrl, viewModel.speedHistory)
     CurrencyRateEffect(displayOptions, viewModel::setDisplayOptions) { refreshRates, rateStatus ->
     MaterialTheme(colorScheme = remember(palette) { tokenMonitorColors(palette) }, typography = typography) {
         CompositionLocalProvider(
@@ -132,6 +135,7 @@ internal fun TokenMonitorApp(viewModel: DashboardViewModel) {
             LocalNow provides rememberNow(),
             LocalSessionTitles provides displayOptions.showSessionTitles,
             LocalSystem provides system,
+            LocalSpeedHistory provides viewModel.speedHistory,
             LocalHubMove provides hubMove,
             LocalHubMoveActions provides viewModel.hubMoveActions,
             LocalSystemActions provides viewModel.systemActions,

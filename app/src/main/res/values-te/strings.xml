@@ -982,7 +982,7 @@
     <string name="flow_per_second">సెకనుకు టోకెన్లు</string>
     <string name="flow_summary">పరికరాలు: %1$s · రన్ అవుతున్న సెషన్లు: %2$s</string>
     <string name="home_every_limit">హోమ్‌లో ప్రతి పరిమితి</string>
-    <string name="home_every_limit_detail">మూడు ఖాతాలు, రెండేసి పరిమితులకు బదులుగా అన్ని ఖాతాలను, వాటి పరిమితులను బార్‌లతో చూపిస్తుంది.</string>
+    <string name="home_every_limit_detail">పై సంఖ్య, రెండేసి పరిమితులకు బదులుగా అన్ని ఖాతాలను, వాటి పరిమితులను బార్లతో చూపండి.</string>
     <string name="home_limit_accounts">%1$s ఖాతాలు</string>
     <string name="label_leaderboard">లీడర్‌బోర్డ్</string>
     <string name="label_live_flow">లైవ్ ఫ్లో</string>
@@ -1128,4 +1128,13 @@
     <string name="system_storage_free">%1$s అందుబాటులో</string>
     <string name="limits_add_api_key">API కీని జోడించండి</string>
     <string name="limits_update_api_key">API కీని అప్‌డేట్ చేయండి</string>
+    <string name="status_choose">సేవలను ఎంచుకోండి</string>
+    <string name="status_hidden">%1$s దాచబడ్డాయి</string>
+    <string name="home_limit_account">1 ఖాతా</string>
+    <string name="home_activity_color">మ్యాప్ రంగుకు ఆధారం</string>
+    <string name="flow_last_minutes">గత 5 నిమిషాలు</string>
+    <string name="flow_highest">గరిష్ఠం: %1$s</string>
+    <string name="flow_minutes_ago">5 నిమి. క్రితం</string>
+    <string name="flow_now">ఇప్పుడు</string>
+    <string name="flow_speed_waiting">కొత్త వినియోగం కోసం వేచి ఉంది…</string>
 </resources>

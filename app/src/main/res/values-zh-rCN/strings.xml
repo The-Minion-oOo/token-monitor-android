@@ -982,7 +982,7 @@
     <string name="flow_per_second">Token/秒</string>
     <string name="flow_summary">设备：%1$s · 运行中的会话：%2$s</string>
     <string name="home_every_limit">在首页显示全部额度</string>
-    <string name="home_every_limit_detail">用进度条列出所有账号及其额度，而不是只显示三个账号、每个两项。</string>
+    <string name="home_every_limit_detail">用进度条列出所有账号及其额度，而不是按上面的数量显示、每个两项。</string>
     <string name="home_limit_accounts">%1$s 个账号</string>
     <string name="label_leaderboard">排行榜</string>
     <string name="label_live_flow">实时流向</string>
@@ -1128,4 +1128,13 @@
     <string name="system_storage_free">%1$s 可用</string>
     <string name="limits_add_api_key">添加 API 密钥</string>
     <string name="limits_update_api_key">更新 API 密钥</string>
+    <string name="status_choose">选择服务</string>
+    <string name="status_hidden">已隐藏 %1$s 项</string>
+    <string name="home_limit_account">1 个账号</string>
+    <string name="home_activity_color">热力图着色依据</string>
+    <string name="flow_last_minutes">最近 5 分钟</string>
+    <string name="flow_highest">最高：%1$s</string>
+    <string name="flow_minutes_ago">5 分钟前</string>
+    <string name="flow_now">现在</string>
+    <string name="flow_speed_waiting">等待新的用量…</string>
 </resources>

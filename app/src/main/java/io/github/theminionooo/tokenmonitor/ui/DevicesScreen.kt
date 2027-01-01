@@ -27,6 +27,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -51,6 +52,7 @@ internal fun LazyListScope.deviceItems(devices: List<DeviceUsage>, period: Dashb
             val operatingSystem = listOf(device.osName.ifBlank { device.platform.displayName() }, device.osVersion)
                 .filter { it.isNotBlank() }
                 .joinToString(" ")
+                .let { system -> listOf(system, desktopVersionLabel(device.appVersion)).filter { it.isNotBlank() }.joinToString(" · ") }
             val syncCadence = device.syncUploadIntervalMs?.takeIf { it > 0 }?.let { appText(R.string.ui_uploads_every_1_s_76b6c, "Uploads every %1\$s", formatDuration(it)) } ?: appText(R.string.ui_live_uploads_185db, "Live uploads")
             DeviceUsageRow(
                 device = device,
@@ -61,6 +63,53 @@ internal fun LazyListScope.deviceItems(devices: List<DeviceUsage>, period: Dashb
             )
         }
     }
+}
+
+/** The system with its version, then the sync time. The time moves to its own line, without the dot between them, when both do not fit in one. */
+@Composable
+private fun SystemAndSync(system: String, sync: String, behind: Boolean) {
+    val style = MaterialTheme.typography.labelSmall
+    Layout(content = {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (behind) {
+                StatusDot(Orange, size = 5.dp)
+                Spacer(Modifier.width(4.dp))
+            }
+            Text(sync, color = if (behind) OrangeText else Muted, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        if (system.isNotBlank()) {
+            Text(system, color = Muted, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (behind) Spacer(Modifier.width(6.dp)) else Text(" · ", color = Muted, style = style, maxLines = 1)
+        }
+    }) { parts, constraints ->
+        val placed = parts.map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }
+        val time = placed[0]
+        val name = placed.getOrNull(1)
+        val between = placed.getOrNull(2)
+        val inOne = (name?.width ?: 0) + (between?.width ?: 0) + time.width
+        val wraps = name != null && inOne > constraints.maxWidth
+        val line = maxOf(time.height, name?.height ?: 0)
+        layout(
+            (if (wraps) maxOf(name.width, time.width) else inOne).coerceIn(constraints.minWidth, constraints.maxWidth),
+            if (wraps) name.height + time.height else line,
+        ) {
+            if (wraps) {
+                name.placeRelative(0, 0)
+                time.placeRelative(0, name.height)
+            } else {
+                name?.placeRelative(0, (line - name.height) / 2)
+                between?.placeRelative(name?.width ?: 0, (line - between.height) / 2)
+                time.placeRelative(inOne - time.width, (line - time.height) / 2)
+            }
+        }
+    }
+}
+
+/** Token Monitor Rust numbers its own previews, so it goes by the name of its release instead of looking like an old desktop version. */
+internal fun desktopVersionLabel(version: String): String {
+    if (version.isBlank()) return ""
+    val preview = version.substringAfter("-preview.", "")
+    return if (preview.isNotEmpty() && preview.all(Char::isDigit)) "Rust Preview $preview" else "v${version.removePrefix("v")}"
 }
 
 @Composable
@@ -89,16 +138,8 @@ internal fun DeviceUsageRow(
                 // A device that hasn't uploaded for over an hour gets an orange dot and orange sync time.
                 val now = LocalNow.current
                 val behind = !device.stale && runCatching { now - java.time.Instant.parse(device.updatedAt).toEpochMilli() > 3_600_000L }.getOrDefault(false)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    val sync = if (device.stale) appText(R.string.ui_stale_189cc, "Stale") else appText(R.string.ui_synced_1_s_66884, "Synced %1\$s", device.updatedAt.relativeAge(now)).trimEnd()
-                    if (operatingSystem.isNotBlank()) Text(operatingSystem + if (behind) "" else " · ", color = Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1)
-                    if (behind) {
-                        Spacer(Modifier.width(6.dp))
-                        StatusDot(Orange, size = 5.dp)
-                        Spacer(Modifier.width(4.dp))
-                    }
-                    Text(sync, color = if (behind) OrangeText else Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
+                val sync = if (device.stale) appText(R.string.ui_stale_189cc, "Stale") else appText(R.string.ui_synced_1_s_66884, "Synced %1\$s", device.updatedAt.relativeAge(now)).trimEnd()
+                SystemAndSync(operatingSystem, sync, behind)
             }
             Spacer(Modifier.width(10.dp))
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(TitleSubtitleGap)) {

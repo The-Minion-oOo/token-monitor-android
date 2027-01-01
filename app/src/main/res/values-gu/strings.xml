@@ -982,7 +982,7 @@
     <string name="flow_per_second">ટોકન પ્રતિ સેકન્ડ</string>
     <string name="flow_summary">ઉપકરણો: %1$s · ચાલી રહેલા સત્રો: %2$s</string>
     <string name="home_every_limit">હોમ પર દરેક મર્યાદા</string>
-    <string name="home_every_limit_detail">ત્રણ ખાતાં અને બે-બે મર્યાદાને બદલે બધાં ખાતાં અને તેમની મર્યાદાઓ બાર સાથે બતાવો.</string>
+    <string name="home_every_limit_detail">ઉપરની સંખ્યા અને બે-બે મર્યાદાને બદલે બધાં ખાતાં અને તેમની મર્યાદાઓ બાર સાથે બતાવો.</string>
     <string name="home_limit_accounts">%1$s ખાતાં</string>
     <string name="label_leaderboard">લીડરબોર્ડ</string>
     <string name="label_live_flow">લાઇવ ફ્લો</string>
@@ -1128,4 +1128,13 @@
     <string name="system_storage_free">%1$s ઉપલબ્ધ</string>
     <string name="limits_add_api_key">API કી ઉમેરો</string>
     <string name="limits_update_api_key">API કી અપડેટ કરો</string>
+    <string name="status_choose">સેવાઓ પસંદ કરો</string>
+    <string name="status_hidden">%1$s છુપાયેલી</string>
+    <string name="home_limit_account">1 ખાતું</string>
+    <string name="home_activity_color">નકશાનો રંગ શાના આધારે</string>
+    <string name="flow_last_minutes">છેલ્લી 5 મિનિટ</string>
+    <string name="flow_highest">સૌથી વધુ: %1$s</string>
+    <string name="flow_minutes_ago">5 મિનિટ પહેલાં</string>
+    <string name="flow_now">હમણાં</string>
+    <string name="flow_speed_waiting">નવા વપરાશની રાહ જોવાઈ રહી છે…</string>
 </resources>

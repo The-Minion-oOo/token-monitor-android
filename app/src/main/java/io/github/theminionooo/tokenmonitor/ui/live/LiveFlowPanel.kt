@@ -62,7 +62,6 @@ import io.github.theminionooo.tokenmonitor.ui.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
-import kotlin.math.roundToLong
 
 /** Recent speed for the whole Hub and for each device, from the same matched counters as the Live throughput setting. */
 internal class FlowRates(val total: LiveRateReading?, val devices: Map<String, LiveRateReading>)
@@ -109,10 +108,11 @@ internal fun LiveFlowPanel(snapshot: HubSnapshot, active: Boolean, source: Strin
             }
             Spacer(Modifier.width(12.dp))
             Column(horizontalAlignment = Alignment.End) {
-                Text(rates.total?.let { rate(it).let { value -> if (value >= 100) formatTokens(value.roundToLong()) else formatLiveRate(value) } } ?: "—", color = if (rates.total == null) Muted else Accent, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                Text(rates.total?.let { flowSpeed(rate(it)) } ?: "—", color = if (rates.total == null) Muted else Accent, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                 Text(if (burn) appText(R.string.flow_per_minute, "tokens per minute") else appText(R.string.flow_per_second, "tokens per second"), color = Muted, style = MaterialTheme.typography.labelSmall)
             }
         }
+        if (snapshot.today.throughputAvailable) SpeedChart(LocalSpeedHistory.current, burn, flow.runningCount > 0)
         if (rows == null) MutedCopy(appText(R.string.ui_loading_sessions_31640, "Loading sessions…"))
         else if (flow.sessions.isEmpty()) MutedCopy(appText(R.string.flow_empty, "No sessions today yet. They appear here as soon as a tool starts working."))
         else {

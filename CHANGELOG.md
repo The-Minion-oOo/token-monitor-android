@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Devices shows which version of Token Monitor each computer runs. Token Monitor Rust appears as "Rust Preview 7", because it numbers its versions differently.
+- Home can list 1 to 12 limit accounts instead of always three, and its activity map can use tokens instead of cost. Both are under Settings > Main dashboard.
+- On the Status page you can choose which services it shows. The page says how many are hidden.
+- Live Flow has a chart of the speed over the last five minutes. It covers the time the app was open and leaves out the time in Settings, where live updates pause.
+- On Android 8 and 9, a dark theme no longer has a white bar behind the white navigation buttons.
+- Copilot has its icon on the Status page instead of a dot.
+
 ## v0.118.0 r1 — 2027-01-01
 
 - I updated the desktop compatibility baseline to v0.118.0 and checked storage, Vercel limits, several Antigravity logins and OpenCode subagents against both released Hubs.

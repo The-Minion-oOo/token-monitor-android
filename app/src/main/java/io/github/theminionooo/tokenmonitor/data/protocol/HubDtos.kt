@@ -123,6 +123,7 @@ internal data class HubDeviceDto(
     val allTimeProjectsOmitted: Boolean = false,
     val allTimeProjectsIncomplete: Boolean = false,
     val projectsEnabled: Boolean = true,
+    val appVersion: String = "",
 )
 
 internal data class HubLimitWindowDto(

@@ -87,6 +87,8 @@ internal class DashboardViewModel(application: Application) : AndroidViewModel(a
         repository.readFixedRanges(publications)
     internal suspend fun readAllTimeProjects(publications: List<io.github.theminionooo.tokenmonitor.domain.ProjectPublication>) =
         repository.readAllTimeProjects(publications)
+    /** Here, so turning the phone keeps the last minutes. */
+    val speedHistory = io.github.theminionooo.tokenmonitor.ui.live.SpeedHistory()
     private val dashboardOwner = Any()
     private val displayPreferences = DisplayPreferences(application)
     private val serviceStatusClient = ServiceStatusClient()
