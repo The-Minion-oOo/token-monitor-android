@@ -8,6 +8,9 @@
 - Live Flow has a chart of the speed over the last five minutes. It covers the time the app was open and leaves out the time in Settings, where live updates pause.
 - On Android 8 and 9, a dark theme no longer has a white bar behind the white navigation buttons.
 - Copilot has its icon on the Status page instead of a dot.
+- In landscape, nothing hides under the navigation buttons or the camera anymore.
+- On Android 8 to 11, the small widget has round corners instead of square ones behind its border.
+- Sessions, Projects and Live Flow say when your Hub counts usage but doesn't send the list. Before, they said there was nothing yet today.
 
 ## v0.118.0 r1 — 2027-01-01
 
