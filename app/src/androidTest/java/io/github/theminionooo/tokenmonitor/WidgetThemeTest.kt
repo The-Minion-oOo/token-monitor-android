@@ -53,7 +53,9 @@ class WidgetThemeTest {
                 val gradient = (view.findViewById<ImageView>(R.id.widget_surface_color).drawable as BitmapDrawable).bitmap
                 val top = gradient.getPixel(0, 0)
                 val expected = palette.gradientTop.toArgb()
-                for (shift in listOf(0, 8, 16)) assertTrue(kotlin.math.abs(((top shr shift) and 255) - ((expected shr shift) and 255)) <= 2)
+                // Before Android 12 the picture brings the round corners itself, so its first pixel is empty.
+                if (android.os.Build.VERSION.SDK_INT < 31) assertEquals(0, android.graphics.Color.alpha(top))
+                else for (shift in listOf(0, 8, 16)) assertTrue(kotlin.math.abs(((top shr shift) and 255) - ((expected shr shift) and 255)) <= 2)
                 val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
                 drawWidget(view, bitmap)
                 assertEquals("Native rounded outline must be preserved", 0, android.graphics.Color.alpha(bitmap.getPixel(0, 0)))

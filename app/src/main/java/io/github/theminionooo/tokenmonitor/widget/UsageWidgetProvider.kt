@@ -556,7 +556,7 @@ class UsageWidgetProvider : AppWidgetProvider() {
             views.setOnClickPendingIntent(R.id.widget_header, open)
             views.setOnClickPendingIntent(R.id.widget_refresh, action(1, Intent(context, WidgetControlActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION).setAction(WidgetLiveService.ACTION_REFRESH)))
             views.setOnClickPendingIntent(R.id.widget_live, action(2, Intent(context, WidgetControlActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION).setAction(WidgetLiveService.ACTION_LIVE)))
-            applyTheme(views, palette, layout, enabled, empty = false)
+            applyTheme(context, views, size, palette, layout, enabled, empty = false)
             return views
         }
 
@@ -630,12 +630,12 @@ class UsageWidgetProvider : AppWidgetProvider() {
             views.setOnClickPendingIntent(R.id.widget_live, PendingIntent.getActivity(context, 2,
                 Intent(context, WidgetControlActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
                     .setAction(WidgetLiveService.ACTION_LIVE), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
-            applyTheme(views, palette, layout, enabled, empty = true)
+            applyTheme(context, views, size, palette, layout, enabled, empty = true)
             return views
         }
 
         /** Colors every view from the dashboard palette; the layouts carry no theme of their own. */
-        private fun applyTheme(views: RemoteViews, palette: Palette, layout: WidgetLayout, enabled: Boolean, empty: Boolean) {
+        private fun applyTheme(context: Context, views: RemoteViews, size: SizeF, palette: Palette, layout: WidgetLayout, enabled: Boolean, empty: Boolean) {
             val ink = palette.ink.toArgb()
             val muted = palette.muted.toArgb()
             val accent = palette.accent.toArgb()
@@ -644,9 +644,14 @@ class UsageWidgetProvider : AppWidgetProvider() {
             val edge = palette.strongLine.copy(alpha = 1f).toArgb()
             val edgeAlpha = (palette.strongLine.alpha * 255).toInt()
 
-            val surface = Bitmap.createBitmap(96, 96, Bitmap.Config.ARGB_8888)
-            Canvas(surface).drawRect(0f, 0f, 96f, 96f, Paint().apply {
-                shader = LinearGradient(0f, 0f, 96f, 96f,
+            // Before Android 12 a widget can't clip its own background, so the picture brings the round corners.
+            val rounded = Build.VERSION.SDK_INT < 31
+            val width = if (rounded) size.width else 96f
+            val height = if (rounded) size.height else 96f
+            val radius = if (rounded) context.resources.getDimension(R.dimen.widget_corner_radius) / context.resources.displayMetrics.density else 0f
+            val surface = Bitmap.createBitmap(width.toInt(), height.toInt(), Bitmap.Config.ARGB_8888)
+            Canvas(surface).drawRoundRect(0f, 0f, width, height, radius, radius, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                shader = LinearGradient(0f, 0f, width, height,
                     intArrayOf(palette.gradientTop.toArgb(), palette.shell.toArgb(), palette.gradientBottom.toArgb()),
                     floatArrayOf(0f, 0.38f, 1f), Shader.TileMode.CLAMP)
             })
