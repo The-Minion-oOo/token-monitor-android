@@ -15,7 +15,7 @@
 <p align="center">
   <a href="https://github.com/The-Minion-oOo/token-monitor-android/actions/workflows/android.yml"><img alt="Android checks" src="https://github.com/The-Minion-oOo/token-monitor-android/actions/workflows/android.yml/badge.svg?branch=main"></a>
   <img alt="Android 8 or newer" src="https://img.shields.io/badge/Android-8%2B-2d7a66?style=flat-square&logo=android&logoColor=white&labelColor=1b2733">
-  <img alt="Desktop baseline v0.117.0" src="https://img.shields.io/badge/Desktop-v0.117.0-2d7a66?style=flat-square&labelColor=1b2733">
+  <img alt="Desktop baseline v0.118.0" src="https://img.shields.io/badge/Desktop-v0.118.0-2d7a66?style=flat-square&labelColor=1b2733">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-2d7a66?style=flat-square&labelColor=1b2733"></a>
   <a href="https://github.com/The-Minion-oOo/token-monitor-android/releases"><img alt="Public release asset downloads (dated snapshot)" src="docs/images/downloads-badge.svg"></a>
 </p>
@@ -31,8 +31,8 @@
 </p>
 
 > [!TIP]
-> **New in v0.117.0 r1:** see how busy each of your computers is, replay how the leaderboard changed day by day, and turn your recap into a video to share.
-> [Release notes](docs/releases/android-v0.117.0-r1.md).
+> **New in v0.118.0 r1:** pair by scanning a QR code, keep your Hub when its home address changes, and see how full each computer's drives are.
+> [Release notes](docs/releases/android-v0.118.0-r1.md).
 
 ## The desktop dashboard, made mobile
 
@@ -187,8 +187,8 @@ or read prompt and response bodies itself.
 
 | | |
 | --- | --- |
-| Current release | [Android v0.117.0 r1](https://github.com/The-Minion-oOo/token-monitor-android/releases/tag/android-v0.117.0-r1) (`1170001`) |
-| Desktop baseline | [Token Monitor v0.117.0](https://github.com/Javis603/token-monitor/releases/tag/v0.117.0) |
+| Current release | [Android v0.118.0 r1](https://github.com/The-Minion-oOo/token-monitor-android/releases/tag/android-v0.118.0-r1) (`1180001`) |
+| Desktop baseline | [Token Monitor v0.118.0](https://github.com/Javis603/token-monitor/releases/tag/v0.118.0) |
 | Minimum Android version | Android 8.0 |
 
 I checked the released Node and Worker Hubs and upgraded in place from

@@ -3,37 +3,40 @@
 I keep one record for each release. Emulator results and phone checks describe
 the builds and scenarios they name; neither establishes battery savings.
 
-## Current release: v0.117.0 r1
+## Current release: v0.118.0 r1
 
-I published source `85453b6d6fc817e250b36c3c13e1da922b3119b6` with [compatibility PR #377](https://github.com/The-Minion-oOo/token-monitor-android/pull/377).
-Desktop v0.117.0 is pinned at `51d3fec9c661920daf93d5b55c5f74c4c3d74bc4`.
+I published source `5a0167c7f88035341d9888f5326cba825117abe6` with [compatibility PR #384](https://github.com/The-Minion-oOo/token-monitor-android/pull/384) and the pairing work of [#209](https://github.com/The-Minion-oOo/token-monitor-android/pull/209), [#214](https://github.com/The-Minion-oOo/token-monitor-android/pull/214), [#382](https://github.com/The-Minion-oOo/token-monitor-android/pull/382), [#386](https://github.com/The-Minion-oOo/token-monitor-android/pull/386) and [#388](https://github.com/The-Minion-oOo/token-monitor-android/pull/388).
+Desktop v0.118.0 is pinned at `4f931b9b37fb373cf59f2503b3fd024201ade713`.
 All five required jobs passed on the tagged commit.
-[Build](https://github.com/The-Minion-oOo/token-monitor-android/actions/runs/52825589588) · [API 36, 37 and 26](https://github.com/The-Minion-oOo/token-monitor-android/actions/runs/52825589341) ·
-[Hub and Worker contract](https://github.com/The-Minion-oOo/token-monitor-android/actions/runs/52825589225).
+[Build](https://github.com/The-Minion-oOo/token-monitor-android/actions/runs/53087594850) · [API 36, 37 and 26](https://github.com/The-Minion-oOo/token-monitor-android/actions/runs/53087594918) ·
+[Hub and Worker contract](https://github.com/The-Minion-oOo/token-monitor-android/actions/runs/53087594866).
 
-The checks cover 699 JVM tests, 227 interactions each on API 36 and 37, lint, and
-debug and optimized release builds. The contract puts the readings of two
-synthetic computers on both released Hubs and reads them back, and one device
-test decodes a recap video to find both the scene and the words in it. With
-made-up data I viewed the new pages in Calm dark, Calm light and Dark, at large
-text, and in Tamil and Portuguese, and made a full video in each shape. On my
-phone, Rank trends stayed at 120 Hz and a 71-second video took 40 seconds.
+The checks cover 739 JVM tests, 239 interactions each on API 36 and 37, lint, and
+debug and optimized release builds. I paired the app on an emulator with the
+released v0.118.0 Node Hub and with a Rust Hub, and logged every request: the
+phone label goes only beside the secret, and never with the public health check.
 
-I installed the signed APK over v0.116.0 r1 on an Android 17 emulator. The saved
-pairing and the Calm light theme carried over. In that signed build I opened
-System status with its chart, played Rank trends and made a square video. After
-publishing, v0.116.0 r1 offered this update with its notes under App updates.
+In a test build on my phone I scanned a real code from Token Monitor for Rust and
+read its Hub over home Wi-Fi and over Tailscale on mobile data. When I gave the
+computer another home address and its old one back, the app followed both times.
+The desktop app v0.118.0 showed the same totals as the phone on both networks.
+
+I installed the signed APK over v0.117.0 r1 on an Android 17 emulator. The saved
+pairing, the Hub's name and the Calm light theme carried over. In that signed
+build I paired from a picture of a code with two addresses, opened the camera
+scanner, and saw that the camera closes with it. After
+publishing, v0.117.0 r1 offered this update with its notes under App updates.
 
 | Release asset | Value |
 | --- | --- |
-| APK | `token-monitor-android-v0.117.0-r1.apk` |
-| Package and version code | `io.github.theminionooo.tokenmonitor` · `1170001` |
-| Size | 4,251,707 bytes |
-| APK SHA-256 | `af918c990f6b4beeb59ebd078214fe69be89368911f850596442cb9780a94ad0` |
+| APK | `token-monitor-android-v0.118.0-r1.apk` |
+| Package and version code | `io.github.theminionooo.tokenmonitor` · `1180001` |
+| Size | 5,052,362 bytes |
+| APK SHA-256 | `4f8196d554fa00fd767a6e6f2dc5b530be09f91913b08ae870b4d4a3cbcacfd2` |
 | Signing certificate SHA-256 | `eed5a820371ac158c038e5a55243b2e4e7f10ffdf764963b2808d152d3821c2c` |
 
 The draft and public downloads matched the signed APK, checksum and update
-manifest. GitHub serves [Android v0.117.0 r1](https://github.com/The-Minion-oOo/token-monitor-android/releases/tag/android-v0.117.0-r1) as Latest.
+manifest. GitHub serves [Android v0.118.0 r1](https://github.com/The-Minion-oOo/token-monitor-android/releases/tag/android-v0.118.0-r1) as Latest.
 
 ## Release checks and limits
 
@@ -57,6 +60,7 @@ build on my phone. Builds before v0.60.0 r7 are recorded in the
 
 | Release | Date | Desktop baseline | Main checks | Phone check |
 | --- | --- | --- | --- | --- |
+| v0.118.0 r1 | 2027-01-01 | v0.118.0 | QR pairing with one or two addresses, a Hub at a new address, phone label, storage, Vercel limits. 739 JVM, 239 per API 36 and 37, optimized API 26, signed API 37 upgrade | Pairing by camera, both networks and both desktop apps, in a test build |
 | v0.117.0 r1 | 2026-12-30 | v0.117.0 | System status, Rank trends, recap video, tidier widgets. 699 JVM, 227 per API 36 and 37, optimized API 26, signed API 37 upgrade | Rank trends and recap video, in a test build |
 | v0.116.0 r1 | 2026-12-29 | v0.116.0 | Subagents in Live Flow, T3 Code work from another device, new icon, corrected widget figures. 683 JVM, 218 per API 36 and 37, optimized API 26, signed API 37 upgrade | No |
 | v0.115.0 r2 | 2026-12-27 | v0.115.0 | Calm dark and Calm light themes in place of Colorful. 666 JVM, 214 per API 36 and 37, optimized API 26, signed API 37 upgrade | No |

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v0.118.0 r1 — 2027-01-01
+
 - I updated the desktop compatibility baseline to v0.118.0 and checked storage, Vercel limits, several Antigravity logins and OpenCode subagents against both released Hubs.
 - A phone can pair by scanning a pairing QR code with the camera, or from a saved picture of it. The camera runs only while the scanner is open.
 - One pairing code can carry the Tailscale and the home Wi-Fi address together. A phone that already has one of them gains the other and keeps its entry. Codes with one address work as before.

@@ -186,8 +186,8 @@ Use the address and secret from the desktop to pair again.
 
 ## Pairing with a QR code
 
-This comes with the next Android version and needs a computer that shows a code.
-Token Monitor for Rust is getting **Pair phone**, and I proposed the same for the
+This needs Android v0.118.0 or newer and a computer that shows a code. Token
+Monitor for Rust has **Pair phone** since Desktop Preview 7, and I proposed the same for the
 desktop app in [Javis603/token-monitor#1596](https://github.com/Javis603/token-monitor/pull/1596).
 Without it, enter the address and secret as described above.
 
