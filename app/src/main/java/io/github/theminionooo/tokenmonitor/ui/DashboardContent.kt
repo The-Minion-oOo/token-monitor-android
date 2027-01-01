@@ -345,13 +345,13 @@ internal fun DashboardContent(
                         "Some all-time project details are missing from the Hub snapshot.")) }
                 }
                 if (!partial || projects.isNotEmpty() || search.isNotBlank()) {
-                    projectItems(projects, period, search.isNotBlank() && pageProjects.isNotEmpty(), onShowPeriod)
+                    projectItems(projects, period, search.isNotBlank() && pageProjects.isNotEmpty(), pageProjects.isEmpty() && usage.totalTokens > 0, onShowPeriod)
                 }
             }
             DashboardDestination.Sessions -> {
                 if (rankedSessions == null) item {
                     MutedCopy(appText(R.string.ui_loading_sessions_31640, "Loading sessions…"))
-                } else sessionItems(rankedSessions, period, searchingSessions && usage.sessions.isNotEmpty(), onShowPeriod)
+                } else sessionItems(rankedSessions, period, searchingSessions && usage.sessions.isNotEmpty(), usage.sessions.isEmpty() && usage.totalTokens > 0, onShowPeriod)
             }
             DashboardDestination.Limits -> limitItems(snapshot, displayOptions, accountPresentation)
             DashboardDestination.Trends -> if (trendHistory == null) item { MutedCopy(appText(R.string.ui_loading_activity_4c959, "Loading activity…")) }

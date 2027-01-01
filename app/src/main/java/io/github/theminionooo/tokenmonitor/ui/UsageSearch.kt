@@ -21,12 +21,15 @@ internal fun ProjectUsage.matchesSearch(query: String): Boolean {
         .any { it.contains(text, ignoreCase = true) }
 }
 
-internal fun usageListEmptyMessage(sessions: Boolean, period: DashboardPeriod, searching: Boolean): String {
+/** [withheld] means that the Hub counts usage in this period but lists nothing for it, so "not yet" would be wrong. */
+internal fun usageListEmptyMessage(sessions: Boolean, period: DashboardPeriod, searching: Boolean, withheld: Boolean = false): String {
     return when {
         period.statsKey == null && sessions -> appText(R.string.ui_r2_sessions_day_month_total_only, "The Hub reports sessions for Day, Month, and Total only.")
         period.statsKey == null -> appText(R.string.ui_r2_projects_day_month_total_only, "The Hub reports projects for Day, Month, and Total only.")
         searching && sessions -> appText(R.string.ui_r2_no_sessions_match_search, "No sessions match this search.")
         searching -> appText(R.string.ui_r2_no_projects_match_search, "No projects match this search.")
+        withheld && sessions -> appText(R.string.hub_lists_no_sessions, "Your Hub counts usage here, but it doesn't send any sessions.")
+        withheld -> appText(R.string.hub_lists_no_projects, "Your Hub counts usage here, but it doesn't send any projects.")
         period == DashboardPeriod.Today && sessions -> appText(R.string.ui_no_sessions_today, "No sessions yet today.")
         period == DashboardPeriod.Today -> appText(R.string.ui_no_projects_today, "No project activity yet today.")
         sessions -> appText(R.string.ui_no_sessions_period, "No sessions in this period.")

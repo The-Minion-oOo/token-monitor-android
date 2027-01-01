@@ -362,11 +362,12 @@ internal fun DashboardScaffold(
                             target?.let { (next, direction) -> chooseDestination(next); swipeDirection = direction }
                         },
                     ) { change, amount -> change.consume(); dragX += amount }
-                },
+                }
+                .sideInsets(),
         ) { visibleDestination ->
         if (visibleDestination == DashboardDestination.Settings) {
             ConnectionScreen(
-                modifier = Modifier.padding(if (visibleDestination == DashboardDestination.Settings) padding else contentPadding),
+                modifier = Modifier.padding(top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding()),
                 state = state,
                 form = form,
                 displayOptions = displayOptions,
@@ -389,7 +390,7 @@ internal fun DashboardScaffold(
             CompositionLocalProvider(LocalTokenRollPeriod provides period,
                 LocalModelNames provides rememberModelNames(state.snapshot, state.modelAliases)) {
                 DashboardContent(
-                    modifier = Modifier.padding(if (visibleDestination == DashboardDestination.Settings) padding else contentPadding),
+                    modifier = Modifier.padding(contentPadding),
                     state = state,
                     destination = visibleDestination,
                     period = period,

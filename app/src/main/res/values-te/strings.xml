@@ -1137,4 +1137,6 @@
     <string name="flow_minutes_ago">5 నిమి. క్రితం</string>
     <string name="flow_now">ఇప్పుడు</string>
     <string name="flow_speed_waiting">కొత్త వినియోగం కోసం వేచి ఉంది…</string>
+    <string name="hub_lists_no_sessions">మీ Hub ఇక్కడ వినియోగాన్ని లెక్కిస్తుంది, కానీ ఏ సెషన్‌నూ పంపదు.</string>
+    <string name="hub_lists_no_projects">మీ Hub ఇక్కడ వినియోగాన్ని లెక్కిస్తుంది, కానీ ఏ ప్రాజెక్ట్‌నూ పంపదు.</string>
 </resources>

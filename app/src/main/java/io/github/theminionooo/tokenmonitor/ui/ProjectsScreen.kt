@@ -65,8 +65,8 @@ private fun UsageListEmpty(message: String, period: DashboardPeriod, onShowPerio
     }
 }
 
-internal fun LazyListScope.projectItems(projects: List<ProjectUsage>, period: DashboardPeriod, searching: Boolean = false, onShowPeriod: (DashboardPeriod) -> Unit = {}) {
-    if (projects.isEmpty()) item { UsageListEmpty(usageListEmptyMessage(false, period, searching), period, onShowPeriod) }
+internal fun LazyListScope.projectItems(projects: List<ProjectUsage>, period: DashboardPeriod, searching: Boolean = false, withheld: Boolean = false, onShowPeriod: (DashboardPeriod) -> Unit = {}) {
+    if (projects.isEmpty()) item { UsageListEmpty(usageListEmptyMessage(false, period, searching, withheld), period, onShowPeriod) }
     else {
         val maximum = projects.maxOfOrNull { it.totalTokens }?.coerceAtLeast(1L) ?: 1L
         val ranked = projects.sortedByDescending { it.totalTokens }
@@ -144,9 +144,10 @@ internal fun LazyListScope.sessionItems(
     ranked: List<SessionRow>,
     period: DashboardPeriod,
     searching: Boolean = false,
+    withheld: Boolean = false,
     onShowPeriod: (DashboardPeriod) -> Unit = {},
 ) {
-    if (ranked.isEmpty()) item { UsageListEmpty(usageListEmptyMessage(true, period, searching), period, onShowPeriod) }
+    if (ranked.isEmpty()) item { UsageListEmpty(usageListEmptyMessage(true, period, searching, withheld), period, onShowPeriod) }
     else {
         val maximum = ranked.maxOf { it.totalTokens }.coerceAtLeast(1L)
         val keys = uniqueKeys(ranked) { it.key }

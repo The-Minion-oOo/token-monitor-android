@@ -9,4 +9,6 @@
     <string name="flow_minutes_ago">5 min ago</string>
     <string name="flow_now">now</string>
     <string name="flow_speed_waiting">Waiting for new usage…</string>
+    <string name="hub_lists_no_sessions">Your Hub counts usage here, but it doesn\'t send any sessions.</string>
+    <string name="hub_lists_no_projects">Your Hub counts usage here, but it doesn\'t send any projects.</string>
 </resources>

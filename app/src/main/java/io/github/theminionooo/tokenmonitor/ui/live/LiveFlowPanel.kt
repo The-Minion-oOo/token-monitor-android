@@ -114,6 +114,7 @@ internal fun LiveFlowPanel(snapshot: HubSnapshot, active: Boolean, source: Strin
         }
         if (snapshot.today.throughputAvailable) SpeedChart(LocalSpeedHistory.current, burn, flow.runningCount > 0)
         if (rows == null) MutedCopy(appText(R.string.ui_loading_sessions_31640, "Loading sessions…"))
+        else if (flow.sessions.isEmpty() && snapshot.today.sessions.isEmpty() && snapshot.today.totalTokens > 0) MutedCopy(appText(R.string.hub_lists_no_sessions, "Your Hub counts usage here, but it doesn't send any sessions."))
         else if (flow.sessions.isEmpty()) MutedCopy(appText(R.string.flow_empty, "No sessions today yet. They appear here as soon as a tool starts working."))
         else {
             FlowMap(flow, rates, ::rate, burn, onChoose)
