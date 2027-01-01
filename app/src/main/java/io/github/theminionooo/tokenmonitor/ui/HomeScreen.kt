@@ -95,7 +95,8 @@ internal fun LazyListScope.homeItems(
             "Activity" -> item {
                 val history = rememberUsageHistory(snapshot, LocalModelNames.current)
                 val date = currentPresentationDate()
-                val activity = remember(history, date) { history?.let { buildActivityHeatmap(it, date) } }
+                val metric = if (displayOptions.homeActivityTokens) ActivityMetric.Tokens else ActivityMetric.Automatic
+                val activity = remember(history, date, metric) { history?.let { buildActivityHeatmap(it, date, metric) } }
                 DesktopModule(
                     title = appText(R.string.ui_activity_15c51, "ACTIVITY"),
                     destination = DashboardDestination.Trends,
@@ -143,11 +144,11 @@ internal fun DesktopModule(
     }
 }
 
-/** The accounts Home lists, tightest first: every one with a reading when the setting asks for it, otherwise three. */
+/** The accounts Home lists, tightest first: every one with a reading when the setting asks for it, otherwise as many as chosen. */
 internal fun homeLimitAccounts(accounts: List<LimitAccount>, displayOptions: DisplayOptions): List<LimitAccount> =
     prioritizeAvailableLimits(dashboardLimitAccounts(accounts, displayOptions)
         .filter { account -> account.windows.any { it.remainingPercent != null || it.usedPercent != null || it.remaining != null || limitReportedAmount(account.provider, it) != null || codexTopUpValue(account.provider, it) != null } })
-        .let { if (displayOptions.showEveryHomeLimit) it else it.take(3) }
+        .let { if (displayOptions.showEveryHomeLimit) it else it.take(displayOptions.homeLimitAccounts) }
 
 @Composable
 internal fun HomeLimits(accounts: List<LimitAccount>, displayOptions: DisplayOptions) {

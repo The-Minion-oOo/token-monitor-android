@@ -982,7 +982,7 @@
     <string name="flow_per_second">टोकन प्रति सेकंड</string>
     <string name="flow_summary">डिवाइस: %1$s · चल रहे सत्र: %2$s</string>
     <string name="home_every_limit">होम पर हर सीमा</string>
-    <string name="home_every_limit_detail">तीन खातों और दो-दो सीमाओं की जगह सभी खाते और उनकी सीमाएँ बार के साथ दिखाएँ।</string>
+    <string name="home_every_limit_detail">ऊपर की संख्या और दो-दो सीमाओं की जगह सभी खाते और उनकी सीमाएँ बार के साथ दिखाएँ।</string>
     <string name="home_limit_accounts">%1$s खाते</string>
     <string name="label_leaderboard">लीडरबोर्ड</string>
     <string name="label_live_flow">लाइव फ़्लो</string>
@@ -1128,4 +1128,13 @@
     <string name="system_storage_free">%1$s उपलब्ध</string>
     <string name="limits_add_api_key">API कुंजी जोड़ें</string>
     <string name="limits_update_api_key">API कुंजी अपडेट करें</string>
+    <string name="status_choose">सेवाएँ चुनें</string>
+    <string name="status_hidden">%1$s छिपी हुई</string>
+    <string name="home_limit_account">1 खाता</string>
+    <string name="home_activity_color">मानचित्र का रंग किसके आधार पर</string>
+    <string name="flow_last_minutes">पिछले 5 मिनट</string>
+    <string name="flow_highest">सबसे अधिक: %1$s</string>
+    <string name="flow_minutes_ago">5 मिनट पहले</string>
+    <string name="flow_now">अभी</string>
+    <string name="flow_speed_waiting">नए उपयोग की प्रतीक्षा…</string>
 </resources>

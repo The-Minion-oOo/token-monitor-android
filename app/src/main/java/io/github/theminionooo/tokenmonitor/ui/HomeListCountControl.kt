@@ -14,14 +14,20 @@ import androidx.compose.ui.semantics.semantics
 import kotlin.math.roundToInt
 
 @Composable
-internal fun HomeListCountControl(module: String, count: Int, onChange: (Int) -> Unit) {
+internal fun HomeListCountControl(
+    module: String,
+    count: Int,
+    most: Int = 50,
+    label: String = if (count == 1) appText(R.string.ui_1_item_19884, "1 item") else appText(R.string.ui_1_s_items_cabff, "%1\$s items", count),
+    onChange: (Int) -> Unit,
+) {
     Column {
-        Text(if (count == 1) appText(R.string.ui_1_item_19884, "1 item") else appText(R.string.ui_1_s_items_cabff, "%1\$s items", count), color = Muted, style = MaterialTheme.typography.labelSmall)
+        Text(label, color = Muted, style = MaterialTheme.typography.labelSmall)
         Slider(
-            value = count.coerceIn(1, 50).toFloat(),
-            onValueChange = { onChange(it.roundToInt().coerceIn(1, 50)) },
-            valueRange = 1f..50f,
-            steps = 48,
+            value = count.coerceIn(1, most).toFloat(),
+            onValueChange = { onChange(it.roundToInt().coerceIn(1, most)) },
+            valueRange = 1f..most.toFloat(),
+            steps = most - 2,
             colors = SliderDefaults.colors(
                 thumbColor = Success,
                 activeTrackColor = Success,

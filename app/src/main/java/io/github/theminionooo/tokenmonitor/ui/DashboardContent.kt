@@ -321,7 +321,7 @@ internal fun DashboardContent(
                     codexIncludesOllama = tools.splitsOllama,
                 )
             }
-            DashboardDestination.Status -> statusItems(snapshot, state, serviceStatus, onCheckNow = onRefresh, onOpenServicePage = onOpenServicePage)
+            DashboardDestination.Status -> statusItems(snapshot, state, serviceStatus, displayOptions.hiddenServices, onCheckNow = onRefresh, onOpenServicePage = onOpenServicePage)
             DashboardDestination.Devices -> deviceItems(snapshot.stats.devices, period, date)
             DashboardDestination.Models -> breakdownItems(
                 tokens = modelUsage.models,

@@ -149,6 +149,8 @@ data class DeviceUsage(
     /** The Hub itself has only some of them. */
     val allTimeProjectsIncomplete: Boolean = false,
     val projectsEnabled: Boolean = true,
+    /** The version of Token Monitor on that computer, as it reports it. Empty when it does not. */
+    val appVersion: String = "",
 )
 
 /** The desktop collector's own verdict on one tool. [code] is the first reason it gives, if any. */

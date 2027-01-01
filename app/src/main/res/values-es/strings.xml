@@ -982,7 +982,7 @@
     <string name="flow_per_second">tokens por segundo</string>
     <string name="flow_summary">Dispositivos: %1$s · Sesiones en ejecución: %2$s</string>
     <string name="home_every_limit">Todos los límites en Inicio</string>
-    <string name="home_every_limit_detail">Muestra todas las cuentas y sus límites con barras, en lugar de tres cuentas con dos límites cada una.</string>
+    <string name="home_every_limit_detail">Muestra todas las cuentas y sus límites con barras, en lugar del número de arriba con dos límites cada una.</string>
     <string name="home_limit_accounts">%1$s cuentas</string>
     <string name="label_leaderboard">Clasificación</string>
     <string name="label_live_flow">Flujo en vivo</string>
@@ -1128,4 +1128,13 @@
     <string name="system_storage_free">%1$s disponibles</string>
     <string name="limits_add_api_key">Añadir clave de API</string>
     <string name="limits_update_api_key">Actualizar clave de API</string>
+    <string name="status_choose">Elegir servicios</string>
+    <string name="status_hidden">Ocultos: %1$s</string>
+    <string name="home_limit_account">1 cuenta</string>
+    <string name="home_activity_color">Colorear el mapa por</string>
+    <string name="flow_last_minutes">ÚLTIMOS 5 MINUTOS</string>
+    <string name="flow_highest">Máximo: %1$s</string>
+    <string name="flow_minutes_ago">hace 5 min</string>
+    <string name="flow_now">ahora</string>
+    <string name="flow_speed_waiting">Esperando nuevo uso…</string>
 </resources>

@@ -51,7 +51,7 @@
     <string name="flow_per_second">tokens per second</string>
     <string name="flow_summary">Devices: %1$s · Running sessions: %2$s</string>
     <string name="home_every_limit">Every limit on Home</string>
-    <string name="home_every_limit_detail">List all accounts and their limits with bars, instead of three accounts with two limits each.</string>
+    <string name="home_every_limit_detail">List all accounts and their limits with bars, instead of the number above with two limits each.</string>
     <string name="home_limit_accounts">%1$s accounts</string>
     <string name="label_leaderboard">Leaderboard</string>
     <string name="label_live_flow">Live Flow</string>

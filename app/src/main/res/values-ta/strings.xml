@@ -982,7 +982,7 @@
     <string name="flow_per_second">வினாடிக்கு டோக்கன்</string>
     <string name="flow_summary">சாதனங்கள்: %1$s · இயங்கும் அமர்வுகள்: %2$s</string>
     <string name="home_every_limit">முகப்பில் எல்லா வரம்புகளும்</string>
-    <string name="home_every_limit_detail">மூன்று கணக்குகளையும் இரண்டிரண்டு வரம்புகளையும் மட்டும் காட்டாமல், எல்லாக் கணக்குகளையும் வரம்புகளையும் பட்டைகளுடன் காட்டும்.</string>
+    <string name="home_every_limit_detail">மேலே உள்ள எண்ணிக்கையையும் இரண்டிரண்டு வரம்புகளையும் மட்டும் காட்டாமல், எல்லாக் கணக்குகளையும் வரம்புகளையும் பட்டைகளுடன் காட்டு.</string>
     <string name="home_limit_accounts">%1$s கணக்குகள்</string>
     <string name="label_leaderboard">தரவரிசை</string>
     <string name="label_live_flow">நேரலை ஓட்டம்</string>
@@ -1128,4 +1128,13 @@
     <string name="system_storage_free">%1$s மீதம்</string>
     <string name="limits_add_api_key">API விசையைச் சேர்க்கவும்</string>
     <string name="limits_update_api_key">API விசையைப் புதுப்பிக்கவும்</string>
+    <string name="status_choose">சேவைகளைத் தேர்வுசெய்க</string>
+    <string name="status_hidden">%1$s மறைக்கப்பட்டவை</string>
+    <string name="home_limit_account">1 கணக்கு</string>
+    <string name="home_activity_color">வரைபடத்தின் நிற அடிப்படை</string>
+    <string name="flow_last_minutes">கடந்த 5 நிமிடங்கள்</string>
+    <string name="flow_highest">அதிகபட்சம்: %1$s</string>
+    <string name="flow_minutes_ago">5 நிமி. முன்</string>
+    <string name="flow_now">இப்போது</string>
+    <string name="flow_speed_waiting">புதிய பயன்பாட்டிற்காகக் காத்திருக்கிறது…</string>
 </resources>

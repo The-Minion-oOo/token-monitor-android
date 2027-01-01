@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="status_choose">Choose services</string>
+    <string name="status_hidden">%1$s hidden</string>
+    <string name="home_limit_account">1 account</string>
+    <string name="home_activity_color">Color the map by</string>
+    <string name="flow_last_minutes">LAST 5 MINUTES</string>
+    <string name="flow_highest">Highest: %1$s</string>
+    <string name="flow_minutes_ago">5 min ago</string>
+    <string name="flow_now">now</string>
+    <string name="flow_speed_waiting">Waiting for new usage…</string>
+</resources>
