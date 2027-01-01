@@ -133,6 +133,8 @@ class HubFailoverDeadlineTest {
         private val server = ServerSocket(0, 16, address)
         val url = "http://${address.hostAddress}:${server.localPort}"
         val paths = CopyOnWriteArrayList<String>()
+        /** The phone label of every request, by path. */
+        val phones = CopyOnWriteArrayList<Pair<String, String?>>()
         @Volatile var authCorrect = true
         private val sockets = ConcurrentHashMap.newKeySet<Socket>()
         private val acceptor = thread(isDaemon = true) {
@@ -151,11 +153,14 @@ class HubFailoverDeadlineTest {
             val input = socket.getInputStream().bufferedReader()
             val path = input.readLine().split(' ')[1]
             var auth: String? = null
+            var phone: String? = null
             while (true) {
                 val header = input.readLine()
                 if (header.isNullOrEmpty()) break
                 if (header.startsWith("Authorization:", true)) auth = header.substringAfter(':').trim()
+                if (header.startsWith("x-token-monitor-phone:", true)) phone = header.substringAfter(':').trim()
             }
+            phones.add(path to phone)
             if (if (path == "/api/health") auth != null else auth != "Bearer $secret") authCorrect = false
             paths.add(path)
             if (path == "/api/health") Thread.sleep(healthHeaderDelayMs)

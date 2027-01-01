@@ -5,7 +5,8 @@
 - I updated the desktop compatibility baseline to v0.118.0 and checked storage, Vercel limits, several Antigravity logins and OpenCode subagents against both released Hubs.
 - A phone can pair by scanning a pairing QR code with the camera, or from a saved picture of it. The camera runs only while the scanner is open.
 - One pairing code can carry the Tailscale and the home Wi-Fi address together. A phone that already has one of them gains the other and keeps its entry. Codes with one address work as before.
-- When the computer with the Hub gets a new home address, the app looks for it on the home network. A Hub that proves it knows the shared secret is used right away. For any other Hub the app asks first, and your secret goes only to the one you choose.
+- When the computer with the Hub gets a new home address, the app looks for it on the home network. A Hub that proves it knows the shared secret is used right away. For any other Hub the app asks first, and your secret goes only to the one you choose. If a Hub answers only on a different port, the app says that it may be another Hub. It looks once a minute for the first five minutes.
+- The app sends your Hub a random label together with the secret, so a desktop can show one phone as one phone on Wi-Fi and Tailscale. It says nothing about the phone and is different for every saved Hub.
 - System status shows how much storage each computer uses and has available, and can sort by it. The desktop on that computer needs v0.118.0.
 - Limits shows Vercel AI Gateway: the Token Pass with the money behind it, its 5-hour limit and the Gateway credits.
 - When a tool has several accounts and emails are hidden, each one is named by its masked email.

@@ -20,6 +20,7 @@ class HubApiClientTest {
         val server = HttpServer.create(InetSocketAddress(testHost, 0), 0).apply {
             createContext("/api/stats/stream") { exchange ->
                 assertEquals("4", exchange.requestHeaders.getFirst("x-token-monitor-stream"))
+                assertNull("Without a label nothing is sent", exchange.requestHeaders.getFirst("x-token-monitor-phone"))
                 val first = reads.incrementAndGet() == 1
                 val revision = if (first) 1 else 20
                 val payload = "event: snapshot\ndata: {\"revision\":$revision,\"stats\":{\"periods\":{\"today\":{\"totalTokens\":$revision}}}}\n\n" +
@@ -45,12 +46,15 @@ class HubApiClientTest {
 
     @Test fun `widget fetch authenticates after health reads three endpoints and counts payload bytes`() {
         val reads = mutableListOf<String>()
+        val label = "0123456789abcdef0123456789abcdef"
         val bodies = mapOf("/api/health" to """{"ok":true,"role":"hub"}""", "/api/stats" to "{}", "/api/history" to "{}")
         val server = HttpServer.create(InetSocketAddress(testHost, 0), 0).apply {
             createContext("/api/") { exchange ->
                 val path = exchange.requestURI.path
                 reads += path
                 assertEquals(if (path == "/api/health") null else "Bearer synthetic-secret", exchange.requestHeaders.getFirst("Authorization"))
+                assertEquals("The label goes only where the secret goes", if (path == "/api/health") null else label,
+                    exchange.requestHeaders.getFirst("x-token-monitor-phone"))
                 val body = bodies.getValue(path).toByteArray()
                 exchange.sendResponseHeaders(200, body.size.toLong())
                 exchange.responseBody.use { it.write(body) }
@@ -58,7 +62,7 @@ class HubApiClientTest {
             start()
         }
         try {
-            HubApiClient().use { api ->
+            HubApiClient(phoneLabel = label).use { api ->
                 val wire = api.loadWidgetSnapshot(HubConnection("http://$testHost:${server.address.port}", "synthetic-secret", true), null)
                 assertEquals(listOf("/api/health", "/api/stats", "/api/history"), reads)
                 assertNull(wire.devices)

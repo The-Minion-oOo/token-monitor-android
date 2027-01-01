@@ -1116,6 +1116,7 @@
     <string name="pairing_qr_camera_unavailable">无法使用相机。请选择二维码图片或重试。</string>
     <string name="pairing_qr_camera_settings">打开 Android 设置</string>
     <string name="hub_moved_to">你的 Hub 可能已移到 %1$s</string>
+    <string name="hub_moved_other">%1$s 上有一个 Hub 应答，但端口与你的不同。它可能是另一个 Hub。</string>
     <string name="hub_moved_several">此网络上有多个 Hub 应答。哪一个是你的？</string>
     <string name="hub_moved_use">使用它</string>
     <string name="hub_moved_checking">正在检查 %1$s…</string>

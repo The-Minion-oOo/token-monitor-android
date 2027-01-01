@@ -93,6 +93,10 @@ class HubMoveTest {
             assertEquals("The approval moves along", setOf(hub.url), saved.active?.connection?.approvedHomeNetworks?.keys)
             assertEquals(widget, WidgetRefreshPreferences(context, id).settings)
             assertTrue(hub.authCorrect)
+            assertEquals("It stays the same phone for the desktop", before.active?.phoneLabel, saved.active?.phoneLabel)
+            val (health, reads) = hub.phones.partition { it.first.startsWith("/api/health") }
+            assertEquals("The public check carries no label", setOf<String?>(null), health.map { it.second }.toSet())
+            assertEquals("Every read carries the saved one", setOf(saved.active?.phoneLabel), reads.map { it.second }.toSet())
         }
         WidgetRefreshPreferences(context, id).clear()
     }
@@ -150,6 +154,10 @@ class HubMoveTest {
         move = HubMove(moved = "http://192.168.1.23:17321")
         compose.onNodeWithText("Your Hub moved to 192.168.1.23. The address was updated.").assertIsDisplayed()
         compose.onNodeWithText("Close").assertIsDisplayed()
+        move = HubMove(found = listOf("http://192.168.1.23:17321"), otherPort = true)
+        compose.onNodeWithText("A Hub answers at 192.168.1.23:17321, but on a different port than yours. It may be another Hub.").assertIsDisplayed()
+        compose.onNodeWithText("Use it").assertIsDisplayed()
+        compose.onNodeWithText("Not now").assertIsDisplayed()
         move = HubMove(found = listOf("http://192.168.1.23:17321", "http://192.168.1.40:18000"))
         compose.onNodeWithText("Which one is yours?", substring = true).assertIsDisplayed()
         compose.onNodeWithText("192.168.1.40:18000").assertIsDisplayed()

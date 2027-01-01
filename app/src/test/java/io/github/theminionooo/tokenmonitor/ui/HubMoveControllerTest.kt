@@ -61,17 +61,88 @@ class HubMoveControllerTest {
         assertFalse(moves.state.value.shown)
     }
 
-    @Test fun `the next search waits ten minutes`() {
+    @Test fun `it looks every minute at first and every ten minutes later`() {
+        answers = emptyList()
+        update()
+        settle()
+        assertEquals(1, searches.get())
+        fun again(after: Long) {
+            update(lost = false)
+            time.addAndGet(after)
+            update()
+            settle()
+        }
+        again(HubMoveController.SEARCH_OFTEN_MS - 1_000)
+        assertEquals("Not before the minute is over", 1, searches.get())
+        again(1_000)
+        assertEquals(2, searches.get())
+        again(HubMoveController.SEARCH_OFTEN_FOR_MS - HubMoveController.SEARCH_OFTEN_MS)
+        assertEquals("Five minutes after the first search it slows down", 2, searches.get())
+        again(HubMoveController.SEARCH_EVERY_MS)
+        assertEquals(3, searches.get())
+        again(HubMoveController.SEARCH_OFTEN_MS)
+        assertEquals("And it stays slow", 3, searches.get())
+    }
+
+    @Test fun `opening the app much later looks often again`() {
         answers = emptyList()
         update()
         settle()
         update(visible = false)
-        time.addAndGet(HubMoveController.SEARCH_EVERY_MS - 1_000)
+        time.addAndGet(HubMoveController.SEARCH_EVERY_MS)
+        update()
+        settle()
+        assertEquals(2, searches.get())
+        update(lost = false)
+        time.addAndGet(HubMoveController.SEARCH_OFTEN_MS)
+        update()
+        settle()
+        assertEquals(3, searches.get())
+    }
+
+    @Test fun `a Hub on another port is marked and makes way for the real one`() {
+        val desktop = "http://192.168.1.23:17324"
+        home = listOf("http://192.168.1.2:17324")
+        update()
+        until { it.shown }
+        assertEquals(HubMove(found = listOf(NEW), otherPort = true), moves.state.value)
+        assertTrue("Nothing is used before the tap", used.isEmpty())
+        answers = listOf(desktop)
+        proven = desktop
+        update(lost = false)
+        time.addAndGet(HubMoveController.SEARCH_OFTEN_MS)
+        update()
+        until { it.moved == desktop }
+        assertEquals(listOf(desktop), used)
+    }
+
+    @Test fun `a refused Hub on another port does not stop the search`() {
+        val desktop = "http://192.168.1.23:17324"
+        home = listOf("http://192.168.1.2:17324")
+        result = { HubMoveProblem("refused", retry = false) }
+        update()
+        until { it.shown }
+        act { use(NEW) }
+        until { it.problem == "refused" }
+        answers = listOf(desktop)
+        update(lost = false)
+        time.addAndGet(HubMoveController.SEARCH_OFTEN_MS)
+        update()
+        until { it.found == listOf(desktop) }
+        assertFalse(moves.state.value.otherPort)
+    }
+
+    @Test fun `closing the app for a moment does not bring the next search forward`() {
+        answers = emptyList()
+        update()
+        settle()
+        update(visible = false)
+        time.addAndGet(HubMoveController.SEARCH_OFTEN_MS - 1_000)
         update()
         settle()
         assertEquals(1, searches.get())
         update(visible = false)
-        time.addAndGet(2_000)
+        time.addAndGet(1_000)
         update()
         settle()
         assertEquals(2, searches.get())
@@ -176,6 +247,7 @@ class HubMoveControllerTest {
     @Test fun `an address is shown without what every Hub has in common`() {
         assertEquals("192.168.1.23", shortHubAddress("http://192.168.1.23:17321"))
         assertEquals("192.168.1.23:18915", shortHubAddress("http://192.168.1.23:18915"))
+        assertEquals("192.168.1.23:17321", shortHubAddress("http://192.168.1.23:17321", withPort = true))
     }
 
     private companion object {

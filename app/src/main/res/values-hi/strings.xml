@@ -1116,6 +1116,7 @@
     <string name="pairing_qr_camera_unavailable">कैमरा उपलब्ध नहीं है। QR इमेज चुनें या फिर से कोशिश करें।</string>
     <string name="pairing_qr_camera_settings">एंड्रॉइड सेटिंग्स खोलें</string>
     <string name="hub_moved_to">आपका Hub शायद %1$s पर चला गया है</string>
+    <string name="hub_moved_other">%1$s पर एक Hub जवाब दे रहा है, लेकिन आपके Hub से अलग पोर्ट पर। यह कोई दूसरा Hub हो सकता है।</string>
     <string name="hub_moved_several">इस नेटवर्क पर एक से ज़्यादा Hub जवाब दे रहे हैं। आपका कौन सा है?</string>
     <string name="hub_moved_use">इसे इस्तेमाल करें</string>
     <string name="hub_moved_checking">%1$s जाँचा जा रहा है…</string>

@@ -1116,6 +1116,7 @@
     <string name="pairing_qr_camera_unavailable">카메라를 사용할 수 없습니다. QR 이미지를 선택하거나 다시 시도하세요.</string>
     <string name="pairing_qr_camera_settings">Android 설정 열기</string>
     <string name="hub_moved_to">Hub가 %1$s(으)로 옮겨졌을 수 있습니다</string>
+    <string name="hub_moved_other">%1$s에서 Hub가 응답하지만 내 Hub와 포트가 다릅니다. 다른 Hub일 수 있습니다.</string>
     <string name="hub_moved_several">이 네트워크에서 Hub가 둘 이상 응답합니다. 어느 것이 내 Hub인가요?</string>
     <string name="hub_moved_use">사용</string>
     <string name="hub_moved_checking">%1$s 확인 중…</string>
